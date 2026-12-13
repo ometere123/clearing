@@ -67,6 +67,34 @@ importers:
         specifier: 4.173.1
         version: 4.173.1(@types/node@22.20.8)(vitest@4.1.12(@types/node@22.20.8)(vite@7.3.8(@types/node@22.20.8)(tsx@4.23.16)))
 
+  packages/cli:
+    dependencies:
+      '@clearing/fixtures':
+        specifier: workspace:*
+        version: link:../fixtures
+      '@clearing/schema':
+        specifier: workspace:*
+        version: link:../schema
+      '@clearing/sdk':
+        specifier: workspace:*
+        version: link:../sdk
+      '@clearing/verifier':
+        specifier: workspace:*
+        version: link:../verifier
+      '@stellar/stellar-sdk':
+        specifier: 17.5.0
+        version: 17.5.0
+    devDependencies:
+      tsx:
+        specifier: ^4.23.16
+        version: 4.23.16
+      typescript:
+        specifier: ^5.9.0
+        version: 5.9.3
+      vitest:
+        specifier: ^3.2.0
+        version: 3.2.7(@types/node@22.20.8)(tsx@4.23.16)
+
   packages/db:
     devDependencies:
       '@cloudflare/workers-types':
@@ -91,6 +119,31 @@ importers:
         specifier: 17.5.0
         version: 17.5.0
     devDependencies:
+      typescript:
+        specifier: ^5.9.0
+        version: 5.9.3
+      vitest:
+        specifier: ^3.2.0
+        version: 3.2.7(@types/node@22.20.8)(tsx@4.23.16)
+
+  packages/sdk:
+    dependencies:
+      '@clearing/schema':
+        specifier: workspace:*
+        version: link:../schema
+      '@clearing/stellar':
+        specifier: workspace:*
+        version: link:../stellar
+      '@clearing/verifier':
+        specifier: workspace:*
+        version: link:../verifier
+    devDependencies:
+      '@clearing/fixtures':
+        specifier: workspace:*
+        version: link:../fixtures
+      '@stellar/stellar-sdk':
+        specifier: 17.5.0
+        version: 17.5.0
       typescript:
         specifier: ^5.9.0
         version: 5.9.3
