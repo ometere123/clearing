@@ -1,0 +1,13 @@
+{
+  "updated_utc": "2026-12-13T23:10:00Z",
+  "network": "stellar-testnet",
+  "gates": {
+    "G0": {"state": "in_progress", "note": "toolchain pinned partially; official rules unverified (see PROVENANCE.md)"},
+    "G1": {"state": "tested", "note": "canonical encoding parity Rust<->TS on 12 fixtures"},
+    "G2": {"state": "tested", "note": "Rust exact solver, brute-force oracle, independent TS verifier; frontier + UI pending"},
+    "G3": {"state": "not_started"}, "G4": {"state": "not_started"}, "G5": {"state": "not_started"},
+    "G6": {"state": "not_started"}, "G7": {"state": "not_started"}, "G8": {"state": "not_started"},
+    "G9": {"state": "not_started"}, "G10": {"state": "not_started"}, "G11": {"state": "not_started"}
+  },
+  "deployed": false, "testnet_transactions": 0
+}

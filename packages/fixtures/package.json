@@ -1,0 +1,8 @@
+{
+  "name": "@clearing/fixtures",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "dependencies": { "@clearing/schema": "workspace:*" }
+}
