@@ -1,0 +1,30 @@
+{
+  "name": "@clearing/web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "start": "next start -p 3000",
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@clearing/schema": "workspace:*",
+    "@clearing/verifier": "workspace:*",
+    "@stellar/freighter-api": "6.0.1",
+    "@stellar/stellar-sdk": "17.5.0",
+    "geist": "^1.5.1",
+    "next": "16.5.1",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@clearing/fixtures": "workspace:*",
+    "@playwright/test": "^1.55.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "typescript": "^5.9.0"
+  }
+}

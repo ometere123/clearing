@@ -1,0 +1,135 @@
+{
+  "network": "testnet",
+  "started": "2026-12-13T23:41:31.422Z",
+  "steps": [
+    {
+      "name": "funded accounts",
+      "accounts": 5
+    },
+    {
+      "name": "trustlines + 20 CLRUSD each (illustrative test asset issued by a throwaway key)"
+    },
+    {
+      "name": "contracts deployed",
+      "token": "CBQ25UBADXMZP3R6UXAUEM4MHG4GX533RGKPABZAUM2GMBBKPB354DRL",
+      "contract": "CA3JVT7FDJ7ESA5RC7EXUZ3GRU2P4UDN65NC2PFPPLGOYWSJJOXJFMFD",
+      "wasmSha256": "f4f038b5300c6b3f430d6f55824bb73656eeeb801fdf4bacb841df9c59f0794d",
+      "txHash": "c1cc29959797e36ccd092711caf3d5a0b410eecfb2830c728eca7d7e130211eb",
+      "ledger": 6236341
+    },
+    {
+      "name": "4 obligations registered by creditors and accepted by debtors",
+      "ids": [
+        "df8f795fe7a26992dcab1c921cdecbfaa095a4d5772c180d9e899c9402cbcb80",
+        "1199a7591330a3a92cb631f56d0f14a72d9e6bc3795a2a7614d0c71f273b460e",
+        "07a542b93d6c0ea84229b3d1f5b9e69b64b54d2c0b5e6da654d51fff0cf007ee",
+        "89196ee3177ce20aa39bb1c04e7e0d7b16c8346331c789a5d6ee19f3db494347"
+      ]
+    },
+    {
+      "name": "policies set by each owner (max_debit 500, reserve 0)"
+    },
+    {
+      "name": "Worker up (wrangler dev, local D1) using real Soroban RPC client",
+      "rpc": {
+        "ok": true,
+        "latestLedger": 6236353,
+        "oldestLedger": 6115394
+      }
+    },
+    {
+      "name": "wallet sign-in (SEP-53) + organization created",
+      "org": "org_eebcb4b6b751fdf920c72f9e"
+    },
+    {
+      "name": "snapshot built from CHAIN state",
+      "id": "snap_2a90885dc9d62cafbe8dccf1",
+      "snapshot_hash": "9ba4bfa4c7751bee7ef227b14b9cb2f0ecab7b90fa0aed0d9dfb5fb469fc6e28",
+      "ledger": 6236353,
+      "parties": 3,
+      "edges": 4,
+      "excluded": []
+    },
+    {
+      "name": "proposal solved (WASM) and independently verified",
+      "id": "prop_03e4d7e499bceb9fee849aa1",
+      "status": "VERIFIED",
+      "solve_status": "OPTIMAL",
+      "planned": true,
+      "batch_id": "b06f2d0efbb058bd488aa47aff6ad540aa6c01b973522c57c062bba3feb7608f",
+      "cert_hash": "18a2a8fa300609ddcc3f54482187c2e120cd0ad632c5e65e6cfa3595f407d23c",
+      "expires_ledger": 6237073,
+      "gross_discharge": "3100000000",
+      "cash_moved": "100000000",
+      "participants": [
+        "GBV33XHWPDE6FTDL5HMGDL67GLD3M4SPSCUV5QQYXE7D6QPBFTOMBGEK",
+        "GDAWZGSNDQJ6AO7F24JL63EGXVYKYJERBH6NOTGAM334ACJADKFGQSFY",
+        "GDOEGLUZNFEFORNSOXVCIXJSMGE5GD44PSSTRWNZE7S4VWM2TYRBL4JW"
+      ]
+    },
+    {
+      "name": "auth requests prepared by contract simulation",
+      "signers": 3
+    },
+    {
+      "name": "approvals verified against the exact plan and stored encrypted"
+    },
+    {
+      "name": "forged approval rejected",
+      "code": "CERT_INVALID"
+    },
+    {
+      "name": "execute returned",
+      "http": 200,
+      "status": "CONFIRMED",
+      "tx_hash": "0743cdd77cde8d65c3b6e7fb746d646b62fcbbddb074e3d2bb11d2150aee52c0"
+    },
+    {
+      "name": "CONFIRMED with chain evidence",
+      "tx_hash": "0743cdd77cde8d65c3b6e7fb746d646b62fcbbddb074e3d2bb11d2150aee52c0",
+      "evidence_ledger": 6236355,
+      "chain_status": "SUCCESS",
+      "batch_id": "b06f2d0efbb058bd488aa47aff6ad540aa6c01b973522c57c062bba3feb7608f"
+    },
+    {
+      "name": "receipt served from Soroban",
+      "gross_discharge": "3100000000",
+      "cash_moved": "100000000",
+      "tx_hash": "0743cdd77cde8d65c3b6e7fb746d646b62fcbbddb074e3d2bb11d2150aee52c0"
+    },
+    {
+      "name": "cron indexer ran",
+      "http": 200,
+      "events_indexed": 17
+    },
+    {
+      "name": "D1 obligation projection (re-verified against chain)",
+      "rows": 3,
+      "remaining": [
+        {
+          "id": "07a542b9",
+          "remaining": "0",
+          "state": "Settled"
+        },
+        {
+          "id": "89196ee3",
+          "remaining": "0",
+          "state": "Settled"
+        },
+        {
+          "id": "df8f795f",
+          "remaining": "0",
+          "state": "Settled"
+        }
+      ]
+    },
+    {
+      "name": "second execute refused",
+      "http": 409,
+      "code": "CONFLICT"
+    }
+  ],
+  "finished": "2026-12-13T23:43:55.859Z",
+  "contract": "CA3JVT7FDJ7ESA5RC7EXUZ3GRU2P4UDN65NC2PFPPLGOYWSJJOXJFMFD",
+  "token": "CBQ25UBADXMZP3R6UXAUEM4MHG4GX533RGKPABZAUM2GMBBKPB354DRL"
+}
