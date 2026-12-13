@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Builds the Rust optimizer as a dependency-free wasm32 module for the Worker (C ABI, no wasm-bindgen).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+cargo build -p clearing-optimizer --release --target wasm32-unknown-unknown --lib --locked
+install -m 0644 target/wasm32-unknown-unknown/release/clearing_optimizer.wasm apps/api/src/solver/clearing_optimizer.wasm
+sha256sum apps/api/src/solver/clearing_optimizer.wasm | tee apps/api/src/solver/clearing_optimizer.wasm.sha256

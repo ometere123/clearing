@@ -1,0 +1,62 @@
+import { Keypair, scValToNative } from "@stellar/stellar-sdk";
+import { Chain, addr, bytes32, Chain as C } from "@clearing/stellar";
+import type { Plan } from "@clearing/stellar";
+import type { ChainClient, ChainObligationRead, ChainPolicyRead, ChainReceiptRead } from "./chain";
+import type { Env } from "./env";
+
+const STATE = ["Proposed", "Accepted", "Disputed", "Rejected", "Cancelled", "Settled"] as const;
+const hex = (v: unknown) => (typeof v === "string" ? v : Buffer.from(v as Uint8Array).toString("hex"));
+const str = (v: unknown) => String(v);
+
+/** Real Soroban RPC implementation. The relayer key (Testnet-only secret) is the transaction source/fee payer; it is never a party. */
+export function stellarChain(env: Env): ChainClient {
+  const chain = new Chain({ rpcUrl: env.STELLAR_RPC_URL, passphrase: env.STELLAR_NETWORK_PASSPHRASE });
+  const relayer = () => { if (!env.RELAYER_SECRET) throw new Error("RELAYER_SECRET not configured"); return Keypair.fromSecret(env.RELAYER_SECRET); };
+  // simulations need an existing account as source; reads use the relayer's public key
+  const readSource = () => relayer().publicKey();
+
+  return {
+    async health() {
+      try { const h = await chain.server.getHealth(); const l = await chain.server.getLatestLedger(); return { ok: h.status === "healthy", latestLedger: l.sequence, oldestLedger: (h as any).oldestLedger }; }
+      catch (e) { return { ok: false, error: String((e as Error).message) }; }
+    },
+    latestLedger: () => chain.latestLedger(),
+    async getObligation(contractId, id): Promise<ChainObligationRead | null> {
+      try {
+        const o: any = await chain.read(readSource(), contractId, "get_obligation", [bytes32(id)]);
+        return { id: hex(o.id), version: Number(o.version), debtor: str(o.debtor), creditor: str(o.creditor), original_amount: str(o.original_amount), remaining: str(o.remaining),
+          state: STATE[Array.isArray(o.state) ? STATE.indexOf(o.state[0]) : Number(o.state)] ?? (o.state as any), due: Number(o.due), partial_allowed: !!o.partial_allowed, priority: Number(o.priority),
+          doc_commitment: hex(o.doc_commitment), created_ledger: Number(o.created_ledger), updated_ledger: Number(o.updated_ledger) };
+      } catch (e: any) { if (e.code === 3) return null; throw e; }
+    },
+    async getPolicy(contractId, owner): Promise<ChainPolicyRead | null> {
+      try {
+        const p: any = await chain.read(readSource(), contractId, "get_policy", [addr(owner)]);
+        return { owner: str(p.owner), version: Number(p.version), max_debit: str(p.max_debit), min_balance: str(p.min_balance), min_receipt: str(p.min_receipt), valid_until_ledger: Number(p.valid_until_ledger), enabled: !!p.enabled };
+      } catch (e: any) { if (e.code === 4) return null; throw e; }
+    },
+    async tokenBalance(token, holder) { return (await chain.tokenBalance(token, holder)).toString(); },
+    async getReceipt(contractId, batchId): Promise<ChainReceiptRead | null> {
+      try {
+        const r: any = await chain.read(readSource(), contractId, "get_receipt", [bytes32(batchId)]);
+        return { batch_id: hex(r.batch_id), gross_discharge: str(r.gross_discharge), cash_moved: str(r.cash_moved), snapshot_hash: hex(r.snapshot_hash), cert_hash: hex(r.cert_hash), transfers_hash: hex(r.transfers_hash), ledger: Number(r.ledger),
+          raw: JSON.parse(JSON.stringify(r, (_k, v) => (typeof v === "bigint" ? v.toString() : v instanceof Uint8Array ? Buffer.from(v).toString("hex") : v))) };
+      } catch (e: any) { if (e.code === 5) return null; throw e; }
+    },
+    async getEvents(contractId, startLedger, limit) {
+      const r: any = await chain.server.getEvents({ startLedger, filters: [{ type: "contract", contractIds: [contractId] }], limit });
+      return {
+        latestLedger: r.latestLedger, oldestLedger: r.oldestLedger,
+        events: (r.events as any[]).map((e) => ({ id: e.id, ledger: e.ledger, tx_hash: e.txHash, topic: String(scValToNative(e.topic[0])), payload: JSON.parse(JSON.stringify(scValToNative(e.value), (_k, v) => (typeof v === "bigint" ? v.toString() : v instanceof Uint8Array ? Buffer.from(v).toString("hex") : v))) })),
+      };
+    },
+    prepareSettleAuth: (contractId, plan) => chain.prepareSettleAuth(readSource(), contractId, plan),
+    async completeAuthEntry(contractId, plan: Plan, req) {
+      C.assertEntryMatchesPlan(req.entry_xdr, req.address, contractId, plan);
+      return chain.completeAuthEntry(req.entry_xdr, req.address, req.signature, req.valid_until);
+    },
+    buildSettleTx: (contractId, plan, entries) => chain.buildSettleTx(relayer(), contractId, entries, plan),
+    sendTransaction: (x) => chain.sendRaw(x),
+    txStatus: (h) => chain.txStatus(h),
+  };
+}

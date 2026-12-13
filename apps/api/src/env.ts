@@ -1,0 +1,22 @@
+import type { ProposalCoordinator } from "./coordinator";
+
+export interface Env {
+  DB: D1Database;
+  PROPOSAL_COORDINATOR: DurableObjectNamespace<ProposalCoordinator>;
+  DOCS?: R2Bucket;
+  STELLAR_NETWORK: string;
+  STELLAR_NETWORK_PASSPHRASE: string;
+  STELLAR_RPC_URL: string;
+  CLEARING_CONTRACT_ID: string;
+  SETTLEMENT_TOKEN_ID: string;
+  APP_ORIGIN: string;
+  DEMO_LIVE_ENABLED: string;
+  /** Delay between post-submit reconcile polls in /execute (ms). */
+  EXECUTE_POLL_MS?: string;
+  /** base64 32-byte AES-GCM key for stored auth entries (secret). */
+  AUTH_ENC_KEY?: string;
+  /** Testnet-only throwaway fee payer / tx source (secret). Never a user's key; holds no obligations. */
+  RELAYER_SECRET?: string;
+}
+export type Vars = { session?: { address: string; csrfHash: string }; orgId?: string; role?: "owner" | "accountant" | "reviewer"; chain: import("./chain").ChainClient; now: () => number };
+export type AppEnv = { Bindings: Env; Variables: Vars };

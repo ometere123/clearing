@@ -1,0 +1,310 @@
+import { env, exports } from "cloudflare:workers";
+import { describe, it, expect, beforeEach } from "vitest";
+import { Keypair } from "@stellar/stellar-sdk";
+import { sha256Hex } from "@clearing/schema";
+import { FakeChain } from "./fake-chain";
+import { setChainOverride } from "../src/hooks";
+import { indexOnce, withLease, reconcileProposal } from "../src/reconcile";
+
+const E = env as any;
+const ORIGIN = E.APP_ORIGIN as string;
+const enc = (s: string) => new TextEncoder().encode(s);
+const b64 = (u: Uint8Array) => Buffer.from(u).toString("base64");
+
+class Client {
+  cookie = ""; csrf = ""; address = "";
+  constructor(readonly kp: Keypair) { this.address = kp.publicKey(); }
+  async req(method: string, path: string, body?: unknown, headers: Record<string, string> = {}) {
+    const h: Record<string, string> = { "content-type": "application/json", ...headers };
+    if (this.cookie) h.cookie = this.cookie;
+    if (this.csrf && method !== "GET") h["x-csrf-token"] = this.csrf;
+    if (method !== "GET" && h["idempotency-key"] === undefined && !path.startsWith("/v1/session") && !path.startsWith("/v1/solve") && !path.startsWith("/v1/verify") && !path.startsWith("/v1/frontier")) h["idempotency-key"] = "k-" + crypto.randomUUID();
+    const r = await (exports as any).default.fetch(new Request("http://x" + path, { method, headers: h, body: body === undefined ? undefined : JSON.stringify(body) }));
+    const sc = r.headers.get("set-cookie"); if (sc) this.cookie = sc.split(";")[0]!;
+    return { status: r.status, json: (await r.json().catch(() => null)) as any, headers: r.headers };
+  }
+  async login() {
+    const ch = await this.req("POST", "/v1/session/challenge", { address: this.address });
+    const sig = this.kp.sign(Buffer.from(await crypto.subtle.digest("SHA-256", enc("Stellar Signed Message:\n" + ch.json.message))));
+    const v = await this.req("POST", "/v1/session/verify", { address: this.address, nonce: ch.json.nonce, signature_b64: b64(sig) });
+    expect(v.status, JSON.stringify(v.json)).toBe(200);
+    this.csrf = v.json.csrf_token;
+    return { ch: ch.json, v: v.json };
+  }
+}
+
+let chain: FakeChain;
+const id = (n: number) => n.toString(16).padStart(64, "0");
+
+async function scenario() {
+  const [A, B, C] = [Keypair.random(), Keypair.random(), Keypair.random()];
+  chain.addParty(A.publicKey(), 20n); chain.addParty(B.publicKey(), 20n); chain.addParty(C.publicKey(), 20n);
+  chain.addObligation({ id: id(1), debtor: A.publicKey(), creditor: B.publicKey(), amount: "100" });
+  chain.addObligation({ id: id(2), debtor: B.publicKey(), creditor: C.publicKey(), amount: "100" });
+  chain.addObligation({ id: id(3), debtor: C.publicKey(), creditor: A.publicKey(), amount: "100" });
+  const owner = new Client(A);
+  await owner.login();
+  const o = await owner.req("POST", "/v1/orgs", { name: "Acme AP" });
+  expect(o.status).toBe(201);
+  return { A, B, C, owner, org: o.json.id as string };
+}
+async function toReady(s: Awaited<ReturnType<typeof scenario>>) {
+  const snap = await s.owner.req("POST", `/v1/orgs/${s.org}/snapshots`, { obligation_ids: [id(1), id(2), id(3)] });
+  expect(snap.status, JSON.stringify(snap.json)).toBe(201);
+  const prop = await s.owner.req("POST", `/v1/orgs/${s.org}/proposals`, { snapshot_id: snap.json.id });
+  expect(prop.status, JSON.stringify(prop.json)).toBe(201);
+  expect(prop.json).toMatchObject({ status: "VERIFIED", planned: true, gross_discharge: "300", cash_moved: "0" });
+  const pid = prop.json.id as string;
+  const pa = await s.owner.req("POST", `/v1/orgs/${s.org}/proposals/${pid}/prepare-auth`, {});
+  expect(pa.status, JSON.stringify(pa.json)).toBe(200);
+  for (const r of pa.json.requests) {
+    const kp = [s.A, s.B, s.C].find((k) => k.publicKey() === r.address)!;
+    const sig = kp.sign(Buffer.from(r.payload_sha256, "hex"));
+    const ap = await s.owner.req("POST", `/v1/orgs/${s.org}/proposals/${pid}/approvals`, { address: r.address, entry_xdr: r.entry_xdr, valid_until: r.valid_until, signature_b64: b64(sig) });
+    expect(ap.status, JSON.stringify(ap.json)).toBe(200);
+  }
+  return { pid, pa: pa.json };
+}
+
+beforeEach(async () => {
+  chain = new FakeChain(); setChainOverride(chain);
+  for (const t of ["approvals", "execution_attempts", "proposals", "snapshots", "obligation_meta", "idempotency_keys", "audit_log", "members", "orgs", "sessions", "challenges", "chain_receipts", "chain_obligations", "chain_events", "indexer_cursor", "reconcile_discrepancies", "job_leases", "rate_limits"]) await E.DB.prepare(`DELETE FROM ${t}`).run();
+});
+
+describe("wallet session", () => {
+  it("signs in with a SEP-53 challenge; nonce is single-use; CSRF is required for mutations", async () => {
+    const c = new Client(Keypair.random());
+    const { ch } = await c.login();
+    expect(ch.message).toContain("authorises no transaction");
+    const who = await c.req("GET", "/v1/session");
+    expect(who.json).toMatchObject({ authenticated: true, address: c.address });
+    // replaying the same signed challenge fails
+    const sig = c.kp.sign(Buffer.from(await crypto.subtle.digest("SHA-256", enc("Stellar Signed Message:\n" + ch.message))));
+    const replay = await new Client(c.kp).req("POST", "/v1/session/verify", { address: c.address, nonce: ch.nonce, signature_b64: b64(sig) });
+    expect(replay.status).toBe(401);
+    // missing CSRF token on a cookie-authenticated mutation
+    const noCsrf = await (exports as any).default.fetch(new Request("http://x/v1/orgs", { method: "POST", headers: { cookie: c.cookie, "content-type": "application/json", "idempotency-key": "abcdefgh1" }, body: JSON.stringify({ name: "x" }) }));
+    expect(noCsrf.status).toBe(403);
+    // cross-origin mutation
+    const evil = await c.req("POST", "/v1/orgs", { name: "x" }, { origin: "https://evil.example" });
+    expect(evil.status).toBe(403);
+  });
+  it("rejects a signature by another key, and a challenge for a different address", async () => {
+    const victim = new Client(Keypair.random());
+    const ch = await victim.req("POST", "/v1/session/challenge", { address: victim.address });
+    const attacker = Keypair.random();
+    const sig = attacker.sign(Buffer.from(await crypto.subtle.digest("SHA-256", enc("Stellar Signed Message:\n" + ch.json.message))));
+    expect((await victim.req("POST", "/v1/session/verify", { address: victim.address, nonce: ch.json.nonce, signature_b64: b64(sig) })).status).toBe(401);
+    expect((await victim.req("POST", "/v1/session/verify", { address: attacker.publicKey(), nonce: ch.json.nonce, signature_b64: b64(sig) })).status).toBe(401);
+  });
+  it("private routes require a session", async () => {
+    const c = new Client(Keypair.random());
+    expect((await c.req("GET", "/v1/orgs/org_x/proposals")).status).toBe(401);
+  });
+});
+
+describe("public solve / verify", () => {
+  it("solves and independently verifies a snapshot; rejects oversize and malformed input", async () => {
+    const c = new Client(Keypair.random());
+    const snap = { network: "n", contract_id: "C", token_id: "T", ledger: 1, objective_version: 1,
+      parties: ["P0", "P1", "P2"].map((address) => ({ address, balance: "0", reserve: "0", max_debit: "0", min_receipt: "0", policy_version: 1 })),
+      edges: [["a", "P0", "P1"], ["b", "P1", "P2"], ["c", "P2", "P0"]].map(([i, d, cr]) => ({ id: i, debtor: d, creditor: cr, amount: "10", version: 1, weight: 1, partial_allowed: true })) };
+    const r = await c.req("POST", "/v1/solve", { snapshot: snap });
+    expect(r.status, JSON.stringify(r.json)).toBe(200);
+    expect(r.json.result.status).toBe("OPTIMAL");
+    expect(r.json.verdict.verified).toBe(true);
+    expect(r.json.result.D).toBe("30");
+    const v = await c.req("POST", "/v1/verify", { kind: "certificate", snapshot: snap, result: r.json.result });
+    expect(v.json.verdict.verified).toBe(true);
+    // a tampered certificate is rejected
+    const bad = structuredClone(r.json.result); bad.D = "31";
+    expect((await c.req("POST", "/v1/verify", { kind: "certificate", snapshot: snap, result: bad })).json.verdict.verified).toBe(false);
+    expect((await c.req("POST", "/v1/solve", { snapshot: { ...snap, parties: [{ address: "P0", balance: "-1", reserve: "0", max_debit: "0", min_receipt: "0", policy_version: 1 }] } })).status).toBe(400);
+    const f = await c.req("POST", "/v1/frontier", { snapshot: snap, party: "P0", caps: ["0", "5", "10"] });
+    expect(f.json.points).toHaveLength(3);
+  });
+});
+
+describe("full settlement flow against a deterministic chain", () => {
+  it("snapshot → proposal → prepare-auth → approvals → execute → CONFIRMED only after chain evidence", async () => {
+    const s = await scenario();
+    const { pid } = await toReady(s);
+    const ex = await s.owner.req("POST", `/v1/orgs/${s.org}/proposals/${pid}/execute`, {});
+    expect(ex.status, JSON.stringify(ex.json)).toBe(202);                         // not confirmed: nothing has landed
+    expect(ex.json.status).toBe("SUBMITTING");
+    const hash = ex.json.tx_hash as string;
+    expect(chain.sent).toEqual([hash]);
+    let g = await s.owner.req("GET", `/v1/orgs/${s.org}/proposals/${pid}`);
+    expect(g.json.proposal.status).toBe("SUBMITTING");
+    expect(g.json.proposal.tx_hash).toBeNull();
+    chain.land(hash);                                                              // the chain, not D1, makes it true
+    g = await s.owner.req("GET", `/v1/orgs/${s.org}/proposals/${pid}`);
+    expect(g.json.proposal).toMatchObject({ status: "CONFIRMED", tx_hash: hash });
+    expect(g.json.proposal.evidence_ledger).toBeGreaterThan(1000);
+    const rc = await s.owner.req("GET", `/v1/receipts/${g.json.proposal.batch_id}`);
+    expect(rc.json.receipt.gross_discharge).toBe("300");
+    expect(rc.json.tx_hash).toBe(hash);
+  });
+
+  it("a successful tx WITHOUT a matching on-chain receipt is never confirmed (forged/inconsistent evidence)", async () => {
+    const s = await scenario(); const { pid } = await toReady(s);
+    const ex = await s.owner.req("POST", `/v1/orgs/${s.org}/proposals/${pid}/execute`, {});
+    chain.land(ex.json.tx_hash, { skipReceipt: true });
+    const g = await s.owner.req("GET", `/v1/orgs/${s.org}/proposals/${pid}`);
+    expect(g.json.proposal.status).toBe("UNKNOWN");
+    expect((await E.DB.prepare("SELECT COUNT(*) c FROM reconcile_discrepancies WHERE kind='TX_SUCCESS_WITHOUT_MATCHING_RECEIPT'").first()).c).toBe(1);
+    expect((await E.DB.prepare("SELECT COUNT(*) c FROM chain_receipts").first()).c).toBe(0);
+  });
+
+  it("execute is idempotent and single-flight: replays and concurrent requests submit exactly one transaction", async () => {
+    const s = await scenario(); const { pid } = await toReady(s);
+    const key = "same-key-0001";
+    const a = await s.owner.req("POST", `/v1/orgs/${s.org}/proposals/${pid}/execute`, {}, { "idempotency-key": key });
+    const b = await s.owner.req("POST", `/v1/orgs/${s.org}/proposals/${pid}/execute`, {}, { "idempotency-key": key });
+    expect(b.headers.get("idempotent-replay")).toBe("true");
+    expect(b.json).toEqual(a.json);
+    // a different key while the first attempt is in flight must not send a second transaction
+    const c2 = await s.owner.req("POST", `/v1/orgs/${s.org}/proposals/${pid}/execute`, {}, { "idempotency-key": "other-key-0002" });
+    expect(c2.status).toBe(202);
+    expect(chain.sent).toHaveLength(1);
+  });
+
+  it("parallel execute with different keys: one wins, the rest are told it is in flight", async () => {
+    const s = await scenario(); const { pid } = await toReady(s);
+    const rs = await Promise.all(["k-par-0001", "k-par-0002", "k-par-0003"].map((k) => s.owner.req("POST", `/v1/orgs/${s.org}/proposals/${pid}/execute`, {}, { "idempotency-key": k })));
+    expect(chain.sent).toHaveLength(1);
+    expect(rs.every((r) => r.status === 202)).toBe(true);
+    expect((await E.DB.prepare("SELECT COUNT(*) c FROM execution_attempts").first()).c).toBe(1);
+  });
+
+  it("an unreachable network after write-ahead leaves SUBMISSION_UNKNOWN, resolved by hash once the tx lands", async () => {
+    const s = await scenario(); const { pid } = await toReady(s);
+    chain.sendBehaviour = "throw";
+    const ex = await s.owner.req("POST", `/v1/orgs/${s.org}/proposals/${pid}/execute`, {});
+    expect(ex.json.status).toBe("SUBMISSION_UNKNOWN");
+    const att = await E.DB.prepare("SELECT tx_hash, status FROM execution_attempts").first();
+    expect(att.tx_hash).toBe(ex.json.tx_hash);                                    // hash was durable BEFORE the send
+    chain.land(ex.json.tx_hash);                                                   // it had actually reached the network
+    const r = await reconcileProposal(E, chain, s.org, pid);
+    expect(r.status).toBe("CONFIRMED");
+  });
+
+  it("a failed transaction returns the proposal to READY for a safe retry; a rejected send does too", async () => {
+    const s = await scenario(); const { pid } = await toReady(s);
+    const ex = await s.owner.req("POST", `/v1/orgs/${s.org}/proposals/${pid}/execute`, {});
+    chain.fail(ex.json.tx_hash);
+    const g = await s.owner.req("GET", `/v1/orgs/${s.org}/proposals/${pid}`);
+    expect(g.json.proposal.status).toBe("READY");
+    chain.sendBehaviour = "error";
+    const e2 = await s.owner.req("POST", `/v1/orgs/${s.org}/proposals/${pid}/execute`, {});
+    expect(e2.status).toBe(422);
+    expect((await s.owner.req("GET", `/v1/orgs/${s.org}/proposals/${pid}`)).json.proposal.status).toBe("READY");
+  });
+
+  it("missing approval blocks execution (APPROVAL_MISSING) and nothing is submitted", async () => {
+    const s = await scenario();
+    const snap = await s.owner.req("POST", `/v1/orgs/${s.org}/snapshots`, { obligation_ids: [id(1), id(2), id(3)] });
+    const prop = await s.owner.req("POST", `/v1/orgs/${s.org}/proposals`, { snapshot_id: snap.json.id });
+    const pa = await s.owner.req("POST", `/v1/orgs/${s.org}/proposals/${prop.json.id}/prepare-auth`, {});
+    const r = pa.json.requests[0];
+    const sig = [s.A, s.B, s.C].find((k) => k.publicKey() === r.address)!.sign(Buffer.from(r.payload_sha256, "hex"));
+    await s.owner.req("POST", `/v1/orgs/${s.org}/proposals/${prop.json.id}/approvals`, { address: r.address, entry_xdr: r.entry_xdr, valid_until: r.valid_until, signature_b64: b64(sig) });
+    const g = await s.owner.req("GET", `/v1/orgs/${s.org}/proposals/${prop.json.id}`);
+    expect(g.json.proposal.status).toBe("COLLECTING_APPROVALS");
+    const ex = await s.owner.req("POST", `/v1/orgs/${s.org}/proposals/${prop.json.id}/execute`, {});
+    expect(ex.status).toBe(409);                                                   // not READY
+    expect(chain.sent).toHaveLength(0);
+  });
+
+  it("rejects forged approvals: wrong key, wrong plan, non-participant", async () => {
+    const s = await scenario();
+    const snap = await s.owner.req("POST", `/v1/orgs/${s.org}/snapshots`, { obligation_ids: [id(1), id(2), id(3)] });
+    const prop = await s.owner.req("POST", `/v1/orgs/${s.org}/proposals`, { snapshot_id: snap.json.id });
+    const pa = await s.owner.req("POST", `/v1/orgs/${s.org}/proposals/${prop.json.id}/prepare-auth`, {});
+    const r = pa.json.requests[0];
+    const url = `/v1/orgs/${s.org}/proposals/${prop.json.id}/approvals`;
+    const wrongKey = Keypair.random().sign(Buffer.from(r.payload_sha256, "hex"));
+    expect((await s.owner.req("POST", url, { address: r.address, entry_xdr: r.entry_xdr, valid_until: r.valid_until, signature_b64: b64(wrongKey) })).status).toBe(422);
+    const right = [s.A, s.B, s.C].find((k) => k.publicKey() === r.address)!.sign(Buffer.from(r.payload_sha256, "hex"));
+    const otherPlan = JSON.stringify({ ...JSON.parse(r.entry_xdr), batch: "f".repeat(64) });
+    expect((await s.owner.req("POST", url, { address: r.address, entry_xdr: otherPlan, valid_until: r.valid_until, signature_b64: b64(right) })).status).toBe(422);
+    const outsider = Keypair.random();
+    expect((await s.owner.req("POST", url, { address: outsider.publicKey(), entry_xdr: r.entry_xdr, valid_until: r.valid_until, signature_b64: b64(right) })).status).toBe(400);
+    expect((await E.DB.prepare("SELECT COUNT(*) c FROM approvals").first()).c).toBe(0);
+  });
+
+  it("stored approvals are encrypted and bound to (org, proposal, address)", async () => {
+    const s = await scenario(); const { pid } = await toReady(s);
+    const rows = (await E.DB.prepare("SELECT address, auth_entry_enc FROM approvals").all()).results as any[];
+    expect(rows).toHaveLength(3);
+    for (const r of rows) { expect(r.auth_entry_enc.startsWith("v1.")).toBe(true); expect(r.auth_entry_enc).not.toContain("signed:"); }
+    const { open } = await import("../src/crypto");
+    await expect(open(E.AUTH_ENC_KEY, `${s.org}|${pid}|${rows[1].address}`, rows[0].auth_entry_enc)).rejects.toThrow();   // wrong AAD
+    expect(await open(E.AUTH_ENC_KEY, `${s.org}|${pid}|${rows[0].address}`, rows[0].auth_entry_enc)).toContain("signed:");
+  });
+});
+
+describe("tenant isolation over HTTP", () => {
+  it("another org's member (and a non-member) cannot read or act on a proposal; response does not reveal existence", async () => {
+    const s = await scenario(); const { pid } = await toReady(s);
+    const other = new Client(Keypair.random()); await other.login();
+    const o2 = await other.req("POST", "/v1/orgs", { name: "Rival" });
+    for (const [m, p, b] of [["GET", `/v1/orgs/${s.org}/proposals/${pid}`, undefined], ["POST", `/v1/orgs/${s.org}/proposals/${pid}/execute`, {}], ["GET", `/v1/orgs/${s.org}/proposals`, undefined], ["POST", `/v1/orgs/${s.org}/snapshots`, { obligation_ids: [id(1)] }]] as const) {
+      const r = await other.req(m, p, b);
+      expect(r.status, `${m} ${p}`).toBe(404);
+    }
+    // own org id with the other org's proposal id
+    expect((await other.req("GET", `/v1/orgs/${o2.json.id}/proposals/${pid}`)).status).toBe(404);
+  });
+  it("roles: a reviewer can read but not create snapshots or execute", async () => {
+    const s = await scenario();
+    const rev = new Client(Keypair.random()); await rev.login();
+    expect((await s.owner.req("POST", `/v1/orgs/${s.org}/members`, { address: rev.address, role: "reviewer" })).status).toBe(200);
+    expect((await rev.req("GET", `/v1/orgs/${s.org}/proposals`)).status).toBe(200);
+    expect((await rev.req("POST", `/v1/orgs/${s.org}/snapshots`, { obligation_ids: [id(1)] })).status).toBe(403);
+  });
+});
+
+describe("idempotency-key protocol", () => {
+  it("mutations require a key; same key + different body is refused", async () => {
+    const c = new Client(Keypair.random()); await c.login();
+    const r0 = await (exports as any).default.fetch(new Request("http://x/v1/orgs", { method: "POST", headers: { cookie: c.cookie, "x-csrf-token": c.csrf, "content-type": "application/json" }, body: JSON.stringify({ name: "x" }) }));
+    expect(r0.status).toBe(400);
+    const a = await c.req("POST", "/v1/orgs", { name: "One" }, { "idempotency-key": "same-key-aaaa" });
+    const b = await c.req("POST", "/v1/orgs", { name: "One" }, { "idempotency-key": "same-key-aaaa" });
+    expect(b.json.id).toBe(a.json.id);
+    const m = await c.req("POST", "/v1/orgs", { name: "Two" }, { "idempotency-key": "same-key-aaaa" });
+    expect(m.status).toBe(422);
+    expect((await E.DB.prepare("SELECT COUNT(*) c FROM orgs").first()).c).toBe(1);
+  });
+});
+
+describe("indexer / reconciler", () => {
+  it("indexes events idempotently, re-reads state from chain, and holds a lease", async () => {
+    const s = await scenario(); const { pid } = await toReady(s);
+    const ex = await s.owner.req("POST", `/v1/orgs/${s.org}/proposals/${pid}/execute`, {});
+    chain.land(ex.json.tx_hash);
+    const r1 = await indexOnce(E, chain, E.CLEARING_CONTRACT_ID);
+    const r2 = await indexOnce(E, chain, E.CLEARING_CONTRACT_ID);
+    expect(r1.events).toBe(3); expect(r2.events).toBeGreaterThanOrEqual(0);
+    expect((await E.DB.prepare("SELECT COUNT(*) c FROM chain_events").first()).c).toBe(3);
+    const o = await E.DB.prepare("SELECT remaining, state, version FROM chain_obligations WHERE id = ?").bind(id(1)).first();
+    expect(o).toMatchObject({ remaining: "0", state: "Settled", version: 3 });
+    const held = await withLease(E, "x", 60, 1000, async () => withLease(E, "x", 60, 1001, async () => "inner"));
+    expect(held).toBe("LEASE_HELD");
+  });
+});
+
+describe("misc surface", () => {
+  it("health reports degraded when the RPC is down; unimplemented prepare endpoints say so explicitly", async () => {
+    const c = new Client(Keypair.random());
+    chain.down = true;
+    expect((await c.req("GET", "/v1/health")).json.status).toBe("degraded");
+    chain.down = false;
+    expect((await c.req("GET", "/v1/health")).json.status).toBe("ok");
+    const p = await c.req("POST", "/v1/obligations/prepare", {});
+    expect(p.status).toBe(501);
+    expect(p.json.error.code).toBe("NOT_IMPLEMENTED");
+    expect((await c.req("GET", "/v1/config")).json.capabilities.prepare_wallet_transactions).toBe(false);
+  });
+});

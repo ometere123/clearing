@@ -5,6 +5,7 @@ import {
   Account, Address, Contract, Keypair, Operation, TransactionBuilder, authorizeEntry, nativeToScVal, rpc, scValToNative, xdr, Asset, BASE_FEE, hash,
 } from "@stellar/stellar-sdk";
 import type { Plan } from "./plan";
+import { transferPlan } from "@clearing/schema";
 
 export interface NetCfg { rpcUrl: string; passphrase: string; friendbot?: string }
 export const TESTNET: NetCfg = { rpcUrl: "https://soroban-testnet.stellar.org", passphrase: "Test SDF Network ; September 2015", friendbot: "https://friendbot.stellar.org" };
@@ -108,6 +109,88 @@ export class Chain {
     return { txHash: sent.hash, ledger: done.ledger, returnValue: done.returnValue ? scValToNative(done.returnValue) : undefined };
   }
 
+  // ---- multi-party settle flow used by the API: prepare -> (wallets sign) -> verify -> build -> send ----
+
+  /** Simulate `settle(plan)` and return one unsigned auth request per address that must sign. */
+  async prepareSettleAuth(relayerPublic: string, contractId: string, plan: Plan, ttlLedgers = 720): Promise<AuthRequest[]> {
+    const acct = await this.server.getAccount(relayerPublic);
+    const op = new Contract(contractId).call("settle", planToScVal(plan));
+    const tx = new TransactionBuilder(acct, { fee: "1000000", networkPassphrase: this.cfg.passphrase }).addOperation(op).setTimeout(120).build();
+    const sim = await this.server.simulateTransaction(tx);
+    if (rpc.Api.isSimulationError(sim)) throw new ContractCallError(sim.error);
+    const latest = await this.latestLedger();
+    const validUntil = latest + ttlLedgers;
+    const out: AuthRequest[] = [];
+    for (const entry of sim.result!.auth) {
+      const [who] = pendingSigners(entry.credentials);
+      if (!who) continue;
+      let captured: { preimage: string; payload: string } | undefined;
+      try {
+        await authorizeEntry(entry, async (preimage, payload) => { captured = { preimage: preimage.toXDR("base64"), payload: Buffer.from(payload).toString("hex") }; throw new CapturedPreimage(); }, validUntil, this.cfg.passphrase);
+      } catch (e) { if (!(e instanceof CapturedPreimage)) throw e; }
+      out.push({ address: who, entry_xdr: entry.toXDR("base64"), valid_until: validUntil, preimage_xdr: captured!.preimage, payload_sha256: captured!.payload });
+    }
+    return out;
+  }
+
+  /** Check that an auth entry authorises EXACTLY `settle(plan)` on `contractId` for `address` and nothing else. */
+  static assertEntryMatchesPlan(entryB64: string, address: string, contractId: string, plan: Plan): xdr.SorobanAuthorizationEntry {
+    const entry = xdr.SorobanAuthorizationEntry.fromXDR(entryB64, "base64");
+    const [who] = pendingSigners(entry.credentials);
+    if (who !== address) throw new Error("entry address mismatch");
+    const inv = entry.rootInvocation;
+    const fn = (inv.function as any).contractFn as xdr.InvokeContractArgs | undefined;
+    if (!fn) throw new Error("entry is not a contract invocation");
+    if (Address.fromScAddress(fn.contractAddress).toString() !== contractId) throw new Error("entry targets another contract");
+    if (fn.functionName.toString() !== "settle") throw new Error("entry authorises another function");
+    if (fn.args.length !== 1 || fn.args[0]!.toXDR("base64") !== planToScVal(plan).toXDR("base64")) throw new Error("entry authorises a different plan");
+    // The only permitted sub-invocations are this party's own token transfers, exactly as derived from the plan.
+    const expected = transferPlan(plan.participants.map((p) => p.address), plan.expected_net)
+      .filter((t) => t.from === address).map((t) => `${t.from}>${t.to}:${t.amount}`).sort();
+    const actual = inv.subInvocations.map((sub) => {
+      if (sub.subInvocations.length !== 0) throw new Error("nested sub-invocation not allowed");
+      const f = (sub.function as any).contractFn as xdr.InvokeContractArgs | undefined;
+      if (!f || f.functionName.toString() !== "transfer" || Address.fromScAddress(f.contractAddress).toString() !== plan.token || f.args.length !== 3) throw new Error("unexpected sub-invocation");
+      const [from, to, amt] = f.args.map((a) => scValToNative(a));
+      return `${from}>${to}:${amt}`;
+    }).sort();
+    if (JSON.stringify(expected) !== JSON.stringify(actual)) throw new Error(`entry transfers differ from plan: expected ${expected.join(",")} got ${actual.join(",")}`);
+    return entry;
+  }
+
+  /** Attach a wallet-produced Ed25519 signature; the SDK verifies it against the address before returning. */
+  async completeAuthEntry(entryB64: string, address: string, signature: Uint8Array, validUntil: number): Promise<string> {
+    const entry = xdr.SorobanAuthorizationEntry.fromXDR(entryB64, "base64");
+    const signed = await authorizeEntry(entry, async () => ({ signature, publicKey: address }), validUntil, this.cfg.passphrase, address);
+    return signed.toXDR("base64");
+  }
+
+  /** Build the final settle transaction with signed entries, sourced from the relayer; returns the signed envelope and its hash (known BEFORE submission). */
+  async buildSettleTx(relayer: Keypair, contractId: string, signedEntriesB64: string[]  , plan: Plan): Promise<{ xdr: string; hash: string }> {
+    const acct = await this.server.getAccount(relayer.publicKey());
+    const seq = acct.sequenceNumber();
+    const auth = signedEntriesB64.map((e) => xdr.SorobanAuthorizationEntry.fromXDR(e, "base64"));
+    const inv = new Contract(contractId).call("settle", planToScVal(plan));
+    const op = Operation.invokeHostFunction({ func: (inv.body as any).invokeHostFunctionOp.hostFunction, auth });
+    const build = () => new TransactionBuilder(new Account(relayer.publicKey(), seq), { fee: "1000000", networkPassphrase: this.cfg.passphrase }).addOperation(op).setTimeout(120).build();
+    const sim = await this.server.simulateTransaction(build());
+    if (rpc.Api.isSimulationError(sim)) throw new ContractCallError(sim.error);
+    const tx = rpc.assembleTransaction(build(), sim).build();
+    tx.sign(relayer);
+    return { xdr: tx.toXDR(), hash: Buffer.from(tx.hash()).toString("hex") };
+  }
+
+  async sendRaw(envelopeXdr: string) {
+    const tx = TransactionBuilder.fromXDR(envelopeXdr, this.cfg.passphrase);
+    const r = await this.server.sendTransaction(tx);
+    return { status: r.status as "PENDING" | "DUPLICATE" | "TRY_AGAIN_LATER" | "ERROR", hash: r.hash, error: r.errorResult?.toXDR("base64") };
+  }
+
+  async txStatus(hashHex: string): Promise<{ status: "SUCCESS" | "FAILED" | "NOT_FOUND"; ledger?: number }> {
+    const r = await this.server.getTransaction(hashHex);
+    return { status: r.status as any, ledger: (r as any).ledger };
+  }
+
   /** Read-only call via simulation (no signing, no fee). */
   async read<T = unknown>(source: string, contractId: string, method: string, args: xdr.ScVal[]): Promise<T> {
     const acct = await this.server.getAccount(source);
@@ -142,6 +225,9 @@ export class Chain {
     return String(r.returnValue);
   }
 }
+
+export interface AuthRequest { address: string; entry_xdr: string; valid_until: number; preimage_xdr: string; payload_sha256: string }
+class CapturedPreimage extends Error {}
 
 export class ContractCallError extends Error {
   /** Contract error code if the failure was `Error(Contract, #n)`. */

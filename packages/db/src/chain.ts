@@ -54,6 +54,7 @@ export function chainWriter(db: D1Database, clock: () => number = () => Math.flo
         VALUES (?,?,?,?,?,?,?,?,?,?,?)`)
         .bind(contractId, r.batch_id, r.tx_hash, r.ledger, r.gross_discharge, r.cash_moved, r.snapshot_hash, r.cert_hash, r.transfers_hash, r.receipt_json, clock());
     },
+    upsertPolicy(contractId: string, p: Parameters<typeof upsertPolicyStmt>[2], verifiedLedger: number): D1PreparedStatement { return upsertPolicyStmt(db, contractId, p, verifiedLedger); },
     setCursor(contractId: string, lastLedger: number, lastEventId: string | null, gap: boolean): D1PreparedStatement {
       return db.prepare(`INSERT INTO indexer_cursor (contract_id,last_ledger,last_event_id,gap_detected,updated_at) VALUES (?,?,?,?,?)
         ON CONFLICT (contract_id) DO UPDATE SET last_ledger=excluded.last_ledger, last_event_id=excluded.last_event_id, gap_detected=excluded.gap_detected, updated_at=excluded.updated_at`)
@@ -81,3 +82,11 @@ export function chainWriter(db: D1Database, clock: () => number = () => Math.flo
   };
 }
 export type ChainWriter = ReturnType<typeof chainWriter>;
+
+export function upsertPolicyStmt(db: D1Database, contractId: string, p: { owner: string; version: number; max_debit: string; min_balance: string; min_receipt: string; valid_until_ledger: number; enabled: boolean }, verifiedLedger: number): D1PreparedStatement {
+  assertMoney(p.max_debit); assertMoney(p.min_balance); assertMoney(p.min_receipt);
+  return db.prepare(`INSERT INTO chain_policies (contract_id,owner,version,max_debit,min_balance,min_receipt,valid_until_ledger,enabled,verified_ledger) VALUES (?,?,?,?,?,?,?,?,?)
+    ON CONFLICT (contract_id, owner) DO UPDATE SET version=excluded.version, max_debit=excluded.max_debit, min_balance=excluded.min_balance, min_receipt=excluded.min_receipt,
+      valid_until_ledger=excluded.valid_until_ledger, enabled=excluded.enabled, verified_ledger=excluded.verified_ledger WHERE excluded.version >= chain_policies.version`)
+    .bind(contractId, p.owner, p.version, p.max_debit, p.min_balance, p.min_receipt, p.valid_until_ledger, p.enabled ? 1 : 0, verifiedLedger);
+}

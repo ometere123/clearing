@@ -84,8 +84,25 @@ async function main() {
   for (const k of [A!, B!, C!]) before.set(k.publicKey(), await chain.tokenBalance(token, k.publicKey()));
 
   const signers = [A!, B!, C!].filter((k) => built.plan.participants.some((p) => p.address === k.publicKey()));
-  const sim = await chain.invoke(relayer!, cid, "settle", [planToScVal(built.plan)], signers);
-  step("settle() confirmed on-chain", { txHash: sim.txHash, ledger: sim.ledger, batch_id: built.plan.batch_id, gross_discharge: built.grossDischarge.toString(), cash_moved: built.cashMoved.toString(), signers: signers.length });
+  // The same prepare -> wallet-sign -> verify -> build -> submit flow the API uses (wallets simulated by throwaway keypairs).
+  const reqs = await chain.prepareSettleAuth(relayer!.publicKey(), cid, built.plan);
+  if (reqs.length !== signers.length) throw new Error(`expected ${signers.length} auth requests, got ${reqs.length}`);
+  const signedEntries: string[] = [];
+  for (const rq of reqs) {
+    const kp = signers.find((k) => k.publicKey() === rq.address)!;
+    Chain.assertEntryMatchesPlan(rq.entry_xdr, rq.address, cid, built.plan);
+    const sig = kp.sign(Buffer.from(rq.payload_sha256, "hex"));
+    signedEntries.push(await chain.completeAuthEntry(rq.entry_xdr, rq.address, new Uint8Array(sig), rq.valid_until));
+  }
+  const tx = await chain.buildSettleTx(relayer!, cid, signedEntries, built.plan);
+  const sent = await chain.sendRaw(tx.xdr);
+  if (sent.status !== "PENDING") throw new Error(`send status ${sent.status} ${sent.error}`);
+  if (sent.hash !== tx.hash) throw new Error("write-ahead tx hash differs from submitted hash");
+  let landed: { status: string; ledger?: number } = { status: "NOT_FOUND" };
+  for (let i = 0; i < 60 && landed.status === "NOT_FOUND"; i++) { await new Promise((r) => setTimeout(r, 1000)); landed = await chain.txStatus(tx.hash); }
+  if (landed.status !== "SUCCESS") throw new Error(`tx ${tx.hash} ended ${landed.status}`);
+  const sim = { txHash: tx.hash, ledger: landed.ledger };
+  step("settle() confirmed on-chain", { txHash: sim.txHash, ledger: sim.ledger, batch_id: built.plan.batch_id, gross_discharge: built.grossDischarge.toString(), cash_moved: built.cashMoved.toString(), signers: signers.length, flow: "prepare-auth/verify/build/submit", writeAheadHashMatched: true });
 
   // Verify post-state against chain, not against what we expected
   const receipt: any = await chain.read(relayer!.publicKey(), cid, "get_receipt", [bytes32(built.plan.batch_id)]);
