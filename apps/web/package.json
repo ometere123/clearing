@@ -17,10 +17,12 @@
     "geist": "^1.5.1",
     "next": "16.5.1",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "@clearing/baselines": "workspace:*",
+    "@clearing/fixtures": "workspace:*",
+    "@clearing/sdk": "workspace:*"
   },
   "devDependencies": {
-    "@clearing/fixtures": "workspace:*",
     "@playwright/test": "^1.55.0",
     "@types/node": "^22.0.0",
     "@types/react": "^19.2.0",

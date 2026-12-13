@@ -1,0 +1,30 @@
+const { chromium } = require("playwright");
+const base = process.env.BASE || "http://localhost:3100";
+const widths = [390, 768, 1024, 1440];
+const pages = ["/", "/demo", "/lab", "/proof/latest", "/developers", "/docs", "/app"];
+(async () => {
+  const b = await chromium.launch();
+  const problems = [];
+  for (const w of widths) {
+    const ctx = await b.newContext({ viewport: { width: w, height: 900 }, deviceScaleFactor: 1 });
+    for (const path of pages) {
+      const p = await ctx.newPage();
+      const errs = [];
+      p.on("console", (m) => { if (m.type() === "error") errs.push(m.text()); });
+      p.on("pageerror", (e) => errs.push("pageerror: " + e.message));
+      await p.goto(base + path, { waitUntil: "networkidle" });
+      if (path === "/" || path === "/demo") await p.waitForSelector("text=independently verified", { timeout: 15000 }).catch(() => problems.push(`${w} ${path}: verified chip missing`));
+      await p.waitForTimeout(400);
+      const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      if (over > 1) problems.push(`${w} ${path}: horizontal overflow ${over}px`);
+      const real = errs.filter((e) => !/\/v1\/(config|session)/.test(e) && !/Failed to load resource/.test(e));
+      if (real.length) problems.push(`${w} ${path}: console errors ${JSON.stringify(real).slice(0, 300)}`);
+      const name = path === "/" ? "home" : path.slice(1).replace(/\//g, "-");
+      await p.screenshot({ path: `qa/${name}-${w}.png`, fullPage: false });
+      await p.close();
+    }
+    await ctx.close();
+  }
+  await b.close();
+  console.log(problems.length ? "PROBLEMS:\n" + problems.join("\n") : "QA OK: no overflow, no console errors, verified chips present");
+})();

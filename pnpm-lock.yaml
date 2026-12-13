@@ -69,9 +69,18 @@ importers:
 
   apps/web:
     dependencies:
+      '@clearing/baselines':
+        specifier: workspace:*
+        version: link:../../packages/baselines
+      '@clearing/fixtures':
+        specifier: workspace:*
+        version: link:../../packages/fixtures
       '@clearing/schema':
         specifier: workspace:*
         version: link:../../packages/schema
+      '@clearing/sdk':
+        specifier: workspace:*
+        version: link:../../packages/sdk
       '@clearing/verifier':
         specifier: workspace:*
         version: link:../../packages/verifier
@@ -94,9 +103,6 @@ importers:
         specifier: ^19.2.0
         version: 19.3.1(react@19.3.1)
     devDependencies:
-      '@clearing/fixtures':
-        specifier: workspace:*
-        version: link:../../packages/fixtures
       '@playwright/test':
         specifier: ^1.55.0
         version: 1.66.0

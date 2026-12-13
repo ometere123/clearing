@@ -1,0 +1,78 @@
+"use client";
+import Link from "next/link";
+import { use, useCallback, useEffect, useMemo, useState } from "react";
+import { transferPlan } from "@clearing/schema";
+import { api } from "@/lib/api";
+import { useSession } from "@/components/Session";
+import { StatusChip } from "@/components/StatusChip";
+import { signAuth, WalletError } from "@/lib/wallet";
+import { EXPLORER, fmtAmount, shortAddr, shortHash } from "@/lib/format";
+
+export default function Settlement({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
+  const s = useSession(); const org = s.orgs[0]!;
+  const [d, setD] = useState<any>(null); const [err, setErr] = useState<string | null>(null); const [busy, setBusy] = useState<string | null>(null);
+  const [reqs, setReqs] = useState<any[] | null>(null); const [reviewed, setReviewed] = useState(false);
+  const load = useCallback(async () => { try { setD(await api("GET", `/v1/orgs/${org.id}/proposals/${id}`)); setErr(null); } catch (e: any) { setErr(e.message); } }, [org.id, id]);
+  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { if (d && ["SUBMITTING", "UNKNOWN"].includes(d.proposal.status)) { const t = setTimeout(() => void load(), 4000); return () => clearTimeout(t); } }, [d, load]);
+
+  const plan = d?.plan;
+  const view = useMemo(() => {
+    if (!plan) return null;
+    const addrs: string[] = plan.participants.map((p: any) => p.address);
+    const net: bigint[] = plan.expected_net.map((n: string) => BigInt(n));
+    return { addrs, net, transfers: transferPlan(addrs, net), gross: plan.clearings.reduce((a: bigint, c: any) => a + BigInt(c.amount), 0n) };
+  }, [plan]);
+  const mine = view && s.address ? view.addrs.indexOf(s.address) : -1;
+  const haveMine = d && s.address ? d.approvals.have.includes(s.address) : false;
+  const act = async (name: string, f: () => Promise<void>) => { setBusy(name); setErr(null); try { await f(); await load(); } catch (e: any) { setErr(e instanceof WalletError ? e.message : `${e.code ?? ""} ${e.message}`.trim()); } finally { setBusy(null); } };
+
+  const prepare = () => act("prepare", async () => { const r = await api("POST", `/v1/orgs/${org.id}/proposals/${id}/prepare-auth`, {}); setReqs(r.requests); });
+  const approve = () => act("approve", async () => {
+    const r = reqs?.find((x) => x.address === s.address); if (!r) throw new Error("Prepare approvals first.");
+    const sig = await signAuth(r.preimage_xdr, s.address!, s.config.passphrase);
+    await api("POST", `/v1/orgs/${org.id}/proposals/${id}/approvals`, { address: s.address, entry_xdr: r.entry_xdr, valid_until: r.valid_until, signature_b64: sig });
+  });
+  const execute = () => act("execute", async () => { await api("POST", `/v1/orgs/${org.id}/proposals/${id}/execute`, {}); });
+
+  if (!d) return err ? <div className="banner err" role="alert">{err}</div> : <div className="card" aria-busy="true">Loading…</div>;
+  const p = d.proposal; const verified = d.result?.verdict?.verified;
+  return (<div className="stack" style={{ ["--gap" as any]: "20px" }}>
+    <div className="row between"><div><span className="eyebrow">Settlement proposal</span><h1 className="h2" style={{ marginTop: 8, wordBreak: "break-all" }}>{p.id}</h1></div><StatusChip s={p.status} /></div>
+    {err && <div className="banner err" role="alert">{err}</div>}
+    {p.status === "CONFIRMED" && <div className="banner ok"><b>Confirmed on chain.</b> Receipt read back from Soroban at ledger {p.evidence_ledger}. <a href={`${EXPLORER}/tx/${p.tx_hash}`}>View transaction</a> · <Link href={`/proof/${p.batch_id}`}>Proof page</Link></div>}
+    {["SUBMITTING", "UNKNOWN"].includes(p.status) && <div className="banner warn" aria-live="polite"><b>{p.status === "UNKNOWN" ? "Outcome not yet known." : "Submitted, waiting for the chain."}</b> This is not confirmed. The status updates only after the receipt is verified on-chain. Transaction {p.tx_hash ?? d.attempts?.[0]?.tx_hash ? shortHash(d.attempts[0].tx_hash) : ""}.</div>}
+    {["EXPIRED", "STALE"].includes(p.status) && <div className="banner err"><b>This plan can no longer be executed.</b> Its snapshot expired or the chain moved on. Existing approvals are not reused; build a new proposal.</div>}
+    {!plan && <div className="card err"><h2 className="h3">No executable plan</h2><p className="label" style={{ marginTop: 8, fontSize: 15 }}>Solver status: {p.solve_status}. {d.result?.result?.message ?? "No plan satisfies every limit for this snapshot."}</p></div>}
+    {plan && view && (<>
+      <div className="grid g3">
+        <div className="card"><div className="label">Debt discharged</div><div className="big-num" style={{ fontSize: 34 }}>{fmtAmount(view.gross, 7)}</div></div>
+        <div className="card dark"><div className="label" style={{ color: "#c7d0e8" }}>Cash moved</div><div className="big-num" style={{ fontSize: 34 }}>{fmtAmount(view.transfers.reduce((a, t) => a + BigInt(t.amount), 0n), 7)}</div></div>
+        <div className="card"><div className="label">Verification</div><p style={{ marginTop: 8 }}>{verified ? <span className="chip ok"><span className="dot" />optimality independently verified</span> : <span className="chip warn">not verified</span>}</p><p className="label" style={{ marginTop: 8 }}>The contract separately enforces feasibility at settlement.</p></div>
+      </div>
+      <div className="card"><h2 className="h3">Net positions</h2><div className="table-wrap" style={{ marginTop: 12 }}><table><thead><tr><th>Party</th><th className="num">Net payment (+) / receipt (−)</th><th>Approval</th></tr></thead><tbody>
+        {view.addrs.map((a, i) => <tr key={a}><td className="mono">{shortAddr(a)}{a === s.address && " (you)"}</td><td className="num">{fmtAmount(view.net[i]!, 7)}</td><td>{d.approvals.have.includes(a) ? <span className="chip ok">approved</span> : <span className="chip mute">waiting</span>}</td></tr>)}</tbody></table></div>
+        {view.transfers.length > 0 && <><h3 className="h3" style={{ marginTop: 16 }}>Net cash payments</h3><ul>{view.transfers.map((t, i) => <li key={i} className="mono" style={{ fontSize: 13 }}>{shortAddr(t.from)} → {shortAddr(t.to)}: {fmtAmount(t.amount, 7)}</li>)}</ul></>}</div>
+      <div className="card"><h2 className="h3">What you would sign</h2><dl className="kv" style={{ marginTop: 12 }}>
+        <dt>Network</dt><dd>{s.config?.network} ({s.config?.passphrase})</dd><dt>Clearing contract</dt><dd className="mono">{s.config?.contract_id}</dd><dt>Settlement token</dt><dd className="mono">{plan.token}</dd>
+        <dt>Batch id</dt><dd className="mono">{plan.batch_id}</dd><dt>Certificate hash</dt><dd className="mono">{plan.cert_hash}</dd><dt>Plan expires at ledger</dt><dd>{plan.expires_ledger}</dd>
+        <dt>Obligations discharged</dt><dd>{plan.clearings.length}</dd><dt>Fee payer</dt><dd>Clearing relayer (Testnet fee account; holds no obligations)</dd></dl>
+        {mine >= 0 && <p style={{ marginTop: 12 }}>Your position: you <b>{view.net[mine]! >= 0n ? "pay" : "receive"} {fmtAmount(view.net[mine]! < 0n ? -view.net[mine]! : view.net[mine]!, 7)}</b> net.</p>}</div>
+      <div className="card"><h2 className="h3">Approvals and submission</h2>
+        <div className="row" style={{ marginTop: 12 }}>
+          {p.status === "VERIFIED" && <button className="btn" disabled={!!busy} onClick={() => void prepare()}>{busy === "prepare" ? "Preparing…" : "Prepare approvals"}</button>}
+          {["COLLECTING_APPROVALS", "READY"].includes(p.status) && !reqs && mine >= 0 && !haveMine && <button className="btn" disabled={!!busy} onClick={() => void prepare()}>{busy === "prepare" ? "Preparing…" : "Load my approval request"}</button>}
+        </div>
+        {reqs && mine >= 0 && !haveMine && (<div className="stack" style={{ ["--gap" as any]: "12px", marginTop: 12 }}>
+          <label className="row" style={{ alignItems: "flex-start" }}><input type="checkbox" style={{ minHeight: 24, width: 24 }} checked={reviewed} onChange={(e) => setReviewed(e.target.checked)} /><span>I reviewed the amounts, the contract, the token and the expiry above. My wallet will show the exact authorisation it signs.</span></label>
+          <button className="btn btn-primary" disabled={!reviewed || !!busy} onClick={() => void approve()}>{busy === "approve" ? "Waiting for wallet…" : "Review and approve in wallet"}</button></div>)}
+        {mine < 0 && p.status !== "CONFIRMED" && <p className="label" style={{ marginTop: 12 }}>Your address is not a participant in this plan; participants approve with their own wallets.</p>}
+        {haveMine && <p className="chip ok" style={{ marginTop: 12 }}>You approved</p>}
+        {p.status === "READY" && <div style={{ marginTop: 16 }}><button className="btn btn-bronze" disabled={!!busy} onClick={() => void execute()}>{busy === "execute" ? "Submitting…" : "Submit settlement to Stellar Testnet"}</button><p className="label" style={{ marginTop: 8 }}>All parties have approved. Submission is idempotent; if the network is unreachable the outcome is resolved by transaction hash.</p></div>}
+        {p.status === "COLLECTING_APPROVALS" && <p className="label" style={{ marginTop: 12 }}>{d.approvals.have.length} of {d.approvals.required.length} approvals collected.</p>}
+      </div>
+      {d.attempts?.length > 0 && <div className="card"><h2 className="h3">Attempts</h2><div className="table-wrap" style={{ marginTop: 12 }}><table><thead><tr><th>Transaction</th><th>Status</th><th>Note</th></tr></thead><tbody>{d.attempts.map((a: any) => <tr key={a.id}><td className="mono"><a href={`${EXPLORER}/tx/${a.tx_hash}`}>{shortHash(a.tx_hash)}</a></td><td>{a.status}</td><td>{a.error ?? ""}</td></tr>)}</tbody></table></div></div>}
+    </>)}
+  </div>);
+}

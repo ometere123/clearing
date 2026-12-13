@@ -16,3 +16,6 @@ playwright-report/
 *.secret
 test_snapshots/
 apps/api/src/solver/*.wasm
+*.tsbuildinfo
+apps/web/next-env.d.ts
+apps/web/qa/*.png
