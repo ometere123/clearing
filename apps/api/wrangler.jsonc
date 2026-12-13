@@ -1,0 +1,29 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "clearing-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "clearing",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "../../packages/db/migrations"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "PROPOSAL_COORDINATOR", "class_name": "ProposalCoordinator" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ProposalCoordinator"] }],
+  "triggers": { "crons": ["* * * * *", "*/5 * * * *", "17 * * * *"] },
+  "vars": {
+    "STELLAR_NETWORK": "testnet",
+    "STELLAR_NETWORK_PASSPHRASE": "Test SDF Network ; September 2015",
+    "STELLAR_RPC_URL": "https://soroban-testnet.stellar.org",
+    "CLEARING_CONTRACT_ID": "",
+    "SETTLEMENT_TOKEN_ID": "",
+    "APP_ORIGIN": "http://localhost:3000",
+    "DEMO_LIVE_ENABLED": "false"
+  }
+}
