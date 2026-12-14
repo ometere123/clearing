@@ -1,10 +1,10 @@
 {
  "kind": "LOCAL verification (not GitHub Actions)",
- "commit": "81c791e990bc07c69260716accbbaf83514928c7",
- "dirty_files": 2,
+ "commit": "bb1c8777118ff94325ee2e4c6fd6a108c1d72e8d",
+ "dirty_files": 1,
  "mode": "full",
- "at": "2026-12-14T21:13:57.033135Z",
- "passed": false,
+ "at": "2026-12-14T21:19:19.782151Z",
+ "passed": true,
  "steps": [
   {
    "name": "workflow-lint",
@@ -58,7 +58,7 @@
    "name": "ts-test",
    "command": "pnpm -r --if-present test",
    "exit": 0,
-   "seconds": 26
+   "seconds": 31
   },
   {
    "name": "docs-check",
@@ -70,11 +70,11 @@
    "name": "benchmark-smoke",
    "command": "bash -c pnpm exec tsx scripts/benchmark.ts > /dev/null",
    "exit": 0,
-   "seconds": 126
+   "seconds": 127
   },
   {
    "name": "web-build",
-   "command": "pnpm --filter @clearing/web build",
+   "command": "env CLEARING_API_ORIGIN=https://clearing-api.delealufejoel.workers.dev pnpm --filter @clearing/web build",
    "exit": 0,
    "seconds": 5
   },
@@ -88,25 +88,25 @@
    "name": "a11y",
    "command": "node apps/web/qa/a11y.cjs",
    "exit": 0,
-   "seconds": 62
+   "seconds": 63
   },
   {
    "name": "docs-ui",
    "command": "node apps/web/qa/docs-ui.cjs",
-   "exit": 1,
+   "exit": 0,
    "seconds": 39
   },
   {
    "name": "playground-mutation",
    "command": "node apps/web/qa/playground-mutation.cjs",
    "exit": 0,
-   "seconds": 8
+   "seconds": 9
   },
   {
    "name": "contract-build",
    "command": "stellar contract build --package clearing",
    "exit": 0,
-   "seconds": 1
+   "seconds": 0
   },
   {
    "name": "localnet-integration-SKIPPED-no-docker",
@@ -116,13 +116,13 @@
   },
   {
    "name": "archive-validation",
-   "command": "node scripts/validate-archives.mjs /tmp/tmp.zjpRgroPvs",
+   "command": "node scripts/validate-archives.mjs /tmp/tmp.Wzqxrvlvkj",
    "exit": 0,
    "seconds": 0
   },
   {
    "name": "smoke-install",
-   "command": "node scripts/smoke-install.mjs /tmp/tmp.zjpRgroPvs 0.1.0-testnet.1",
+   "command": "node scripts/smoke-install.mjs /tmp/tmp.Wzqxrvlvkj 0.1.0-testnet.1",
    "exit": 0,
    "seconds": 7
   }
