@@ -30,7 +30,7 @@
         "participants": 3,
         "clearings": 4
       },
-      "source": "scenarios-partial.json"
+      "source": "scenarios-main-S01-R06.json"
     },
     {
       "id": "R06",
@@ -61,6 +61,37 @@
         "participants": 6,
         "clearings": 7
       },
+      "source": "scenarios-main-S01-R06.json"
+    },
+    {
+      "id": "R12",
+      "title": "Resource measurement: 12-party ring settles in one transaction",
+      "expected": "settle succeeds; resources recorded",
+      "observed": "discharged 12100000000, participants 12, clearings 13, instructions 32087634",
+      "pass": true,
+      "txs": [
+        {
+          "label": "settle",
+          "hash": "20944d26f32028aaedccecdff80a6a708ce8697de9120361850296786b2d1cdf",
+          "ledger": 6243879
+        }
+      ],
+      "contract": "CBL7UB22MUDIXJLF66ODZPXLHX75OIS4J35FAVL665XE2G2U7GY4YTZD",
+      "resources": {
+        "instructions": 32087634,
+        "diskReadBytes": 3216,
+        "writeBytes": 13324,
+        "readOnlyEntries": 37,
+        "readWriteEntries": 28,
+        "resourceFeeStroops": "9890292",
+        "feeChargedStroops": "8611548",
+        "envelopeBytes": 58884,
+        "authEntries": 12
+      },
+      "extra": {
+        "participants": 12,
+        "clearings": 13
+      },
       "source": "scenarios-partial.json"
     },
     {
@@ -88,7 +119,7 @@
         "envelopeBytes": 7376,
         "authEntries": 3
       },
-      "source": "scenarios-partial.json"
+      "source": "scenarios-main-S01-R06.json"
     },
     {
       "id": "S02",
@@ -115,7 +146,7 @@
         "envelopeBytes": 7852,
         "authEntries": 3
       },
-      "source": "scenarios-partial.json"
+      "source": "scenarios-main-S01-R06.json"
     },
     {
       "id": "S03",
@@ -142,7 +173,7 @@
         "envelopeBytes": 8664,
         "authEntries": 3
       },
-      "source": "scenarios-partial.json"
+      "source": "scenarios-main-S01-R06.json"
     },
     {
       "id": "S04",
@@ -173,7 +204,7 @@
         "envelopeBytes": 8664,
         "authEntries": 3
       },
-      "source": "scenarios-partial.json"
+      "source": "scenarios-main-S01-R06.json"
     },
     {
       "id": "S05",
@@ -204,7 +235,7 @@
         "envelopeBytes": 4700,
         "authEntries": 2
       },
-      "source": "scenarios-partial.json"
+      "source": "scenarios-main-S01-R06.json"
     },
     {
       "id": "S06",
@@ -231,7 +262,7 @@
         "envelopeBytes": 8664,
         "authEntries": 3
       },
-      "source": "scenarios-partial.json"
+      "source": "scenarios-main-S01-R06.json"
     },
     {
       "id": "S07",
@@ -247,7 +278,7 @@
         }
       ],
       "contract": "CDMBHIRFNJAZ6D5TMGU2MZ7SYEACPR4ZGRE3G2PEQFEKSEJ5VYEUOILN",
-      "source": "scenarios-partial.json"
+      "source": "scenarios-main-S01-R06.json"
     },
     {
       "id": "S08",
@@ -257,7 +288,7 @@
       "pass": true,
       "txs": [],
       "contract": "CA2NNAAF2ZI2KCLNVSZJLZXJVM2BWPZXEQRWTA6BLSWJD7RDGVBQYS3T",
-      "source": "scenarios-partial.json"
+      "source": "scenarios-main-S01-R06.json"
     },
     {
       "id": "S09",
@@ -267,7 +298,7 @@
       "pass": true,
       "txs": [],
       "contract": "CA72SXETTK7SPRA4AMQTFIWN2T2YEL6OCWRQMVTFGQK5RG6ZGQ4XMFE4",
-      "source": "scenarios-partial.json"
+      "source": "scenarios-main-S01-R06.json"
     },
     {
       "id": "S10",
@@ -298,7 +329,7 @@
         "envelopeBytes": 8020,
         "authEntries": 3
       },
-      "source": "scenarios-partial.json"
+      "source": "scenarios-main-S01-R06.json"
     },
     {
       "id": "S11",
@@ -313,7 +344,7 @@
         }
       ],
       "contract": "CA5YVLULMDPAWCNR4IJIBF6FJDGFFYBXW2Z2WXLOJHYNC7APHUKSUY77",
-      "source": "scenarios-partial.json"
+      "source": "scenarios-main-S01-R06.json"
     },
     {
       "id": "S12",
@@ -328,7 +359,7 @@
         }
       ],
       "contract": "CBQ4D3O6AG25WJK5JA2ADY25XWXHFZ4ZNQEF4A536D7F2HVTHCH67HD5",
-      "source": "scenarios-partial.json"
+      "source": "scenarios-main-S01-R06.json"
     },
     {
       "id": "S13",
@@ -359,7 +390,7 @@
         "envelopeBytes": 8780,
         "authEntries": 3
       },
-      "source": "scenarios-partial.json"
+      "source": "scenarios-main-S01-R06.json"
     },
     {
       "id": "S14",
@@ -378,7 +409,7 @@
         }
       ],
       "contract": "CDT3AOAAY2W5CEAWNLH5HNPHHP6BXWXVNNAXYGBAS6V5OTACSPJIXJR5",
-      "source": "scenarios-partial.json"
+      "source": "scenarios-main-S01-R06.json"
     },
     {
       "id": "S15",
@@ -388,7 +419,7 @@
       "pass": true,
       "txs": [],
       "contract": "CC32WYVAGXSTSFRWQKFLT5EMDMEQZMM7DZMUEZLXMMARRTH3OXEK4DUJ",
-      "source": "scenarios-partial.json"
+      "source": "scenarios-main-S01-R06.json"
     },
     {
       "id": "S16",
