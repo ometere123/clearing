@@ -90,6 +90,6 @@ export class FakeChain implements ChainClient {
   }
   addParty(address: string, balance: bigint, policy: Partial<ChainPolicyRead> = {}) {
     this.balances.set(address, balance);
-    this.policies.set(address, { owner: address, version: 1, max_debit: "1000000", min_balance: "0", min_receipt: "0", valid_until_ledger: this.ledger + 100000, enabled: true, ...policy });
+    this.policies.set(address, { owner: address, version: 1, max_debit: "1000000", min_balance: "0", min_receipt: "0", valid_until_ledger: this.ledger + 100000, enabled: true, period_budget: "0", period_ledgers: 0, budget_remaining: null, ...policy });
   }
 }

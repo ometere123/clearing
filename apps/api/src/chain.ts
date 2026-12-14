@@ -7,7 +7,11 @@ export interface ChainObligationRead {
   state: "Proposed" | "Accepted" | "Disputed" | "Rejected" | "Cancelled" | "Settled";
   due: number; partial_allowed: boolean; priority: number; doc_commitment: string; created_ledger: number; updated_ledger: number;
 }
-export interface ChainPolicyRead { owner: string; version: number; max_debit: string; min_balance: string; min_receipt: string; valid_until_ledger: number; enabled: boolean }
+export interface ChainPolicyRead { owner: string; version: number; max_debit: string; min_balance: string; min_receipt: string; valid_until_ledger: number; enabled: boolean;
+  /** Cumulative per-window budget (0 = none) and the window length in ledgers. */
+  period_budget: string; period_ledgers: number;
+  /** Budget still spendable in the current window, or null when the policy has no budget. */
+  budget_remaining: string | null }
 export interface ChainReceiptRead { batch_id: string; gross_discharge: string; cash_moved: string; snapshot_hash: string; cert_hash: string; transfers_hash: string; ledger: number; raw: unknown }
 export interface ChainEventRead { id: string; ledger: number; tx_hash: string; topic: string; payload: unknown }
 export type TxStatus = { status: "SUCCESS" | "FAILED" | "NOT_FOUND"; ledger?: number };

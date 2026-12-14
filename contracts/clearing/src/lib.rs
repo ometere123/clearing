@@ -1,6 +1,6 @@
 #![no_std]
 // `register` mirrors the specified public ABI (9 arguments). The remaining allows keep the audited source byte-for-byte
-// equivalent to the build that is deployed on Testnet (WASM sha256 f4f038b5...), so lint-only refactors are deliberately not applied.
+// equivalent to the build deployed on Testnet (contract v2, WASM sha256 1f2f963a...; v1 was f4f038b5...), so lint-only refactors are deliberately not applied.
 #![allow(
     clippy::too_many_arguments,
     clippy::type_complexity,

@@ -386,3 +386,13 @@ describe("misc surface", () => {
     expect((await c.req("GET", "/v1/config")).json.capabilities.prepare_wallet_transactions).toBe(false);
   });
 });
+
+import { effectiveCap } from "../src/app";
+describe("effective cap with cumulative budget", () => {
+  it("is the smaller of per-settlement limit and remaining budget", () => {
+    expect(effectiveCap({ max_debit: "500", budget_remaining: null })).toBe("500");
+    expect(effectiveCap({ max_debit: "500", budget_remaining: "120" })).toBe("120");
+    expect(effectiveCap({ max_debit: "100", budget_remaining: "900" })).toBe("100");
+    expect(effectiveCap({ max_debit: "100", budget_remaining: "0" })).toBe("0");
+  });
+});

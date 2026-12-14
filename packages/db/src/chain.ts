@@ -83,10 +83,10 @@ export function chainWriter(db: D1Database, clock: () => number = () => Math.flo
 }
 export type ChainWriter = ReturnType<typeof chainWriter>;
 
-export function upsertPolicyStmt(db: D1Database, contractId: string, p: { owner: string; version: number; max_debit: string; min_balance: string; min_receipt: string; valid_until_ledger: number; enabled: boolean }, verifiedLedger: number): D1PreparedStatement {
-  assertMoney(p.max_debit); assertMoney(p.min_balance); assertMoney(p.min_receipt);
-  return db.prepare(`INSERT INTO chain_policies (contract_id,owner,version,max_debit,min_balance,min_receipt,valid_until_ledger,enabled,verified_ledger) VALUES (?,?,?,?,?,?,?,?,?)
+export function upsertPolicyStmt(db: D1Database, contractId: string, p: { owner: string; version: number; max_debit: string; min_balance: string; min_receipt: string; valid_until_ledger: number; enabled: boolean; period_budget?: string; period_ledgers?: number; budget_remaining?: string | null }, verifiedLedger: number): D1PreparedStatement {
+  assertMoney(p.max_debit); assertMoney(p.min_balance); assertMoney(p.min_receipt); assertMoney(p.period_budget ?? "0"); if (p.budget_remaining != null) assertMoney(p.budget_remaining);
+  return db.prepare(`INSERT INTO chain_policies (contract_id,owner,version,max_debit,min_balance,min_receipt,valid_until_ledger,enabled,verified_ledger,period_budget,period_ledgers,budget_remaining) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
     ON CONFLICT (contract_id, owner) DO UPDATE SET version=excluded.version, max_debit=excluded.max_debit, min_balance=excluded.min_balance, min_receipt=excluded.min_receipt,
-      valid_until_ledger=excluded.valid_until_ledger, enabled=excluded.enabled, verified_ledger=excluded.verified_ledger WHERE excluded.version >= chain_policies.version`)
-    .bind(contractId, p.owner, p.version, p.max_debit, p.min_balance, p.min_receipt, p.valid_until_ledger, p.enabled ? 1 : 0, verifiedLedger);
+      valid_until_ledger=excluded.valid_until_ledger, enabled=excluded.enabled, verified_ledger=excluded.verified_ledger, period_budget=excluded.period_budget, period_ledgers=excluded.period_ledgers, budget_remaining=excluded.budget_remaining WHERE excluded.version >= chain_policies.version`)
+    .bind(contractId, p.owner, p.version, p.max_debit, p.min_balance, p.min_receipt, p.valid_until_ledger, p.enabled ? 1 : 0, verifiedLedger, p.period_budget ?? "0", p.period_ledgers ?? 0, p.budget_remaining ?? null);
 }

@@ -32,7 +32,11 @@ export function stellarChain(env: Env): ChainClient {
     async getPolicy(contractId, owner): Promise<ChainPolicyRead | null> {
       try {
         const p: any = await chain.read(readSource(), contractId, "get_policy", [addr(owner)]);
-        return { owner: str(p.owner), version: Number(p.version), max_debit: str(p.max_debit), min_balance: str(p.min_balance), min_receipt: str(p.min_receipt), valid_until_ledger: Number(p.valid_until_ledger), enabled: !!p.enabled };
+        const budget = str(p.period_budget ?? "0");
+        let remaining: string | null = null;
+        if (budget !== "0") { const b: any = await chain.read(readSource(), contractId, "get_budget", [addr(owner)]); remaining = b ? str(b.remaining) : null; }
+        return { owner: str(p.owner), version: Number(p.version), max_debit: str(p.max_debit), min_balance: str(p.min_balance), min_receipt: str(p.min_receipt), valid_until_ledger: Number(p.valid_until_ledger), enabled: !!p.enabled,
+          period_budget: budget, period_ledgers: Number(p.period_ledgers ?? 0), budget_remaining: remaining };
       } catch (e: any) { if (e.code === 4) return null; throw e; }
     },
     async tokenBalance(token, holder) { return (await chain.tokenBalance(token, holder)).toString(); },

@@ -18,6 +18,12 @@ const HEX64 = /^[0-9a-f]{64}$/;
 const GADDR = /^G[A-Z2-7]{55}$/;
 const nowS = (c: Context<AppEnv>) => c.var.now();
 
+/** The cap a settlement may actually use: the per-settlement limit, further bounded by whatever is left of the cumulative period budget. */
+export function effectiveCap(p: { max_debit: string; budget_remaining: string | null }): string {
+  if (p.budget_remaining === null) return p.max_debit;
+  return BigInt(p.budget_remaining) < BigInt(p.max_debit) ? p.budget_remaining : p.max_debit;
+}
+
 export function createApp() {
   const app = new Hono<AppEnv>();
 
@@ -302,7 +308,7 @@ export function createApp() {
       for (const a of addrs) {
         const pol = await chain.getPolicy(contract, a);
         if (!pol || !pol.enabled || pol.valid_until_ledger <= ledger) { noPolicy.add(a); continue; }
-        parties.push({ address: a, balance: await chain.tokenBalance(token, a), reserve: pol.min_balance, max_debit: pol.max_debit, min_receipt: pol.min_receipt, policy_version: pol.version });
+        parties.push({ address: a, balance: await chain.tokenBalance(token, a), reserve: pol.min_balance, max_debit: effectiveCap(pol), min_receipt: pol.min_receipt, policy_version: pol.version });
       }
       const edges = obls.filter((o) => { const ok = !noPolicy.has(o.debtor) && !noPolicy.has(o.creditor); if (!ok) excluded.push({ id: o.id, reason: "a party has no active policy" }); return ok; })
         .map((o) => ({ id: o.id, debtor: o.debtor, creditor: o.creditor, amount: o.remaining, version: o.version, weight: o.priority, partial_allowed: o.partial_allowed }));

@@ -21,7 +21,7 @@ Businesses owe each other in circles but each can only spend so much cash today.
 Worked example (reproducible in the no-wallet demo): 240 owed, 210 discharged, 20 cash moved, 30 stays open because A will spend at most 20 net and B and C each insist on receiving at least 10.
 
 ## Evidence (all checkable)
-- Real Stellar Testnet settlement with three distinct participant signatures: 310 discharged, 10 cash moved. Tx `0743cdd77cde8d65c3b6e7fb746d646b62fcbbddb074e3d2bb11d2150aee52c0`, ledger 6236355. Contract `CA3JVT7FDJ7ESA5RC7EXUZ3GRU2P4UDN65NC2PFPPLGOYWSJJOXJFMFD`. See `deployments/testnet.json`; the settlement asset is a disposable test asset with no value.
+- Real Stellar Testnet settlement with three distinct participant signatures: 310 discharged, 10 cash moved. Contract v2 run: tx `485ab5575c95386a73f8db7f841bbe9a73699b643cc0d6f9b7066f4f24eaee34`, ledger 6242364, contract `CAVLOS45PYAXMLD4ACFPEQEF47QL5XL3E5BO2JVZZGLUXSMH4SKMGMMA` (v1 run retained in `deployments/testnet-v1.json`). See `deployments/testnet.json`; the settlement asset is a disposable test asset with no value.
 - Contract build reproduces the deployed WASM hash in CI (rustc pinned to 1.97.0).
 - 3000-seed differential test of the optimizer against a brute-force oracle; 1000 networks verified by the independent verifier; mutation tests on every certificate field.
 - 800 synthetic benchmark instances against four constraint-fair baselines (`benchmarks/RESULTS.md`): Clearing is never worse and is strictly better in most cases; ties (no benefit) are reported.

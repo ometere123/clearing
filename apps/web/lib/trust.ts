@@ -44,7 +44,13 @@ export async function verifySnapshotAgainstChain(snapshot: Snapshot, plan: Plan)
   }
   for (const [i, party] of snapshot.parties.entries()) {
     const { value: pol } = await sim(PINNED.contractId, "get_policy", [new Address(party.address).toScVal()]);
-    if (!pol.enabled || Number(pol.valid_until_ledger) <= ledger || Number(pol.version) !== Number(party.policy_version) || String(pol.max_debit) !== String(party.max_debit) || String(pol.min_balance) !== String(party.reserve) || String(pol.min_receipt) !== String(party.min_receipt))
+    // The cap the solver may use is the per-settlement limit bounded by what is left of the cumulative budget (the contract enforces both).
+    let cap = BigInt(pol.max_debit);
+    if (BigInt(pol.period_budget ?? 0) > 0n) {
+      const { value: b } = await sim(PINNED.contractId, "get_budget", [new Address(party.address).toScVal()]);
+      if (b && BigInt(b.remaining) < cap) cap = BigInt(b.remaining);
+    }
+    if (!pol.enabled || Number(pol.valid_until_ledger) <= ledger || Number(pol.version) !== Number(party.policy_version) || String(cap) !== String(party.max_debit) || String(pol.min_balance) !== String(party.reserve) || String(pol.min_receipt) !== String(party.min_receipt))
       throw new AuthRejection("SNAPSHOT_MISMATCH", `policy of ${party.address.slice(0, 6)}… on chain differs from the snapshot`);
     const { value: bal } = await sim(PINNED.tokenId, "balance", [new Address(party.address).toScVal()]);
     const idx = plan.participants.findIndex((x: { address: string }) => x.address === party.address);
