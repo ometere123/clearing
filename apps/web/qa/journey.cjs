@@ -28,7 +28,7 @@ const START = Number(process.env.START || 1); const log = []; const L = (s) => {
   // 3 obligations: creditor registers debtor owes. cycle: B owed 100 by A; C owed 80 by B; A owed 60 by C
   const FLAG = process.env.SCEN === "flagship"; const tag = process.env.TAG || (FLAG ? "FLG" : "INV");
   const defs = [[1, 0, `${tag}-B-A-100`, "100"], [2, 1, `${tag}-C-B-80`, "80"], [0, 2, `${tag}-A-C-60`, "60"]];
-  if (START <= 3) for (const [cred, deb, ref, amt] of defs) {
+  if (START <= 3) for (const [cred, deb, ref, amt] of defs.filter((_, ix) => !process.env.ONLY || process.env.ONLY.split(",").includes(String(ix)))) {
     const p = P[cred]; await go(p, "/obligations"); await p.getByRole("button", { name: "Register obligation" }).first().click();
     await p.getByLabel("Debtor address").fill(keys[deb].publicKey()); await p.getByLabel("Reference").fill(ref); await p.getByLabel(/^Amount/).fill(amt);
     await shot(p, `03-register-${ref}`);
