@@ -1,0 +1,46 @@
+{
+ "rpc": "https://soroban-testnet.stellar.org",
+ "observed_at": "2026-12-14T20:57:28.731Z",
+ "entries": [
+  {
+   "label": "primary USDC deployment",
+   "id": "CBYTDWS4P7RJR73UTXCF23FZ5HESZIQ7HG655Z3RWJZ2ODQABTQGBTSW",
+   "kind": "instance",
+   "found": true,
+   "live_until_ledger": 7283658,
+   "ledgers_remaining": 1032019,
+   "approx_days_remaining": 59.7
+  },
+  {
+   "label": "primary USDC deployment",
+   "id": "CBYTDWS4P7RJR73UTXCF23FZ5HESZIQ7HG655Z3RWJZ2ODQABTQGBTSW",
+   "kind": "code",
+   "code_hash": "1f2f963a3c34e402f5472d51ee837e75dae0762d7a7ae2289c7f5f7d08c6569b",
+   "found": true,
+   "live_until_ledger": 7279151,
+   "ledgers_remaining": 1027512,
+   "approx_days_remaining": 59.5
+  },
+  {
+   "label": "CLRUSD sandbox deployment",
+   "id": "CAVLOS45PYAXMLD4ACFPEQEF47QL5XL3E5BO2JVZZGLUXSMH4SKMGMMA",
+   "kind": "instance",
+   "found": true,
+   "live_until_ledger": 7279151,
+   "ledgers_remaining": 1027512,
+   "approx_days_remaining": 59.5
+  },
+  {
+   "label": "CLRUSD sandbox deployment",
+   "id": "CAVLOS45PYAXMLD4ACFPEQEF47QL5XL3E5BO2JVZZGLUXSMH4SKMGMMA",
+   "kind": "code",
+   "code_hash": "1f2f963a3c34e402f5472d51ee837e75dae0762d7a7ae2289c7f5f7d08c6569b",
+   "found": true,
+   "live_until_ledger": 7279151,
+   "ledgers_remaining": 1027512,
+   "approx_days_remaining": 59.5
+  }
+ ],
+ "latest_ledger": 6251639,
+ "note": "Persistent entries expire when live_until_ledger passes and are then archived, not deleted: a restore operation (paid by any funded Testnet account) brings them back. Extension is permissionless via the contract's keep_alive. ~5 s per ledger."
+}
