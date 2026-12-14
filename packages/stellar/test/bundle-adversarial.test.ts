@@ -98,3 +98,17 @@ describe("what each status means", () => {
     expect(o.status).toBe("MATHEMATICALLY_VERIFIED"); expect(o.execution.status).toBe("EVIDENCE_UNAVAILABLE");
   });
 });
+
+describe("I34: field-by-field corruption of the receipt and the evidence record", () => {
+  const strFields = ["batch_id", "snapshot_hash", "cert_hash", "transfers_hash"] as const;
+  for (const f of strFields) it(`receipt.${f} altered`, () => { const b = clone(); (b.receipt as any)[f] = "0".repeat(64); expect(verifyBundle(b).status).toBe("UNVERIFIED"); });
+  for (const f of ["gross_discharge", "cash_moved"] as const) it(`receipt.${f} altered by one unit`, () => { const b = clone(); b.receipt![f] = String(BigInt(b.receipt![f]) + 1n); expect(verifyBundle(b).status).toBe("UNVERIFIED"); });
+  it("receipt.ledger altered", () => { const b = clone(); b.receipt!.ledger += 1; expect(verifyBundle(b).status).toBe("UNVERIFIED"); });
+  for (const f of ["tx_hash", "status", "result_xdr", "envelope_xdr"] as const) it(`tx_evidence.${f} altered`, () => { const b = clone(); (b.tx_evidence as any)[f] = f === "status" ? "FAILED" : f === "tx_hash" ? "ab".repeat(32) : "AAAA"; expect(verifyBundle(b).status).toBe("UNVERIFIED"); });
+  it("tx_evidence.ledger altered", () => { const b = clone(); b.tx_evidence!.ledger += 1; expect(verifyBundle(b).status).toBe("UNVERIFIED"); });
+  it("every plan field is bound: batch id, snapshot hash, certificate hash, transfers hash, expiry, participants, net", () => {
+    const mut: ((b: ProofBundle) => void)[] = [(b) => { b.plan.batch_id = "1".repeat(64); }, (b) => { b.plan.snapshot_hash = "1".repeat(64); }, (b) => { b.plan.cert_hash = "1".repeat(64); }, (b) => { b.plan.expected_transfers_hash = "1".repeat(64); },
+      (b) => { b.plan.expires_ledger += 1; }, (b) => { b.plan.participants.reverse(); }, (b) => { b.plan.expected_net[0] = String(BigInt(b.plan.expected_net[0]!) + 1n); }];
+    for (const m of mut) { const b = clone(); m(b); expect(verifyBundle(b).status).toBe("UNVERIFIED"); }
+  });
+});
