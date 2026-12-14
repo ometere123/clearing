@@ -14,6 +14,6 @@ soroban-sdk = "=30.0.0"
 
 [dev-dependencies]
 soroban-sdk = { version = "=30.0.0", features = ["testutils"] }
-@clearing-stellar/optimizer = { path = "../../crates/optimizer" }
+clearing-optimizer = { path = "../../crates/optimizer" }
 hex = "0.4"
 serde_json = "1"
