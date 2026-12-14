@@ -158,6 +158,8 @@ jobs:
         run: node apps/web/qa/a11y.cjs
       - name: Docs portals - search, deep links, theme, mobile nav, no overflow, live playground call
         run: node apps/web/qa/docs-ui.cjs
+      - name: Playground mutation safety (confirmation bound to the exact request, idempotency keys, stale and in-flight handling; controlled API)
+        run: node apps/web/qa/playground-mutation.cjs
 
   localnet:
     runs-on: ubuntu-24.04

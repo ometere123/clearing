@@ -7,6 +7,14 @@ import { Copy } from "./CodeTabs";
 export interface PgEndpoint { id: string; tag: string; method: string; path: string; summary: string; auth: string; role?: string; idempotency: string; pathParams?: Record<string, string>; query?: { name: string; description: string; optional?: boolean }[]; example?: unknown; notImplemented?: boolean }
 type Result = { status: number; ms: number; headers: [string, string][]; body: string } | { error: string };
 
+/** Canonical request identity: the JSON body is parsed and re-serialised with sorted keys, so formatting (whitespace between tokens, key order) does not matter
+ *  but every value does, including spaces inside strings. A body that is not valid JSON is compared byte for byte. */
+export function canonicalBody(raw: string): string {
+  const t = raw.trim(); if (!t) return "";
+  try { return JSON.stringify(sortKeys(JSON.parse(t))); } catch { return `raw:${raw}`; }
+}
+function sortKeys(v: unknown): unknown { return Array.isArray(v) ? v.map(sortKeys) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v as object).sort().map((k) => [k, sortKeys((v as any)[k])])) : v; }
+
 /** A real client for the real API (same-origin /v1, which Vercel rewrites to the Worker). Nothing is simulated.
  *  Stateless maths and chain reads send immediately. Anything that changes server state needs a signed-in wallet session AND an explicit confirmation. */
 export function Playground({ endpoints }: { endpoints: PgEndpoint[] }) {
@@ -14,8 +22,8 @@ export function Playground({ endpoints }: { endpoints: PgEndpoint[] }) {
   const [id, setId] = useState("getConfig"); const ep = endpoints.find((e) => e.id === id)!;
   const [params, setParams] = useState<Record<string, string>>({}); const [body, setBody] = useState<string>(""); const [loadedFor, setLoadedFor] = useState("");
   const [confirmedFp, setConfirmedFp] = useState<string | null>(null); const [typedFp, setTypedFp] = useState<string | null>(null); const [typed, setTyped] = useState("");
-  const [idemKey, setIdemKey] = useState<{ fp: string; key: string } | null>(null); const seq = useRef(0); const [resFp, setResFp] = useState<string | null>(null); const [res, setRes] = useState<Result | null>(null); const [busy, setBusy] = useState(false);
-  if (loadedFor !== id) { setLoadedFor(id); setParams({}); setBody(ep.example !== undefined ? JSON.stringify(ep.example, null, 2) : ""); setConfirmedFp(null); setTypedFp(null); setTyped(""); setRes(null); setIdemKey(null); seq.current++; }
+  const [idemKey, setIdemKey] = useState<{ fp: string; key: string } | null>(null); const seq = useRef(0); const [invalidated, setInvalidated] = useState(false); const [resFp, setResFp] = useState<string | null>(null); const [res, setRes] = useState<Result | null>(null); const [busy, setBusy] = useState(false);
+  if (loadedFor !== id) { setLoadedFor(id); setParams({}); setBody(ep.example !== undefined ? JSON.stringify(ep.example, null, 2) : ""); setConfirmedFp(null); setTypedFp(null); setTyped(""); setInvalidated(false); setRes(null); setIdemKey(null); seq.current++; setBusy(false); setResFp(null); }
   const stateful = ep.auth !== "none" && ep.method !== "GET";            // changes server state
   const statelessPost = ep.auth === "none" && ep.method === "POST" && !ep.notImplemented;
   const isExecute = ep.id === "executeProposal";
@@ -28,7 +36,9 @@ export function Playground({ endpoints }: { endpoints: PgEndpoint[] }) {
   let bodyErr = ""; if (body.trim() && ep.method !== "GET") { try { JSON.parse(body); } catch (e: any) { bodyErr = `Body is not valid JSON: ${e.message}`; } }
   const needSession = ep.auth !== "none" && !s.address;
   // Everything that makes this request a different financial operation: endpoint, method, resolved path (org, ids, query), body and signed-in wallet.
-  const fp = useMemo(() => JSON.stringify([ep.id, ep.method, path, body.trim() ? body.replace(/\s+/g, "") : "", s.address ?? ""]), [ep, path, body, s.address]);
+  const fp = useMemo(() => JSON.stringify([ep.id, ep.method, path, canonicalBody(body), s.address ?? ""]), [ep, path, body, s.address]);
+  // Any change to the request clears the confirmation for good: restoring the old values does not revive it.
+  if (confirmedFp !== null && confirmedFp !== fp) { setConfirmedFp(null); setTypedFp(null); setTyped(""); setInvalidated(true); }
   const confirm = confirmedFp === fp; const typedOk = typedFp === fp && typed === "EXECUTE";
   const stale = res !== null && resFp !== null && resFp !== fp;
   const keyFor = idemKey && idemKey.fp === fp ? idemKey.key : null;
@@ -68,8 +78,8 @@ export function Playground({ endpoints }: { endpoints: PgEndpoint[] }) {
       {ep.method !== "GET" && ep.method !== "DELETE" && <label className="field">Request body (JSON){bodyErr && <span className="err-t" role="alert"> — {bodyErr}</span>}<textarea className="mono pg-body" spellCheck={false} value={body} onChange={(e) => setBody(e.target.value)} rows={12} aria-invalid={!!bodyErr} /></label>}
       <p className="label mono small">Will send: {ep.method} {path}{ep.idempotency === "required" ? (keyFor ? ` · Idempotency-Key ${keyFor} (reused on retry)` : " · new Idempotency-Key for this operation") : ""}</p>
       {ep.idempotency === "required" && keyFor && <p className="label small">Retrying the same request reuses this key, so a repeat cannot apply the operation twice. <button type="button" className="btn btn-ghost" onClick={() => setIdemKey(null)}>Start a new operation</button> generates a new key (use it only for a different logical operation).</p>}
-      {stateful && !confirm && confirmedFp !== null && <div className="callout warn" role="status"><p>The request changed, so the earlier confirmation no longer applies. Review it and confirm again.</p></div>}
-      {stateful && <div className="callout warn"><label className="row"><input type="checkbox" checked={confirm} onChange={(e) => setConfirmedFp(e.target.checked ? fp : null)} /> I understand this changes state on the Clearing Testnet deployment{isExecute ? " and submits a Stellar Testnet transaction" : ""}.</label>
+      {stateful && !confirm && invalidated && <div className="callout warn" role="status"><p>The request changed, so the earlier confirmation no longer applies. Review it and confirm again.</p></div>}
+      {stateful && <div className="callout warn"><label className="row"><input type="checkbox" checked={confirm} onChange={(e) => { setConfirmedFp(e.target.checked ? fp : null); setInvalidated(false); }} /> I understand this changes state on the Clearing Testnet deployment{isExecute ? " and submits a Stellar Testnet transaction" : ""}.</label>
         {isExecute && <label className="field">Type EXECUTE to enable<input value={typedFp === fp ? typed : ""} onChange={(e) => { setTyped(e.target.value); setTypedFp(fp); }} /></label>}</div>}
       <div className="row"><button className="btn btn-primary" disabled={!okToSend} onClick={() => void send()}>{busy ? "Sending…" : statelessPost || !stateful ? "Send request" : "Send (confirmed)"}</button><Copy text={curl} label="Copy as cURL" /></div>
       <div aria-live="polite" className="pg-out">
