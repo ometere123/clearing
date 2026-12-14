@@ -32,7 +32,7 @@ const START = Number(process.env.START || 1); const log = []; const L = (s) => {
     const p = P[cred]; await go(p, "/obligations"); await p.getByRole("button", { name: "Register obligation" }).first().click();
     await p.getByLabel("Debtor address").fill(keys[deb].publicKey()); await p.getByLabel("Reference").fill(ref); await p.getByLabel(/^Amount/).fill(amt);
     await shot(p, `03-register-${ref}`);
-    await p.locator("button[form=reg-form]").click(); await p.getByText(/Registered INV/).waitFor({ timeout: 90000 }); L(`3 registered ${ref} ${amt} USDC by org ${cred}: ${(await p.getByText(/Registered INV/).first().innerText()).slice(0, 160)}`);
+    await p.locator("button[form=reg-form]").click(); await p.getByText(/Registered (INV|FLG)/).waitFor({ timeout: 90000 }); L(`3 registered ${ref} ${amt} USDC by org ${cred}: ${(await p.getByText(/Registered (INV|FLG)/).first().innerText()).slice(0, 160)}`);
   }
   // 4 acceptance
   if (START <= 4) for (const [cred, deb, ref] of defs) {
