@@ -10,18 +10,19 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@clearing/baselines": "workspace:*",
+    "@clearing/fixtures": "workspace:*",
     "@clearing/schema": "workspace:*",
+    "@clearing/sdk": "workspace:*",
+    "@clearing/stellar": "workspace:*",
     "@clearing/verifier": "workspace:*",
     "@stellar/freighter-api": "6.0.1",
     "@stellar/stellar-sdk": "17.5.0",
+    "buffer": "6.0.3",
     "geist": "^1.5.1",
     "next": "16.5.1",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "@clearing/baselines": "workspace:*",
-    "@clearing/fixtures": "workspace:*",
-    "@clearing/sdk": "workspace:*",
-    "@clearing/stellar": "workspace:*"
+    "react-dom": "^19.2.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.55.0",

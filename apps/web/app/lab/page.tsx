@@ -1,11 +1,13 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { fixtureToSnapshot, type FixtureCase } from "@clearing/fixtures/src/core";
 import cases from "../../../../packages/fixtures/data/reference_cases.json";
 import type { Snapshot } from "@clearing/schema";
 import { verifyResult } from "@clearing/verifier";
 import { SolveView } from "@/components/SolveView";
 import { solveAndVerify } from "@/lib/solver";
+import { fmtAmount } from "@/lib/format";
+import type { JudgeResult, JudgeStep } from "@/lib/judge-run";
 
 const CASES = (cases as any).cases as FixtureCase[];
 type Tab = "baselines" | "frontier" | "checker" | "testnet";
@@ -81,13 +83,22 @@ function Checker() {
 }
 
 function Testnet() {
+  const [steps, setSteps] = useState<JudgeStep[]>([]); const [res, setRes] = useState<JudgeResult | null>(null);
+  const [err, setErr] = useState<string | null>(null); const [running, setRunning] = useState(false);
+  const ctl = useRef<AbortController | null>(null);
+  async function go() {
+    setSteps([]); setRes(null); setErr(null); setRunning(true);
+    const c = (ctl.current = new AbortController());
+    try { const { runJudgeOnTestnet } = await import("@/lib/judge-run"); setRes(await runJudgeOnTestnet((s) => setSteps((x) => [...x, s]), c.signal)); }
+    catch (e: any) { setErr(e?.message ?? String(e)); } finally { setRunning(false); }
+  }
   return (<div className="stack" style={{ ["--gap" as any]: "16px" }}>
-    <div className="banner warn"><b>Public in-browser execution on Testnet is not enabled in this deployment.</b> A genuine confirmed Testnet settlement is available on the <a href="/proof/latest">proof page</a>, and the full flow is reproducible locally.</div>
-    <div className="card"><h2 className="h3">What “Run on Testnet” would do</h2>
-      <ul style={{ lineHeight: 1.8 }}><li>Create disposable Stellar Testnet accounts and fund them from Friendbot (free, no real value).</li><li>Issue a clearly named test asset and deploy a fresh Clearing contract.</li><li>Register, accept and settle obligations with real signatures from three distinct keys.</li><li>Read the receipt back from the chain and report the transaction hash.</li></ul>
-      <p className="label" style={{ margin: "12px 0 6px" }}>Run it yourself (requires Rust, Node 22, pnpm, and Stellar CLI 30):</p>
-      <pre className="code">{`git clone https://github.com/ometere123/clearing && cd clearing\npnpm install && stellar contract build && ./scripts/build-solver-wasm.sh\nNETWORK=testnet pnpm --filter @clearing/stellar exec tsx ../../scripts/integration.ts`}</pre>
-      <p className="label" style={{ marginTop: 10 }}>No mainnet wallet, seed phrase or funds are ever requested.</p></div>
-    <button className="btn" disabled title="Public live signing is not enabled; see the explanation above">Run on Stellar Testnet (not enabled here)</button>
+    <p className="lede">This runs a genuine Stellar <b>Testnet</b> settlement from your browser. It creates five throwaway keys in this tab (your wallet is never used), funds them from Friendbot, deploys a fresh contract, registers four obligations, solves and independently verifies the plan, collects each participant&rsquo;s own authorization, and settles on-chain. Takes roughly one to two minutes. No real funds are involved.</p>
+    <div className="row"><button className="btn btn-primary" disabled={running} onClick={() => void go()}>{running ? "Running on Testnet…" : "Run on Stellar Testnet"}</button>{running && <button className="btn" onClick={() => ctl.current?.abort()}>Cancel</button>}</div>
+    {steps.length > 0 && <ol className="card" aria-live="polite" style={{ margin: 0, paddingLeft: 28, display: "grid", gap: 6 }}>{steps.map((s, i) => <li key={i}><b>{s.name}</b> <span className="label">+{(s.at / 1000).toFixed(1)}s</span>{s.detail && <div className="mono" style={{ fontSize: 12, wordBreak: "break-all" }}>{JSON.stringify(s.detail)}</div>}</li>)}</ol>}
+    {err && <div className="banner err" role="alert"><b>The run stopped:</b> {err}. Nothing is hidden or retried silently; run it again to start from scratch with new keys.</div>}
+    {res && <div className="card"><div className="chip ok"><span className="dot" />confirmed on Testnet</div>
+      <dl className="kv" style={{ marginTop: 12 }}><dt>Settlement tx</dt><dd className="mono"><a href={`https://stellar.expert/explorer/testnet/tx/${res.settleTx}`} target="_blank" rel="noreferrer">{res.settleTx}</a></dd><dt>Ledger</dt><dd>{res.settleLedger}</dd><dt>Contract</dt><dd className="mono">{res.contract}</dd><dt>Batch id</dt><dd className="mono">{res.batchId}</dd><dt>Discharged</dt><dd>{fmtAmount(res.grossDischarge, 7)} CLRUSD</dd><dt>Cash moved</dt><dd>{fmtAmount(res.cashMoved, 7)} CLRUSD</dd></dl>
+      <button className="btn" style={{ marginTop: 12 }} onClick={() => { const url = URL.createObjectURL(new Blob([JSON.stringify(res, null, 2)], { type: "application/json" })); const a = document.createElement("a"); a.href = url; a.download = `clearing-judge-run-${res.settleTx.slice(0, 8)}.json`; a.click(); URL.revokeObjectURL(url); }}>Download run as JSON</button></div>}
   </div>);
 }

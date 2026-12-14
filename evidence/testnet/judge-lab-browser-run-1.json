@@ -1,0 +1,17 @@
+{
+  "what": "Judge Lab 'Run on Stellar Testnet' executed in headless Chromium against the production build, using throwaway keys generated in the page",
+  "network": "stellar-testnet",
+  "elapsed_seconds": 135.5,
+  "contract": "CBRB6R5RDLDMWODJIWFXIPOO5PFOFBZPMJKAEZE4UDEO234IODVHWYA7",
+  "token": "CAY2X5WH2252ZHQVPLOAYYB37DXTEKFMYWBF7R46ZBIWFMVUVWZYZL3N",
+  "wasm_sha256": "1f2f963a3c34e402f5472d51ee837e75dae0762d7a7ae2289c7f5f7d08c6569b",
+  "deploy_tx": "269452b94a7b7db4d2c53ed45bdc0672aa61f99b557bb6a9436d8b30110f6284",
+  "deploy_ledger": 6242559,
+  "settle_tx": "53f76a6b0a32ab4de82d475cf4c2ee87491737ae9028d39fc6afdd1115f7b1cb",
+  "settle_ledger": 6242572,
+  "batch_id": "c7f564b931760fbfc3a9a027daa5fef409970ed168227dd9e6fba87e91e77f9c",
+  "gross_discharge_base_units": "3100000000",
+  "cash_moved_base_units": "100000000",
+  "replay_rejected": true,
+  "explorer": "https://stellar.expert/explorer/testnet/tx/53f76a6b0a32ab4de82d475cf4c2ee87491737ae9028d39fc6afdd1115f7b1cb"
+}
