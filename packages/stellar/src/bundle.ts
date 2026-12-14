@@ -54,7 +54,7 @@ export function verifyBundleOffline(b: ProofBundle): { ok: boolean; checks: Bund
 }
 
 export type BundleStatus = "MATHEMATICALLY_VERIFIED" | "EXECUTION_VERIFIED" | "UNVERIFIED" | "EVIDENCE_UNAVAILABLE";
-export interface BundleVerdict { status: BundleStatus; math: { ok: boolean; checks: BundleCheck[] }; execution: { status: "EXECUTION_VERIFIED" | "EVIDENCE_UNAVAILABLE" | "UNVERIFIED" | "NOT_CHAIN_CONFIRMED"; checks: BundleCheck[]; note: string } }
+export interface BundleVerdict { status: BundleStatus; math: { ok: boolean; checks: BundleCheck[] }; execution: { status: "EXECUTION_VERIFIED" | "EVIDENCE_UNAVAILABLE" | "UNVERIFIED" | "NOT_CHAIN_CONFIRMED" | "UNTRUSTED_CONTRACT"; checks: BundleCheck[]; note: string } }
 
 function planOf(b: ProofBundle): Plan {
   return { version: 1, batch_id: b.plan.batch_id, token: b.token, expires_ledger: b.plan.expires_ledger, snapshot_hash: b.plan.snapshot_hash, objective_version: Number(b.snapshot.objective_version), cert_hash: b.plan.cert_hash,
@@ -85,9 +85,24 @@ export function verifyBundle(b: ProofBundle, passphrase = "Test SDF Network ; Se
   return { status: "MATHEMATICALLY_VERIFIED", math, execution: exec };
 }
 
+/** A Clearing deployment the verifier already trusts, independent of any bundle. A bundle cannot create its own anchor by supplying a matching hash. */
+export interface TrustAnchor { label: string; contractId: string; tokenId: string; wasmSha256: string }
+const V2 = "1f2f963a3c34e402f5472d51ee837e75dae0762d7a7ae2289c7f5f7d08c6569b";
+/** Deployments published by this project (Stellar Testnet only; see deployments/*.json and evidence/). Pass your own list to verify other deployments. */
+export const KNOWN_DEPLOYMENTS: readonly TrustAnchor[] = [
+  { label: "Primary hosted deployment (Circle Testnet USDC)", contractId: "CBYTDWS4P7RJR73UTXCF23FZ5HESZIQ7HG655Z3RWJZ2ODQABTQGBTSW", tokenId: "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA", wasmSha256: V2 },
+  { label: "CLRUSD sandbox deployment", contractId: "CAVLOS45PYAXMLD4ACFPEQEF47QL5XL3E5BO2JVZZGLUXSMH4SKMGMMA", tokenId: "CDKZBYEH5Z6MYPUEORZC6WQIPYODL5HPNQL2TVBMLL4EYKHZYWXGPRBN", wasmSha256: V2 },
+  { label: "Evidence deployment (Circle Testnet USDC)", contractId: "CB5IL6I2OAMB4MU56WBW7YMLG3PSNBMLDTMFH77YUJ3HF4PQMOAMWJ3R", tokenId: "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA", wasmSha256: V2 },
+  { label: "Evidence deployment (CLRUSD)", contractId: "CAAW5J4DTVVHKRREPLUTANCPYGDLBJ2CKIE525SGEBD2MN5PSE3XAGLB", tokenId: "CB46X6Y6IB3AUN6QZJEW5JUU7EOXNJ6QOKSBRUIGLJX2ZMBVDZ3UYBIP", wasmSha256: V2 },
+];
+
 /** Ask the public RPC whether the chain really holds exactly this transaction and runs exactly this contract code. NOT_FOUND is never a pass. */
-export async function confirmExecutionOnline(b: ProofBundle, v: BundleVerdict, rpcUrl: string, fetchImpl: typeof fetch = fetch): Promise<BundleVerdict> {
+export async function confirmExecutionOnline(b: ProofBundle, v: BundleVerdict, rpcUrl: string, fetchImpl: typeof fetch = fetch, trusted: readonly TrustAnchor[] = KNOWN_DEPLOYMENTS): Promise<BundleVerdict> {
   if (v.execution.status !== "NOT_CHAIN_CONFIRMED" || !b.tx_evidence) return v;
+  // The strongest status needs a contract identity established OUTSIDE the bundle: the (contract, token) pair must be a trusted anchor and the bundle must declare that anchor's code hash.
+  const anchor = trusted.find((a) => a.contractId === b.contract_id && a.tokenId === b.token);
+  if (!anchor) return { ...v, status: "MATHEMATICALLY_VERIFIED", execution: { ...v.execution, status: "UNTRUSTED_CONTRACT", note: "this contract and token are not a deployment the verifier trusts; execution is not verified (supply the deployment as a trust anchor if you trust it)" } };
+  if (b.contract_wasm_sha256 !== anchor.wasmSha256) return { ...v, status: "UNVERIFIED", execution: { ...v.execution, status: "UNVERIFIED", checks: [...v.execution.checks, { name: "bundle declares the trusted contract code hash", ok: false }], note: "the bundle does not declare the trusted code hash for this deployment" } };
   const checks: BundleCheck[] = [];
   let live: any = null;
   try {
@@ -99,11 +114,11 @@ export async function confirmExecutionOnline(b: ProofBundle, v: BundleVerdict, r
   checks.push({ name: "chain reports SUCCESS at the bundle's ledger", ok: live.status === "SUCCESS" && Number(live.ledger) === b.tx_evidence.ledger });
   checks.push({ name: "chain's envelope equals the bundle's envelope", ok: live.envelopeXdr === b.tx_evidence.envelope_xdr });
   checks.push({ name: "chain's emitted events equal the bundle's events", ok: JSON.stringify(evs) === JSON.stringify(b.tx_evidence.contract_events_xdr) });
-  if (b.contract_wasm_sha256) {
+  {
     try {
       const wasm = await new rpc.Server(rpcUrl).getContractWasmByContractId(b.contract_id);
-      checks.push({ name: "deployed contract code hash equals the bundle's contract identity", ok: sha256Hex(new Uint8Array(wasm)) === b.contract_wasm_sha256 });
-    } catch (e: any) { checks.push({ name: "deployed contract code hash equals the bundle's contract identity", ok: false, detail: String(e.message).slice(0, 100) }); }
+      checks.push({ name: "deployed contract code hash equals the trusted anchor's code hash", ok: sha256Hex(new Uint8Array(wasm)) === anchor.wasmSha256 });
+    } catch (e: any) { checks.push({ name: "deployed contract code hash equals the trusted anchor's code hash", ok: false, detail: String(e.message).slice(0, 100) }); }
   }
   const ok = checks.every((c) => c.ok);
   return { ...v, status: ok ? "EXECUTION_VERIFIED" : "UNVERIFIED", execution: { status: ok ? "EXECUTION_VERIFIED" : "UNVERIFIED", checks: [...v.execution.checks, ...checks], note: ok ? "the public chain confirms this exact transaction, its events and the contract code" : "the chain disagrees with the bundle" } };

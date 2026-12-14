@@ -16,3 +16,7 @@ A **proof bundle** (`clearing-proof-bundle/2`) packages the snapshot, solver res
 > **Warning:** An internally consistent bundle does **not** independently establish that anything executed on a blockchain. Only `EXECUTION_VERIFIED` does.
 
 CLI: `verify-bundle <file>` exits 0 for `EXECUTION_VERIFIED`, 3 for `MATHEMATICALLY_VERIFIED`, 1 otherwise. Flagship bundles for CLRUSD and Circle USDC are in [Downloads](/developers/downloads).
+
+## Trusted contract identity
+
+A bundle names its own contract, token and code hash, so those fields alone prove nothing about *which* contract ran. The strongest status, `EXECUTION_VERIFIED`, therefore requires an identity established outside the bundle: the bundle's (contract, token) pair must be one of the verifier's trust anchors (`KNOWN_DEPLOYMENTS` in `@clearing-stellar/soroban`, the deployments published by this project), the bundle must declare that anchor's code hash, and the deployed contract's code hash read from the public RPC must equal the anchor's. A self-consistent bundle for any other contract is capped at `MATHEMATICALLY_VERIFIED` with execution status `UNTRUSTED_CONTRACT`. To verify your own deployment, pass your own anchors as the last argument of `confirmExecutionOnline`.

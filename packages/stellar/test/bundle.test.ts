@@ -54,13 +54,21 @@ describe("proof bundle v2 statuses (never confuse internal consistency with exec
   it("online confirmation: RPC NOT_FOUND is EVIDENCE_UNAVAILABLE and unreachable RPC never upgrades the status", async () => {
     const b = makeBundle() as ProofBundle;
     const fake: any = { ...verifyBundle(b), execution: { status: "NOT_CHAIN_CONFIRMED", checks: [], note: "" } };
-    const bb: ProofBundle = { ...b, format: "clearing-proof-bundle/2", tx_evidence: real };
-    const nf = await confirmExecutionOnline(bb, fake, "http://x", (async () => ({ json: async () => ({ result: { status: "NOT_FOUND" } }) })) as any);
+    const bb: ProofBundle = { ...b, format: "clearing-proof-bundle/2", tx_evidence: real, contract_wasm_sha256: "aa".repeat(32) };
+    const anchors = [{ label: "test", contractId: bb.contract_id, tokenId: bb.token, wasmSha256: "aa".repeat(32) }];
+    const nf = await confirmExecutionOnline(bb, fake, "http://x", (async () => ({ json: async () => ({ result: { status: "NOT_FOUND" } }) })) as any, anchors);
     expect(nf.execution.status).toBe("EVIDENCE_UNAVAILABLE"); expect(nf.status).toBe("MATHEMATICALLY_VERIFIED");
-    const down = await confirmExecutionOnline(bb, fake, "http://x", (async () => { throw new Error("net"); }) as any);
+    const down = await confirmExecutionOnline(bb, fake, "http://x", (async () => { throw new Error("net"); }) as any, anchors);
     expect(down.status).toBe("MATHEMATICALLY_VERIFIED");
-    const diff = await confirmExecutionOnline(bb, fake, "http://x", (async () => ({ json: async () => ({ result: { status: "SUCCESS", ledger: real.ledger, envelopeXdr: "AAAA", events: { contractEventsXdr: [real.contract_events_xdr] } } }) })) as any);
+    const diff = await confirmExecutionOnline(bb, fake, "http://x", (async () => ({ json: async () => ({ result: { status: "SUCCESS", ledger: real.ledger, envelopeXdr: "AAAA", events: { contractEventsXdr: [real.contract_events_xdr] } } }) })) as any, anchors);
     expect(diff.status).toBe("UNVERIFIED");
+    // trust boundary: the bundle cannot vouch for its own contract identity
+    const unknown = await confirmExecutionOnline(bb, fake, "http://x", (async () => { throw new Error("must not even ask the chain"); }) as any);
+    expect(unknown.status).toBe("MATHEMATICALLY_VERIFIED"); expect(unknown.execution.status).toBe("UNTRUSTED_CONTRACT");
+    const wrongHash = await confirmExecutionOnline({ ...bb, contract_wasm_sha256: "bb".repeat(32) }, fake, "http://x", (async () => { throw new Error("no"); }) as any, anchors);
+    expect(wrongHash.status).toBe("UNVERIFIED");
+    const noHash = await confirmExecutionOnline({ ...bb, contract_wasm_sha256: undefined }, fake, "http://x", (async () => { throw new Error("no"); }) as any, anchors);
+    expect(noHash.status).toBe("UNVERIFIED");
   });
 });
 

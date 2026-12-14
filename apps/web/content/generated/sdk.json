@@ -1191,7 +1191,7 @@
             },
             {
               "name": "execution",
-              "type": "{ status: \"UNVERIFIED\" | \"EXECUTION_VERIFIED\" | \"EVIDENCE_UNAVAILABLE\" | \"NOT_CHAIN_CONFIRMED\"; checks: BundleCheck[]; note: string; }",
+              "type": "{ status: \"UNVERIFIED\" | \"EXECUTION_VERIFIED\" | \"EVIDENCE_UNAVAILABLE\" | \"NOT_CHAIN_CONFIRMED\" | \"UNTRUSTED_CONTRACT\"; checks: BundleCheck[]; note: string; }",
               "optional": false,
               "doc": ""
             }
@@ -1305,7 +1305,7 @@
           "name": "confirmExecutionOnline",
           "kind": "function",
           "doc": "Ask the public RPC whether the chain really holds exactly this transaction and runs exactly this contract code. NOT_FOUND is never a pass.",
-          "signature": "(b: ProofBundle, v: BundleVerdict, rpcUrl: string, fetchImpl?: { (input: RequestInfo | URL, init?: RequestInit | undefined): Promise<Response>; (input: string | Request | URL, init?: RequestInit | undefined): Promise<Response>; }): Promise<BundleVerdict>"
+          "signature": "(b: ProofBundle, v: BundleVerdict, rpcUrl: string, fetchImpl?: { (input: RequestInfo | URL, init?: RequestInit | undefined): Promise<Response>; (input: string | Request | URL, init?: RequestInit | undefined): Promise<Response>; }, trusted?: readonly TrustAnchor[]): Promise<BundleVerdict>"
         },
         {
           "name": "ContractCallError",
@@ -1477,6 +1477,12 @@
               "doc": ""
             }
           ]
+        },
+        {
+          "name": "KNOWN_DEPLOYMENTS",
+          "kind": "const",
+          "doc": "Deployments published by this project (Stellar Testnet only; see deployments/*.json and evidence/). Pass your own list to verify other deployments.",
+          "signature": ""
         },
         {
           "name": "LOCALNET",
@@ -1863,6 +1869,38 @@
           "kind": "const",
           "doc": "",
           "signature": ""
+        },
+        {
+          "name": "TrustAnchor",
+          "kind": "interface",
+          "doc": "A Clearing deployment the verifier already trusts, independent of any bundle. A bundle cannot create its own anchor by supplying a matching hash.",
+          "signature": "",
+          "fields": [
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "contractId",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "tokenId",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            },
+            {
+              "name": "wasmSha256",
+              "type": "string",
+              "optional": false,
+              "doc": ""
+            }
+          ]
         },
         {
           "name": "TrustedDeployment",

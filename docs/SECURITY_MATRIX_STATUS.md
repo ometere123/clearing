@@ -59,3 +59,5 @@ Contract tests = `contracts/clearing/src/test/*.rs` (30 tests, run with the Soro
 
 ## Aggregate counts (from the latest local run; see CI for the authoritative run on the final commit)
 Run `pnpm -r test` and `cargo test --workspace --profile ci`. Current numbers are recorded in `STATUS.json`.
+
+**Trusted contract identity (added after audit 4):** `confirmExecutionOnline` takes trust anchors (default `KNOWN_DEPLOYMENTS`); an unknown (contract, token) pair, a missing or different declared code hash, or a deployed code hash different from the anchor's cannot reach `EXECUTION_VERIFIED`. Tested in `packages/stellar/test/bundle.test.ts` (unit, local and CI).
