@@ -70,7 +70,8 @@ const START = Number(process.env.START || 1); const log = []; const L = (s) => {
     if (i > 0) { await p.getByRole("link", { name: /Review/ }).first().click(); await p.waitForURL(/room=/); await p.waitForTimeout(3000); } else { await p.goto(settleUrl, { waitUntil: "domcontentloaded" }); await p.waitForTimeout(3000); }
     { const pb = p.getByRole("button", { name: "Prepare approvals" }); if (await pb.count()) { await pb.click(); await p.waitForTimeout(3000); } }
     { const lb = p.getByRole("button", { name: "Load my approval request" }); if (await lb.count()) { await lb.click(); await p.waitForTimeout(3000); } }
-    await p.getByRole("button", { name: /Verify independently/ }).click(); await p.getByText(/Independently verified in this browser/).waitFor({ timeout: 60000 }); await shot(p, `08-review-${i}`);
+    for (let k = 0; k < 10 && !(await p.getByRole("button", { name: /Verify independently/ }).count()); k++) { const lb2 = p.getByRole("button", { name: "Load my approval request" }); if (await lb2.count()) await lb2.click(); await p.waitForTimeout(6000); }
+    await p.getByRole("button", { name: /Verify independently/ }).click({ timeout: 60000 }); await p.getByText(/Independently verified in this browser/).waitFor({ timeout: 60000 }); await shot(p, `08-review-${i}`);
     await p.getByRole("checkbox").check(); await p.getByRole("button", { name: "Approve in wallet" }).click(); await p.getByText("You approved").waitFor({ timeout: 90000 }); L(`9 participant ${i} approved independently`); await shot(p, `09-approved-${i}`);
   }
   // 10 atomic settlement
