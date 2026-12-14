@@ -1,6 +1,6 @@
 {
   "name": "@clearing-stellar/cli",
-  "version": "0.1.0-testnet.0",
+  "version": "0.1.0-testnet.1",
   "type": "module",
   "bin": {
     "clearing": "src/main.ts"

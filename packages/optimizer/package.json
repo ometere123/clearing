@@ -1,6 +1,6 @@
 {
   "name": "@clearing-stellar/optimizer",
-  "version": "0.1.0-testnet.0",
+  "version": "0.1.0-testnet.1",
   "description": "Exact integer min-cost-circulation optimizer for multilateral obligation clearing (Rust compiled to WebAssembly) with a typed loader. Stellar Testnet research release.",
   "type": "module",
   "main": "src/index.ts",
