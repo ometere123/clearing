@@ -8,7 +8,7 @@
     {
       "binding": "DB",
       "database_name": "clearing",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "650cc433-ba03-4e83-ab80-241e31edc7d6",
       "migrations_dir": "../../packages/db/migrations"
     }
   ],

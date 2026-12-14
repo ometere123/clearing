@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-14T03:00:00Z",
+  "updated_utc": "2026-12-14T06:50:00Z",
   "network": "stellar-testnet",
   "gates": {
     "G0": {
@@ -35,22 +35,26 @@
       "note": "CI green on the commit above; benchmarks generated; matrix has unmet items I27, I29, I51, I52"
     },
     "G8": {
-      "state": "not_started",
-      "note": "Cloudflare/Vercel hosting not deployed (needs owner approval)"
+      "state": "partial",
+      "note": "D1 + Vercel frontend live; Worker not deployed; see deployments/hosting.json"
     },
     "G9": {
       "state": "not_started",
       "note": "no demo video, no customer evidence, no market validation"
     },
     "G10": {
-      "state": "not_started",
-      "note": "submission not made"
+      "state": "drafted",
+      "note": "docs/SUBMISSION_DRAFT.md prepared; nothing submitted"
     },
     "G11": {
       "state": "not_started"
     }
   },
-  "deployed_hosting": false,
+  "deployed_hosting": {
+    "frontend": "Vercel project clearing-web deployed (protected by Vercel login)",
+    "d1": "created and migrated (650cc433-ba03-4e83-ab80-241e31edc7d6)",
+    "worker": "NOT deployed (needs a Cloudflare API token)"
+  },
   "testnet_deployment": "deployments/testnet.json",
   "testnet_transactions_recorded": "deploy + full settlement via API e2e (evidence/testnet/api-e2e-1797205435859.json)",
   "test_counts_local": {

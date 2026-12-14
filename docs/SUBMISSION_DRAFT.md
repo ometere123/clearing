@@ -40,7 +40,8 @@ Rust optimizer (native + WASM), Soroban contract (soroban-sdk 30), Cloudflare Wo
 
 ## Links (fill in only what exists)
 - Repository: private (share access with judges if allowed)
-- Live frontend: Vercel project `clearing-web` (deployment protection currently on; turn it off in Vercel settings to make it publicly viewable)
+- Live frontend: Vercel project `clearing-web` (deployed; Vercel login protection is on, so judges cannot open it until the owner turns that off in Vercel settings)
+- Cloudflare D1 `clearing` created and migrated; API Worker not yet deployed
 - Proof page: `/proof/latest` on the frontend
 - Demo video: **not recorded**
 

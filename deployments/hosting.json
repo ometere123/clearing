@@ -1,0 +1,6 @@
+{
+  "note": "Hosting state as of 2026-12-14. Testnet only.",
+  "cloudflare_d1": { "name": "clearing", "database_id": "650cc433-ba03-4e83-ab80-241e31edc7d6", "schema": "packages/db/migrations/0001_init.sql applied (24 tables, 12 indexes, 2 triggers; d1_migrations row recorded)", "applied_via": "Cloudflare MCP query tool; no wrangler token was available" },
+  "cloudflare_worker": { "name": "clearing-api", "deployed": false, "reason": "no Cloudflare API token was provided to this session, and the MCP tools cannot upload a Worker", "to_deploy": "cd apps/api && npx wrangler secret put AUTH_ENC_KEY && npx wrangler secret put RELAYER_SECRET && npx wrangler deploy  (set CLEARING_CONTRACT_ID / SETTLEMENT_TOKEN_ID / APP_ORIGIN vars first; contract + token must be a Testnet deployment, see scripts/e2e-api.ts)" },
+  "vercel": { "project": "clearing-web", "project_id": "prj_L8d3Zd0mTIRQOnnY6AMpwsOYdsFb", "root_directory": "apps/web", "git": "ometere123/clearing (private) branch claude/elegant-feynman-tlxw6q", "protection": "Vercel Authentication ON (default); the site is not publicly viewable until the owner turns it off", "api_origin": "CLEARING_API_ORIGIN is unset, so /v1 rewrites to http://localhost:8787 and wallet sign-in shows as unavailable; demo, Judge Lab, docs and proof pages work without it" }
+}
