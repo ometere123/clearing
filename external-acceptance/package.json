@@ -1,0 +1,8 @@
+{
+  "name": "clearing-external-acceptance",
+  "private": true,
+  "type": "module",
+  "description": "Standalone project (not a workspace member). Installs @clearing/* ONLY from the npm registry and exercises them using the public documentation.",
+  "scripts": { "test": "node acceptance.mjs" },
+  "dependencies": { "@clearing/sdk": "testnet", "@clearing/cli": "testnet" }
+}

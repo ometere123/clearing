@@ -19,3 +19,6 @@ apps/api/src/solver/*.wasm
 *.tsbuildinfo
 apps/web/next-env.d.ts
 apps/web/qa/*.png
+dist/
+packages/*/dist/
+packages/cli/data/

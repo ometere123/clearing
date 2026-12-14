@@ -1,14 +1,13 @@
-#!/usr/bin/env -S npx tsx
 // clearing: command-line access to the optimizer, the independent verifier, XDR inspection and receipt checks.
-import { readFileSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { fileURLToPath } from "node:url";
 import { xdr } from "@stellar/stellar-sdk";
 import { verifyBundle, confirmExecutionOnline } from "@clearing/stellar";
-import { ClearingClient, loadSolver, parseObligationCsv, verifyResult } from "@clearing/sdk";
+import { ClearingClient, loadSolver, optimizerWasmPath, parseObligationCsv, verifyResult } from "@clearing/sdk";
 import { loadReferenceCases, fixtureToSnapshot } from "@clearing/fixtures";
 
-const DEFAULT_WASM = fileURLToPath(new URL("../../../apps/api/src/solver/clearing_optimizer.wasm", import.meta.url));
+const DEFAULT_WASM = optimizerWasmPath();
 const read = (p: string) => JSON.parse(readFileSync(p, "utf8"));
 const out = (o: unknown) => console.log(JSON.stringify(o, null, 2));
 const USAGE = `clearing <command>
@@ -25,7 +24,7 @@ const USAGE = `clearing <command>
 
 export async function run(argv: string[]): Promise<number> {
   const [cmd, ...rest] = argv;
-  const { values, positionals } = parseArgs({ args: rest, allowPositionals: true, options: { wasm: { type: "string" }, api: { type: "string" }, type: { type: "string" } } });
+  const { values, positionals } = parseArgs({ args: rest, allowPositionals: true, options: { online: { type: "boolean" }, wasm: { type: "string" }, api: { type: "string" }, type: { type: "string" } } });
   switch (cmd) {
     case "solve": {
       if (!positionals[0]) { console.error(USAGE); return 2; }
@@ -50,7 +49,7 @@ export async function run(argv: string[]): Promise<number> {
       if (!positionals[0]) { console.error(USAGE); return 2; }
       const b = read(positionals[0]) as any;
       let v = verifyBundle(b);
-      if (process.argv.includes("--online")) {
+      if (values.online) {
         const rpcUrl = b.network === "testnet" ? "https://soroban-testnet.stellar.org" : null;
         if (!rpcUrl) { console.error(`no public RPC known for network ${b.network}`); return 2; }
         v = await confirmExecutionOnline(b, v, rpcUrl);
@@ -86,4 +85,4 @@ export async function run(argv: string[]): Promise<number> {
   }
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) run(process.argv.slice(2)).then((c) => process.exit(c), (e) => { console.error(e instanceof Error ? e.message : e); process.exit(1); });
+if (process.argv[1] && realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1])) run(process.argv.slice(2)).then((c) => process.exit(c), (e) => { console.error(e instanceof Error ? e.message : e); process.exit(1); });

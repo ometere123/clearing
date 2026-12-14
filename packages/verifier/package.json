@@ -1,12 +1,13 @@
 {
   "name": "@clearing/verifier",
-  "version": "0.1.0",
-  "private": true,
+  "version": "0.1.0-testnet.0",
   "type": "module",
   "main": "src/index.ts",
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build": "tsup",
+    "prepack": "tsup"
   },
   "dependencies": {
     "@clearing/schema": "workspace:*",
@@ -17,5 +18,44 @@
     "typescript": "^5.9.0",
     "vitest": "^3.2.0",
     "@clearing/fixtures": "workspace:*"
+  },
+  "description": "Independent TypeScript verifier for Clearing optimality certificates and feasibility. Shares no code with the Rust solver (Stellar Testnet research release).",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ometere123/clearing.git",
+    "directory": "packages/verifier"
+  },
+  "homepage": "https://clearing-web.vercel.app/developers",
+  "keywords": [
+    "stellar",
+    "soroban",
+    "clearing",
+    "netting",
+    "testnet",
+    "obligations"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "tag": "testnet",
+    "main": "./dist/index.cjs",
+    "module": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js",
+        "require": "./dist/index.cjs"
+      }
+    }
   }
 }

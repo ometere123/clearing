@@ -1,4 +1,5 @@
 // @clearing/sdk: typed client for the Clearing API, a local WASM solver, and the independent verifier — one import for integrators.
+import { loadSolver as loadOptimizer } from "@clearing/optimizer";
 import { readFileSync } from "node:fs";
 import { parseSnapshot, snapshotHash, type Snapshot } from "@clearing/schema";
 import { verifyResult, type Verdict } from "@clearing/verifier";
@@ -45,22 +46,10 @@ export class ClearingClient {
 }
 
 // ---- local solver: the same Rust optimizer the Worker runs, as WASM, no server needed.
-interface Exports extends WebAssembly.Exports { memory: WebAssembly.Memory; clearing_alloc(n: number): number; clearing_free(p: number, c: number): void; clearing_solve(p: number, n: number): number; clearing_result_len(): number }
-export function loadSolver(wasm: Uint8Array | string) {
-  const bytes = typeof wasm === "string" ? readFileSync(wasm) : wasm;
-  const mod = new WebAssembly.Module(bytes as unknown as BufferSource);
-  return (snapshot: Snapshot) => {
-    parseSnapshot(snapshot);
-    const x = new WebAssembly.Instance(mod, {}).exports as Exports;
-    const input = new TextEncoder().encode(JSON.stringify(snapshot));
-    const ip = x.clearing_alloc(input.length);
-    new Uint8Array(x.memory.buffer, ip, input.length).set(input);
-    const op = x.clearing_solve(ip, input.length), ol = x.clearing_result_len();
-    const out = JSON.parse(new TextDecoder().decode(new Uint8Array(x.memory.buffer, op, ol).slice()));
-    x.clearing_free(op, ol); x.clearing_free(ip, input.length);
-    if (out.error) throw new Error(`${out.error.code}: ${out.error.message}`);
-    return out;
-  };
-}
+export { SolverInputError } from "@clearing/optimizer";
+/** Compile the optimizer from WASM bytes or a file path. Use `loadBundledSolver()` for the binary shipped with `@clearing/optimizer`. */
+export function loadSolver(wasm: Uint8Array | string) { return loadOptimizer(typeof wasm === "string" ? readFileSync(wasm) : wasm); }
+/** The exact optimizer backed by the WASM binary that ships inside `@clearing/optimizer` (Node.js). */
+export { bundledSolver as loadBundledSolver, wasmPath as optimizerWasmPath, wasmSha256 as optimizerWasmSha256 } from "@clearing/optimizer/node";
 
 export * from "./csv";
