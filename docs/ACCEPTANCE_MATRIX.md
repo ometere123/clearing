@@ -35,3 +35,22 @@ Status words are literal: **Done** = implemented, tested and (where applicable) 
 | 23 | Commercial validation | Blocked on external parties | instrument + supplier scenarios in `docs/market` | **no interviews conducted; none fabricated** |
 | 24 | Competitive matrix | Done (with stated limits) | `docs/COMPETITIVE_MATRIX.md` | competitors not independently verified (no public pages found) |
 | 25 | Demo video, screenshots, thumbnail, submission draft | Partial | `docs/media/*`, `walkthrough.webm`, `docs/SUBMISSION_DRAFT.md` | refresh media after final UI; **no DoraHacks submission without owner approval** |
+
+
+## Third-audit status (honest, evidence-driven)
+
+Items below override any "Done" above where they conflict.
+
+| Area | Status | Evidence / limit |
+|---|---|---|
+| Execution binding, proof bundle v2, online confirmation | Done | `packages/stellar/test/execution.test.ts`, `bundle.test.ts` (real flagship fixture); API tests |
+| Flagship 210/20/30 on Testnet (CLRUSD and USDC) | Done | `docs/EVIDENCE.md` S17/U02, `apps/web/public/evidence/` |
+| Exact benchmark comparators, sequential replay | Done | `benchmarks/RESULTS.md`, baselines tests |
+| Browser trust gaps | Done | `authcheck.test.ts` adversarial cases; wasm identity check in `trust.ts` (not exercised in CI against live RPC) |
+| Delegate acting UI | Partial | UI added; contract scope/expiry/revocation tested in contract tests and S14; no automated browser test with two wallets |
+| Smart account | Partial | per-transfer limit only; not a production firewall |
+| Bilateral dispute resolution / mutual cancel in browser | Not done | contract supports both; needs two-party co-signing flow |
+| Network access control redesign, 3-org authenticated browser E2E | Not done | |
+| Snapshot hash includes due date / reference day | Not done | weights are hashed; due dates are not |
+| TTL-expiry archival test, capacity beyond 12, per-endpoint limits | Not done | stated limitations |
+| Commercial interviews | Not done | no interviews exist; none are claimed |

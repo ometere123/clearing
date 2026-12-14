@@ -3,20 +3,19 @@
   "cloudflare_d1": {
     "name": "clearing",
     "database_id": "650cc433-ba03-4e83-ab80-241e31edc7d6",
-    "schema": "migrations 0001\u20130005 applied via `wrangler d1 migrations apply --remote` (0005 = relayer_state)",
-    "applied_via": "Cloudflare MCP query tool; no wrangler token was available"
+    "schema": "migrations 0001\u20130007 applied via `wrangler d1 migrations apply --remote` (0005 relayer_state, 0006 pending_projection, 0007 tx_evidence)"
   },
   "cloudflare_worker": {
     "name": "clearing-api",
     "deployed": true,
     "url": "https://clearing-api.delealufejoel.workers.dev",
-    "version_id": "ed206ec6-66ba-44c3-bb5e-660c86cc5a3f",
+    "version_id": "410ce43d-cbff-4e4c-aed1-0cbcb84fee71",
     "bindings": "D1 clearing; Durable Object ProposalCoordinator (sqlite); vars point at the v2 Testnet contract CAVLOS45\u2026 + SAC CDKZBYEH\u2026 in deployments/testnet.json; APP_ORIGIN=https://clearing-web.vercel.app",
     "secrets": "AUTH_ENC_KEY and RELAYER_SECRET set as Worker secrets (values never recorded). RELAYER_SECRET is a throwaway Testnet key funded by Friendbot; public key GCM2KW5OVIGO3EUSE4BJP5P2HZRHCSTY7UWD556MYS4KCVJAVXFHPYOZ",
     "cron": "single '* * * * *' trigger fans out by cadence (indexer every minute, reconciler every 5, housekeeping at :17). Workers Free allows 5 cron triggers per account and the account's other Workers already use them, so three separate triggers were refused (error 10072).",
-    "verified": "2026-12-14: GET /v1/health -> ok with Testnet RPC reachable; cron indexer advancing (indexer_cursor.last_ledger moving, gap_detected=0); GET https://clearing-web.vercel.app/v1/config (via Vercel rewrite) returns the Worker's Testnet config",
+    "verified": "2026-12-14: GET /v1/health -> status ok, release.git_sha=f7feca36bfdf69f4c53bf581a1cc34bcfcb7066d, last_migration 0007_tx_evidence.sql, indexer lag 2 ledgers, no gap, 0 recorded discrepancies",
     "deployed_with": "wrangler deploy using an account-scoped API token supplied by the owner (should be deleted after use)",
-    "deployed_from": "main (wrangler deploy from the checked-out main tree at commit cda3a14a30cfdd3dcf003a667c1649933c2c84af plus no uncommitted changes)"
+    "deployed_from": "main at commit f7feca36bfdf69f4c53bf581a1cc34bcfcb7066d (wrangler deploy --var RELEASE_SHA:f7feca36bfdf69f4c53bf581a1cc34bcfcb7066d)"
   },
   "vercel": {
     "project": "clearing-web",
@@ -27,12 +26,14 @@
     "api_origin": "CLEARING_API_ORIGIN = https://clearing-api.delealufejoel.workers.dev (production + preview)",
     "production_domain": "https://clearing-web.vercel.app",
     "production_deployment": {
-      "id": "dpl_HssG7Lv8REoUYbaJsmYCvNX514pK",
-      "git_sha": "cda3a14a30cfdd3dcf003a667c1649933c2c84af",
+      "id": "dpl_6zPuw8ugVrEKzYcqhtsQ3wkAxsUn",
+      "git_sha": "f7feca36bfdf69f4c53bf581a1cc34bcfcb7066d",
       "state": "READY",
       "aliases": [
         "clearing-web.vercel.app"
-      ]
-    }
+      ],
+      "commit": "f7feca36bfdf69f4c53bf581a1cc34bcfcb7066d"
+    },
+    "verified": "GET https://clearing-web.vercel.app/release returns git_sha f7feca36bfdf69f4c53bf581a1cc34bcfcb7066d; unauthenticated HTTP 200"
   }
 }

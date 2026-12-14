@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-14T06:50:00Z",
+  "updated_utc": "2026-12-14T11:10:00Z",
   "network": "stellar-testnet",
   "gates": {
     "G0": {
@@ -74,5 +74,47 @@
     "commit": "aa2ad4ef5a690c45af1efeaefe3f4380a5a77d95",
     "result": "guards, rust (fmt, tests, clippy -D warnings, solver WASM), contract (WASM hash reproduces deployments/testnet.json), ts (typecheck, all vitest, web build, benchmarks run), browser (layout QA), localnet (real Soroban integration) all passed",
     "note": "later commits (docs/status only) are not covered by this run"
+  },
+  "release": {
+    "commit": "f7feca36bfdf69f4c53bf581a1cc34bcfcb7066d",
+    "note": "Worker and frontend serve this commit (see /v1/health and /release); CI result for this commit recorded in the repository's Actions tab."
+  },
+  "audit3": {
+    "done": [
+      "execution binding to receipt",
+      "proof bundle v2 with four statuses + online confirmation",
+      "indexer crash-recovery queue",
+      "relayer lease/sequence hint",
+      "flagship 210/20/30 Testnet scenario in CLRUSD and Circle USDC with EXECUTION_VERIFIED bundles",
+      "exact benchmark comparators + chronological sequential replay",
+      "browser trust: network id, snapshot freshness, partial permission, face vs outstanding, wasm identity",
+      "delegate actions UI (register/accept/dispute as delegate)",
+      "due date + document hash entry",
+      "competitive matrix with direct repository links",
+      "release id exposed by frontend and API"
+    ],
+    "partial": [
+      "smart account: per-transfer limit only (claim narrowed)",
+      "lifecycle UI: bilateral dispute resolution and mutual cancellation need two signatures on one transaction and are not in the browser",
+      "network access control (app membership vs financial entity) not redesigned",
+      "commitment versioning for due date/reference day in the snapshot hash not implemented (weights are hashed, due dates are not)"
+    ],
+    "not_done": [
+      "authenticated three-organization browser end-to-end",
+      "archival/restore demonstrated on a TTL-expiring network",
+      "capacity measurement beyond 12 participants on Testnet beyond the recorded S-series",
+      "per-endpoint Worker performance limits",
+      "Judge Lab flagship live option and cancellation",
+      "commercial interviews (none conducted; none fabricated)",
+      "refreshed demo video/screenshots"
+    ],
+    "owner_actions": [
+      "set default and production branch to main",
+      "delete branch claude/elegant-feynman-tlxw6q after confirming nothing unique",
+      "make repository public (secret scan clean)",
+      "organizer clarification on pre-window work",
+      "explicit approval before any DoraHacks submission",
+      "Cloudflare temporary token revocation"
+    ]
   }
 }
