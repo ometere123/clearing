@@ -26,7 +26,8 @@ const START = Number(process.env.START || 1); const log = []; const L = (s) => {
   L("2 network: created by org 0, orgs 1 and 2 invited and accepted"); }
   fs.writeFileSync("/tmp/claude-0/s/925556134148/scratchpad/journey-state.json", JSON.stringify({ orgIds }));
   // 3 obligations: creditor registers debtor owes. cycle: B owed 100 by A; C owed 80 by B; A owed 60 by C
-  const defs = [[1, 0, "INV-B-A-100", "100"], [2, 1, "INV-C-B-80", "80"], [0, 2, "INV-A-C-60", "60"]];
+  const FLAG = process.env.SCEN === "flagship"; const tag = FLAG ? "FLG" : "INV";
+  const defs = [[1, 0, `${tag}-B-A-100`, "100"], [2, 1, `${tag}-C-B-80`, "80"], [0, 2, `${tag}-A-C-60`, "60"]];
   if (START <= 3) for (const [cred, deb, ref, amt] of defs) {
     const p = P[cred]; await go(p, "/obligations"); await p.getByRole("button", { name: "Register obligation" }).first().click();
     await p.getByLabel("Debtor address").fill(keys[deb].publicKey()); await p.getByLabel("Reference").fill(ref); await p.getByLabel(/^Amount/).fill(amt);
@@ -43,8 +44,8 @@ const START = Number(process.env.START || 1); const log = []; const L = (s) => {
 
   // 5 liquidity policies
   if (START <= 5) for (let i = 0; i < 3; i++) {
-    const p = P[i]; await go(p, "/liquidity"); await p.getByRole("button", { name: "Create policy" }).first().click();
-    await p.locator("#pol-form").getByLabel(/Per-settlement cap/).fill("150"); await p.locator("#pol-form").getByLabel("Protected reserve").fill("0"); await p.locator("#pol-form").getByLabel("Minimum net receipt").fill("0"); await p.locator("#pol-form").getByLabel(/Valid for/).fill("30");
+    const p = P[i]; await go(p, "/liquidity"); await p.getByRole("button", { name: /Create policy|Update policy|Change policy|Edit policy/ }).first().click();
+    await p.locator("#pol-form").getByLabel(/Per-settlement cap/).fill(FLAG ? (i === 0 ? "20" : "150") : "150"); await p.locator("#pol-form").getByLabel("Protected reserve").fill("0"); await p.locator("#pol-form").getByLabel("Minimum net receipt").fill(FLAG && i > 0 ? "10" : "0"); await p.locator("#pol-form").getByLabel(/Valid for/).fill("30");
     await shot(p, `05-policy-dialog-${i}`); await p.locator("button[form=pol-form]").click(); await p.getByText(/Current on-chain policy/).waitFor(); await p.getByText(/Per-settlement/).first().waitFor({ timeout: 90000 }); await p.waitForTimeout(2000);
     L(`5 liquidity policy set by org ${i}`); await shot(p, `05-policy-${i}`);
   }
