@@ -26,7 +26,7 @@ A wallet moves to *Supported* only after it has signed Clearing's real transacti
 ## What was verified
 
 - The hosted application was driven end to end by three independently held disposable Testnet keys through the `@stellar/freighter-api` postMessage protocol (connection, public key, network details, `signMessage`, `signTransaction` and `signAuthEntry`). Private keys stayed in the test process and never entered the page. The settlement was accepted by the Soroban contract and confirmed on Testnet.
-- This is a **protocol-level test signer, not the Freighter browser extension**. The real extension has not been exercised in this environment (extensions cannot be installed in the automated browser used here). Treat Freighter as supported by its documented API until a manual extension run is recorded in the evidence folder.
+- This is a **protocol-level test signer, not the Freighter browser extension**. A genuine extension run was attempted and **not completed**: the Chrome Web Store update endpoint, queried with the extension id published by Freighter's listing, returned a package whose manifest names a different product ("Varial Wallet"). A wallet package that cannot be matched to its publisher is never loaded or given a key, so the run was stopped. The verifiable routes are building Freighter from the Stellar Development Foundation source, or the Mozilla add-ons listing, followed by a manual Testnet run with a disposable account. Until that run is recorded in the evidence folder, treat Freighter as supported by its documented API only.
 
 ## Network safety
 

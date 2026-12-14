@@ -20,7 +20,7 @@ Status words are literal: **Done** = implemented, tested and (where applicable) 
 | 9 | ID-based result matching, stale invalidation, cancellable Web Worker solver | Done | `lib/results.ts`, `lib/solver.worker.ts`, `lib/solver.ts` | — |
 | 10 | Clearing Frontier on live snapshots | Done (settlement page) | `components/FrontierPanel.tsx` | not on Engine page |
 | 11 | Independent browser-side authorization verification before signing | Done | `apps/web/lib/trust.ts`, `packages/stellar/src/authcheck.ts`; malicious-backend regression tests | — |
-| 12 | Wallet matrix, session recovery | Partial | Freighter signing path; session tests | other wallets and real-extension automation not tested |
+| 12 | Wallet matrix, session recovery | Partial | `docs/…/wallets` page; hosted journey run through the Freighter message protocol with a disposable-key test signer (`apps/web/qa/freighter-shim.cjs`, `journey.cjs`) | The real Freighter extension was NOT exercised (the Chrome Web Store id returned a differently named package; not loaded). Albedo, xBull, LOBSTR not evaluated and not supported |
 | 13 | Contract adversarial review | Done for testable classes | 34 contract tests incl. replay, stale, tamper, auth, delegation, budgets | **archival/restoration not demonstrated** (test env cannot expire TTLs) |
 | 14 | Circle USDC deployment + evidence scenarios | Done | U01 uses real Circle Testnet USDC; S01–S16 pass on Testnet | — |
 | 14 | Resource measurements / practical limits | Partial | R03/R06(/R12) rings, S13 | limits stated only for measured sizes |
@@ -54,3 +54,12 @@ Items below override any "Done" above where they conflict.
 | Snapshot hash includes due date / reference day | Not done | weights are hashed; due dates are not |
 | TTL-expiry archival test, capacity beyond 12, per-endpoint limits | Not done | stated limitations |
 | Commercial interviews | Not done | no interviews exist; none are claimed |
+
+
+## Hosted USDC application verification
+
+| # | Requirement | Status | Evidence | Gap |
+|---|---|---|---|---|
+| 52 | Hosted USDC business journey (3 wallets, 3 orgs, network, register/accept, policies, discovery, optimise, independent approvals, atomic settlement, residual 0) | Done (test-signer) | `evidence/testnet/hosted-usdc-journey.json`; settlement tx `88c78f97…cc97a` ledger 6247764; USDC balances 160/220/220 verified on Horizon | Signing used the Freighter protocol shim, not the extension |
+| 53 | Hosted mutual dispute resolution and mutual cancellation (two independent browser signatures) | Done (test-signer) | txs `f92df53a…00b9`, `1f900aee…48ec3` on Testnet | same caveat |
+| 54 | Authenticated app visual verification at 390/430/768/1024/1280/1440/1920, no overflow, axe WCAG A/AA at 390 and 1280 | Done | `docs/screenshots/app/`, `apps/web/qa/populated-shots.cjs`, `app-a11y.cjs` | keyboard-only walkthrough not yet recorded |
