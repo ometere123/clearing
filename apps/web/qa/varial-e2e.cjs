@@ -10,14 +10,14 @@ async function session(i, shots = "qa/varial") {
   const V = await v.launch(profile(i), S + "ext", { width: 1280, height: 900 });
   const first = !fs.existsSync(profile(i) + "/Default") ;
   L(`  [${i}] extension loaded ${V.id}`); await v.onboard(V); L(`  [${i}] extension ready (testnet)`);
-  const p = await V.ctx.newPage(); (globalThis.__pages ||= []).push(p); await p.goto(base + "/app", { waitUntil: "domcontentloaded" }); await p.waitForTimeout(3000);
+  await V.ctx.clearCookies(); const p = await V.ctx.newPage(); (globalThis.__pages ||= []).push(p); await p.goto(base + "/app", { waitUntil: "domcontentloaded" }); await p.waitForTimeout(3000);
   const cb = p.getByRole("button", { name: /connect wallet/i });
   if (await cb.count()) { await cb.click(); const a = await v.approvePopup(V, ["Connect"]); const b = await v.approvePopup(V, ["Confirm", "Approve", "Sign"]); L(`  [${i}] connect:${a?.action} sign:${b?.action}`); }
   await p.waitForTimeout(4000);
   const inp = p.locator("input").first();
   if (await inp.count() && await p.getByText("Set up your organisation").count()) { await inp.fill(names[i]); await p.getByRole("button", { name: /create organisation/i }).click(); await p.getByText("Action required").waitFor({ timeout: 30000 }); L(`  [${i}] org ${names[i]} created`); }
   await p.getByText("Action required").waitFor({ timeout: 30000 });
-  if (!st.addr[i]) { await p.goto(base + "/app"); await p.waitForTimeout(3500); st.addr[i] = (await p.locator("body").innerText()).match(/G[A-Z2-7]{55}/)?.[0]; save(); }
+  { await p.goto(base + "/app"); await p.waitForTimeout(3500); st.addr[i] = (await p.locator("body").innerText()).match(/G[A-Z2-7]{55}/)?.[0]; save(); }
   return { V, p };
 }
 module.exports = { session, st, save, L, base, S, names };

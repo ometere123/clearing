@@ -6,7 +6,7 @@ import { Account, Keypair, Contract, TransactionBuilder, rpc, scValToNative, xdr
 import { signTransaction } from "@stellar/varial-sdk";
 import { sha256Hex } from "@clearing-stellar/schema";
 import { PINNED } from "./trust";
-import { WalletError, walletPassphrase } from "./wallet";
+import { WalletError, walletPassphrase, assertActiveAccount } from "./wallet";
 
 const server = () => new rpc.Server(PINNED.rpcUrl);
 const reader = () => new Account(Keypair.random().publicKey(), "0");
@@ -38,6 +38,7 @@ export async function invokeAs(signer: string, method: string, args: xdr.ScVal[]
   catch { throw new Error("This Testnet account does not exist yet. Fund it with Friendbot first, then retry."); }
   const raw = new TransactionBuilder(account, { fee: "1000000", networkPassphrase: PINNED.passphrase }).addOperation(new Contract(PINNED.contractId).call(method, ...args)).setTimeout(120).build();
   const prepared = await s.prepareTransaction(raw).catch((e) => { throw new Error(`The contract rejected this call in simulation: ${e?.message ?? e}`); });
+  await assertActiveAccount(signer);
   const r = await signTransaction(prepared.toXDR(), { networkPassphrase: PINNED.passphrase, address: signer });
   if (r.error || !r.signedTxXdr) throw new WalletError("REFUSED", "The transaction was declined in your wallet.");
   const sent = await s.sendTransaction(TransactionBuilder.fromXDR(r.signedTxXdr, PINNED.passphrase));

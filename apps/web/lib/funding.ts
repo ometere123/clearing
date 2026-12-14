@@ -3,7 +3,7 @@
 // purchase with a hard maximum XLM input. Nothing here touches mainnet; transactions are signed by the user's wallet.
 import { Asset, Horizon, Networks, Operation, TransactionBuilder } from "@stellar/stellar-sdk";
 import { signTransaction } from "@stellar/varial-sdk";
-import { WalletError, walletPassphrase } from "./wallet";
+import { WalletError, walletPassphrase, assertActiveAccount } from "./wallet";
 
 export const HORIZON = "https://horizon-testnet.stellar.org";
 export const FRIENDBOT = "https://friendbot.stellar.org";
@@ -28,6 +28,7 @@ async function signSend(address: string, build: (acct: Horizon.AccountResponse) 
   if ((await walletPassphrase()) !== Networks.TESTNET) throw new WalletError("WRONG_NETWORK", "Your wallet is not on Stellar Testnet. Nothing was signed.");
   const acct = await h().loadAccount(address);
   const tx = build(acct).setTimeout(120).build();
+  await assertActiveAccount(address);
   const r = await signTransaction(tx.toXDR(), { networkPassphrase: Networks.TESTNET, address });
   if (r.error || !r.signedTxXdr) throw new WalletError("REFUSED", "The transaction was declined in your wallet.");
   const res = await h().submitTransaction(TransactionBuilder.fromXDR(r.signedTxXdr, Networks.TESTNET) as any);
