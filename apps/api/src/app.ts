@@ -13,9 +13,7 @@ import { issueChallenge, verifyChallenge, loadSession, SESSION_TTL } from "./ses
 import { b64, hex, sha256, seal } from "./crypto";
 import { planFromJson, planToJson, type PlanJson } from "./plan-json";
 import { reconcileProposal } from "./reconcile";
-
-const HEX64 = /^[0-9a-f]{64}$/;
-const GADDR = /^G[A-Z2-7]{55}$/;
+import { HEX64, GADDR, ROLES, SnapshotZ, S } from "./schemas";
 const nowS = (c: Context<AppEnv>) => c.var.now();
 
 /** The cap a settlement may actually use: the per-settlement limit, further bounded by whatever is left of the cumulative period budget. */
@@ -84,8 +82,7 @@ export function createApp() {
   // reviewer: read + sign own approval; accountant: manage obligations, snapshots, proposals; treasury_approver: additionally approve on behalf of
   // participants and release settlements; owner: members and policy of the organisation.
   const RANK: Record<Role, number> = { reviewer: 1, accountant: 2, treasury_approver: 3, owner: 4 };
-  const ROLES = ["owner", "treasury_approver", "accountant", "reviewer"] as const;
-  async function org(c: Context<AppEnv>, min: Role) {
+    async function org(c: Context<AppEnv>, min: Role) {
     const s = needSession(c);
     const orgId = c.req.param("org")!;
     const repo = intentRepo(c.env.DB, orgId, c.var.now);
@@ -139,12 +136,12 @@ export function createApp() {
   // ---------------------------------------------------------------- session (wallet ownership by signed challenge)
   app.post("/v1/session/challenge", async (c) => {
     await rateLimit(c, "challenge", 30, 60);
-    const { data } = await body(c, z.object({ address: z.string().regex(GADDR) }), 1024);
+    const { data } = await body(c, S.challenge, 1024);
     return c.json(await issueChallenge(c.env, nowS(c), data.address, new URL(c.env.APP_ORIGIN).host));
   });
   app.post("/v1/session/verify", async (c) => {
     await rateLimit(c, "verify", 20, 60);
-    const { data } = await body(c, z.object({ address: z.string().regex(GADDR), nonce: z.string().length(32), signature_b64: z.string().min(80).max(100) }), 2048);
+    const { data } = await body(c, S.sessionVerify, 2048);
     const s = await verifyChallenge(c.env, nowS(c), { ...data, domain: new URL(c.env.APP_ORIGIN).host });
     const secure = c.env.APP_ORIGIN.startsWith("https://");
     setCookie(c, "clearing_session", s.token, { httpOnly: true, secure, sameSite: "Lax", path: "/", maxAge: SESSION_TTL });
@@ -170,7 +167,7 @@ export function createApp() {
   // ---------------------------------------------------------------- orgs
   app.post("/v1/orgs", async (c) => {
     const s = needSession(c);
-    const { data, raw } = await body(c, z.object({ name: z.string().min(1).max(120) }), 2048);
+    const { data, raw } = await body(c, S.orgCreate, 2048);
     const tmp = intentRepo(c.env.DB, "bootstrap", c.var.now);
     return idempotent(c, tmp, raw, async () => {
       const id = randomId("org"), t = nowS(c);
@@ -195,7 +192,7 @@ export function createApp() {
   });
   app.post("/v1/orgs/:org/members", async (c) => {
     const { repo, address } = await org(c, "owner");
-    const { data, raw } = await body(c, z.object({ address: z.string().regex(GADDR), role: z.enum(ROLES) }), 2048);
+    const { data, raw } = await body(c, S.memberSet, 2048);
     return idempotent(c, repo, raw, async () => {
       // upsert; a demotion of an existing owner only applies while another owner remains (checked inside the same statement)
       const r = await c.env.DB.prepare(`INSERT INTO members (org_id,address,role,created_at) VALUES (?1,?2,?3,?4)
@@ -215,7 +212,7 @@ export function createApp() {
   // Invitations: an owner proposes (address, role); nothing changes until that wallet signs in and accepts.
   app.post("/v1/orgs/:org/invitations", async (c) => {
     const { repo, address } = await org(c, "owner");
-    const { data, raw } = await body(c, z.object({ address: z.string().regex(GADDR), role: z.enum(ROLES) }), 2048);
+    const { data, raw } = await body(c, S.invitationCreate, 2048);
     return idempotent(c, repo, raw, async () => {
       const id = randomId("inv"), t = nowS(c);
       const already = await c.env.DB.prepare("SELECT role FROM members WHERE org_id = ? AND address = ?").bind(repo.orgId, data.address).first<{ role: string }>();
@@ -258,9 +255,6 @@ export function createApp() {
   }
 
   // ---------------------------------------------------------------- public stateless: solve / verify / frontier
-  const SnapshotZ = z.object({ network: z.string(), contract_id: z.string(), token_id: z.string(), ledger: z.union([z.number(), z.string()]), objective_version: z.number(),
-    parties: z.array(z.record(z.string(), z.any())).max(64), edges: z.array(z.record(z.string(), z.any())).max(256) });
-
   function solveChecked(snapshot: Snapshot) {
     parseSnapshot(snapshot);                                  // strict validation (canonical decimals, bounds) before the solver sees it
     const json = JSON.stringify(snapshot);
@@ -270,16 +264,13 @@ export function createApp() {
   }
   app.post("/v1/solve", async (c) => {
     await rateLimit(c, "solve", 60, 60);
-    const { data } = await body(c, z.object({ snapshot: SnapshotZ }), MAX_SNAPSHOT_BYTES);
+    const { data } = await body(c, S.solve, MAX_SNAPSHOT_BYTES);
     const { result, verdict } = solveChecked(data.snapshot as unknown as Snapshot);
     return c.json({ result, verdict });
   });
   app.post("/v1/verify", async (c) => {
     await rateLimit(c, "verify-cert", 60, 60);
-    const { data } = await body(c, z.discriminatedUnion("kind", [
-      z.object({ kind: z.literal("certificate"), snapshot: SnapshotZ, result: z.record(z.string(), z.any()) }),
-      z.object({ kind: z.literal("receipt"), batch_id: z.string().regex(HEX64) }),
-    ]), MAX_SNAPSHOT_BYTES * 2);
+    const { data } = await body(c, S.verify, MAX_SNAPSHOT_BYTES * 2);
     if (data.kind === "certificate") return c.json({ verdict: verifyResult(data.snapshot as unknown as Snapshot, data.result) });
     const r = await c.var.chain.getReceipt(c.env.CLEARING_CONTRACT_ID, data.batch_id);
     if (!r) throw new ApiError("NOT_FOUND", "no such receipt on chain");
@@ -288,7 +279,7 @@ export function createApp() {
   });
   app.post("/v1/frontier", async (c) => {
     await rateLimit(c, "frontier", 20, 60);
-    const { data } = await body(c, z.object({ snapshot: SnapshotZ, party: z.string(), caps: z.array(z.string().regex(/^(0|[1-9][0-9]{0,38})$/)).min(1).max(16) }), MAX_SNAPSHOT_BYTES);
+    const { data } = await body(c, S.frontier, MAX_SNAPSHOT_BYTES);
     const snap = data.snapshot as unknown as Snapshot;
     if (!snap.parties.some((p) => p.address === data.party)) throw new ApiError("BAD_REQUEST", "party not in snapshot");
     const points = data.caps.map((cap) => {
@@ -346,7 +337,7 @@ export function createApp() {
 
   app.post("/v1/orgs/:org/snapshots", async (c) => {
     const { repo, address } = await org(c, "accountant");
-    const { data, raw } = await body(c, z.object({ obligation_ids: z.array(z.string().regex(HEX64)).min(1).max(64) }), 8 * 1024);
+    const { data, raw } = await body(c, S.snapshotCreate, 8 * 1024);
     return idempotent(c, repo, raw, async () => {
       const contract = c.env.CLEARING_CONTRACT_ID, token = c.env.SETTLEMENT_TOKEN_ID;
       if (!contract || !token) throw new ApiError("TOKEN_UNAVAILABLE", "contract/token not configured");
@@ -386,7 +377,7 @@ export function createApp() {
 
   app.post("/v1/orgs/:org/proposals", async (c) => {
     const { repo, address } = await org(c, "accountant");
-    const { data, raw } = await body(c, z.object({ snapshot_id: z.string().min(1).max(64) }), 4096);
+    const { data, raw } = await body(c, S.proposalCreate, 4096);
     return idempotent(c, repo, raw, async () => {
       const snap = await repo.getSnapshot(data.snapshot_id);
       if (!snap) throw new ApiError("NOT_FOUND", "snapshot not found");
@@ -449,7 +440,7 @@ export function createApp() {
 
   app.post("/v1/orgs/:org/proposals/:id/prepare-auth", async (c) => {
     const { repo, address } = await org(c, "accountant");
-    const { raw } = await body(c, z.object({}).strict(), 64);
+    const { raw } = await body(c, S.empty, 64);
     return idempotent(c, repo, raw, async () => {
       const p = await repo.getProposal(c.req.param("id"));
       if (!p || !p.plan_json) throw new ApiError("NOT_FOUND", "proposal has no plan");
@@ -465,7 +456,7 @@ export function createApp() {
     });
   });
 
-  const ApprovalBody = z.object({ address: z.string().regex(GADDR), entry_xdr: z.string().max(16384), valid_until: z.number().int(), signature_b64: z.string().min(80).max(100) });
+  const ApprovalBody = S.approval;
   async function submitApproval(c: Context<AppEnv>, repo: IntentRepo, orgId: string, actor: string, id: string, data: z.infer<typeof ApprovalBody>) {
     const p = await repo.getProposal(id);
     if (!p || !p.plan_json) throw new ApiError("NOT_FOUND", "proposal has no plan");
@@ -502,7 +493,7 @@ export function createApp() {
   }
   app.post("/v1/orgs/:org/networks", async (c) => {
     const { repo, address } = await org(c, "owner");
-    const { data, raw } = await body(c, z.object({ name: z.string().min(1).max(120) }), 2048);
+    const { data, raw } = await body(c, S.networkCreate, 2048);
     return idempotent(c, repo, raw, async () => {
       const id = randomId("net"), t = nowS(c);
       await c.env.DB.batch([
@@ -521,7 +512,7 @@ export function createApp() {
   });
   app.post("/v1/orgs/:org/networks/:net/invite", async (c) => {
     const { repo, address } = await org(c, "owner");
-    const { data, raw } = await body(c, z.object({ org_id: z.string().min(3).max(64) }), 1024);
+    const { data, raw } = await body(c, S.networkInvite, 1024);
     return idempotent(c, repo, raw, async () => {
       const mine = await c.env.DB.prepare("SELECT status FROM network_orgs WHERE network_id = ? AND org_id = ?").bind(c.req.param("net"), repo.orgId).first<{ status: string }>();
       if (mine?.status !== "active") throw new ApiError("NOT_FOUND", "network not found");
@@ -552,7 +543,7 @@ export function createApp() {
   });
   app.post("/v1/orgs/:org/proposals/:id/share", async (c) => {
     const { repo, address } = await org(c, "accountant");
-    const { data, raw } = await body(c, z.object({ network_id: z.string().min(3).max(64) }), 1024);
+    const { data, raw } = await body(c, S.share, 1024);
     return idempotent(c, repo, raw, async () => {
       const m = await c.env.DB.prepare("SELECT status FROM network_orgs WHERE network_id = ? AND org_id = ?").bind(data.network_id, repo.orgId).first<{ status: string }>();
       if (m?.status !== "active") throw new ApiError("NOT_FOUND", "network not found");
@@ -617,7 +608,7 @@ export function createApp() {
 
   app.post("/v1/orgs/:org/proposals/:id/execute", async (c) => {
     const { repo, address, orgId } = await org(c, "treasury_approver");
-    const { raw } = await body(c, z.object({}).strict(), 64);
+    const { raw } = await body(c, S.empty, 64);
     return idempotent(c, repo, raw, async () => {
       const id = c.req.param("id");
       const stub = c.env.PROPOSAL_COORDINATOR.getByName(`${orgId}:${id}`);

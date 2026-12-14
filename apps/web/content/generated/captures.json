@@ -1,0 +1,2285 @@
+{
+  "captured_from": "the Clearing Worker running in the project test harness against a deterministic test chain (addresses/ids are test values)",
+  "captures": [
+    {
+      "id": "getHealth",
+      "method": "GET",
+      "path": "/v1/health",
+      "status": 200,
+      "response": {
+        "status": "ok",
+        "network": "testnet",
+        "release": {
+          "git_sha": null,
+          "last_migration": "0007_tx_evidence.sql"
+        },
+        "rpc": {
+          "ok": true,
+          "latestLedger": 1000,
+          "oldestLedger": 1
+        },
+        "indexer": null,
+        "recorded_discrepancies": 0,
+        "time": "2026-12-14T11:05:59.392Z"
+      },
+      "idempotency_key": null
+    },
+    {
+      "id": "getConfig",
+      "method": "GET",
+      "path": "/v1/config",
+      "status": 200,
+      "response": {
+        "release": {
+          "git_sha": null
+        },
+        "network": "testnet",
+        "passphrase": "Test SDF Network ; September 2015",
+        "contract_id": "CAAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQC526",
+        "settlement_token_id": "CABAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAFNSZ",
+        "capabilities": {
+          "solve": true,
+          "verify": true,
+          "frontier": true,
+          "org_example1": true,
+          "proposals": true,
+          "approvals": true,
+          "execute": true,
+          "prepare_wallet_transactions": false,
+          "r2_documents": false,
+          "demo_live": false
+        },
+        "limits": {
+          "max_snapshot_bytes": 262144,
+          "max_frontier_points": 16
+        }
+      },
+      "idempotency_key": null
+    },
+    {
+      "id": "getSession",
+      "method": "GET",
+      "path": "/v1/session",
+      "status": 200,
+      "response": {
+        "authenticated": false
+      },
+      "idempotency_key": null
+    },
+    {
+      "id": "createChallenge",
+      "method": "POST",
+      "path": "/v1/session/challenge",
+      "status": 200,
+      "request": {
+        "address": "GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN"
+      },
+      "response": {
+        "nonce": "20439df7821a671e258897e0cc351e70",
+        "message": "clearing-web.vercel.app wants you to sign in with your Stellar account:\nGBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN\n\nThis signature only proves you control this address. It authorises no transaction and moves no funds.\n\nNonce: 20439df7821a671e258897e0cc351e70\nIssued At: 2026-12-14T11:05:59.000Z\nExpiration Time: 2026-12-14T11:10:59.000Z\nNetwork: Test SDF Network ; September 2015",
+        "expires_at": 1797246659
+      },
+      "idempotency_key": null
+    },
+    {
+      "id": "verifySession",
+      "method": "POST",
+      "path": "/v1/session/verify",
+      "status": 200,
+      "request": {
+        "address": "GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN",
+        "nonce": "20439df7821a671e258897e0cc351e70",
+        "signature_b64": "VuphciAlD0EMKcRX86bdLGb+fO3V6xBjTDSExtFE7Rz8u3T7F/TDpWdlEEwSy6lBQgQcV3J/eBxZy3qT7tOEAQ=="
+      },
+      "response": {
+        "address": "GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN",
+        "csrf_token": "b504492013a03a9d1bd6f3d22a0860ea",
+        "expires_at": 1797275159,
+        "orgs": []
+      },
+      "idempotency_key": null
+    },
+    {
+      "id": "createOrg",
+      "method": "POST",
+      "path": "/v1/orgs",
+      "status": 201,
+      "request": {
+        "name": "Acme Accounts Payable"
+      },
+      "response": {
+        "id": "org_example2",
+        "name": "Acme Accounts Payable",
+        "role": "owner"
+      },
+      "idempotency_key": "docs-example-0001"
+    },
+    {
+      "id": "setMember",
+      "method": "POST",
+      "path": "/v1/orgs/org_example2/members",
+      "status": 200,
+      "request": {
+        "address": "GAXRXENL4RQ53QKFVURKNYGQL7B43U4ZHTCAVYHVPNVDVNXBVPP4PT7Y",
+        "role": "accountant"
+      },
+      "response": {
+        "address": "GAXRXENL4RQ53QKFVURKNYGQL7B43U4ZHTCAVYHVPNVDVNXBVPP4PT7Y",
+        "role": "accountant"
+      },
+      "idempotency_key": "docs-example-0002"
+    },
+    {
+      "id": "listMembers",
+      "method": "GET",
+      "path": "/v1/orgs/org_example2/members",
+      "status": 200,
+      "response": {
+        "members": [
+          {
+            "address": "GAXRXENL4RQ53QKFVURKNYGQL7B43U4ZHTCAVYHVPNVDVNXBVPP4PT7Y",
+            "role": "accountant",
+            "created_at": 1797246359
+          },
+          {
+            "address": "GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN",
+            "role": "owner",
+            "created_at": 1797246359
+          }
+        ]
+      },
+      "idempotency_key": null
+    },
+    {
+      "id": "createInvitation",
+      "method": "POST",
+      "path": "/v1/orgs/org_example2/invitations",
+      "status": 201,
+      "request": {
+        "address": "GBBF2RHYPZPGF3VCNK6QMKTC7Z3UDS57ZPKTJLNXRX4ZGULCPIRL3HJL",
+        "role": "reviewer"
+      },
+      "response": {
+        "id": "inv_example1",
+        "address": "GBBF2RHYPZPGF3VCNK6QMKTC7Z3UDS57ZPKTJLNXRX4ZGULCPIRL3HJL",
+        "role": "reviewer",
+        "status": "pending"
+      },
+      "idempotency_key": "docs-example-0003"
+    },
+    {
+      "id": "listInvitations",
+      "method": "GET",
+      "path": "/v1/orgs/org_example2/invitations",
+      "status": 200,
+      "response": {
+        "invitations": [
+          {
+            "id": "inv_example1",
+            "address": "GBBF2RHYPZPGF3VCNK6QMKTC7Z3UDS57ZPKTJLNXRX4ZGULCPIRL3HJL",
+            "role": "reviewer",
+            "status": "pending",
+            "invited_by": "GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN",
+            "created_at": 1797246359,
+            "resolved_at": null
+          }
+        ]
+      },
+      "idempotency_key": null
+    },
+    {
+      "id": "listMyInvitations",
+      "method": "GET",
+      "path": "/v1/me/invitations",
+      "status": 200,
+      "response": {
+        "invitations": [
+          {
+            "id": "inv_example1",
+            "role": "reviewer",
+            "created_at": 1797246359,
+            "invited_by": "GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN",
+            "org_id": "org_example2",
+            "org_name": "Acme Accounts Payable"
+          }
+        ]
+      },
+      "idempotency_key": null
+    },
+    {
+      "id": "acceptInvitation",
+      "method": "POST",
+      "path": "/v1/invitations/inv_example1/accept",
+      "status": 200,
+      "request": {},
+      "response": {
+        "id": "inv_example1",
+        "status": "accepted"
+      },
+      "idempotency_key": null
+    },
+    {
+      "id": "revokeInvitation",
+      "method": "DELETE",
+      "path": "/v1/orgs/org_example2/invitations/inv_example2",
+      "status": 200,
+      "response": {
+        "revoked": "inv_example2"
+      },
+      "idempotency_key": null
+    },
+    {
+      "id": "declineInvitation",
+      "method": "POST",
+      "path": "/v1/invitations/inv_example3/decline",
+      "status": 200,
+      "request": {},
+      "response": {
+        "id": "inv_example3",
+        "status": "declined"
+      },
+      "idempotency_key": null
+    },
+    {
+      "id": "removeMember",
+      "method": "DELETE",
+      "path": "/v1/orgs/org_example2/members/GBBF2RHYPZPGF3VCNK6QMKTC7Z3UDS57ZPKTJLNXRX4ZGULCPIRL3HJL",
+      "status": 200,
+      "response": {
+        "removed": "GBBF2RHYPZPGF3VCNK6QMKTC7Z3UDS57ZPKTJLNXRX4ZGULCPIRL3HJL"
+      },
+      "idempotency_key": null
+    },
+    {
+      "id": "listOrgObligations",
+      "method": "GET",
+      "path": "/v1/orgs/org_example2/obligations",
+      "status": 200,
+      "response": {
+        "meta": []
+      },
+      "idempotency_key": null
+    },
+    {
+      "id": "solve",
+      "method": "POST",
+      "path": "/v1/solve",
+      "status": 200,
+      "request": {
+        "snapshot": {
+          "network": "Test SDF Network ; September 2015",
+          "contract_id": "CAAW5J4DTVVHKRREPLUTANCPYGDLBJ2CKIE525SGEBD2MN5PSE3XAGLB",
+          "token_id": "CB46X6Y6IB3AUN6QZJEW5JUU7EOXNJ6QOKSBRUIGLJX2ZMBVDZ3UYBIP",
+          "ledger": 6244272,
+          "objective_version": 1,
+          "parties": [
+            {
+              "address": "GAHA6OIPZEYWLSO6JSXJWTGBXNIEJIMD2FLJN5YKBBCRNIDPSR2A7LPA",
+              "balance": "1000000000",
+              "reserve": "0",
+              "max_debit": "200000000",
+              "min_receipt": "0",
+              "policy_version": 2
+            },
+            {
+              "address": "GBSJJ5CU67DHDDONNIUXNYKH7QQNXRPL23PDMIK2PRK2XKLXNWC6JCE4",
+              "balance": "1000000000",
+              "reserve": "0",
+              "max_debit": "5000000000",
+              "min_receipt": "100000000",
+              "policy_version": 2
+            },
+            {
+              "address": "GA2HKCNP3C4FXOWXNABW5IIOIXD34IUDEW7SEXFQW2IYOFLSOJPYLULU",
+              "balance": "1000000000",
+              "reserve": "0",
+              "max_debit": "5000000000",
+              "min_receipt": "100000000",
+              "policy_version": 2
+            }
+          ],
+          "edges": [
+            {
+              "id": "02c347fc69e2cc0cb634fef5cd7cdd48a4a9959eff21b4d39da42ebe27214bbc",
+              "debtor": "GAHA6OIPZEYWLSO6JSXJWTGBXNIEJIMD2FLJN5YKBBCRNIDPSR2A7LPA",
+              "creditor": "GBSJJ5CU67DHDDONNIUXNYKH7QQNXRPL23PDMIK2PRK2XKLXNWC6JCE4",
+              "amount": "1000000000",
+              "version": 2,
+              "weight": 1,
+              "partial_allowed": true
+            },
+            {
+              "id": "4265f7149c7bb427ed20dcd49fd3f299a22b58565a4ba3c7ea71c83a396a8b00",
+              "debtor": "GBSJJ5CU67DHDDONNIUXNYKH7QQNXRPL23PDMIK2PRK2XKLXNWC6JCE4",
+              "creditor": "GA2HKCNP3C4FXOWXNABW5IIOIXD34IUDEW7SEXFQW2IYOFLSOJPYLULU",
+              "amount": "800000000",
+              "version": 2,
+              "weight": 1,
+              "partial_allowed": true
+            },
+            {
+              "id": "177bf74270ea3038ea623aa907cf26d6ea666f52016a3c618103d49491f4bdc4",
+              "debtor": "GA2HKCNP3C4FXOWXNABW5IIOIXD34IUDEW7SEXFQW2IYOFLSOJPYLULU",
+              "creditor": "GAHA6OIPZEYWLSO6JSXJWTGBXNIEJIMD2FLJN5YKBBCRNIDPSR2A7LPA",
+              "amount": "600000000",
+              "version": 2,
+              "weight": 1,
+              "partial_allowed": true
+            }
+          ]
+        }
+      },
+      "response": {
+        "result": {
+          "D": "2100000000",
+          "W": "2100000000",
+          "bound_relaxed": null,
+          "cash_moved": "200000000",
+          "certificate": {
+            "best": 0,
+            "branches": [
+              {
+                "assignment": [],
+                "certificate": {
+                  "branch": [],
+                  "claimed": {
+                    "D": "2100000000",
+                    "W": "2100000000",
+                    "cost": "-12096000015120000004000000000",
+                    "t": "200000000"
+                  },
+                  "flows": [
+                    "800000000",
+                    "600000000",
+                    "700000000",
+                    "200000000",
+                    "0",
+                    "0",
+                    "100000000",
+                    "0",
+                    "100000000"
+                  ],
+                  "kind": "CIRCULATION_OPTIMAL",
+                  "objective": {
+                    "A": "2400000000",
+                    "K1": "5760000004800000001",
+                    "K2": "2400000001",
+                    "version": 1
+                  },
+                  "potentials": [
+                    "0",
+                    "11520000014400000004",
+                    "0",
+                    "5760000007200000002"
+                  ],
+                  "snapshot_hash": "0c60e9cf9aa761d53edf2da0bc1ec7d89706208929cdc43f2c593384732948a1",
+                  "version": 1
+                },
+                "status": "FEASIBLE"
+              }
+            ],
+            "kind": "CLEARING_RESULT",
+            "objective": {
+              "A": "2400000000",
+              "K1": "5760000004800000001",
+              "K2": "2400000001",
+              "version": 1
+            },
+            "snapshot_hash": "0c60e9cf9aa761d53edf2da0bc1ec7d89706208929cdc43f2c593384732948a1",
+            "status": "OPTIMAL",
+            "version": 1
+          },
+          "certificate_hash": "44df4f2a34e41bca5cb536f1189cf090882edd140544ce5f9cd4e49b1324286c",
+          "discharge": [
+            {
+              "amount": "800000000",
+              "id": "02c347fc69e2cc0cb634fef5cd7cdd48a4a9959eff21b4d39da42ebe27214bbc"
+            },
+            {
+              "amount": "600000000",
+              "id": "177bf74270ea3038ea623aa907cf26d6ea666f52016a3c618103d49491f4bdc4"
+            },
+            {
+              "amount": "700000000",
+              "id": "4265f7149c7bb427ed20dcd49fd3f299a22b58565a4ba3c7ea71c83a396a8b00"
+            }
+          ],
+          "message": null,
+          "net_example1": [
+            {
+              "address": "GAHA6OIPZEYWLSO6JSXJWTGBXNIEJIMD2FLJN5YKBBCRNIDPSR2A7LPA",
+              "net": "200000000"
+            },
+            {
+              "address": "GA2HKCNP3C4FXOWXNABW5IIOIXD34IUDEW7SEXFQW2IYOFLSOJPYLULU",
+              "net": "-100000000"
+            },
+            {
+              "address": "GBSJJ5CU67DHDDONNIUXNYKH7QQNXRPL23PDMIK2PRK2XKLXNWC6JCE4",
+              "net": "-100000000"
+            }
+          ],
+          "objective": {
+            "A": "2400000000",
+            "K1": "5760000004800000001",
+            "K2": "2400000001",
+            "version": 1
+          },
+          "residual": "300000000",
+          "snapshot_hash": "0c60e9cf9aa761d53edf2da0bc1ec7d89706208929cdc43f2c593384732948a1",
+          "stats": {
+            "arcs": 9,
+            "augmentations": 3,
+            "branches": 1,
+            "feasible_branches": 1,
+            "nodes": 4
+          },
+          "status": "OPTIMAL",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "from": "GAHA6OIPZEYWLSO6JSXJWTGBXNIEJIMD2FLJN5YKBBCRNIDPSR2A7LPA",
+              "to": "GA2HKCNP3C4FXOWXNABW5IIOIXD34IUDEW7SEXFQW2IYOFLSOJPYLULU"
+            },
+            {
+              "amount": "100000000",
+              "from": "GAHA6OIPZEYWLSO6JSXJWTGBXNIEJIMD2FLJN5YKBBCRNIDPSR2A7LPA",
+              "to": "GBSJJ5CU67DHDDONNIUXNYKH7QQNXRPL23PDMIK2PRK2XKLXNWC6JCE4"
+            }
+          ],
+          "transfers_hash": "2a9443b8085967a90a697bab98e2be74df7b34c349d4b1207ee55f6245661318"
+        },
+        "verdict": {
+          "verified": true,
+          "status": "OPTIMAL",
+          "checks": [
+            {
+              "name": "snapshot hash matches",
+              "ok": true,
+              "detail": "0c60e9cf9aa761d53edf2da0bc1ec7d89706208929cdc43f2c593384732948a1"
+            },
+            {
+              "name": "result certificate kind",
+              "ok": true
+            },
+            {
+              "name": "certificate snapshot hash",
+              "ok": true
+            },
+            {
+              "name": "objective constants",
+              "ok": true
+            },
+            {
+              "name": "indivisible edges within exact-enumeration limit",
+              "ok": true,
+              "detail": "0 > 8"
+            },
+            {
+              "name": "branch coverage 2^k",
+              "ok": true,
+              "detail": "1 vs 1"
+            },
+            {
+              "name": "branch 0 assignment",
+              "ok": true
+            },
+            {
+              "name": "branch 0 optimality certificate",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "best branch is the minimum-cost feasible branch",
+              "ok": true,
+              "detail": "claimed 0, recomputed 0"
+            },
+            {
+              "name": "status derived from evidence",
+              "ok": true
+            },
+            {
+              "name": "certificate hash",
+              "ok": true,
+              "detail": "44df4f2a34e41bca5cb536f1189cf090882edd140544ce5f9cd4e49b1324286c"
+            },
+            {
+              "name": "discharge matches best branch",
+              "ok": true
+            },
+            {
+              "name": "net positions match",
+              "ok": true
+            },
+            {
+              "name": "transfer plan matches deterministic matching",
+              "ok": true
+            },
+            {
+              "name": "transfers hash",
+              "ok": true
+            },
+            {
+              "name": "totals",
+              "ok": true
+            },
+            {
+              "name": "plan satisfies all hard constraints",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "errors": [],
+          "snapshotHash": "0c60e9cf9aa761d53edf2da0bc1ec7d89706208929cdc43f2c593384732948a1",
+          "certificateHash": "44df4f2a34e41bca5cb536f1189cf090882edd140544ce5f9cd4e49b1324286c"
+        }
+      },
+      "idempotency_key": null
+    },
+    {
+      "id": "verify",
+      "method": "POST",
+      "path": "/v1/verify",
+      "status": 200,
+      "request": {
+        "kind": "certificate",
+        "snapshot": {
+          "network": "Test SDF Network ; September 2015",
+          "contract_id": "CAAW5J4DTVVHKRREPLUTANCPYGDLBJ2CKIE525SGEBD2MN5PSE3XAGLB",
+          "token_id": "CB46X6Y6IB3AUN6QZJEW5JUU7EOXNJ6QOKSBRUIGLJX2ZMBVDZ3UYBIP",
+          "ledger": 6244272,
+          "objective_version": 1,
+          "parties": [
+            {
+              "address": "GAHA6OIPZEYWLSO6JSXJWTGBXNIEJIMD2FLJN5YKBBCRNIDPSR2A7LPA",
+              "balance": "1000000000",
+              "reserve": "0",
+              "max_debit": "200000000",
+              "min_receipt": "0",
+              "policy_version": 2
+            },
+            {
+              "address": "GBSJJ5CU67DHDDONNIUXNYKH7QQNXRPL23PDMIK2PRK2XKLXNWC6JCE4",
+              "balance": "1000000000",
+              "reserve": "0",
+              "max_debit": "5000000000",
+              "min_receipt": "100000000",
+              "policy_version": 2
+            },
+            {
+              "address": "GA2HKCNP3C4FXOWXNABW5IIOIXD34IUDEW7SEXFQW2IYOFLSOJPYLULU",
+              "balance": "1000000000",
+              "reserve": "0",
+              "max_debit": "5000000000",
+              "min_receipt": "100000000",
+              "policy_version": 2
+            }
+          ],
+          "edges": [
+            {
+              "id": "02c347fc69e2cc0cb634fef5cd7cdd48a4a9959eff21b4d39da42ebe27214bbc",
+              "debtor": "GAHA6OIPZEYWLSO6JSXJWTGBXNIEJIMD2FLJN5YKBBCRNIDPSR2A7LPA",
+              "creditor": "GBSJJ5CU67DHDDONNIUXNYKH7QQNXRPL23PDMIK2PRK2XKLXNWC6JCE4",
+              "amount": "1000000000",
+              "version": 2,
+              "weight": 1,
+              "partial_allowed": true
+            },
+            {
+              "id": "4265f7149c7bb427ed20dcd49fd3f299a22b58565a4ba3c7ea71c83a396a8b00",
+              "debtor": "GBSJJ5CU67DHDDONNIUXNYKH7QQNXRPL23PDMIK2PRK2XKLXNWC6JCE4",
+              "creditor": "GA2HKCNP3C4FXOWXNABW5IIOIXD34IUDEW7SEXFQW2IYOFLSOJPYLULU",
+              "amount": "800000000",
+              "version": 2,
+              "weight": 1,
+              "partial_allowed": true
+            },
+            {
+              "id": "177bf74270ea3038ea623aa907cf26d6ea666f52016a3c618103d49491f4bdc4",
+              "debtor": "GA2HKCNP3C4FXOWXNABW5IIOIXD34IUDEW7SEXFQW2IYOFLSOJPYLULU",
+              "creditor": "GAHA6OIPZEYWLSO6JSXJWTGBXNIEJIMD2FLJN5YKBBCRNIDPSR2A7LPA",
+              "amount": "600000000",
+              "version": 2,
+              "weight": 1,
+              "partial_allowed": true
+            }
+          ]
+        },
+        "result": {
+          "D": "2100000000",
+          "W": "2100000000",
+          "bound_relaxed": null,
+          "cash_moved": "200000000",
+          "certificate": {
+            "best": 0,
+            "branches": [
+              {
+                "assignment": [],
+                "certificate": {
+                  "branch": [],
+                  "claimed": {
+                    "D": "2100000000",
+                    "W": "2100000000",
+                    "cost": "-12096000015120000004000000000",
+                    "t": "200000000"
+                  },
+                  "flows": [
+                    "800000000",
+                    "600000000",
+                    "700000000",
+                    "200000000",
+                    "0",
+                    "0",
+                    "100000000",
+                    "0",
+                    "100000000"
+                  ],
+                  "kind": "CIRCULATION_OPTIMAL",
+                  "objective": {
+                    "A": "2400000000",
+                    "K1": "5760000004800000001",
+                    "K2": "2400000001",
+                    "version": 1
+                  },
+                  "potentials": [
+                    "0",
+                    "11520000014400000004",
+                    "0",
+                    "5760000007200000002"
+                  ],
+                  "snapshot_hash": "0c60e9cf9aa761d53edf2da0bc1ec7d89706208929cdc43f2c593384732948a1",
+                  "version": 1
+                },
+                "status": "FEASIBLE"
+              }
+            ],
+            "kind": "CLEARING_RESULT",
+            "objective": {
+              "A": "2400000000",
+              "K1": "5760000004800000001",
+              "K2": "2400000001",
+              "version": 1
+            },
+            "snapshot_hash": "0c60e9cf9aa761d53edf2da0bc1ec7d89706208929cdc43f2c593384732948a1",
+            "status": "OPTIMAL",
+            "version": 1
+          },
+          "certificate_hash": "44df4f2a34e41bca5cb536f1189cf090882edd140544ce5f9cd4e49b1324286c",
+          "discharge": [
+            {
+              "amount": "800000000",
+              "id": "02c347fc69e2cc0cb634fef5cd7cdd48a4a9959eff21b4d39da42ebe27214bbc"
+            },
+            {
+              "amount": "600000000",
+              "id": "177bf74270ea3038ea623aa907cf26d6ea666f52016a3c618103d49491f4bdc4"
+            },
+            {
+              "amount": "700000000",
+              "id": "4265f7149c7bb427ed20dcd49fd3f299a22b58565a4ba3c7ea71c83a396a8b00"
+            }
+          ],
+          "message": null,
+          "net_example1": [
+            {
+              "address": "GAHA6OIPZEYWLSO6JSXJWTGBXNIEJIMD2FLJN5YKBBCRNIDPSR2A7LPA",
+              "net": "200000000"
+            },
+            {
+              "address": "GA2HKCNP3C4FXOWXNABW5IIOIXD34IUDEW7SEXFQW2IYOFLSOJPYLULU",
+              "net": "-100000000"
+            },
+            {
+              "address": "GBSJJ5CU67DHDDONNIUXNYKH7QQNXRPL23PDMIK2PRK2XKLXNWC6JCE4",
+              "net": "-100000000"
+            }
+          ],
+          "objective": {
+            "A": "2400000000",
+            "K1": "5760000004800000001",
+            "K2": "2400000001",
+            "version": 1
+          },
+          "residual": "300000000",
+          "snapshot_hash": "0c60e9cf9aa761d53edf2da0bc1ec7d89706208929cdc43f2c593384732948a1",
+          "stats": {
+            "arcs": 9,
+            "augmentations": 3,
+            "branches": 1,
+            "feasible_branches": 1,
+            "nodes": 4
+          },
+          "status": "OPTIMAL",
+          "transfers": [
+            {
+              "amount": "100000000",
+              "from": "GAHA6OIPZEYWLSO6JSXJWTGBXNIEJIMD2FLJN5YKBBCRNIDPSR2A7LPA",
+              "to": "GA2HKCNP3C4FXOWXNABW5IIOIXD34IUDEW7SEXFQW2IYOFLSOJPYLULU"
+            },
+            {
+              "amount": "100000000",
+              "from": "GAHA6OIPZEYWLSO6JSXJWTGBXNIEJIMD2FLJN5YKBBCRNIDPSR2A7LPA",
+              "to": "GBSJJ5CU67DHDDONNIUXNYKH7QQNXRPL23PDMIK2PRK2XKLXNWC6JCE4"
+            }
+          ],
+          "transfers_hash": "2a9443b8085967a90a697bab98e2be74df7b34c349d4b1207ee55f6245661318"
+        }
+      },
+      "response": {
+        "verdict": {
+          "verified": true,
+          "status": "OPTIMAL",
+          "checks": [
+            {
+              "name": "snapshot hash matches",
+              "ok": true,
+              "detail": "0c60e9cf9aa761d53edf2da0bc1ec7d89706208929cdc43f2c593384732948a1"
+            },
+            {
+              "name": "result certificate kind",
+              "ok": true
+            },
+            {
+              "name": "certificate snapshot hash",
+              "ok": true
+            },
+            {
+              "name": "objective constants",
+              "ok": true
+            },
+            {
+              "name": "indivisible edges within exact-enumeration limit",
+              "ok": true,
+              "detail": "0 > 8"
+            },
+            {
+              "name": "branch coverage 2^k",
+              "ok": true,
+              "detail": "1 vs 1"
+            },
+            {
+              "name": "branch 0 assignment",
+              "ok": true
+            },
+            {
+              "name": "branch 0 optimality certificate",
+              "ok": true,
+              "detail": ""
+            },
+            {
+              "name": "best branch is the minimum-cost feasible branch",
+              "ok": true,
+              "detail": "claimed 0, recomputed 0"
+            },
+            {
+              "name": "status derived from evidence",
+              "ok": true
+            },
+            {
+              "name": "certificate hash",
+              "ok": true,
+              "detail": "44df4f2a34e41bca5cb536f1189cf090882edd140544ce5f9cd4e49b1324286c"
+            },
+            {
+              "name": "discharge matches best branch",
+              "ok": true
+            },
+            {
+              "name": "net positions match",
+              "ok": true
+            },
+            {
+              "name": "transfer plan matches deterministic matching",
+              "ok": true
+            },
+            {
+              "name": "transfers hash",
+              "ok": true
+            },
+            {
+              "name": "totals",
+              "ok": true
+            },
+            {
+              "name": "plan satisfies all hard constraints",
+              "ok": true,
+              "detail": ""
+            }
+          ],
+          "errors": [],
+          "snapshotHash": "0c60e9cf9aa761d53edf2da0bc1ec7d89706208929cdc43f2c593384732948a1",
+          "certificateHash": "44df4f2a34e41bca5cb536f1189cf090882edd140544ce5f9cd4e49b1324286c"
+        }
+      },
+      "idempotency_key": null
+    },
+    {
+      "id": "frontier",
+      "method": "POST",
+      "path": "/v1/frontier",
+      "status": 200,
+      "request": {
+        "snapshot": {
+          "network": "Test SDF Network ; September 2015",
+          "contract_id": "CAAW5J4DTVVHKRREPLUTANCPYGDLBJ2CKIE525SGEBD2MN5PSE3XAGLB",
+          "token_id": "CB46X6Y6IB3AUN6QZJEW5JUU7EOXNJ6QOKSBRUIGLJX2ZMBVDZ3UYBIP",
+          "ledger": 6244272,
+          "objective_version": 1,
+          "parties": [
+            {
+              "address": "GAHA6OIPZEYWLSO6JSXJWTGBXNIEJIMD2FLJN5YKBBCRNIDPSR2A7LPA",
+              "balance": "1000000000",
+              "reserve": "0",
+              "max_debit": "200000000",
+              "min_receipt": "0",
+              "policy_version": 2
+            },
+            {
+              "address": "GBSJJ5CU67DHDDONNIUXNYKH7QQNXRPL23PDMIK2PRK2XKLXNWC6JCE4",
+              "balance": "1000000000",
+              "reserve": "0",
+              "max_debit": "5000000000",
+              "min_receipt": "100000000",
+              "policy_version": 2
+            },
+            {
+              "address": "GA2HKCNP3C4FXOWXNABW5IIOIXD34IUDEW7SEXFQW2IYOFLSOJPYLULU",
+              "balance": "1000000000",
+              "reserve": "0",
+              "max_debit": "5000000000",
+              "min_receipt": "100000000",
+              "policy_version": 2
+            }
+          ],
+          "edges": [
+            {
+              "id": "02c347fc69e2cc0cb634fef5cd7cdd48a4a9959eff21b4d39da42ebe27214bbc",
+              "debtor": "GAHA6OIPZEYWLSO6JSXJWTGBXNIEJIMD2FLJN5YKBBCRNIDPSR2A7LPA",
+              "creditor": "GBSJJ5CU67DHDDONNIUXNYKH7QQNXRPL23PDMIK2PRK2XKLXNWC6JCE4",
+              "amount": "1000000000",
+              "version": 2,
+              "weight": 1,
+              "partial_allowed": true
+            },
+            {
+              "id": "4265f7149c7bb427ed20dcd49fd3f299a22b58565a4ba3c7ea71c83a396a8b00",
+              "debtor": "GBSJJ5CU67DHDDONNIUXNYKH7QQNXRPL23PDMIK2PRK2XKLXNWC6JCE4",
+              "creditor": "GA2HKCNP3C4FXOWXNABW5IIOIXD34IUDEW7SEXFQW2IYOFLSOJPYLULU",
+              "amount": "800000000",
+              "version": 2,
+              "weight": 1,
+              "partial_allowed": true
+            },
+            {
+              "id": "177bf74270ea3038ea623aa907cf26d6ea666f52016a3c618103d49491f4bdc4",
+              "debtor": "GA2HKCNP3C4FXOWXNABW5IIOIXD34IUDEW7SEXFQW2IYOFLSOJPYLULU",
+              "creditor": "GAHA6OIPZEYWLSO6JSXJWTGBXNIEJIMD2FLJN5YKBBCRNIDPSR2A7LPA",
+              "amount": "600000000",
+              "version": 2,
+              "weight": 1,
+              "partial_allowed": true
+            }
+          ]
+        },
+        "party": "GAHA6OIPZEYWLSO6JSXJWTGBXNIEJIMD2FLJN5YKBBCRNIDPSR2A7LPA",
+        "caps": [
+          "0",
+          "100000000",
+          "200000000",
+          "400000000"
+        ]
+      },
+      "response": {
+        "party": "GAHA6OIPZEYWLSO6JSXJWTGBXNIEJIMD2FLJN5YKBBCRNIDPSR2A7LPA",
+        "points": [
+          {
+            "cap": "0",
+            "status": "INFEASIBLE",
+            "discharged": null,
+            "cash_moved": null,
+            "verified": true
+          },
+          {
+            "cap": "100000000",
+            "status": "INFEASIBLE",
+            "discharged": null,
+            "cash_moved": null,
+            "verified": true
+          },
+          {
+            "cap": "200000000",
+            "status": "OPTIMAL",
+            "discharged": "2100000000",
+            "cash_moved": "200000000",
+            "verified": true
+          },
+          {
+            "cap": "400000000",
+            "status": "OPTIMAL",
+            "discharged": "2400000000",
+            "cash_moved": "400000000",
+            "verified": true
+          }
+        ]
+      },
+      "idempotency_key": null
+    },
+    {
+      "id": "createSnapshot",
+      "method": "POST",
+      "path": "/v1/orgs/org_example2/snapshots",
+      "status": 201,
+      "request": {
+        "obligation_ids": [
+          "0000000000000000000000000000000000000000000000000000000000000001",
+          "0000000000000000000000000000000000000000000000000000000000000002",
+          "0000000000000000000000000000000000000000000000000000000000000003"
+        ]
+      },
+      "response": {
+        "id": "snap_example1",
+        "snapshot_hash": "009bf5a7c72cad527d8713dde7882e65cf0e98478c7850ecbac5c81cc4e439bc",
+        "ledger": 1000,
+        "parties": 3,
+        "edges": 3,
+        "excluded": []
+      },
+      "idempotency_key": "docs-example-0006"
+    },
+    {
+      "id": "createProposal",
+      "method": "POST",
+      "path": "/v1/orgs/org_example2/proposals",
+      "status": 201,
+      "request": {
+        "snapshot_id": "snap_example1"
+      },
+      "response": {
+        "id": "prop_example1",
+        "status": "VERIFIED",
+        "solve_status": "OPTIMAL",
+        "planned": true,
+        "batch_id": "de6894073c49edb1c04db5bbf2eb58d84a5e2fbf17f3062998f5d42539962961",
+        "cert_hash": "a80c772cbd638968c92b8ead8fe9970a5f6234ef5ec0681e580bfc32560191f1",
+        "expires_ledger": 1720,
+        "gross_discharge": "300",
+        "cash_moved": "0",
+        "participants": [
+          "GAXRXENL4RQ53QKFVURKNYGQL7B43U4ZHTCAVYHVPNVDVNXBVPP4PT7Y",
+          "GBBF2RHYPZPGF3VCNK6QMKTC7Z3UDS57ZPKTJLNXRX4ZGULCPIRL3HJL",
+          "GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN"
+        ]
+      },
+      "idempotency_key": "docs-example-0007"
+    },
+    {
+      "id": "listProposals",
+      "method": "GET",
+      "path": "/v1/orgs/org_example2/proposals",
+      "status": 200,
+      "response": {
+        "proposals": [
+          {
+            "id": "prop_example1",
+            "status": "VERIFIED",
+            "solve_status": "OPTIMAL",
+            "batch_id": "de6894073c49edb1c04db5bbf2eb58d84a5e2fbf17f3062998f5d42539962961",
+            "cert_hash": "a80c772cbd638968c92b8ead8fe9970a5f6234ef5ec0681e580bfc32560191f1",
+            "verified_ok": true,
+            "expires_ledger": 1720,
+            "version": 2,
+            "created_at": 1797246359,
+            "updated_at": 1797246359,
+            "tx_hash": null,
+            "evidence_ledger": null,
+            "verified_at": null
+          }
+        ]
+      },
+      "idempotency_key": null
+    },
+    {
+      "id": "getProposal",
+      "method": "GET",
+      "path": "/v1/orgs/org_example2/proposals/prop_example1",
+      "status": 200,
+      "response": {
+        "proposal": {
+          "id": "prop_example1",
+          "status": "VERIFIED",
+          "solve_status": "OPTIMAL",
+          "batch_id": "de6894073c49edb1c04db5bbf2eb58d84a5e2fbf17f3062998f5d42539962961",
+          "cert_hash": "a80c772cbd638968c92b8ead8fe9970a5f6234ef5ec0681e580bfc32560191f1",
+          "verified_ok": true,
+          "expires_ledger": 1720,
+          "version": 2,
+          "created_at": 1797246359,
+          "updated_at": 1797246359,
+          "tx_hash": null,
+          "evidence_ledger": null,
+          "verified_at": null
+        },
+        "result": {
+          "result": {
+            "D": "300",
+            "W": "300",
+            "bound_relaxed": null,
+            "cash_moved": "0",
+            "certificate": {
+              "best": 0,
+              "branches": [
+                {
+                  "assignment": [],
+                  "certificate": {
+                    "branch": [],
+                    "claimed": {
+                      "D": "300",
+                      "W": "300",
+                      "cost": "-27270600",
+                      "t": "0"
+                    },
+                    "flows": [
+                      "100",
+                      "100",
+                      "100",
+                      "0",
+                      "0",
+                      "0",
+                      "0",
+                      "0",
+                      "0"
+                    ],
+                    "kind": "CIRCULATION_OPTIMAL",
+                    "objective": {
+                      "A": "300",
+                      "K1": "90601",
+                      "K2": "301",
+                      "version": 1
+                    },
+                    "potentials": [
+                      "0",
+                      "0",
+                      "0",
+                      "0"
+                    ],
+                    "snapshot_hash": "009bf5a7c72cad527d8713dde7882e65cf0e98478c7850ecbac5c81cc4e439bc",
+                    "version": 1
+                  },
+                  "status": "FEASIBLE"
+                }
+              ],
+              "kind": "CLEARING_RESULT",
+              "objective": {
+                "A": "300",
+                "K1": "90601",
+                "K2": "301",
+                "version": 1
+              },
+              "snapshot_hash": "009bf5a7c72cad527d8713dde7882e65cf0e98478c7850ecbac5c81cc4e439bc",
+              "status": "OPTIMAL",
+              "version": 1
+            },
+            "certificate_hash": "a80c772cbd638968c92b8ead8fe9970a5f6234ef5ec0681e580bfc32560191f1",
+            "discharge": [
+              {
+                "amount": "100",
+                "id": "0000000000000000000000000000000000000000000000000000000000000001"
+              },
+              {
+                "amount": "100",
+                "id": "0000000000000000000000000000000000000000000000000000000000000002"
+              },
+              {
+                "amount": "100",
+                "id": "0000000000000000000000000000000000000000000000000000000000000003"
+              }
+            ],
+            "message": null,
+            "net_example1": [
+              {
+                "address": "GAXRXENL4RQ53QKFVURKNYGQL7B43U4ZHTCAVYHVPNVDVNXBVPP4PT7Y",
+                "net": "0"
+              },
+              {
+                "address": "GBBF2RHYPZPGF3VCNK6QMKTC7Z3UDS57ZPKTJLNXRX4ZGULCPIRL3HJL",
+                "net": "0"
+              },
+              {
+                "address": "GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN",
+                "net": "0"
+              }
+            ],
+            "objective": {
+              "A": "300",
+              "K1": "90601",
+              "K2": "301",
+              "version": 1
+            },
+            "residual": "0",
+            "snapshot_hash": "009bf5a7c72cad527d8713dde7882e65cf0e98478c7850ecbac5c81cc4e439bc",
+            "stats": {
+              "arcs": 9,
+              "augmentations": 0,
+              "branches": 1,
+              "feasible_branches": 1,
+              "nodes": 4
+            },
+            "status": "OPTIMAL",
+            "transfers": [],
+            "transfers_hash": "1e88487593c1f2043a21cb1052a59c6c797a92e18511ea20cf7ab6eb57d5631a"
+          },
+          "verdict": {
+            "verified": true,
+            "status": "OPTIMAL",
+            "checks": [
+              {
+                "name": "snapshot hash matches",
+                "ok": true,
+                "detail": "009bf5a7c72cad527d8713dde7882e65cf0e98478c7850ecbac5c81cc4e439bc"
+              },
+              {
+                "name": "result certificate kind",
+                "ok": true
+              },
+              {
+                "name": "certificate snapshot hash",
+                "ok": true
+              },
+              {
+                "name": "objective constants",
+                "ok": true
+              },
+              {
+                "name": "indivisible edges within exact-enumeration limit",
+                "ok": true,
+                "detail": "0 > 8"
+              },
+              {
+                "name": "branch coverage 2^k",
+                "ok": true,
+                "detail": "1 vs 1"
+              },
+              {
+                "name": "branch 0 assignment",
+                "ok": true
+              },
+              {
+                "name": "branch 0 optimality certificate",
+                "ok": true,
+                "detail": ""
+              },
+              {
+                "name": "best branch is the minimum-cost feasible branch",
+                "ok": true,
+                "detail": "claimed 0, recomputed 0"
+              },
+              {
+                "name": "status derived from evidence",
+                "ok": true
+              },
+              {
+                "name": "certificate hash",
+                "ok": true,
+                "detail": "a80c772cbd638968c92b8ead8fe9970a5f6234ef5ec0681e580bfc32560191f1"
+              },
+              {
+                "name": "discharge matches best branch",
+                "ok": true
+              },
+              {
+                "name": "net positions match",
+                "ok": true
+              },
+              {
+                "name": "transfer plan matches deterministic matching",
+                "ok": true
+              },
+              {
+                "name": "transfers hash",
+                "ok": true
+              },
+              {
+                "name": "totals",
+                "ok": true
+              },
+              {
+                "name": "plan satisfies all hard constraints",
+                "ok": true,
+                "detail": ""
+              }
+            ],
+            "errors": [],
+            "snapshotHash": "009bf5a7c72cad527d8713dde7882e65cf0e98478c7850ecbac5c81cc4e439bc",
+            "certificateHash": "a80c772cbd638968c92b8ead8fe9970a5f6234ef5ec0681e580bfc32560191f1"
+          }
+        },
+        "plan": {
+          "version": 1,
+          "batch_id": "de6894073c49edb1c04db5bbf2eb58d84a5e2fbf17f3062998f5d42539962961",
+          "token": "CABAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAFNSZ",
+          "expires_ledger": 1720,
+          "snapshot_hash": "009bf5a7c72cad527d8713dde7882e65cf0e98478c7850ecbac5c81cc4e439bc",
+          "objective_version": 1,
+          "cert_hash": "a80c772cbd638968c92b8ead8fe9970a5f6234ef5ec0681e580bfc32560191f1",
+          "clearings": [
+            {
+              "id": "0000000000000000000000000000000000000000000000000000000000000001",
+              "expected_version": 2,
+              "amount": "100"
+            },
+            {
+              "id": "0000000000000000000000000000000000000000000000000000000000000002",
+              "expected_version": 2,
+              "amount": "100"
+            },
+            {
+              "id": "0000000000000000000000000000000000000000000000000000000000000003",
+              "expected_version": 2,
+              "amount": "100"
+            }
+          ],
+          "participants": [
+            {
+              "address": "GAXRXENL4RQ53QKFVURKNYGQL7B43U4ZHTCAVYHVPNVDVNXBVPP4PT7Y",
+              "expected_policy_version": 1
+            },
+            {
+              "address": "GBBF2RHYPZPGF3VCNK6QMKTC7Z3UDS57ZPKTJLNXRX4ZGULCPIRL3HJL",
+              "expected_policy_version": 1
+            },
+            {
+              "address": "GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN",
+              "expected_policy_version": 1
+            }
+          ],
+          "expected_net": [
+            "0",
+            "0",
+            "0"
+          ],
+          "expected_transfers_hash": "1e88487593c1f2043a21cb1052a59c6c797a92e18511ea20cf7ab6eb57d5631a"
+        },
+        "snapshot": {
+          "network": "Test SDF Network ; September 2015",
+          "contract_id": "CAAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQC526",
+          "token_id": "CABAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAFNSZ",
+          "ledger": 1000,
+          "objective_version": 1,
+          "parties": [
+            {
+              "address": "GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN",
+              "balance": "20",
+              "reserve": "0",
+              "max_debit": "1000000",
+              "min_receipt": "0",
+              "policy_version": 1
+            },
+            {
+              "address": "GAXRXENL4RQ53QKFVURKNYGQL7B43U4ZHTCAVYHVPNVDVNXBVPP4PT7Y",
+              "balance": "20",
+              "reserve": "0",
+              "max_debit": "1000000",
+              "min_receipt": "0",
+              "policy_version": 1
+            },
+            {
+              "address": "GBBF2RHYPZPGF3VCNK6QMKTC7Z3UDS57ZPKTJLNXRX4ZGULCPIRL3HJL",
+              "balance": "20",
+              "reserve": "0",
+              "max_debit": "1000000",
+              "min_receipt": "0",
+              "policy_version": 1
+            }
+          ],
+          "edges": [
+            {
+              "id": "0000000000000000000000000000000000000000000000000000000000000001",
+              "debtor": "GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN",
+              "creditor": "GAXRXENL4RQ53QKFVURKNYGQL7B43U4ZHTCAVYHVPNVDVNXBVPP4PT7Y",
+              "amount": "100",
+              "version": 2,
+              "weight": 1,
+              "partial_allowed": true
+            },
+            {
+              "id": "0000000000000000000000000000000000000000000000000000000000000002",
+              "debtor": "GAXRXENL4RQ53QKFVURKNYGQL7B43U4ZHTCAVYHVPNVDVNXBVPP4PT7Y",
+              "creditor": "GBBF2RHYPZPGF3VCNK6QMKTC7Z3UDS57ZPKTJLNXRX4ZGULCPIRL3HJL",
+              "amount": "100",
+              "version": 2,
+              "weight": 1,
+              "partial_allowed": true
+            },
+            {
+              "id": "0000000000000000000000000000000000000000000000000000000000000003",
+              "debtor": "GBBF2RHYPZPGF3VCNK6QMKTC7Z3UDS57ZPKTJLNXRX4ZGULCPIRL3HJL",
+              "creditor": "GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN",
+              "amount": "100",
+              "version": 2,
+              "weight": 1,
+              "partial_allowed": true
+            }
+          ]
+        },
+        "approvals": {
+          "required": [
+            "GAXRXENL4RQ53QKFVURKNYGQL7B43U4ZHTCAVYHVPNVDVNXBVPP4PT7Y",
+            "GBBF2RHYPZPGF3VCNK6QMKTC7Z3UDS57ZPKTJLNXRX4ZGULCPIRL3HJL",
+            "GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN"
+          ],
+          "have": []
+        },
+        "attempts": []
+      },
+      "idempotency_key": null
+    },
+    {
+      "id": "prepareAuth",
+      "method": "POST",
+      "path": "/v1/orgs/org_example2/proposals/prop_example1/prepare-auth",
+      "status": 200,
+      "request": {},
+      "response": {
+        "proposal_id": "prop_example1",
+        "requests": [
+          {
+            "address": "GAXRXENL4RQ53QKFVURKNYGQL7B43U4ZHTCAVYHVPNVDVNXBVPP4PT7Y",
+            "entry_xdr": "{\"batch\":\"de6894073c49edb1c04db5bbf2eb58d84a5e2fbf17f3062998f5d42539962961\",\"address\":\"GAXRXENL4RQ53QKFVURKNYGQL7B43U4ZHTCAVYHVPNVDVNXBVPP4PT7Y\",\"nonce\":1}",
+            "valid_until": 1720,
+            "preimage_xdr": "x",
+            "payload_sha256": "7e687713031f2cb1a68f2b83e5513a7c49f133aa8895af071e14fe12ee0ffa38"
+          },
+          {
+            "address": "GBBF2RHYPZPGF3VCNK6QMKTC7Z3UDS57ZPKTJLNXRX4ZGULCPIRL3HJL",
+            "entry_xdr": "{\"batch\":\"de6894073c49edb1c04db5bbf2eb58d84a5e2fbf17f3062998f5d42539962961\",\"address\":\"GBBF2RHYPZPGF3VCNK6QMKTC7Z3UDS57ZPKTJLNXRX4ZGULCPIRL3HJL\",\"nonce\":2}",
+            "valid_until": 1720,
+            "preimage_xdr": "x",
+            "payload_sha256": "802346f56c6fe1441525af3b72105f91d116297dc31a906f9b7336cacc652247"
+          },
+          {
+            "address": "GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN",
+            "entry_xdr": "{\"batch\":\"de6894073c49edb1c04db5bbf2eb58d84a5e2fbf17f3062998f5d42539962961\",\"address\":\"GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN\",\"nonce\":3}",
+            "valid_until": 1720,
+            "preimage_xdr": "x",
+            "payload_sha256": "6c8c61570654a7ac8dcd13e9d17269ee82a409a417dd9c5c8c20a408b80370ab"
+          }
+        ],
+        "instructions": "Each address must sign payload_sha256 (Ed25519) with its wallet's auth-entry signer and return it via POST …/approvals."
+      },
+      "idempotency_key": "docs-example-0008"
+    },
+    {
+      "id": "submitApproval",
+      "method": "POST",
+      "path": "/v1/orgs/org_example2/proposals/prop_example1/approvals",
+      "status": 200,
+      "request": {
+        "address": "GAXRXENL4RQ53QKFVURKNYGQL7B43U4ZHTCAVYHVPNVDVNXBVPP4PT7Y",
+        "entry_xdr": "{\"batch\":\"de6894073c49edb1c04db5bbf2eb58d84a5e2fbf17f3062998f5d42539962961\",\"address\":\"GAXRXENL4RQ53QKFVURKNYGQL7B43U4ZHTCAVYHVPNVDVNXBVPP4PT7Y\",\"nonce\":1}",
+        "valid_until": 1720,
+        "signature_b64": "oCI9DQ2+igQNDFd4fnOKT8ePqX/Qe5PtBzssok2YAOFxt+QZiswhq8CFea6l4przrehPxK+Z36ycjfxRYeghCQ=="
+      },
+      "response": {
+        "proposal_id": "prop_example1",
+        "status": "COLLECTING_APPROVALS",
+        "approvals": 1,
+        "required": 3
+      },
+      "idempotency_key": "docs-example-0009"
+    },
+    {
+      "id": "executeProposal",
+      "method": "POST",
+      "path": "/v1/orgs/org_example2/proposals/prop_example1/execute",
+      "status": 202,
+      "request": {},
+      "response": {
+        "proposal_id": "prop_example1",
+        "status": "SUBMITTING",
+        "tx_hash": "9f27959b21cd289eade896620cc18d58c5247763375783105899978c61c9c47c",
+        "note": "submitted; confirmation will be recorded only after the chain receipt is verified (poll GET proposal)"
+      },
+      "idempotency_key": "docs-example-0012"
+    },
+    {
+      "id": "getBundle",
+      "method": "GET",
+      "path": "/v1/orgs/org_example2/proposals/prop_example1/bundle",
+      "status": 200,
+      "response": {
+        "format": "clearing-proof-bundle/2",
+        "tx_evidence": null,
+        "contract_wasm_sha256": "1f2f963a3c34e402f5472d51ee837e75dae0762d7a7ae2289c7f5f7d08c6569b",
+        "invoice_states": [
+          {
+            "id": "0000000000000000000000000000000000000000000000000000000000000001",
+            "before_remaining": "100",
+            "discharged": "100",
+            "after_remaining": "0"
+          },
+          {
+            "id": "0000000000000000000000000000000000000000000000000000000000000002",
+            "before_remaining": "100",
+            "discharged": "100",
+            "after_remaining": "0"
+          },
+          {
+            "id": "0000000000000000000000000000000000000000000000000000000000000003",
+            "before_remaining": "100",
+            "discharged": "100",
+            "after_remaining": "0"
+          }
+        ],
+        "network": "testnet",
+        "contract_id": "CAAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQC526",
+        "token": "CABAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAFNSZ",
+        "snapshot": {
+          "network": "Test SDF Network ; September 2015",
+          "contract_id": "CAAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQC526",
+          "token_id": "CABAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAFNSZ",
+          "ledger": 1000,
+          "objective_version": 1,
+          "parties": [
+            {
+              "address": "GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN",
+              "balance": "20",
+              "reserve": "0",
+              "max_debit": "1000000",
+              "min_receipt": "0",
+              "policy_version": 1
+            },
+            {
+              "address": "GAXRXENL4RQ53QKFVURKNYGQL7B43U4ZHTCAVYHVPNVDVNXBVPP4PT7Y",
+              "balance": "20",
+              "reserve": "0",
+              "max_debit": "1000000",
+              "min_receipt": "0",
+              "policy_version": 1
+            },
+            {
+              "address": "GBBF2RHYPZPGF3VCNK6QMKTC7Z3UDS57ZPKTJLNXRX4ZGULCPIRL3HJL",
+              "balance": "20",
+              "reserve": "0",
+              "max_debit": "1000000",
+              "min_receipt": "0",
+              "policy_version": 1
+            }
+          ],
+          "edges": [
+            {
+              "id": "0000000000000000000000000000000000000000000000000000000000000001",
+              "debtor": "GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN",
+              "creditor": "GAXRXENL4RQ53QKFVURKNYGQL7B43U4ZHTCAVYHVPNVDVNXBVPP4PT7Y",
+              "amount": "100",
+              "version": 2,
+              "weight": 1,
+              "partial_allowed": true
+            },
+            {
+              "id": "0000000000000000000000000000000000000000000000000000000000000002",
+              "debtor": "GAXRXENL4RQ53QKFVURKNYGQL7B43U4ZHTCAVYHVPNVDVNXBVPP4PT7Y",
+              "creditor": "GBBF2RHYPZPGF3VCNK6QMKTC7Z3UDS57ZPKTJLNXRX4ZGULCPIRL3HJL",
+              "amount": "100",
+              "version": 2,
+              "weight": 1,
+              "partial_allowed": true
+            },
+            {
+              "id": "0000000000000000000000000000000000000000000000000000000000000003",
+              "debtor": "GBBF2RHYPZPGF3VCNK6QMKTC7Z3UDS57ZPKTJLNXRX4ZGULCPIRL3HJL",
+              "creditor": "GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN",
+              "amount": "100",
+              "version": 2,
+              "weight": 1,
+              "partial_allowed": true
+            }
+          ]
+        },
+        "result": {
+          "D": "300",
+          "W": "300",
+          "bound_relaxed": null,
+          "cash_moved": "0",
+          "certificate": {
+            "best": 0,
+            "branches": [
+              {
+                "assignment": [],
+                "certificate": {
+                  "branch": [],
+                  "claimed": {
+                    "D": "300",
+                    "W": "300",
+                    "cost": "-27270600",
+                    "t": "0"
+                  },
+                  "flows": [
+                    "100",
+                    "100",
+                    "100",
+                    "0",
+                    "0",
+                    "0",
+                    "0",
+                    "0",
+                    "0"
+                  ],
+                  "kind": "CIRCULATION_OPTIMAL",
+                  "objective": {
+                    "A": "300",
+                    "K1": "90601",
+                    "K2": "301",
+                    "version": 1
+                  },
+                  "potentials": [
+                    "0",
+                    "0",
+                    "0",
+                    "0"
+                  ],
+                  "snapshot_hash": "009bf5a7c72cad527d8713dde7882e65cf0e98478c7850ecbac5c81cc4e439bc",
+                  "version": 1
+                },
+                "status": "FEASIBLE"
+              }
+            ],
+            "kind": "CLEARING_RESULT",
+            "objective": {
+              "A": "300",
+              "K1": "90601",
+              "K2": "301",
+              "version": 1
+            },
+            "snapshot_hash": "009bf5a7c72cad527d8713dde7882e65cf0e98478c7850ecbac5c81cc4e439bc",
+            "status": "OPTIMAL",
+            "version": 1
+          },
+          "certificate_hash": "a80c772cbd638968c92b8ead8fe9970a5f6234ef5ec0681e580bfc32560191f1",
+          "discharge": [
+            {
+              "amount": "100",
+              "id": "0000000000000000000000000000000000000000000000000000000000000001"
+            },
+            {
+              "amount": "100",
+              "id": "0000000000000000000000000000000000000000000000000000000000000002"
+            },
+            {
+              "amount": "100",
+              "id": "0000000000000000000000000000000000000000000000000000000000000003"
+            }
+          ],
+          "message": null,
+          "net_example1": [
+            {
+              "address": "GAXRXENL4RQ53QKFVURKNYGQL7B43U4ZHTCAVYHVPNVDVNXBVPP4PT7Y",
+              "net": "0"
+            },
+            {
+              "address": "GBBF2RHYPZPGF3VCNK6QMKTC7Z3UDS57ZPKTJLNXRX4ZGULCPIRL3HJL",
+              "net": "0"
+            },
+            {
+              "address": "GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN",
+              "net": "0"
+            }
+          ],
+          "objective": {
+            "A": "300",
+            "K1": "90601",
+            "K2": "301",
+            "version": 1
+          },
+          "residual": "0",
+          "snapshot_hash": "009bf5a7c72cad527d8713dde7882e65cf0e98478c7850ecbac5c81cc4e439bc",
+          "stats": {
+            "arcs": 9,
+            "augmentations": 0,
+            "branches": 1,
+            "feasible_branches": 1,
+            "nodes": 4
+          },
+          "status": "OPTIMAL",
+          "transfers": [],
+          "transfers_hash": "1e88487593c1f2043a21cb1052a59c6c797a92e18511ea20cf7ab6eb57d5631a"
+        },
+        "plan": {
+          "version": 1,
+          "batch_id": "de6894073c49edb1c04db5bbf2eb58d84a5e2fbf17f3062998f5d42539962961",
+          "token": "CABAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAFNSZ",
+          "expires_ledger": 1720,
+          "snapshot_hash": "009bf5a7c72cad527d8713dde7882e65cf0e98478c7850ecbac5c81cc4e439bc",
+          "objective_version": 1,
+          "cert_hash": "a80c772cbd638968c92b8ead8fe9970a5f6234ef5ec0681e580bfc32560191f1",
+          "clearings": [
+            {
+              "id": "0000000000000000000000000000000000000000000000000000000000000001",
+              "expected_version": 2,
+              "amount": "100"
+            },
+            {
+              "id": "0000000000000000000000000000000000000000000000000000000000000002",
+              "expected_version": 2,
+              "amount": "100"
+            },
+            {
+              "id": "0000000000000000000000000000000000000000000000000000000000000003",
+              "expected_version": 2,
+              "amount": "100"
+            }
+          ],
+          "participants": [
+            {
+              "address": "GAXRXENL4RQ53QKFVURKNYGQL7B43U4ZHTCAVYHVPNVDVNXBVPP4PT7Y",
+              "expected_policy_version": 1
+            },
+            {
+              "address": "GBBF2RHYPZPGF3VCNK6QMKTC7Z3UDS57ZPKTJLNXRX4ZGULCPIRL3HJL",
+              "expected_policy_version": 1
+            },
+            {
+              "address": "GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN",
+              "expected_policy_version": 1
+            }
+          ],
+          "expected_net": [
+            "0",
+            "0",
+            "0"
+          ],
+          "expected_transfers_hash": "1e88487593c1f2043a21cb1052a59c6c797a92e18511ea20cf7ab6eb57d5631a"
+        },
+        "tx_hash": "9f27959b21cd289eade896620cc18d58c5247763375783105899978c61c9c47c",
+        "receipt": {
+          "batch_id": "de6894073c49edb1c04db5bbf2eb58d84a5e2fbf17f3062998f5d42539962961",
+          "gross_discharge": "300",
+          "cash_moved": "0",
+          "snapshot_hash": "009bf5a7c72cad527d8713dde7882e65cf0e98478c7850ecbac5c81cc4e439bc",
+          "cert_hash": "a80c772cbd638968c92b8ead8fe9970a5f6234ef5ec0681e580bfc32560191f1",
+          "transfers_hash": "1e88487593c1f2043a21cb1052a59c6c797a92e18511ea20cf7ab6eb57d5631a",
+          "ledger": 1003
+        }
+      },
+      "idempotency_key": null
+    },
+    {
+      "id": "getReceipt",
+      "method": "GET",
+      "path": "/v1/receipts/de6894073c49edb1c04db5bbf2eb58d84a5e2fbf17f3062998f5d42539962961",
+      "status": 200,
+      "response": {
+        "receipt": {
+          "batch_id": "de6894073c49edb1c04db5bbf2eb58d84a5e2fbf17f3062998f5d42539962961",
+          "gross_discharge": "300",
+          "cash_moved": "0",
+          "snapshot_hash": "009bf5a7c72cad527d8713dde7882e65cf0e98478c7850ecbac5c81cc4e439bc",
+          "cert_hash": "a80c772cbd638968c92b8ead8fe9970a5f6234ef5ec0681e580bfc32560191f1",
+          "transfers_hash": "1e88487593c1f2043a21cb1052a59c6c797a92e18511ea20cf7ab6eb57d5631a",
+          "ledger": 1003,
+          "raw": {
+            "fake": true
+          }
+        },
+        "tx_hash": "9f27959b21cd289eade896620cc18d58c5247763375783105899978c61c9c47c",
+        "source": "soroban-rpc"
+      },
+      "idempotency_key": null
+    },
+    {
+      "id": "getTransaction",
+      "method": "GET",
+      "path": "/v1/transactions/9f27959b21cd289eade896620cc18d58c5247763375783105899978c61c9c47c",
+      "status": 200,
+      "response": {
+        "hash": "9f27959b21cd289eade896620cc18d58c5247763375783105899978c61c9c47c",
+        "status": "SUCCESS",
+        "ledger": 1003,
+        "source": "soroban-rpc"
+      },
+      "idempotency_key": null
+    },
+    {
+      "id": "listEvents",
+      "method": "GET",
+      "path": "/v1/events?limit=2",
+      "status": 200,
+      "response": {
+        "events": [],
+        "next": null
+      },
+      "idempotency_key": null
+    },
+    {
+      "id": "getPolicy",
+      "method": "GET",
+      "path": "/v1/policies/GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN",
+      "status": 200,
+      "response": {
+        "policy": {
+          "owner": "GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN",
+          "version": 1,
+          "max_debit": "1000000",
+          "min_balance": "0",
+          "min_receipt": "0",
+          "valid_until_ledger": 101000,
+          "enabled": true,
+          "period_budget": "0",
+          "period_ledgers": 0,
+          "budget_remaining": null
+        },
+        "source": "soroban-rpc"
+      },
+      "idempotency_key": null
+    },
+    {
+      "id": "listObligations",
+      "method": "GET",
+      "path": "/v1/obligations?party=GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN",
+      "status": 200,
+      "response": {
+        "obligations": [],
+        "source": "d1-projection-of-chain",
+        "note": "Projection indexed from contract events; amounts and states are re-verified against Soroban by the reconciler."
+      },
+      "idempotency_key": null
+    },
+    {
+      "id": "prepareObligation",
+      "method": "POST",
+      "path": "/v1/obligations/prepare",
+      "status": 501,
+      "request": {},
+      "response": {
+        "error": {
+          "code": "NOT_IMPLEMENTED",
+          "message": "server-side wallet transaction preparation is not available; use the SDK (@clearing/sdk) to build and sign this call locally"
+        }
+      },
+      "idempotency_key": null
+    },
+    {
+      "id": "prepareObligationAction",
+      "method": "POST",
+      "path": "/v1/obligations/0000000000000000000000000000000000000000000000000000000000000001/actions/prepare",
+      "status": 501,
+      "request": {},
+      "response": {
+        "error": {
+          "code": "NOT_IMPLEMENTED",
+          "message": "server-side wallet transaction preparation is not available; use the SDK (@clearing/sdk) to build and sign this call locally"
+        }
+      },
+      "idempotency_key": null
+    },
+    {
+      "id": "preparePolicy",
+      "method": "POST",
+      "path": "/v1/policies/prepare",
+      "status": 501,
+      "request": {},
+      "response": {
+        "error": {
+          "code": "NOT_IMPLEMENTED",
+          "message": "server-side wallet transaction preparation is not available; use the SDK (@clearing/sdk) to build and sign this call locally"
+        }
+      },
+      "idempotency_key": null
+    },
+    {
+      "id": "createNetwork",
+      "method": "POST",
+      "path": "/v1/orgs/org_example2/networks",
+      "status": 201,
+      "request": {
+        "name": "Lagos suppliers"
+      },
+      "response": {
+        "id": "net_example2",
+        "name": "Lagos suppliers"
+      },
+      "idempotency_key": "docs-example-0013"
+    },
+    {
+      "id": "listNetworks",
+      "method": "GET",
+      "path": "/v1/orgs/org_example2/networks",
+      "status": 200,
+      "response": {
+        "networks": [
+          {
+            "id": "net_example2",
+            "name": "Lagos suppliers",
+            "status": "active",
+            "orgs": [
+              {
+                "id": "org_example2",
+                "name": "Acme Accounts Payable",
+                "status": "active"
+              }
+            ]
+          }
+        ]
+      },
+      "idempotency_key": null
+    },
+    {
+      "id": "inviteOrg",
+      "method": "POST",
+      "path": "/v1/orgs/org_example2/networks/net_example2/invite",
+      "status": 201,
+      "request": {
+        "org_id": "org_example3"
+      },
+      "response": {
+        "network_id": "net_example2",
+        "org_id": "org_example3",
+        "status": "invited"
+      },
+      "idempotency_key": "docs-example-0015"
+    },
+    {
+      "id": "joinNetwork",
+      "method": "POST",
+      "path": "/v1/orgs/org_example3/networks/net_example2/join",
+      "status": 200,
+      "request": {},
+      "response": {
+        "network_id": "net_example2",
+        "status": "active"
+      },
+      "idempotency_key": null
+    },
+    {
+      "id": "listNetworkObligations",
+      "method": "GET",
+      "path": "/v1/networks/net_example2/obligations",
+      "status": 200,
+      "response": {
+        "obligations": [],
+        "scope": "both counterparties are members of organisations in this network",
+        "source": "indexed from contract events"
+      },
+      "idempotency_key": null
+    },
+    {
+      "id": "shareProposal",
+      "method": "POST",
+      "path": "/v1/orgs/org_example2/proposals/prop_example2/share",
+      "status": 200,
+      "request": {
+        "network_id": "net_example2"
+      },
+      "response": {
+        "proposal_id": "prop_example2",
+        "network_id": "net_example2",
+        "shared": true
+      },
+      "idempotency_key": "docs-example-0019"
+    },
+    {
+      "id": "getRoomProposal",
+      "method": "GET",
+      "path": "/v1/rooms/net_example2/org_example2/proposals/prop_example2",
+      "status": 200,
+      "response": {
+        "proposal": {
+          "id": "prop_example2",
+          "status": "COLLECTING_APPROVALS",
+          "solve_status": "OPTIMAL",
+          "batch_id": "62d952119ec4472654969f0e668d31e8a0f5e89f9870a39dd0614ab01b0cc7a3",
+          "cert_hash": "3252f693bde15e432095b448e9bf80ecde5772c9fc4c434cb32f8a0f3539914a",
+          "verified_ok": true,
+          "expires_ledger": 1723,
+          "version": 3,
+          "created_at": 1797246359,
+          "updated_at": 1797246359,
+          "tx_hash": null,
+          "evidence_ledger": null,
+          "verified_at": null
+        },
+        "result": {
+          "result": {
+            "D": "300",
+            "W": "300",
+            "bound_relaxed": null,
+            "cash_moved": "0",
+            "certificate": {
+              "best": 0,
+              "branches": [
+                {
+                  "assignment": [],
+                  "certificate": {
+                    "branch": [],
+                    "claimed": {
+                      "D": "300",
+                      "W": "300",
+                      "cost": "-27270600",
+                      "t": "0"
+                    },
+                    "flows": [
+                      "100",
+                      "100",
+                      "100",
+                      "0",
+                      "0",
+                      "0",
+                      "0",
+                      "0",
+                      "0"
+                    ],
+                    "kind": "CIRCULATION_OPTIMAL",
+                    "objective": {
+                      "A": "300",
+                      "K1": "90601",
+                      "K2": "301",
+                      "version": 1
+                    },
+                    "potentials": [
+                      "0",
+                      "0",
+                      "0",
+                      "0"
+                    ],
+                    "snapshot_hash": "2a4b3d89237b78319ffae0157e8a3697e9b93dfa6a3c5753e942b3aa45b9c60d",
+                    "version": 1
+                  },
+                  "status": "FEASIBLE"
+                }
+              ],
+              "kind": "CLEARING_RESULT",
+              "objective": {
+                "A": "300",
+                "K1": "90601",
+                "K2": "301",
+                "version": 1
+              },
+              "snapshot_hash": "2a4b3d89237b78319ffae0157e8a3697e9b93dfa6a3c5753e942b3aa45b9c60d",
+              "status": "OPTIMAL",
+              "version": 1
+            },
+            "certificate_hash": "3252f693bde15e432095b448e9bf80ecde5772c9fc4c434cb32f8a0f3539914a",
+            "discharge": [
+              {
+                "amount": "100",
+                "id": "000000000000000000000000000000000000000000000000000000000000000b"
+              },
+              {
+                "amount": "100",
+                "id": "000000000000000000000000000000000000000000000000000000000000000c"
+              },
+              {
+                "amount": "100",
+                "id": "000000000000000000000000000000000000000000000000000000000000000d"
+              }
+            ],
+            "message": null,
+            "net_example1": [
+              {
+                "address": "GAXRXENL4RQ53QKFVURKNYGQL7B43U4ZHTCAVYHVPNVDVNXBVPP4PT7Y",
+                "net": "0"
+              },
+              {
+                "address": "GBBF2RHYPZPGF3VCNK6QMKTC7Z3UDS57ZPKTJLNXRX4ZGULCPIRL3HJL",
+                "net": "0"
+              },
+              {
+                "address": "GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN",
+                "net": "0"
+              }
+            ],
+            "objective": {
+              "A": "300",
+              "K1": "90601",
+              "K2": "301",
+              "version": 1
+            },
+            "residual": "0",
+            "snapshot_hash": "2a4b3d89237b78319ffae0157e8a3697e9b93dfa6a3c5753e942b3aa45b9c60d",
+            "stats": {
+              "arcs": 9,
+              "augmentations": 0,
+              "branches": 1,
+              "feasible_branches": 1,
+              "nodes": 4
+            },
+            "status": "OPTIMAL",
+            "transfers": [],
+            "transfers_hash": "1e88487593c1f2043a21cb1052a59c6c797a92e18511ea20cf7ab6eb57d5631a"
+          },
+          "verdict": {
+            "verified": true,
+            "status": "OPTIMAL",
+            "checks": [
+              {
+                "name": "snapshot hash matches",
+                "ok": true,
+                "detail": "2a4b3d89237b78319ffae0157e8a3697e9b93dfa6a3c5753e942b3aa45b9c60d"
+              },
+              {
+                "name": "result certificate kind",
+                "ok": true
+              },
+              {
+                "name": "certificate snapshot hash",
+                "ok": true
+              },
+              {
+                "name": "objective constants",
+                "ok": true
+              },
+              {
+                "name": "indivisible edges within exact-enumeration limit",
+                "ok": true,
+                "detail": "0 > 8"
+              },
+              {
+                "name": "branch coverage 2^k",
+                "ok": true,
+                "detail": "1 vs 1"
+              },
+              {
+                "name": "branch 0 assignment",
+                "ok": true
+              },
+              {
+                "name": "branch 0 optimality certificate",
+                "ok": true,
+                "detail": ""
+              },
+              {
+                "name": "best branch is the minimum-cost feasible branch",
+                "ok": true,
+                "detail": "claimed 0, recomputed 0"
+              },
+              {
+                "name": "status derived from evidence",
+                "ok": true
+              },
+              {
+                "name": "certificate hash",
+                "ok": true,
+                "detail": "3252f693bde15e432095b448e9bf80ecde5772c9fc4c434cb32f8a0f3539914a"
+              },
+              {
+                "name": "discharge matches best branch",
+                "ok": true
+              },
+              {
+                "name": "net positions match",
+                "ok": true
+              },
+              {
+                "name": "transfer plan matches deterministic matching",
+                "ok": true
+              },
+              {
+                "name": "transfers hash",
+                "ok": true
+              },
+              {
+                "name": "totals",
+                "ok": true
+              },
+              {
+                "name": "plan satisfies all hard constraints",
+                "ok": true,
+                "detail": ""
+              }
+            ],
+            "errors": [],
+            "snapshotHash": "2a4b3d89237b78319ffae0157e8a3697e9b93dfa6a3c5753e942b3aa45b9c60d",
+            "certificateHash": "3252f693bde15e432095b448e9bf80ecde5772c9fc4c434cb32f8a0f3539914a"
+          }
+        },
+        "plan": {
+          "version": 1,
+          "batch_id": "62d952119ec4472654969f0e668d31e8a0f5e89f9870a39dd0614ab01b0cc7a3",
+          "token": "CABAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAFNSZ",
+          "expires_ledger": 1723,
+          "snapshot_hash": "2a4b3d89237b78319ffae0157e8a3697e9b93dfa6a3c5753e942b3aa45b9c60d",
+          "objective_version": 1,
+          "cert_hash": "3252f693bde15e432095b448e9bf80ecde5772c9fc4c434cb32f8a0f3539914a",
+          "clearings": [
+            {
+              "id": "000000000000000000000000000000000000000000000000000000000000000b",
+              "expected_version": 2,
+              "amount": "100"
+            },
+            {
+              "id": "000000000000000000000000000000000000000000000000000000000000000c",
+              "expected_version": 2,
+              "amount": "100"
+            },
+            {
+              "id": "000000000000000000000000000000000000000000000000000000000000000d",
+              "expected_version": 2,
+              "amount": "100"
+            }
+          ],
+          "participants": [
+            {
+              "address": "GAXRXENL4RQ53QKFVURKNYGQL7B43U4ZHTCAVYHVPNVDVNXBVPP4PT7Y",
+              "expected_policy_version": 1
+            },
+            {
+              "address": "GBBF2RHYPZPGF3VCNK6QMKTC7Z3UDS57ZPKTJLNXRX4ZGULCPIRL3HJL",
+              "expected_policy_version": 1
+            },
+            {
+              "address": "GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN",
+              "expected_policy_version": 1
+            }
+          ],
+          "expected_net": [
+            "0",
+            "0",
+            "0"
+          ],
+          "expected_transfers_hash": "1e88487593c1f2043a21cb1052a59c6c797a92e18511ea20cf7ab6eb57d5631a"
+        },
+        "snapshot": {
+          "network": "Test SDF Network ; September 2015",
+          "contract_id": "CAAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQC526",
+          "token_id": "CABAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAFNSZ",
+          "ledger": 1003,
+          "objective_version": 1,
+          "parties": [
+            {
+              "address": "GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN",
+              "balance": "20",
+              "reserve": "0",
+              "max_debit": "1000000",
+              "min_receipt": "0",
+              "policy_version": 1
+            },
+            {
+              "address": "GAXRXENL4RQ53QKFVURKNYGQL7B43U4ZHTCAVYHVPNVDVNXBVPP4PT7Y",
+              "balance": "20",
+              "reserve": "0",
+              "max_debit": "1000000",
+              "min_receipt": "0",
+              "policy_version": 1
+            },
+            {
+              "address": "GBBF2RHYPZPGF3VCNK6QMKTC7Z3UDS57ZPKTJLNXRX4ZGULCPIRL3HJL",
+              "balance": "20",
+              "reserve": "0",
+              "max_debit": "1000000",
+              "min_receipt": "0",
+              "policy_version": 1
+            }
+          ],
+          "edges": [
+            {
+              "id": "000000000000000000000000000000000000000000000000000000000000000b",
+              "debtor": "GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN",
+              "creditor": "GAXRXENL4RQ53QKFVURKNYGQL7B43U4ZHTCAVYHVPNVDVNXBVPP4PT7Y",
+              "amount": "100",
+              "version": 2,
+              "weight": 1,
+              "partial_allowed": true
+            },
+            {
+              "id": "000000000000000000000000000000000000000000000000000000000000000c",
+              "debtor": "GAXRXENL4RQ53QKFVURKNYGQL7B43U4ZHTCAVYHVPNVDVNXBVPP4PT7Y",
+              "creditor": "GBBF2RHYPZPGF3VCNK6QMKTC7Z3UDS57ZPKTJLNXRX4ZGULCPIRL3HJL",
+              "amount": "100",
+              "version": 2,
+              "weight": 1,
+              "partial_allowed": true
+            },
+            {
+              "id": "000000000000000000000000000000000000000000000000000000000000000d",
+              "debtor": "GBBF2RHYPZPGF3VCNK6QMKTC7Z3UDS57ZPKTJLNXRX4ZGULCPIRL3HJL",
+              "creditor": "GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN",
+              "amount": "100",
+              "version": 2,
+              "weight": 1,
+              "partial_allowed": true
+            }
+          ]
+        },
+        "approvals": {
+          "required": [
+            "GAXRXENL4RQ53QKFVURKNYGQL7B43U4ZHTCAVYHVPNVDVNXBVPP4PT7Y",
+            "GBBF2RHYPZPGF3VCNK6QMKTC7Z3UDS57ZPKTJLNXRX4ZGULCPIRL3HJL",
+            "GBO3BM536B76UGZQ5YRZMWLQ2CIPRBWFU33GWEFKONQ25MSDISSIDWPN"
+          ],
+          "have": []
+        },
+        "attempts": []
+      },
+      "idempotency_key": null
+    },
+    {
+      "id": "getInbox",
+      "method": "GET",
+      "path": "/v1/me/inbox",
+      "status": 200,
+      "response": {
+        "inbox": [
+          {
+            "org_id": "org_example2",
+            "org_name": "Acme Accounts Payable",
+            "proposal_id": "prop_example2",
+            "network_id": "net_example2",
+            "expires_ledger": 1723,
+            "created_at": 1797246359,
+            "participants": 3
+          }
+        ]
+      },
+      "idempotency_key": null
+    },
+    {
+      "id": "roomPrepareAuth",
+      "method": "POST",
+      "path": "/v1/rooms/net_example2/org_example2/proposals/prop_example2/prepare-auth",
+      "status": 200,
+      "request": {},
+      "response": {
+        "proposal_id": "prop_example2",
+        "requests": [
+          {
+            "address": "GAXRXENL4RQ53QKFVURKNYGQL7B43U4ZHTCAVYHVPNVDVNXBVPP4PT7Y",
+            "entry_xdr": "{\"batch\":\"62d952119ec4472654969f0e668d31e8a0f5e89f9870a39dd0614ab01b0cc7a3\",\"address\":\"GAXRXENL4RQ53QKFVURKNYGQL7B43U4ZHTCAVYHVPNVDVNXBVPP4PT7Y\",\"nonce\":1}",
+            "valid_until": 1723,
+            "preimage_xdr": "x",
+            "payload_sha256": "4a9ddfe863f37e4458d48bf41301263715db2fec5b89a3bbd7075f888321d2f5"
+          }
+        ]
+      },
+      "idempotency_key": null
+    },
+    {
+      "id": "roomSubmitApproval",
+      "method": "POST",
+      "path": "/v1/rooms/net_example2/org_example2/proposals/prop_example2/approvals",
+      "status": 200,
+      "request": {
+        "address": "GAXRXENL4RQ53QKFVURKNYGQL7B43U4ZHTCAVYHVPNVDVNXBVPP4PT7Y",
+        "entry_xdr": "{\"batch\":\"62d952119ec4472654969f0e668d31e8a0f5e89f9870a39dd0614ab01b0cc7a3\",\"address\":\"GAXRXENL4RQ53QKFVURKNYGQL7B43U4ZHTCAVYHVPNVDVNXBVPP4PT7Y\",\"nonce\":1}",
+        "valid_until": 1723,
+        "signature_b64": "cOigGXAGY/H0ccQ3nb3YFv7mrPUxH4Jc+OH54K3846TUdJgdbsI/Af8JTxzjrMCqXSWdqozfaZaryC+gA7zYDw=="
+      },
+      "response": {
+        "proposal_id": "prop_example2",
+        "status": "COLLECTING_APPROVALS",
+        "approvals": 1,
+        "required": 3
+      },
+      "idempotency_key": "docs-example-0020"
+    },
+    {
+      "id": "logout",
+      "method": "POST",
+      "path": "/v1/session/logout",
+      "status": 200,
+      "request": {},
+      "response": {
+        "ok": true
+      },
+      "idempotency_key": null
+    }
+  ]
+}

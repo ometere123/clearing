@@ -70,3 +70,7 @@ Soroban is authoritative; D1 is a cache and workflow store. Details: [`docs/spec
 
 ## License
 MIT (original code; see `LICENSE` and `THIRD_PARTY_NOTICES.md` for dependencies). See [`docs/ACKNOWLEDGEMENTS.md`](docs/ACKNOWLEDGEMENTS.md).
+
+## Documentation portals
+
+Product documentation lives at `/docs` and the developer reference at `/developers` (both served by `apps/web`, content in `apps/web/content`). The API, contract, SDK and CLI references are **generated** from the Worker's route registry and zod schemas, the Soroban contract spec, TypeScript exports and CLI usage: `pnpm docs:gen -- --capture` regenerates them (the `--capture` flag re-records example responses from the real Worker); `pnpm docs:check` runs the documentation gates (links, OpenAPI 3.1 validity, endpoint/SDK/contract/CLI coverage). The OpenAPI document is served at `/spec/openapi.json`.

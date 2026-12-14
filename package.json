@@ -8,12 +8,15 @@
     "node": ">=22"
   },
   "scripts": {
+    "docs:gen": "tsx scripts/gen-docs.ts",
+    "docs:check": "tsx scripts/docs-check.ts",
     "build:solver": "bash scripts/build-solver-wasm.sh",
     "test": "pnpm -r --if-present test",
     "typecheck": "pnpm -r --if-present typecheck",
     "lint": "pnpm -r --if-present lint"
   },
   "devDependencies": {
+    "@apidevtools/swagger-parser": "^13.1.0",
     "@types/node": "^22.0.0",
     "tsx": "^4.23.16",
     "typescript": "^5.9.0",

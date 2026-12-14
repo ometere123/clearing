@@ -1,0 +1,62 @@
+{
+  "network": "Test SDF Network ; September 2015",
+  "contract_id": "CAAW5J4DTVVHKRREPLUTANCPYGDLBJ2CKIE525SGEBD2MN5PSE3XAGLB",
+  "token_id": "CB46X6Y6IB3AUN6QZJEW5JUU7EOXNJ6QOKSBRUIGLJX2ZMBVDZ3UYBIP",
+  "ledger": 6244272,
+  "objective_version": 1,
+  "parties": [
+    {
+      "address": "GAHA6OIPZEYWLSO6JSXJWTGBXNIEJIMD2FLJN5YKBBCRNIDPSR2A7LPA",
+      "balance": "1000000000",
+      "reserve": "0",
+      "max_debit": "200000000",
+      "min_receipt": "0",
+      "policy_version": 2
+    },
+    {
+      "address": "GBSJJ5CU67DHDDONNIUXNYKH7QQNXRPL23PDMIK2PRK2XKLXNWC6JCE4",
+      "balance": "1000000000",
+      "reserve": "0",
+      "max_debit": "5000000000",
+      "min_receipt": "100000000",
+      "policy_version": 2
+    },
+    {
+      "address": "GA2HKCNP3C4FXOWXNABW5IIOIXD34IUDEW7SEXFQW2IYOFLSOJPYLULU",
+      "balance": "1000000000",
+      "reserve": "0",
+      "max_debit": "5000000000",
+      "min_receipt": "100000000",
+      "policy_version": 2
+    }
+  ],
+  "edges": [
+    {
+      "id": "02c347fc69e2cc0cb634fef5cd7cdd48a4a9959eff21b4d39da42ebe27214bbc",
+      "debtor": "GAHA6OIPZEYWLSO6JSXJWTGBXNIEJIMD2FLJN5YKBBCRNIDPSR2A7LPA",
+      "creditor": "GBSJJ5CU67DHDDONNIUXNYKH7QQNXRPL23PDMIK2PRK2XKLXNWC6JCE4",
+      "amount": "1000000000",
+      "version": 2,
+      "weight": 1,
+      "partial_allowed": true
+    },
+    {
+      "id": "4265f7149c7bb427ed20dcd49fd3f299a22b58565a4ba3c7ea71c83a396a8b00",
+      "debtor": "GBSJJ5CU67DHDDONNIUXNYKH7QQNXRPL23PDMIK2PRK2XKLXNWC6JCE4",
+      "creditor": "GA2HKCNP3C4FXOWXNABW5IIOIXD34IUDEW7SEXFQW2IYOFLSOJPYLULU",
+      "amount": "800000000",
+      "version": 2,
+      "weight": 1,
+      "partial_allowed": true
+    },
+    {
+      "id": "177bf74270ea3038ea623aa907cf26d6ea666f52016a3c618103d49491f4bdc4",
+      "debtor": "GA2HKCNP3C4FXOWXNABW5IIOIXD34IUDEW7SEXFQW2IYOFLSOJPYLULU",
+      "creditor": "GAHA6OIPZEYWLSO6JSXJWTGBXNIEJIMD2FLJN5YKBBCRNIDPSR2A7LPA",
+      "amount": "600000000",
+      "version": 2,
+      "weight": 1,
+      "partial_allowed": true
+    }
+  ]
+}

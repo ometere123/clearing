@@ -3,7 +3,7 @@
 let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require("@playwright/test")); }
 const axeSrc = require("fs").readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 const base = process.env.BASE || "http://localhost:3100";
-const pages = ["/", "/demo", "/lab", "/proof/latest", "/developers", "/docs", "/app"];
+const pages = ["/", "/demo", "/lab", "/proof/latest", "/developers", "/docs", "/docs/introduction", "/docs/optimization", "/developers/api/mathematics", "/developers/api/organizations", "/developers/contract", "/developers/sdk", "/developers/cli", "/developers/errors", "/developers/playground", "/developers/verify", "/app"];
 (async () => {
   const b = await chromium.launch(); const out = [];
   for (const w of [390, 1280]) {

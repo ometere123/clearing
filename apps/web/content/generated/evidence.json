@@ -1,0 +1,426 @@
+{
+  "deployment": {
+    "network": "stellar-testnet",
+    "passphrase": "Test SDF Network ; September 2015",
+    "note": "Disposable Testnet deployment (contract v2: cumulative budgets + scoped delegation). The settlement asset CLRUSD is a throwaway test asset with no value. v1 evidence is retained in deployments/testnet-v1.json.",
+    "contract_id": "CAVLOS45PYAXMLD4ACFPEQEF47QL5XL3E5BO2JVZZGLUXSMH4SKMGMMA",
+    "settlement_token_contract": "CDKZBYEH5Z6MYPUEORZC6WQIPYODL5HPNQL2TVBMLL4EYKHZYWXGPRBN",
+    "wasm_sha256": "1f2f963a3c34e402f5472d51ee837e75dae0762d7a7ae2289c7f5f7d08c6569b",
+    "wasm_build": "stellar contract build --package clearing (stellar-cli 30.0.1, soroban-sdk 30.0.0) at the commit that carries this file's parent",
+    "deploy_tx": "fc4d30aa56f499a734911244dbc6f2f29f428224dd5eb612478a84fc6c52a3bd",
+    "deploy_ledger": 6242351,
+    "settle_tx": "485ab5575c95386a73f8db7f841bbe9a73699b643cc0d6f9b7066f4f24eaee34",
+    "settle_ledger": 6242364,
+    "batch_id": "1f162527674321ca39a01c6003da4c3f67a5af6c237de6d000ca82cf76ed2055",
+    "evidence_file": "evidence/testnet/api-e2e-1797235480520.json",
+    "explorer_tx": "https://stellar.expert/explorer/testnet/tx/485ab5575c95386a73f8db7f841bbe9a73699b643cc0d6f9b7066f4f24eaee34",
+    "independent_check": "Status SUCCESS at ledger 6236355 was re-read from the public Soroban RPC getTransaction and Horizon (successful=true). Reproduce with `clearing verify-receipt` or the 'Re-check on public Testnet RPC' button on /proof/latest."
+  },
+  "scenarios": [
+    {
+      "id": "R03",
+      "title": "Resource measurement: 3-party ring settles in one transaction",
+      "pass": true,
+      "observed": "discharged 3100000000, participants 3, clearings 4, instructions 7351099",
+      "contract": "CCFSA6W5GTUB6HS47LWWV7JORC7YQZ6UATYEO5K2ZJGPC5MEDBF5KE6T",
+      "txs": [
+        {
+          "label": "settle",
+          "hash": "c6077ee2d3bcc21936e1a8a4408150fa1553f6553dfbf66d40c68725abe742fc",
+          "ledger": 6243396,
+          "url": "https://stellar.expert/explorer/testnet/tx/c6077ee2d3bcc21936e1a8a4408150fa1553f6553dfbf66d40c68725abe742fc"
+        }
+      ]
+    },
+    {
+      "id": "R06",
+      "title": "Resource measurement: 6-party ring settles in one transaction",
+      "pass": true,
+      "observed": "discharged 6100000000, participants 6, clearings 7, instructions 14372755",
+      "contract": "CBVBTXB627BJZVSDR2G2KR275FMMDNXYRKJNQSHR2GWVMVSADYAO3HE6",
+      "txs": [
+        {
+          "label": "settle",
+          "hash": "2c81750f1887862cc8a27af1fb1e302c00670adacc5a6af7cbf678f110a3df6b",
+          "ledger": 6243440,
+          "url": "https://stellar.expert/explorer/testnet/tx/2c81750f1887862cc8a27af1fb1e302c00670adacc5a6af7cbf678f110a3df6b"
+        }
+      ]
+    },
+    {
+      "id": "R12",
+      "title": "Resource measurement: 12-party ring settles in one transaction",
+      "pass": true,
+      "observed": "discharged 12100000000, participants 12, clearings 13, instructions 32087634",
+      "contract": "CBL7UB22MUDIXJLF66ODZPXLHX75OIS4J35FAVL665XE2G2U7GY4YTZD",
+      "txs": [
+        {
+          "label": "settle",
+          "hash": "20944d26f32028aaedccecdff80a6a708ce8697de9120361850296786b2d1cdf",
+          "ledger": 6243879,
+          "url": "https://stellar.expert/explorer/testnet/tx/20944d26f32028aaedccecdff80a6a708ce8697de9120361850296786b2d1cdf"
+        }
+      ]
+    },
+    {
+      "id": "S01",
+      "title": "Non-circular payment path settles with exact net cash",
+      "pass": true,
+      "observed": "discharged 800000000, cash moved 400000000, balance deltas [\"-400000000\",\"0\",\"400000000\"]",
+      "contract": "CDY64L6XGP4DWA5YHEIASOYNK3VKQRIMFO6BFYO7ZWN3PRJL3FZTI6HN",
+      "txs": [
+        {
+          "label": "settle",
+          "hash": "9b8eba8aaff3b38e1095b3d75bc940e283687a011d365ca717bc645dda96414c",
+          "ledger": 6242980,
+          "url": "https://stellar.expert/explorer/testnet/tx/9b8eba8aaff3b38e1095b3d75bc940e283687a011d365ca717bc645dda96414c"
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "title": "Zero-cash 3-cycle: all three sign, nothing moves",
+      "pass": true,
+      "observed": "discharged 3000000000, cash moved 0, signers 3, balances unchanged=true",
+      "contract": "CCRMWSXFT3G64CN2SROWVRIGTWLWHU4DWD2UHGPA6ECU7LRS2HTTU2DM",
+      "txs": [
+        {
+          "label": "settle",
+          "hash": "2e0d1ef74e7887598b6540681b017147deaf12caad39bb898355df5015811dcb",
+          "ledger": 6243004,
+          "url": "https://stellar.expert/explorer/testnet/tx/2e0d1ef74e7887598b6540681b017147deaf12caad39bb898355df5015811dcb"
+        }
+      ]
+    },
+    {
+      "id": "S03",
+      "title": "Cycle plus spur: only the residual cash moves",
+      "pass": true,
+      "observed": "discharged 3100000000, cash 100000000",
+      "contract": "CACEDYGX3RPTLZLSNMMBO4P4IVYQWPCSGFGCJEWHYKHMURH6NMCDQFYP",
+      "txs": [
+        {
+          "label": "settle",
+          "hash": "81db488ba43155b0ec09159d8162dbbe46df00f9fccad3e7c2cf8490f9011cef",
+          "ledger": 6243030,
+          "url": "https://stellar.expert/explorer/testnet/tx/81db488ba43155b0ec09159d8162dbbe46df00f9fccad3e7c2cf8490f9011cef"
+        }
+      ]
+    },
+    {
+      "id": "S04",
+      "title": "A binding spend cap yields a partial discharge, not a failure",
+      "pass": true,
+      "observed": "status OPTIMAL, discharged 3050000000, cash 50000000 (≤ 50000000)",
+      "contract": "CC6CYPVW647FKRNOCBXRPNRZTYQYERVU35WVMF72F5PUT6QKQ5B6YWBZ",
+      "txs": [
+        {
+          "label": "A lowers cap to 5",
+          "hash": "f264de731eaf9c5c0571348c22a0c69dda9414236e1013e68d76db3da1681f30",
+          "ledger": null,
+          "url": "https://stellar.expert/explorer/testnet/tx/f264de731eaf9c5c0571348c22a0c69dda9414236e1013e68d76db3da1681f30"
+        },
+        {
+          "label": "settle",
+          "hash": "dfb6f637c95be09b246961cddd3afc3f3dd47fc56ce94911e8435c3d2ef7b474",
+          "ledger": 6243057,
+          "url": "https://stellar.expert/explorer/testnet/tx/dfb6f637c95be09b246961cddd3afc3f3dd47fc56ce94911e8435c3d2ef7b474"
+        }
+      ]
+    },
+    {
+      "id": "S05",
+      "title": "Priority-sensitive discharge when liquidity is scarce",
+      "pass": true,
+      "observed": "remaining lo=500000000 hi=0",
+      "contract": "CBEJI7QHNTWJFWZCJSIESQQWKHZZ7VEZ5ZUEEIA6MQWFFM7BXLLDS7AG",
+      "txs": [
+        {
+          "label": "A cap 50",
+          "hash": "7d999cdc7e7e8bf22756952a67a3cada2f038873439448c91565b91a9e3db386",
+          "ledger": null,
+          "url": "https://stellar.expert/explorer/testnet/tx/7d999cdc7e7e8bf22756952a67a3cada2f038873439448c91565b91a9e3db386"
+        },
+        {
+          "label": "settle",
+          "hash": "d9217a5861c8f06b54bdf0b8b7b1698bbdbe5413f547f18a8cf5fe15dd8b4cc8",
+          "ledger": 6243081,
+          "url": "https://stellar.expert/explorer/testnet/tx/d9217a5861c8f06b54bdf0b8b7b1698bbdbe5413f547f18a8cf5fe15dd8b4cc8"
+        }
+      ]
+    },
+    {
+      "id": "S06",
+      "title": "Receipt floor and protected reserve are honoured",
+      "pass": true,
+      "observed": "A final balance 900000000 (reserve 900000000), discharged 3100000000, cash 100000000",
+      "contract": "CCHBPLDKIB7WUYZEOYQDWAPMA2PXSTVRI4DPKMDI65L65ME7UYB5RSMR",
+      "txs": [
+        {
+          "label": "settle",
+          "hash": "6acb73afbbfc63d929efb9c2d5ac294167b3f32121bebcf8cde71b41df42ea1a",
+          "ledger": 6243109,
+          "url": "https://stellar.expert/explorer/testnet/tx/6acb73afbbfc63d929efb9c2d5ac294167b3f32121bebcf8cde71b41df42ea1a"
+        }
+      ]
+    },
+    {
+      "id": "S07",
+      "title": "Replay of a settled plan is rejected",
+      "pass": true,
+      "observed": "second attempt (simulation): HostError: Error(Contract, #20)",
+      "contract": "CDMBHIRFNJAZ6D5TMGU2MZ7SYEACPR4ZGRE3G2PEQFEKSEJ5VYEUOILN",
+      "txs": [
+        {
+          "label": "settle",
+          "hash": "fe300b6ff801cc0ae13ea150bc818398839de5bd038bcc4dbc5ed3b43e8d016f",
+          "ledger": 6243133,
+          "url": "https://stellar.expert/explorer/testnet/tx/fe300b6ff801cc0ae13ea150bc818398839de5bd038bcc4dbc5ed3b43e8d016f"
+        }
+      ]
+    },
+    {
+      "id": "S08",
+      "title": "A missing participant signature is rejected",
+      "pass": true,
+      "observed": "simulation: HostError: Error(Auth, InvalidAction)",
+      "contract": "CA2NNAAF2ZI2KCLNVSZJLZXJVM2BWPZXEQRWTA6BLSWJD7RDGVBQYS3T",
+      "txs": []
+    },
+    {
+      "id": "S09",
+      "title": "A tampered plan (altered discharge amount) is rejected",
+      "pass": true,
+      "observed": "simulation: HostError: Error(Contract, #21)",
+      "contract": "CA72SXETTK7SPRA4AMQTFIWN2T2YEL6OCWRQMVTFGQK5RG6ZGQ4XMFE4",
+      "txs": []
+    },
+    {
+      "id": "S10",
+      "title": "A direct payment makes an in-flight plan stale; a fresh plan then settles",
+      "pass": true,
+      "observed": "stale plan: rejected; fresh plan discharged 2700000000",
+      "contract": "CBAP5XU4OOVD66N7ZKVYVDGDLMHYUXFUNMFGMGTJ7P2EWYBSX2KYOP7B",
+      "txs": [
+        {
+          "label": "A pays 30 of inv-001 directly",
+          "hash": "6742e35bf110da58ffebbf1aa79301cd90d8b3846f44d8c91ebe7382ce943673",
+          "ledger": null,
+          "url": "https://stellar.expert/explorer/testnet/tx/6742e35bf110da58ffebbf1aa79301cd90d8b3846f44d8c91ebe7382ce943673"
+        },
+        {
+          "label": "settle fresh plan",
+          "hash": "022063a3b94fd8cccb5c92667fda0b58a7c00db0fb5ca096ab7c4002fca14619",
+          "ledger": 6243204,
+          "url": "https://stellar.expert/explorer/testnet/tx/022063a3b94fd8cccb5c92667fda0b58a7c00db0fb5ca096ab7c4002fca14619"
+        }
+      ]
+    },
+    {
+      "id": "S11",
+      "title": "A disputed obligation cannot be settled",
+      "pass": true,
+      "observed": "simulation: HostError: Error(Contract, #11)",
+      "contract": "CA5YVLULMDPAWCNR4IJIBF6FJDGFFYBXW2Z2WXLOJHYNC7APHUKSUY77",
+      "txs": [
+        {
+          "label": "B disputes inv-002",
+          "hash": "882d7162749248f7c7b08682a0a0501f313b5a1ae7d54eda228aef278b5e8de6",
+          "ledger": null,
+          "url": "https://stellar.expert/explorer/testnet/tx/882d7162749248f7c7b08682a0a0501f313b5a1ae7d54eda228aef278b5e8de6"
+        }
+      ]
+    },
+    {
+      "id": "S12",
+      "title": "A revoked policy blocks settlement immediately",
+      "pass": true,
+      "observed": "simulation: HostError: Error(Contract, #24)",
+      "contract": "CBQ4D3O6AG25WJK5JA2ADY25XWXHFZ4ZNQEF4A536D7F2HVTHCH67HD5",
+      "txs": [
+        {
+          "label": "B revokes policy",
+          "hash": "361604ed5f2a3c4bf53c07ef173a32326532cf3dae6f089457c8e1cddf9f863d",
+          "ledger": null,
+          "url": "https://stellar.expert/explorer/testnet/tx/361604ed5f2a3c4bf53c07ef173a32326532cf3dae6f089457c8e1cddf9f863d"
+        }
+      ]
+    },
+    {
+      "id": "S13",
+      "title": "Cumulative budget: a plan within the per-settlement cap but over the period budget is rejected",
+      "pass": true,
+      "observed": "budget-aware cash 40000000 (≤ 40000000); budget-ignorant plan (cash 100000000): rejected; spent 40000000/remaining 0",
+      "contract": "CAR7EQSVFE6OHENE6SE6BC7XWIHTQDAKL7BQ6THSDJADTCKUR4WKVTRJ",
+      "txs": [
+        {
+          "label": "A: cap 500 but budget 4 per 5000 ledgers",
+          "hash": "e995a1b15f70423412e0dfb3e971ed702af7241beb5c897cb87ba162999242e4",
+          "ledger": null,
+          "url": "https://stellar.expert/explorer/testnet/tx/e995a1b15f70423412e0dfb3e971ed702af7241beb5c897cb87ba162999242e4"
+        },
+        {
+          "label": "settle budget-aware plan",
+          "hash": "f41e829f4b8dec9a1b4e13291fbb13a1ec28b7f1b75d44f4542f66b5be0910a3",
+          "ledger": 6243279,
+          "url": "https://stellar.expert/explorer/testnet/tx/f41e829f4b8dec9a1b4e13291fbb13a1ec28b7f1b75d44f4542f66b5be0910a3"
+        }
+      ]
+    },
+    {
+      "id": "S14",
+      "title": "Delegated accountant can register an obligation but has no spending authority",
+      "pass": true,
+      "observed": "registered creditor=C; settlement signed by the delegate instead of C: rejected",
+      "contract": "CDT3AOAAY2W5CEAWNLH5HNPHHP6BXWXVNNAXYGBAS6V5OTACSPJIXJR5",
+      "txs": [
+        {
+          "label": "C grants REGISTER scope to accountant",
+          "hash": "645a6900760e1044368a34f4e4245671af459ebe17234e3baea16fa6eee25f0e",
+          "ledger": null,
+          "url": "https://stellar.expert/explorer/testnet/tx/645a6900760e1044368a34f4e4245671af459ebe17234e3baea16fa6eee25f0e"
+        },
+        {
+          "label": "accountant registers on C's behalf",
+          "hash": "471543e521b187979286d9f74f05beb545037f2af0875d502034aaa1e9468795",
+          "ledger": null,
+          "url": "https://stellar.expert/explorer/testnet/tx/471543e521b187979286d9f74f05beb545037f2af0875d502034aaa1e9468795"
+        }
+      ]
+    },
+    {
+      "id": "S15",
+      "title": "An expired plan is rejected",
+      "pass": true,
+      "observed": "simulation after expiry: HostError: Error(Contract, #18)",
+      "contract": "CC32WYVAGXSTSFRWQKFLT5EMDMEQZMM7DZMUEZLXMMARRTH3OXEK4DUJ",
+      "txs": []
+    },
+    {
+      "id": "S16",
+      "title": "A smart-account (contract) participant settles with custom authorization",
+      "pass": true,
+      "observed": "settlement SUCCESS, discharged 3100000000, signers 3 (one is a contract account); transfer of 200 above the account limit 150: refused",
+      "contract": "CCH2WW2QCIPTJYKFUCWPUKVC63KTLDJWXBWFXFMCZ2GJPWSVROJODF3V",
+      "txs": [
+        {
+          "label": "deploy smart account",
+          "hash": "61d852ea0726c142cfd68a2c3dc507115e24d6122e38b6906f799faee458a838",
+          "ledger": 6243274,
+          "url": "https://stellar.expert/explorer/testnet/tx/61d852ea0726c142cfd68a2c3dc507115e24d6122e38b6906f799faee458a838"
+        },
+        {
+          "label": "fund smart account with 100 CLRUSD",
+          "hash": "e6230965cc5c80767ea28902e1dad80920db306b445f85bf5f0a0467bce50794",
+          "ledger": null,
+          "url": "https://stellar.expert/explorer/testnet/tx/e6230965cc5c80767ea28902e1dad80920db306b445f85bf5f0a0467bce50794"
+        },
+        {
+          "label": "smart account registers A→B (as creditor)",
+          "hash": "0d25a98110cd7ee8e216a92c3374fcb1e534508c06b2fb2555219281ba99d202",
+          "ledger": null,
+          "url": "https://stellar.expert/explorer/testnet/tx/0d25a98110cd7ee8e216a92c3374fcb1e534508c06b2fb2555219281ba99d202"
+        },
+        {
+          "label": "smart account accepts B→C (as debtor)",
+          "hash": "93249dfdae413e69631285b8f3aee067a274196bd2eb682e5839caf58d3fde89",
+          "ledger": null,
+          "url": "https://stellar.expert/explorer/testnet/tx/93249dfdae413e69631285b8f3aee067a274196bd2eb682e5839caf58d3fde89"
+        },
+        {
+          "label": "smart account publishes its policy",
+          "hash": "31931066388ee929c93524fa96b85becd572637078dc78de04f53d77b4df92b5",
+          "ledger": null,
+          "url": "https://stellar.expert/explorer/testnet/tx/31931066388ee929c93524fa96b85becd572637078dc78de04f53d77b4df92b5"
+        },
+        {
+          "label": "settle with a contract-account participant",
+          "hash": "8b773ab72ee48e54d2f7017ed54cae8e36e83ad6fab9e02806205d2d60d8605e",
+          "ledger": 6243283,
+          "url": "https://stellar.expert/explorer/testnet/tx/8b773ab72ee48e54d2f7017ed54cae8e36e83ad6fab9e02806205d2d60d8605e"
+        }
+      ]
+    },
+    {
+      "id": "S17",
+      "title": "Flagship: A→B 100, B→C 80, C→A 60 with A cap 20 and B, C receipt floors 10",
+      "pass": true,
+      "observed": "OPTIMAL: discharged 210, cash moved 20, outstanding 30; balance deltas A-20 B10 C10; bundle MATHEMATICALLY_VERIFIED → EXECUTION_VERIFIED",
+      "contract": "CAAW5J4DTVVHKRREPLUTANCPYGDLBJ2CKIE525SGEBD2MN5PSE3XAGLB",
+      "txs": [
+        {
+          "label": "A: spend cap 20",
+          "hash": "ebe6132f189ac037f0a16d2fb104317041a2c9a353794e7d772b3a71f77be376",
+          "ledger": null,
+          "url": "https://stellar.expert/explorer/testnet/tx/ebe6132f189ac037f0a16d2fb104317041a2c9a353794e7d772b3a71f77be376"
+        },
+        {
+          "label": "B: minimum receipt 10",
+          "hash": "0940ddaaa6f9cd0fb304c97ded7fdd40b01ba123e331737cc41c0beffe3370bd",
+          "ledger": null,
+          "url": "https://stellar.expert/explorer/testnet/tx/0940ddaaa6f9cd0fb304c97ded7fdd40b01ba123e331737cc41c0beffe3370bd"
+        },
+        {
+          "label": "C: minimum receipt 10",
+          "hash": "3050abb721258a753fbe4ded5a5729dc1c1df93aba342c444a96af80a765bb31",
+          "ledger": null,
+          "url": "https://stellar.expert/explorer/testnet/tx/3050abb721258a753fbe4ded5a5729dc1c1df93aba342c444a96af80a765bb31"
+        },
+        {
+          "label": "atomic settlement",
+          "hash": "dd29f06680d147c96cfd1012756ac67eb12f6a2796c0972c4be5f5cc66eb3ec1",
+          "ledger": 6244273,
+          "url": "https://stellar.expert/explorer/testnet/tx/dd29f06680d147c96cfd1012756ac67eb12f6a2796c0972c4be5f5cc66eb3ec1"
+        }
+      ]
+    },
+    {
+      "id": "U01",
+      "title": "Settlement in Circle-issued Testnet USDC (not a throwaway asset)",
+      "pass": true,
+      "observed": "USDC discharged 310000000, cash 10000000, balance deltas [\"-10000000\",\"0\",\"10000000\"]",
+      "contract": "CDPINDJIU5EYRWHFTAPZ6652UYFX2OV3E724EEAYNIPZWMBEKLAEBP4E",
+      "txs": [
+        {
+          "label": "settle in USDC",
+          "hash": "23b4e58f042c445b0361060b92854c436b74bdffd4a2361f0dbc4e66a2e269b9",
+          "ledger": 6243119,
+          "url": "https://stellar.expert/explorer/testnet/tx/23b4e58f042c445b0361060b92854c436b74bdffd4a2361f0dbc4e66a2e269b9"
+        }
+      ]
+    },
+    {
+      "id": "U02",
+      "title": "Flagship scenario in Circle-issued Testnet USDC",
+      "pass": true,
+      "observed": "OPTIMAL: discharged 210, cash moved 20, outstanding 30; balance deltas A-20 B10 C10; bundle MATHEMATICALLY_VERIFIED → EXECUTION_VERIFIED",
+      "contract": "CB5IL6I2OAMB4MU56WBW7YMLG3PSNBMLDTMFH77YUJ3HF4PQMOAMWJ3R",
+      "txs": [
+        {
+          "label": "A: spend cap 20",
+          "hash": "99101a5d91178bb00ded5c1b10d991d34116481cdff83f885093cc8d14655ae9",
+          "ledger": null,
+          "url": "https://stellar.expert/explorer/testnet/tx/99101a5d91178bb00ded5c1b10d991d34116481cdff83f885093cc8d14655ae9"
+        },
+        {
+          "label": "B: minimum receipt 10",
+          "hash": "10d88af27ef7496415f3c7180b94ce170daff1c2ca4079101032c4544ff80ee1",
+          "ledger": null,
+          "url": "https://stellar.expert/explorer/testnet/tx/10d88af27ef7496415f3c7180b94ce170daff1c2ca4079101032c4544ff80ee1"
+        },
+        {
+          "label": "C: minimum receipt 10",
+          "hash": "800aa0dc4477feb0a2e1fd5cc944864be19186e070deb6467f54aa0e01ea26ce",
+          "ledger": null,
+          "url": "https://stellar.expert/explorer/testnet/tx/800aa0dc4477feb0a2e1fd5cc944864be19186e070deb6467f54aa0e01ea26ce"
+        },
+        {
+          "label": "atomic settlement",
+          "hash": "8c56eb5969ca19d42f0cb608da9fdc9a11d108d51648e87e6d614eda929613aa",
+          "ledger": 6244299,
+          "url": "https://stellar.expert/explorer/testnet/tx/8c56eb5969ca19d42f0cb608da9fdc9a11d108d51648e87e6d614eda929613aa"
+        }
+      ]
+    }
+  ]
+}

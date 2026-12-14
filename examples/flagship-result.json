@@ -1,0 +1,119 @@
+{
+  "D": "2100000000",
+  "W": "2100000000",
+  "bound_relaxed": null,
+  "cash_moved": "200000000",
+  "certificate": {
+    "best": 0,
+    "branches": [
+      {
+        "assignment": [],
+        "certificate": {
+          "branch": [],
+          "claimed": {
+            "D": "2100000000",
+            "W": "2100000000",
+            "cost": "-12096000015120000004000000000",
+            "t": "200000000"
+          },
+          "flows": [
+            "800000000",
+            "600000000",
+            "700000000",
+            "200000000",
+            "0",
+            "0",
+            "100000000",
+            "0",
+            "100000000"
+          ],
+          "kind": "CIRCULATION_OPTIMAL",
+          "objective": {
+            "A": "2400000000",
+            "K1": "5760000004800000001",
+            "K2": "2400000001",
+            "version": 1
+          },
+          "potentials": [
+            "0",
+            "11520000014400000004",
+            "0",
+            "5760000007200000002"
+          ],
+          "snapshot_hash": "0c60e9cf9aa761d53edf2da0bc1ec7d89706208929cdc43f2c593384732948a1",
+          "version": 1
+        },
+        "status": "FEASIBLE"
+      }
+    ],
+    "kind": "CLEARING_RESULT",
+    "objective": {
+      "A": "2400000000",
+      "K1": "5760000004800000001",
+      "K2": "2400000001",
+      "version": 1
+    },
+    "snapshot_hash": "0c60e9cf9aa761d53edf2da0bc1ec7d89706208929cdc43f2c593384732948a1",
+    "status": "OPTIMAL",
+    "version": 1
+  },
+  "certificate_hash": "44df4f2a34e41bca5cb536f1189cf090882edd140544ce5f9cd4e49b1324286c",
+  "discharge": [
+    {
+      "amount": "800000000",
+      "id": "02c347fc69e2cc0cb634fef5cd7cdd48a4a9959eff21b4d39da42ebe27214bbc"
+    },
+    {
+      "amount": "600000000",
+      "id": "177bf74270ea3038ea623aa907cf26d6ea666f52016a3c618103d49491f4bdc4"
+    },
+    {
+      "amount": "700000000",
+      "id": "4265f7149c7bb427ed20dcd49fd3f299a22b58565a4ba3c7ea71c83a396a8b00"
+    }
+  ],
+  "message": null,
+  "net_positions": [
+    {
+      "address": "GAHA6OIPZEYWLSO6JSXJWTGBXNIEJIMD2FLJN5YKBBCRNIDPSR2A7LPA",
+      "net": "200000000"
+    },
+    {
+      "address": "GA2HKCNP3C4FXOWXNABW5IIOIXD34IUDEW7SEXFQW2IYOFLSOJPYLULU",
+      "net": "-100000000"
+    },
+    {
+      "address": "GBSJJ5CU67DHDDONNIUXNYKH7QQNXRPL23PDMIK2PRK2XKLXNWC6JCE4",
+      "net": "-100000000"
+    }
+  ],
+  "objective": {
+    "A": "2400000000",
+    "K1": "5760000004800000001",
+    "K2": "2400000001",
+    "version": 1
+  },
+  "residual": "300000000",
+  "snapshot_hash": "0c60e9cf9aa761d53edf2da0bc1ec7d89706208929cdc43f2c593384732948a1",
+  "stats": {
+    "arcs": 9,
+    "augmentations": 3,
+    "branches": 1,
+    "feasible_branches": 1,
+    "nodes": 4
+  },
+  "status": "OPTIMAL",
+  "transfers": [
+    {
+      "amount": "100000000",
+      "from": "GAHA6OIPZEYWLSO6JSXJWTGBXNIEJIMD2FLJN5YKBBCRNIDPSR2A7LPA",
+      "to": "GA2HKCNP3C4FXOWXNABW5IIOIXD34IUDEW7SEXFQW2IYOFLSOJPYLULU"
+    },
+    {
+      "amount": "100000000",
+      "from": "GAHA6OIPZEYWLSO6JSXJWTGBXNIEJIMD2FLJN5YKBBCRNIDPSR2A7LPA",
+      "to": "GBSJJ5CU67DHDDONNIUXNYKH7QQNXRPL23PDMIK2PRK2XKLXNWC6JCE4"
+    }
+  ],
+  "transfers_hash": "2a9443b8085967a90a697bab98e2be74df7b34c349d4b1207ee55f6245661318"
+}
