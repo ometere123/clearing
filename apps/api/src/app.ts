@@ -149,12 +149,8 @@ export function createApp() {
     return c.json({ ok: true });
   });
 
-  /** An organization must always keep at least one owner: refuse any demotion/removal that would leave it with none. */
-  async function assertNotLastOwner(c: Context<AppEnv>, orgId: string, address: string) {
-    const r = await c.env.DB.prepare("SELECT address FROM members WHERE org_id = ? AND role = 'owner'").bind(orgId).all<{ address: string }>();
-    const owners = r.results.map((x) => x.address);
-    if (owners.includes(address) && owners.length === 1) throw new ApiError("CONFLICT", "cannot demote or remove the last owner of an organization");
-  }
+  /** Atomic last-owner protection: the guard lives INSIDE the write statement, so two concurrent demotions/removals can never both succeed. */
+  const OWNERS_LEFT = "(SELECT COUNT(*) FROM members WHERE org_id = ?1 AND role = 'owner' AND address <> ?2) >= 1";
 
   // ---------------------------------------------------------------- orgs
   app.post("/v1/orgs", async (c) => {
@@ -174,9 +170,11 @@ export function createApp() {
     const { repo, address } = await org(c, "owner");
     const target = c.req.param("address");
     if (!GADDR.test(target)) throw new ApiError("BAD_REQUEST", "invalid address");
-    await assertNotLastOwner(c, repo.orgId, target);
-    const r = await c.env.DB.prepare("DELETE FROM members WHERE org_id = ? AND address = ?").bind(repo.orgId, target).run();
-    if (r.meta.changes !== 1) throw new ApiError("NOT_FOUND", "no such member");
+    const r = await c.env.DB.prepare(`DELETE FROM members WHERE org_id = ?1 AND address = ?2 AND (role <> 'owner' OR ${OWNERS_LEFT})`).bind(repo.orgId, target).run();
+    if (r.meta.changes !== 1) {
+      const exists = await c.env.DB.prepare("SELECT role FROM members WHERE org_id = ? AND address = ?").bind(repo.orgId, target).first();
+      throw exists ? new ApiError("CONFLICT", "cannot demote or remove the last owner of an organization") : new ApiError("NOT_FOUND", "no such member");
+    }
     await repo.audit(address, "member.remove", { address: target });
     return c.json({ removed: target });
   });
@@ -184,8 +182,10 @@ export function createApp() {
     const { repo, address } = await org(c, "owner");
     const { data, raw } = await body(c, z.object({ address: z.string().regex(GADDR), role: z.enum(["owner", "accountant", "reviewer"]) }), 2048);
     return idempotent(c, repo, raw, async () => {
-      if (data.role !== "owner") await assertNotLastOwner(c, repo.orgId, data.address);
-      await c.env.DB.prepare("INSERT INTO members (org_id,address,role,created_at) VALUES (?,?,?,?) ON CONFLICT (org_id,address) DO UPDATE SET role = excluded.role").bind(repo.orgId, data.address, data.role, nowS(c)).run();
+      // upsert; a demotion of an existing owner only applies while another owner remains (checked inside the same statement)
+      const r = await c.env.DB.prepare(`INSERT INTO members (org_id,address,role,created_at) VALUES (?1,?2,?3,?4)
+        ON CONFLICT (org_id,address) DO UPDATE SET role = excluded.role WHERE members.role = excluded.role OR members.role <> 'owner' OR ${OWNERS_LEFT}`).bind(repo.orgId, data.address, data.role, nowS(c)).run();
+      if (r.meta.changes !== 1) throw new ApiError("CONFLICT", "cannot demote or remove the last owner of an organization");
       await repo.audit(address, "member.set", data);
       return { status: 200, json: { address: data.address, role: data.role } };
     });

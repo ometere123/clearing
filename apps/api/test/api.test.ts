@@ -301,6 +301,23 @@ describe("bootstrap idempotency is scoped to the actor; last owner is protected"
   });
 });
 
+describe("last-owner protection under concurrency", () => {
+  it("two owners demoting/removing each other at the same time can never leave the org ownerless", async () => {
+    for (let round = 0; round < 6; round++) {
+      const a = new Client(Keypair.random()); await a.login();
+      const b = new Client(Keypair.random()); await b.login();
+      const org = (await a.req("POST", "/v1/orgs", { name: "Race" + round })).json.id;
+      expect((await a.req("POST", `/v1/orgs/${org}/members`, { address: b.address, role: "owner" })).status).toBe(200);
+      const ops = round % 2 === 0
+        ? [a.req("DELETE", `/v1/orgs/${org}/members/${b.address}`), b.req("DELETE", `/v1/orgs/${org}/members/${a.address}`)]
+        : [a.req("POST", `/v1/orgs/${org}/members`, { address: b.address, role: "reviewer" }), b.req("POST", `/v1/orgs/${org}/members`, { address: a.address, role: "reviewer" })];
+      const res = await Promise.all(ops);
+      const owners = (await E.DB.prepare("SELECT COUNT(*) c FROM members WHERE org_id = ? AND role = 'owner'").bind(org).first()).c;
+      expect(owners, `round ${round}: statuses ${res.map((r) => r.status)}`).toBeGreaterThanOrEqual(1);
+    }
+  });
+});
+
 describe("indexer / reconciler", () => {
   it("indexes events idempotently, re-reads state from chain, and holds a lease", async () => {
     const s = await scenario(); const { pid } = await toReady(s);
