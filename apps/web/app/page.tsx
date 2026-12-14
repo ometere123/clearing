@@ -17,6 +17,18 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="block" aria-labelledby="fl">
+        <span className="eyebrow">Flagship Testnet settlement</span>
+        <h2 id="fl" className="h2" style={{ marginTop: 12, maxWidth: "24ch" }}>210 discharged. 20 moved. 30 left open.</h2>
+        <p className="lede" style={{ marginTop: 12, maxWidth: "62ch" }}>A owes B 100, B owes C 80, C owes A 60. A will spend at most 20; B and C each insist on receiving at least 10. Clearing discharged 210 of 240 and moved 20 in cash, atomically on Stellar Testnet, in both our test token (CLRUSD) and Circle-issued Testnet USDC. The 30 left open could not clear within those limits.</p>
+        <div className="row" style={{ marginTop: 16 }}>
+          <a className="btn btn-ghost" href="/evidence/bundle-flagship-clrusd.json" download>Proof bundle (CLRUSD)</a>
+          <a className="btn btn-ghost" href="/evidence/bundle-flagship-usdc.json" download>Proof bundle (Testnet USDC)</a>
+          <Link className="btn btn-ghost" href="/proof/latest">Verify in your browser</Link>
+        </div>
+        <p className="label" style={{ marginTop: 8, fontSize: 13 }}>Testnet only. Each bundle verifies offline as mathematically verified and online against public Soroban RPC as execution verified (RPC retention is limited, so older transactions may become unavailable).</p>
+      </section>
+
       <section className="block" aria-labelledby="p">
         <span className="eyebrow">The business problem</span>
         <h2 id="p" className="h2" style={{ marginTop: 12, maxWidth: "20ch" }}>Everyone is owed money. Nobody has the cash to go first.</h2>

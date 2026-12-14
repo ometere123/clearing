@@ -63,3 +63,23 @@ describe("proof bundle v2 statuses (never confuse internal consistency with exec
     expect(diff.status).toBe("UNVERIFIED");
   });
 });
+
+const flagship = JSON.parse(readFileSync(new URL("./fixtures/bundle-flagship.json", import.meta.url), "utf8")) as ProofBundle;
+describe("flagship Testnet bundle (real transaction, A→B 100, B→C 80, C→A 60)", () => {
+  it("verifies mathematically, binds the real envelope/events to the plan, and awaits only chain confirmation", () => {
+    const v = verifyBundle(flagship);
+    expect(verifyBundleOffline(flagship).checks.filter((c) => !c.ok)).toEqual([]);
+    expect(v.execution.checks.filter((c) => !c.ok)).toEqual([]);
+    expect(v.execution.status).toBe("NOT_CHAIN_CONFIRMED");
+    expect(v.status).toBe("MATHEMATICALLY_VERIFIED");
+    expect(flagship.result.D).toBe("2100000000"); // 210 units at 7 decimals
+  });
+  it("rejects the real evidence if the plan, events, or contract are altered", () => {
+    const a = structuredClone(flagship); a.plan.clearings[0]!.amount = String(BigInt(a.plan.clearings[0]!.amount) - 1n);
+    expect(verifyBundle(a).status).toBe("UNVERIFIED");
+    const b = structuredClone(flagship); b.tx_evidence!.contract_events_xdr = b.tx_evidence!.contract_events_xdr.slice(1);
+    expect(verifyBundle(b).status).toBe("UNVERIFIED");
+    const c = structuredClone(flagship); c.contract_id = "CAVLOS45PYAXMLD4ACFPEQEF47QL5XL3E5BO2JVZZGLUXSMH4SKMGMMA".replace("CAV", "CBV");
+    expect(verifyBundle(c).status).toBe("UNVERIFIED");
+  });
+});

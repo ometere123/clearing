@@ -7,6 +7,7 @@ import { Chain, LOCALNET, TESTNET, addr, bool, bytes32, i128, u32, u64 } from ".
 import { sha256Hex } from "../packages/schema/src/index";
 import { obligationId } from "../packages/stellar/src/index";
 import { ROOT, deployScenario, u, type Def } from "./lib/deploy";
+import { verifyBundle, confirmExecutionOnline } from "../packages/stellar/src/index";
 import { expectReject, planFor, settle, type Resources, type TxRef } from "./lib/scenario";
 
 const network = process.env.NETWORK === "testnet" ? "testnet" : "localnet";
@@ -31,6 +32,37 @@ const A = 0, B = 1, C = 2;
 const cycle: Def[] = [{ debtor: A, creditor: B, amt: 100, ref: "inv-001" }, { debtor: B, creditor: C, amt: 100, ref: "inv-002" }, { debtor: C, creditor: A, amt: 100, ref: "inv-003" }];
 const bal = async (d: any, k: Keypair) => chain.tokenBalance(d.token, k.publicKey());
 const setPolicy = (d: any, k: Keypair, ver: number, maxDebit: number, reserve = 0, minRecv = 0) => chain.latestLedger().then((l) => chain.invoke(d.relayer, d.contractId, "set_policy", [addr(k.publicKey()), u32(ver), i128(u(maxDebit)), i128(u(reserve)), i128(u(minRecv)), u32(l + 50000)], [k]));
+
+
+// ---- flagship constrained scenario: A owes B 100, B owes C 80, C owes A 60; A may spend ≤ 20, B and C must each receive ≥ 10.
+// Expected exact outcome (certified optimum): 210 discharged, 20 cash moved, 30 stays outstanding.
+async function flagship(r: any, d: any, tag: string) {
+  const pA = await setPolicy(d, d.parties[A]!, 1, 20); r.tx("A: spend cap 20", pA.txHash);
+  const pB = await setPolicy(d, d.parties[B]!, 1, 500, 0, 10); r.tx("B: minimum receipt 10", pB.txHash);
+  const pC = await setPolicy(d, d.parties[C]!, 1, 500, 0, 10); r.tx("C: minimum receipt 10", pC.txHash);
+  const { built, result, snapshot } = await planFor(chain, d, d.ids); const before = await Promise.all(d.parties.map((k: Keypair) => bal(d, k)));
+  const s = await settle(chain, d, built.plan, d.parties); r.tx("atomic settlement", s.tx.hash, s.ledger); r.res(s.resources);
+  const after = await Promise.all(d.parties.map((k: Keypair) => bal(d, k)));
+  let residual = 0n; for (const id of d.ids) { const o: any = await chain.read(d.relayer.publicKey(), d.contractId, "get_obligation", [bytes32(id)]); residual += BigInt(o.remaining); }
+  const deltas = after.map((x: bigint, i: number) => x - before[i]!);
+  const constraintsOk = deltas[A]! >= -u(20) && deltas[B]! >= u(10) && deltas[C]! >= u(10);
+  // downloadable proof bundle v2 with the executing transaction, verified offline then against the public chain
+  const ev = await chain.getTxEvidence(s.tx.hash);
+  const rc: any = await chain.read(d.relayer.publicKey(), d.contractId, "get_receipt", [bytes32(built.plan.batch_id)]);
+  const hexOf = (v: any) => (typeof v === "string" ? v : Buffer.from(v).toString("hex"));
+  const planJson = { ...built.plan, clearings: built.plan.clearings.map((c) => ({ ...c, amount: c.amount.toString() })), expected_net: built.plan.expected_net.map(String) };
+  const bundle: any = { format: "clearing-proof-bundle/2", network, contract_id: d.contractId, token: d.token, snapshot, result, plan: planJson, tx_hash: s.tx.hash,
+    receipt: { batch_id: hexOf(rc.batch_id), gross_discharge: String(rc.gross_discharge), cash_moved: String(rc.cash_moved), snapshot_hash: hexOf(rc.snapshot_hash), cert_hash: hexOf(rc.cert_hash), transfers_hash: hexOf(rc.transfers_hash), ledger: Number(rc.ledger) },
+    tx_evidence: ev, contract_wasm_sha256: d.wasmSha256,
+    invoice_states: snapshot.edges.map((e: any) => { const c = built.plan.clearings.find((x) => x.id === e.id); const dis = c ? c.amount : 0n; return { id: e.id, before_remaining: String(e.amount), discharged: dis.toString(), after_remaining: (BigInt(e.amount) - dis).toString() }; }) };
+  const offline = verifyBundle(bundle);
+  const confirmed = await confirmExecutionOnline(bundle, offline, network === "testnet" ? "https://soroban-testnet.stellar.org" : "http://localhost:8000/rpc");
+  writeFileSync(`${ROOT}evidence/${network}/bundle-flagship-${tag}.json`, J(bundle));
+  r.extra("proof_bundle", `evidence/${network}/bundle-flagship-${tag}.json`); r.extra("bundle_status", confirmed.status);
+  return { observed: `${result.status}: discharged ${built.grossDischarge / u(1)}, cash moved ${built.cashMoved / u(1)}, outstanding ${residual / u(1)}; balance deltas A${deltas[A]! / u(1)} B${deltas[B]! / u(1)} C${deltas[C]! / u(1)}; bundle ${offline.status} → ${confirmed.status}`,
+    pass: result.status === "OPTIMAL" && built.grossDischarge === u(210) && built.cashMoved === u(20) && residual === u(30) && constraintsOk && confirmed.status === "EXECUTION_VERIFIED" };
+}
+const flagshipDefs: Def[] = [{ debtor: A, creditor: B, amt: 100, ref: "f-ab" }, { debtor: B, creditor: C, amt: 80, ref: "f-bc" }, { debtor: C, creditor: A, amt: 60, ref: "f-ca" }];
 
 async function main() {
   await scenario("S01", "Non-circular payment path settles with exact net cash", "A→B 40, B→C 40 path: only the end-to-end net cash moves", async (r) => {
@@ -170,6 +202,17 @@ async function main() {
     const s = await settle(chain, d, built.plan, d.parties); r.tx("settle in USDC", s.tx.hash, s.ledger); r.res(s.resources);
     const after = await Promise.all(d.parties.map((k) => bal(d, k)));
     return { observed: `USDC discharged ${built.grossDischarge}, cash ${built.cashMoved}, balance deltas ${J(after.map((x, i) => x - before[i]!))}`, pass: built.grossDischarge === u(31) && built.cashMoved === u(1) };
+  });
+
+  await scenario("S17", "Flagship: A→B 100, B→C 80, C→A 60 with A cap 20 and B, C receipt floors 10", "210 discharged, 20 cash moved, 30 outstanding; every constraint holds; proof bundle reaches EXECUTION_VERIFIED", async (r) => {
+    const d = await deployScenario(chain, { partyCount: 3, startBalance: 100, maxDebit: 500, defs: flagshipDefs }); r.contract(d.contractId);
+    return flagship(r, d, "clrusd");
+  });
+
+  await scenario("U02", "Flagship scenario in Circle-issued Testnet USDC", "same 210 / 20 / 30 outcome with USDC issued by Circle's Testnet issuer", async (r) => {
+    const USDC = { code: "USDC", issuer: "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5", sac: "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA", xlmBudgetPerParty: "600" };
+    const d = await deployScenario(chain, { partyCount: 3, startBalance: 25, maxDebit: 500, defs: flagshipDefs, externalAsset: USDC }); r.contract(d.contractId); r.extra("token", d.token); r.extra("issuer", USDC.issuer);
+    return flagship(r, d, "usdc");
   });
 
   await scenario("S16", "A smart-account (contract) participant settles with custom authorization", "cycle where B is a C… contract account: its own __check_auth authorizes; an over-limit transfer is refused by the account", async (r) => {
