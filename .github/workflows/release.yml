@@ -54,6 +54,8 @@ jobs:
         run: |
           bash scripts/build-solver-wasm.sh
           cmp apps/api/src/solver/clearing_optimizer.wasm packages/optimizer/clearing_optimizer.wasm
+      - name: Build the native solver used by the verifier and optimizer tests
+        run: cargo build --release -p clearing-optimizer --locked
       - name: Typecheck and test
         run: |
           pnpm -r --if-present typecheck
