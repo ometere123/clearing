@@ -45,7 +45,7 @@ const START = Number(process.env.START || 1); const log = []; const L = (s) => {
 
   // 5 liquidity policies
   if (START <= 5) for (let i = 0; i < 3; i++) {
-    const p = P[i]; await go(p, "/liquidity"); await p.getByRole("button", { name: /Create policy|Update policy|Change policy|Edit policy/ }).first().click();
+    const p = P[i]; await go(p, "/liquidity"); await p.getByRole("button", { name: /Create policy|Replace policy/ }).first().click();
     await p.locator("#pol-form").getByLabel(/Per-settlement cap/).fill(FLAG ? (i === 0 ? "20" : "150") : "150"); await p.locator("#pol-form").getByLabel("Protected reserve").fill("0"); await p.locator("#pol-form").getByLabel("Minimum net receipt").fill(FLAG && i > 0 ? "10" : "0"); await p.locator("#pol-form").getByLabel(/Valid for/).fill("30");
     await shot(p, `05-policy-dialog-${i}`); await p.locator("button[form=pol-form]").click(); await p.getByText(/Current on-chain policy/).waitFor(); await p.getByText(/Per-settlement/).first().waitFor({ timeout: 90000 }); await p.waitForTimeout(2000);
     L(`5 liquidity policy set by org ${i}`); await shot(p, `05-policy-${i}`);
