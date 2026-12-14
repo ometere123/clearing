@@ -271,16 +271,34 @@
           ]
         },
         {
+          "name": "loadBundledSolver",
+          "kind": "const",
+          "doc": "The solver backed by the bundled binary.",
+          "signature": "(): SolveFn"
+        },
+        {
           "name": "loadSolver",
           "kind": "function",
-          "doc": "",
-          "signature": "(wasm: string | Uint8Array<ArrayBufferLike>): (snapshot: Snapshot) => any"
+          "doc": "Compile the optimizer from WASM bytes or a file path. Use `loadBundledSolver()` for the binary shipped with `@clearing/optimizer`.",
+          "signature": "(wasm: string | Uint8Array<ArrayBufferLike>): SolveFn"
         },
         {
           "name": "obligationId",
           "kind": "function",
           "doc": "Obligation id = sha256(str(\"CLEARING-OBLIGATION-V1\") || contract xdr || creditor xdr || ref_hash).",
           "signature": "(contractId: string, creditor: string, refHash: string): string"
+        },
+        {
+          "name": "optimizerWasmPath",
+          "kind": "const",
+          "doc": "Absolute path of the bundled optimizer binary.",
+          "signature": "(): string"
+        },
+        {
+          "name": "optimizerWasmSha256",
+          "kind": "const",
+          "doc": "SHA-256 (hex) of the bundled binary, so callers can pin it.",
+          "signature": "(): string"
         },
         {
           "name": "parseObligationCsv",
@@ -355,6 +373,13 @@
           "kind": "const",
           "doc": "",
           "signature": "(s: Snapshot): string"
+        },
+        {
+          "name": "SolverInputError",
+          "kind": "class",
+          "doc": "Raised when the optimizer rejects the snapshot (for example totals above 2^100 or malformed amounts).",
+          "signature": "",
+          "methods": []
         },
         {
           "name": "TESTNET",
