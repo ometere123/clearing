@@ -1,12 +1,12 @@
 "use client";
 // Trust anchor for signing. Everything here runs in the browser and deliberately ignores what the Clearing API says about
-// the network, the contract or the token: the deployment is PINNED in the bundle (from deployments/testnet.json) and all
+// the network, the contract or the token: the deployment is PINNED in the bundle (from deployments/testnet-usdc.json) and all
 // chain facts are read straight from a public Soroban RPC. A compromised API can therefore make signing fail, but cannot
 // make the browser sign something it did not independently derive.
 import { Account, Address, Contract, Keypair, TransactionBuilder, rpc, scValToNative, xdr } from "@stellar/stellar-sdk";
 import { parseSnapshot, deadlineWeight, referenceDay, type Snapshot } from "@clearing-stellar/schema";
 import { AuthRejection, TESTNET_PASSPHRASE, assertObligationMatches, assertSnapshotFresh, assertPlansEqual, assertSnapshotMatchesDeployment, buildPlan, buildReview, verifyAuthorizationRequest, type AuthRequestInput, type Plan, type PlanReview, type TrustedDeployment } from "@clearing-stellar/soroban";
-import manifest from "../../../deployments/testnet.json";
+import manifest from "../../../deployments/testnet-usdc.json";
 import { solveAndVerify } from "./solver";
 
 export const PINNED: TrustedDeployment & { rpcUrl: string; wasmSha256: string } = {

@@ -7,6 +7,7 @@ import { transferPlan } from "@clearing-stellar/schema";
 import { api } from "@/lib/api";
 import { useSession } from "@/components/Session";
 import { StatusChip } from "@/components/StatusChip";
+import { Amount, Pill, useAsset } from "@/components/app/ui";
 import { signAuth, walletPassphrase, WalletError } from "@/lib/wallet";
 import { prepareForSigning, PINNED, AuthRejection, type SigningDossier } from "@/lib/trust";
 import { verifyBundle, confirmExecutionOnline, type BundleVerdict } from "@clearing-stellar/soroban";
@@ -38,7 +39,8 @@ export default function Settlement({ params }: { params: Promise<{ id: string }>
   useEffect(() => { void load(); }, [load]);
   useEffect(() => { if (d && ["SUBMITTING", "UNKNOWN"].includes(d.proposal.status)) { const t = setTimeout(() => void load(), 4000); return () => clearTimeout(t); } }, [d, load]);
 
-  const plan = d?.plan;
+  const plan = d?.plan; const { code } = useAsset();
+  const outstanding = d?.snapshot ? (d.snapshot.edges as any[]).reduce((a: bigint, e: any) => a + BigInt(e.amount), 0n) : 0n;
   const view = useMemo(() => {
     if (!plan) return null;
     const addrs: string[] = plan.participants.map((p: any) => p.address);
@@ -70,7 +72,7 @@ export default function Settlement({ params }: { params: Promise<{ id: string }>
   if (!d) return err ? <div className="banner err" role="alert">{err}</div> : <div className="card" aria-busy="true">Loading…</div>;
   const p = d.proposal; const verified = d.result?.verdict?.verified;
   return (<div className="stack" style={{ ["--gap" as any]: "20px" }}>
-    <div className="row between"><div><span className="eyebrow">Settlement proposal</span><h1 className="h2" style={{ marginTop: 8, wordBreak: "break-all" }}>{p.id}</h1></div><StatusChip s={p.status} /></div>
+    <div className="ws-head"><div><span className="eyebrow">Settlement proposal</span><h1 style={{ marginTop: 4, fontSize: 18, wordBreak: "break-all" }}>{p.id}</h1></div><StatusChip s={p.status} /></div>
     {err && <div className="banner err" role="alert">{err}</div>}
     {p.status === "CONFIRMED" && <div className="banner ok"><b>Confirmed on chain.</b> Receipt read back from Soroban at ledger {p.evidence_ledger}. <a href={`${EXPLORER}/tx/${p.tx_hash}`}>View transaction</a> · <Link href={`/proof/${p.batch_id}`}>Proof page</Link></div>}
     {p.status === "CONFIRMED" && !(roomNet && roomOrg) && <BundlePanel basePath={base} />}
@@ -78,16 +80,22 @@ export default function Settlement({ params }: { params: Promise<{ id: string }>
     {["EXPIRED", "STALE"].includes(p.status) && <div className="banner err"><b>This plan can no longer be executed.</b> Its snapshot expired or the chain moved on. Existing approvals are not reused; build a new proposal.</div>}
     {!plan && <div className="card err"><h2 className="h3">No executable plan</h2><p className="label" style={{ marginTop: 8, fontSize: 15 }}>Solver status: {p.solve_status}. {d.result?.result?.message ?? "No plan satisfies every limit for this snapshot."}</p></div>}
     {plan && view && (<>
-      <div className="grid g3">
-        <div className="card"><div className="label">Debt discharged</div><div className="big-num" style={{ fontSize: 34 }}>{fmtAmount(view.gross, 7)}</div></div>
-        <div className="card dark"><div className="label" style={{ color: "#c7d0e8" }}>Cash moved</div><div className="big-num" style={{ fontSize: 34 }}>{fmtAmount(view.transfers.reduce((a, t) => a + BigInt(t.amount), 0n), 7)}</div></div>
-        <div className="card"><div className="label">Verification</div><p style={{ marginTop: 8 }}>{verified ? <span className="chip ok"><span className="dot" />optimality independently verified</span> : <span className="chip warn">not verified</span>}</p><p className="label" style={{ marginTop: 8 }}>The contract separately enforces feasibility at settlement.</p></div>
+      <div className="ws-auth-grid" role="group" aria-label="What this settlement does">
+        <div><span className="k">Outstanding in this plan</span><span className="v"><Amount v={outstanding} asset={false} /></span><span className="n">{(d.snapshot?.edges ?? []).length} obligation{(d.snapshot?.edges ?? []).length === 1 ? "" : "s"} in the snapshot · {code}</span></div>
+        <div><span className="k">Proposed discharge</span><span className="v"><Amount v={view.gross} asset={false} /></span><span className="n">Debt extinguished by clearing</span></div>
+        <div><span className="k">Cash moved</span><span className="v"><Amount v={view.transfers.reduce((a, t) => a + BigInt(t.amount), 0n)} asset={false} /></span><span className="n">Actual {code} transferred between wallets</span></div>
+        <div><span className="k">Outstanding after</span><span className="v"><Amount v={outstanding - view.gross} asset={false} /></span><span className="n">Stays open; reconciled after execution</span></div>
+      </div>
+      <div className="row" role="group" aria-label="Verification status">
+        {verified ? <Pill tone="ok">Mathematically verified (optimality certificate checked independently)</Pill> : <Pill tone="warn">Not mathematically verified</Pill>}
+        <Pill tone="info">Feasibility enforced by the contract at settlement</Pill>
+        {p.status === "CONFIRMED" ? <Pill tone="ok">Confirmed on-chain</Pill> : <Pill>Not executed on-chain</Pill>}
       </div>
       <div className="card"><h2 className="h3">Net positions</h2><div tabIndex={0} className="table-wrap" style={{ marginTop: 12 }}><table><thead><tr><th>Party</th><th className="num">Net payment (+) / receipt (−)</th><th>Approval</th></tr></thead><tbody>
         {view.addrs.map((a, i) => <tr key={a}><td className="mono">{shortAddr(a)}{a === s.address && " (you)"}</td><td className="num">{fmtAmount(view.net[i]!, 7)}</td><td>{d.approvals.have.includes(a) ? <span className="chip ok">approved</span> : <span className="chip mute">waiting</span>}</td></tr>)}</tbody></table></div>
         {view.transfers.length > 0 && <><h3 className="h3" style={{ marginTop: 16 }}>Net cash payments</h3><ul>{view.transfers.map((t, i) => <li key={i} className="mono" style={{ fontSize: 13 }}>{shortAddr(t.from)} → {shortAddr(t.to)}: {fmtAmount(t.amount, 7)}</li>)}</ul></>}</div>
       {d.snapshot && mine >= 0 && <FrontierPanel snapshot={d.snapshot} party={s.address!} />}
-      <div className="card"><h2 className="h3">What you would sign</h2><dl className="kv" style={{ marginTop: 12 }}>
+      <div className="card"><h2 className="h3">What you would sign</h2><p className="label" style={{ marginTop: 4 }}>Your wallet signs one authorization for exactly this call and these transfers, and nothing else.</p><dl className="kv" style={{ marginTop: 12 }}>
         <dt>Network</dt><dd>{s.config?.network} ({s.config?.passphrase})</dd><dt>Clearing contract</dt><dd className="mono">{s.config?.contract_id}</dd><dt>Settlement token</dt><dd className="mono">{plan.token}</dd>
         <dt>Batch id</dt><dd className="mono">{plan.batch_id}</dd><dt>Certificate hash</dt><dd className="mono">{plan.cert_hash}</dd><dt>Plan expires at ledger</dt><dd>{plan.expires_ledger}</dd>
         <dt>Obligations discharged</dt><dd>{plan.clearings.length}</dd><dt>Fee payer</dt><dd>Clearing relayer (Testnet fee account; holds no obligations)</dd></dl>

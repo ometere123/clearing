@@ -1,5 +1,5 @@
 import { Keypair, scValToNative } from "@stellar/stellar-sdk";
-import { Chain, addr, bytes32, Chain as C } from "@clearing-stellar/soroban";
+import { Chain, addr, bytes32, u32, Chain as C } from "@clearing-stellar/soroban";
 import type { Plan } from "@clearing-stellar/soroban";
 import { verifySettlementExecution } from "@clearing-stellar/soroban";
 import type { ChainClient, ChainObligationRead, ChainPolicyRead, ChainReceiptRead } from "./chain";
@@ -61,6 +61,12 @@ export function stellarChain(env: Env): ChainClient {
       C.assertEntryMatchesPlan(req.entry_xdr, req.address, contractId, plan);
       return chain.completeAuthEntry(req.entry_xdr, req.address, req.signature, req.valid_until);
     },
+    prepareJointAuth: (contractId, call) => chain.prepareJointAuth(readSource(), contractId, call.method, [bytes32(call.id), u32(call.version)]),
+    async completeJointEntry(contractId, call, req) {
+      C.assertJointEntry(req.entry_xdr, req.address, contractId, call.method, [bytes32(call.id), u32(call.version)]);
+      return chain.completeAuthEntry(req.entry_xdr, req.address, req.signature, req.valid_until);
+    },
+    buildJointTx: (contractId, call, entries) => chain.buildJointTx(relayer(), contractId, call.method, [bytes32(call.id), u32(call.version)], entries),
     buildSettleTx: (contractId, plan, entries, min) => chain.buildSettleTx(relayer(), contractId, entries, plan, min),
     sendTransaction: (x) => chain.sendRaw(x),
     txStatus: (h) => chain.txStatus(h),

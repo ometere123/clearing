@@ -92,3 +92,13 @@ export const registerAs = (actor: string, creditor: string, p: { debtor: string;
   invokeAs(actor, "register_as", [addr(actor), addr(creditor), addr(p.debtor), bytes32(sha(p.ref)), i128(p.amount), u64(p.dueUnix ?? 0n), xdr.ScVal.scvBool(p.partial), u32(p.priority), bytes32(p.documentText ? sha(p.documentText) : "00".repeat(32))]);
 export const acceptAs = (actor: string, id: string, version: number) => invokeAs(actor, "accept_as", [addr(actor), bytes32(id), u32(version)]);
 export const disputeAs = (actor: string, owner: string, id: string, version: number) => invokeAs(actor, "dispute_as", [addr(actor), bytes32(id), u32(version), addr(owner)]);
+
+/** Live settlement-token balance of an address, read straight from the pinned token contract on a public Soroban RPC (base units). */
+export async function readTokenBalance(holder: string): Promise<bigint | null> {
+  try {
+    const tx = new TransactionBuilder(reader(), { fee: "100", networkPassphrase: PINNED.passphrase }).addOperation(new Contract(PINNED.tokenId).call("balance", addr(holder))).setTimeout(30).build();
+    const r: any = await server().simulateTransaction(tx);
+    if (rpc.Api.isSimulationError(r)) return null;
+    return BigInt(scValToNative(r.result.retval));
+  } catch { return null; }
+}

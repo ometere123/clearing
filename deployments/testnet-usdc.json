@@ -1,0 +1,29 @@
+{
+  "network": "stellar-testnet",
+  "passphrase": "Test SDF Network ; September 2015",
+  "note": "Primary hosted deployment: Clearing contract v2 bound to Circle-issued Testnet USDC. Testnet only; no real funds. The CLRUSD sandbox deployment is retained in deployments/testnet.json.",
+  "asset": {
+    "code": "USDC",
+    "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+    "issuer_home_domain": "centre.io",
+    "sac": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+    "sac_verified": "derived from (code, issuer, Test SDF Network ; September 2015) and compared with the pinned id"
+  },
+  "contract_id": "CBYTDWS4P7RJR73UTXCF23FZ5HESZIQ7HG655Z3RWJZ2ODQABTQGBTSW",
+  "wasm_sha256": "1f2f963a3c34e402f5472d51ee837e75dae0762d7a7ae2289c7f5f7d08c6569b",
+  "limits": {
+    "clearings": 32,
+    "participants": 16
+  },
+  "constructor": {
+    "token": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+    "config_version": 1,
+    "max_clearings": 32,
+    "max_participants": 16
+  },
+  "deployer_public_key": "GDIG2XKT44UOCGGPMKKM353IZ54LCUDDHEACVU74IKKFSNR7U6PKY3N5",
+  "deploy_tx": "7c88c9f6739eb1a9625e8bcab0fe02ac229168d75f9d75f7f26e4708f5771395",
+  "deploy_ledger": 6246858,
+  "explorer_tx": "https://stellar.expert/explorer/testnet/tx/7c88c9f6739eb1a9625e8bcab0fe02ac229168d75f9d75f7f26e4708f5771395",
+  "settlement_token_contract": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA"
+}

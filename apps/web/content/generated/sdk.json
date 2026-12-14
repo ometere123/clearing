@@ -58,6 +58,16 @@
               "doc": "Build the final settle transaction with signed entries, sourced from the relayer; returns the signed envelope and its hash (known BEFORE submission)."
             },
             {
+              "name": "prepareJointAuth",
+              "signature": "(relayerPublic: string, contractId: string, method: string, args: ScVal[], ttlLedgers?: number): Promise<AuthRequest[]>",
+              "doc": "Simulate `method(args)` sourced from the relayer and return one unsigned auth request per address that must sign."
+            },
+            {
+              "name": "buildJointTx",
+              "signature": "(relayer: Keypair, contractId: string, method: string, args: ScVal[], signedEntriesB64: string[]): Promise<{ xdr: string; hash: string; }>",
+              "doc": ""
+            },
+            {
               "name": "sendRaw",
               "signature": "(envelopeXdr: string): Promise<{ status: \"PENDING\" | \"DUPLICATE\" | \"TRY_AGAIN_LATER\" | \"ERROR\"; hash: string; error: string | undefined; }>",
               "doc": ""
@@ -1240,6 +1250,16 @@
               "doc": "Build the final settle transaction with signed entries, sourced from the relayer; returns the signed envelope and its hash (known BEFORE submission)."
             },
             {
+              "name": "prepareJointAuth",
+              "signature": "(relayerPublic: string, contractId: string, method: string, args: ScVal[], ttlLedgers?: number): Promise<AuthRequest[]>",
+              "doc": "Simulate `method(args)` sourced from the relayer and return one unsigned auth request per address that must sign."
+            },
+            {
+              "name": "buildJointTx",
+              "signature": "(relayer: Keypair, contractId: string, method: string, args: ScVal[], signedEntriesB64: string[]): Promise<{ xdr: string; hash: string; }>",
+              "doc": ""
+            },
+            {
               "name": "sendRaw",
               "signature": "(envelopeXdr: string): Promise<{ status: \"PENDING\" | \"DUPLICATE\" | \"TRY_AGAIN_LATER\" | \"ERROR\"; hash: string; error: string | undefined; }>",
               "doc": ""
@@ -1999,6 +2019,12 @@
           "kind": "function",
           "doc": "Offline verification: every check is recomputed locally from the bundle's own contents.",
           "signature": "(b: ProofBundle): { ok: boolean; checks: BundleCheck[]; }"
+        },
+        {
+          "name": "verifyJointAuthorization",
+          "kind": "function",
+          "doc": "Browser-side check for a MUTUAL obligation action (cancel / resolve_dispute): the entry must authorise exactly that call on the pinned contract, for the connected wallet, with no sub-invocations, and the preimage the wallet signs is rebuilt locally.",
+          "signature": "(o: { req: AuthRequestInput; call: { method: \"cancel\" | \"resolve_dispute\"; id: string; version: number; }; trusted: TrustedDeployment; latestLedger: number; signer: string; }): VerifiedAuth"
         },
         {
           "name": "verifySettlementExecution",

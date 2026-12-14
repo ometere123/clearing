@@ -114,6 +114,25 @@ describe("capture", () => {
     await call("B", "roomPrepareAuth", "POST", `/v1/rooms/${net}/${org}/proposals/${p2.json.id}/prepare-auth`, {});
     const mine = pa2.json.requests.find((r: any) => r.address === B.publicKey());
     await call("B", "roomSubmitApproval", "POST", `/v1/rooms/${net}/${org}/proposals/${p2.json.id}/approvals`, { address: B.publicKey(), entry_xdr: mine.entry_xdr, valid_until: mine.valid_until, signature_b64: b64(B.sign(Buffer.from(mine.payload_sha256, "hex"))) }, K());
+    // mutual actions, history, financial entities, ending network membership
+    chain.addObligation({ id: id(21), debtor: A.publicKey(), creditor: B.publicKey(), amount: "100" });
+    const ja = await call("A", "createJointAction", "POST", "/v1/joint-actions", { kind: "cancel", obligation_id: id(21) });
+    await call("A", "listMyJointActions", "GET", "/v1/me/joint-actions");
+    await call("A", "listObligationJointActions", "GET", `/v1/obligations/${id(21)}/joint-actions`);
+    const jb = (await call("B", "x", "GET", "/v1/me/joint-actions", undefined, {}, false)).json.actions[0];
+    for (const [who, kp, req] of [["A", A, ja.json.my_request], ["B", B, jb.my_request]] as const) await call(who, "signJointAction", "POST", `/v1/joint-actions/${ja.json.id}/signatures`, { address: kp.publicKey(), entry_xdr: req.entry_xdr, valid_until: req.valid_until, signature_b64: b64(kp.sign(Buffer.from(req.payload_sha256, "hex"))) });
+    await call(null, "getObligationHistory", "GET", `/v1/obligations/${id(21)}/history`);
+    await call("A", "addEntity", "POST", `/v1/orgs/${org}/entities`, { address: B.publicKey(), label: "Treasury account" }, K());
+    await call("B", "listMyEntityRequests", "GET", "/v1/me/entity-requests");
+    await call("B", "acceptEntity", "POST", `/v1/orgs/${org}/entities/me/accept`, {});
+    await call("A", "listEntities", "GET", `/v1/orgs/${org}/entities`);
+    await call("A", "x", "POST", `/v1/orgs/${org}/entities`, { address: guest.publicKey(), label: "Guest" }, K(), false);
+    await call("G", "declineEntity", "POST", `/v1/orgs/${org}/entities/me/decline`, {});
+    await call("A", "revokeEntity", "DELETE", `/v1/orgs/${org}/entities/${B.publicKey()}`);
+    await call("A", "removeNetworkOrg", "POST", `/v1/orgs/${org}/networks/${net}/remove`, { org_id: orgB });
+    await call("A", "x", "POST", `/v1/orgs/${org}/networks/${net}/invite`, { org_id: orgB }, K(), false);
+    await call("B", "x", "POST", `/v1/orgs/${orgB}/networks/${net}/join`, {}, {}, false);
+    await call("B", "leaveNetwork", "POST", `/v1/orgs/${orgB}/networks/${net}/leave`, {});
     await call("A", "logout", "POST", "/v1/session/logout", {});
     const missing = ENDPOINTS.map((e) => e.id).filter((x) => !caps[x]);
     expect(missing).toEqual([]);

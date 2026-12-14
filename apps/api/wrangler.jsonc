@@ -3,28 +3,93 @@
   "name": "clearing-api",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "clearing",
-      "database_id": "650cc433-ba03-4e83-ab80-241e31edc7d6",
+      "database_name": "clearing-usdc",
+      "database_id": "22acb1a9-b65a-4b5d-a184-daede64f2db9",
       "migrations_dir": "../../packages/db/migrations"
     }
   ],
   "durable_objects": {
-    "bindings": [{ "name": "PROPOSAL_COORDINATOR", "class_name": "ProposalCoordinator" }]
+    "bindings": [
+      {
+        "name": "PROPOSAL_COORDINATOR",
+        "class_name": "ProposalCoordinator"
+      }
+    ]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ProposalCoordinator"] }],
-  "triggers": { "crons": ["* * * * *"] },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "ProposalCoordinator"
+      ]
+    }
+  ],
+  "triggers": {
+    "crons": [
+      "* * * * *"
+    ]
+  },
   "vars": {
     "STELLAR_NETWORK": "testnet",
     "STELLAR_NETWORK_PASSPHRASE": "Test SDF Network ; September 2015",
     "STELLAR_RPC_URL": "https://soroban-testnet.stellar.org",
-    "CLEARING_CONTRACT_ID": "CAVLOS45PYAXMLD4ACFPEQEF47QL5XL3E5BO2JVZZGLUXSMH4SKMGMMA",
-    "SETTLEMENT_TOKEN_ID": "CDKZBYEH5Z6MYPUEORZC6WQIPYODL5HPNQL2TVBMLL4EYKHZYWXGPRBN",
+    "CLEARING_CONTRACT_ID": "CBYTDWS4P7RJR73UTXCF23FZ5HESZIQ7HG655Z3RWJZ2ODQABTQGBTSW",
+    "SETTLEMENT_TOKEN_ID": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
     "CONTRACT_WASM_SHA256": "1f2f963a3c34e402f5472d51ee837e75dae0762d7a7ae2289c7f5f7d08c6569b",
     "APP_ORIGIN": "https://clearing-web.vercel.app",
-    "DEMO_LIVE_ENABLED": "false"
+    "DEMO_LIVE_ENABLED": "false",
+    "SETTLEMENT_ASSET_CODE": "USDC",
+    "SETTLEMENT_ASSET_ISSUER": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+    "ASSET_CLASS": "circle-testnet-usdc"
+  },
+  "env": {
+    "sandbox": {
+      "name": "clearing-api-sandbox",
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "clearing",
+          "database_id": "650cc433-ba03-4e83-ab80-241e31edc7d6",
+          "migrations_dir": "../../packages/db/migrations"
+        }
+      ],
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "PROPOSAL_COORDINATOR",
+            "class_name": "ProposalCoordinator"
+          }
+        ]
+      },
+      "migrations": [
+        {
+          "tag": "v1",
+          "new_sqlite_classes": [
+            "ProposalCoordinator"
+          ]
+        }
+      ],
+      "vars": {
+        "STELLAR_NETWORK": "testnet",
+        "STELLAR_NETWORK_PASSPHRASE": "Test SDF Network ; September 2015",
+        "STELLAR_RPC_URL": "https://soroban-testnet.stellar.org",
+        "CLEARING_CONTRACT_ID": "CAVLOS45PYAXMLD4ACFPEQEF47QL5XL3E5BO2JVZZGLUXSMH4SKMGMMA",
+        "SETTLEMENT_TOKEN_ID": "CDKZBYEH5Z6MYPUEORZC6WQIPYODL5HPNQL2TVBMLL4EYKHZYWXGPRBN",
+        "CONTRACT_WASM_SHA256": "1f2f963a3c34e402f5472d51ee837e75dae0762d7a7ae2289c7f5f7d08c6569b",
+        "APP_ORIGIN": "https://clearing-web.vercel.app",
+        "DEMO_LIVE_ENABLED": "false",
+        "SETTLEMENT_ASSET_CODE": "CLRUSD",
+        "ASSET_CLASS": "sandbox"
+      },
+      "triggers": {
+        "crons": []
+      }
+    }
   }
 }

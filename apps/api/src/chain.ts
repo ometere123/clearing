@@ -16,6 +16,7 @@ export interface ChainReceiptRead { batch_id: string; gross_discharge: string; c
 export interface ChainEventRead { id: string; ledger: number; tx_hash: string; topic: string; payload: unknown }
 export type TxStatus = { status: "SUCCESS" | "FAILED" | "NOT_FOUND"; ledger?: number };
 
+export interface JointCall { method: "cancel" | "resolve_dispute"; id: string; version: number }
 export interface ChainClient {
   health(): Promise<{ ok: boolean; latestLedger?: number; oldestLedger?: number; error?: string }>;
   latestLedger(): Promise<number>;
@@ -26,6 +27,10 @@ export interface ChainClient {
   /** `from` is either a ledger (first run) or the exact Stellar event cursor (id) of the last stored event, so several pages inside one ledger are never skipped or re-read forever. */
   getEvents(contractId: string, from: { ledger: number } | { cursor: string }, limit: number): Promise<{ events: ChainEventRead[]; latestLedger: number; oldestLedger: number }>;
   prepareSettleAuth(contractId: string, plan: Plan): Promise<AuthRequest[]>;
+  /** Mutual obligation actions that need BOTH parties' authorisation in one transaction (cancel of an accepted/disputed obligation, dispute resolution). */
+  prepareJointAuth(contractId: string, call: JointCall): Promise<AuthRequest[]>;
+  completeJointEntry(contractId: string, call: JointCall, req: { address: string; entry_xdr: string; valid_until: number; signature: Uint8Array }): Promise<string>;
+  buildJointTx(contractId: string, call: JointCall, signedEntries: string[]): Promise<{ xdr: string; hash: string }>;
   /** Throws unless the entry authorises exactly this plan (and this party's own transfers) and the signature verifies. */
   completeAuthEntry(contractId: string, plan: Plan, req: { address: string; entry_xdr: string; valid_until: number; signature: Uint8Array }): Promise<string>;
   /** `minNextSequence`: lowest relayer sequence known to be free (a pending tx has not advanced the on-chain value yet). */

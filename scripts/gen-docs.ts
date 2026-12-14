@@ -97,7 +97,7 @@ wr(`${SPEC}/openapi.json`, openapi);
   const enums = entries.filter((e) => e.type === "scSpecEntryUdtEnumV0").map((e) => e.udtEnumV0).map((s: any) => ({ name: String(s.name), cases: s.cases.map((c: any) => String(c.name)) }));
   const errors = entries.filter((e) => e.type === "scSpecEntryUdtErrorEnumV0").flatMap((e) => e.udtErrorEnumV0.cases.map((c: any) => ({ name: String(c.name), code: Number(c.value), doc: String(c.doc ?? "") })));
   const events = entries.filter((e) => e.type === "scSpecEntryEventV0").map((e) => e.eventV0).map((v: any) => ({ name: String(v.name), prefixTopics: v.prefixTopics.map(String), params: v.params.map((p: any) => ({ name: String(p.name), type: T(p.type), location: p.location?.name ?? p.location })), doc: String(v.doc ?? "") }));
-  const manifest = JSON.parse(rd("deployments/testnet.json"));
+  const manifest = JSON.parse(rd("deployments/testnet-usdc.json"));
   const contractDoc = { wasm_sha256_of_this_build: require_sha(wasm), deployed_wasm_sha256: manifest.wasm_sha256, contract_id: manifest.contract_id, token: manifest.settlement_token_contract, functions, structs, enums, errors, events, source: `${REPO}/contracts/clearing/src/lib.rs` };
   wr(`${GEN}/contract.json`, contractDoc); wr(`${SPEC}/contract-spec.json`, contractDoc);
 
@@ -165,7 +165,7 @@ wr(`${SPEC}/openapi.json`, openapi);
   fs.copyFileSync(`${ROOT}/apps/web/content/fixtures/flagship-snapshot.json`, `${SPEC}/flagship-snapshot.json`);
   fs.copyFileSync(`${ROOT}/apps/web/content/fixtures/flagship-result.json`, `${SPEC}/flagship-result.json`);
   for (const f of ["bundle-flagship-clrusd.json", "bundle-flagship-usdc.json"]) fs.copyFileSync(`${ROOT}/evidence/testnet/${f}`, `${SPEC}/${f}`);
-  fs.copyFileSync(`${ROOT}/deployments/testnet.json`, `${SPEC}/deployment-testnet.json`);
+  fs.copyFileSync(`${ROOT}/deployments/testnet-usdc.json`, `${SPEC}/deployment-testnet.json`); fs.copyFileSync(`${ROOT}/deployments/testnet.json`, `${SPEC}/deployment-sandbox-clrusd.json`);
   fs.mkdirSync(`${SPEC}/examples`, { recursive: true });
   for (const f of fs.readdirSync(`${ROOT}/examples`)) fs.copyFileSync(`${ROOT}/examples/${f}`, `${SPEC}/examples/${f}`);
   for (const f of ["flagship-snapshot.json", "flagship-result.json"]) fs.copyFileSync(`${ROOT}/apps/web/content/fixtures/${f}`, `${ROOT}/examples/${f}`);

@@ -41,6 +41,21 @@ export class FakeChain implements ChainClient {
       return { address: p.address, entry_xdr: entry, valid_until: this.ledger + 720, preimage_xdr: "x", payload_sha256: this.payloadHex(entry) };
     });
   }
+  async prepareJointAuth(_c: string, call: { method: string; id: string; version: number }): Promise<AuthRequest[]> {
+    const o = this.obligations.get(call.id); if (!o) throw new Error("unknown obligation");
+    return [o.creditor, o.debtor].map((a) => { const entry = JSON.stringify({ joint: call, address: a }); return { address: a, entry_xdr: entry, valid_until: this.ledger + 720, preimage_xdr: "x", payload_sha256: this.payloadHex(entry) }; });
+  }
+  async completeJointEntry(_c: string, call: { method: string; id: string; version: number }, req: { address: string; entry_xdr: string; valid_until: number; signature: Uint8Array }) {
+    const e = JSON.parse(req.entry_xdr); if (e.joint?.id !== call.id || e.joint?.method !== call.method || e.address !== req.address) throw new Error("entry authorises a different action");
+    if (!Keypair.fromPublicKey(req.address).verify(Buffer.from(this.payloadHex(req.entry_xdr), "hex"), Buffer.from(req.signature))) throw new Error("signature does not verify");
+    return "signed:" + req.entry_xdr;
+  }
+  async buildJointTx(_c: string, call: { method: string; id: string; version: number }, entries: string[]) {
+    if (entries.length !== 2) throw new Error("missing signed entries");
+    const hash = sha256Hex(enc("joint" + call.method + call.id + entries.join("|")));
+    this.jointSent = this.jointSent ?? []; this.jointSent.push({ hash, call }); return { xdr: "joint:" + hash, hash };
+  }
+  jointSent?: { hash: string; call: { method: string; id: string; version: number } }[];
   payloadHex(entry: string) { return sha256Hex(enc("auth:" + entry)); }
   async completeAuthEntry(_c: string, plan: Plan, req: { address: string; entry_xdr: string; valid_until: number; signature: Uint8Array }) {
     const e = JSON.parse(req.entry_xdr);

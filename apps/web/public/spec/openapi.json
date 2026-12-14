@@ -6728,6 +6728,1200 @@
           }
         }
       }
+    },
+    "/v1/joint-actions": {
+      "post": {
+        "operationId": "createJointAction",
+        "tags": [
+          "Obligations"
+        ],
+        "summary": "Start a mutual action (cancel / resolve dispute)",
+        "description": "Cancelling an Accepted or Disputed obligation and resolving a dispute need BOTH the debtor's and the creditor's on-chain authorisation in one transaction. This prepares the two authorisation requests; each party then signs its own in its own wallet.\n\n**Side effects:** Inserts a joint_actions row. Repeating while one is open returns it.\n\n**Retry:** Naturally idempotent per (obligation, kind, version).\n\n**Security:** Only a party can start it; the relayer is only the fee payer and can neither start nor sign.",
+        "security": [
+          {
+            "clearingSession": []
+          }
+        ],
+        "x-idempotency": "natural",
+        "parameters": [
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": true,
+            "description": "CSRF token from POST /v1/session/verify.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "cancel",
+                      "resolve_dispute"
+                    ]
+                  },
+                  "obligation_id": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "obligation_id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "description": "Action id."
+                    },
+                    "status": {
+                      "description": "`COLLECTING`, `SUBMITTED`, `CONFIRMED`, `FAILED` or `EXPIRED`."
+                    },
+                    "my_request": {
+                      "description": "The caller's unsigned authorisation request (null once signed)."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: no valid session cookie",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: role too low, or missing/invalid x-csrf-token, or cross-origin mutation; FORBIDDEN: caller is not a party",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: obligation not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT: state does not allow this action",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "INFEASIBLE: contract simulation rejected it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/joint-actions": {
+      "get": {
+        "operationId": "listMyJointActions",
+        "tags": [
+          "Obligations"
+        ],
+        "summary": "Mutual actions involving my address",
+        "description": "Open and recently finished mutual actions in which the signed-in address is a party.\n\n**Side effects:** Reads; reconciles submitted transactions with the chain.\n\n**Retry:** Idempotent.\n\n**Security:** Party-specific.",
+        "security": [
+          {
+            "clearingSession": []
+          }
+        ],
+        "x-idempotency": "none",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "actions": {
+                      "description": "Each with `signed` addresses and the caller's own `my_request`."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: no valid session cookie",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: role too low, or missing/invalid x-csrf-token, or cross-origin mutation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/obligations/{id}/joint-actions": {
+      "get": {
+        "operationId": "listObligationJointActions",
+        "tags": [
+          "Obligations"
+        ],
+        "summary": "Mutual actions on one obligation",
+        "description": "Actions on this obligation in which the caller is a party.\n\n**Side effects:** None: read-only.\n\n**Retry:** Idempotent.\n\n**Security:** Party-specific.",
+        "security": [
+          {
+            "clearingSession": []
+          }
+        ],
+        "x-idempotency": "none",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Obligation id (64 hex).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "actions": {
+                      "description": "Joint actions."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: no valid session cookie",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: role too low, or missing/invalid x-csrf-token, or cross-origin mutation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/joint-actions/{id}/signatures": {
+      "post": {
+        "operationId": "signJointAction",
+        "tags": [
+          "Obligations"
+        ],
+        "summary": "Submit my authorisation for a mutual action",
+        "description": "Attaches the caller's own signed authorisation entry. When both parties have signed, the relayer submits the single transaction.\n\n**Side effects:** Stores the sealed entry; on the second signature claims and submits the transaction exactly once.\n\n**Retry:** Re-sending after CONFLICT is harmless.\n\n**Security:** Entry is checked to authorise exactly the named function and arguments with no sub-invocations.",
+        "security": [
+          {
+            "clearingSession": []
+          }
+        ],
+        "x-idempotency": "none",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Action id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": true,
+            "description": "CSRF token from POST /v1/session/verify.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "address": {
+                    "type": "string",
+                    "pattern": "^G[A-Z2-7]{55}$"
+                  },
+                  "entry_xdr": {
+                    "type": "string",
+                    "maxLength": 16384
+                  },
+                  "valid_until": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "signature_b64": {
+                    "type": "string",
+                    "minLength": 80,
+                    "maxLength": 100
+                  }
+                },
+                "required": [
+                  "address",
+                  "entry_xdr",
+                  "valid_until",
+                  "signature_b64"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "description": "COLLECTING until both signed, then SUBMITTED, later CONFIRMED."
+                    },
+                    "tx_hash": {
+                      "description": "Transaction hash once submitted."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: no valid session cookie",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: role too low, or missing/invalid x-csrf-token, or cross-origin mutation; FORBIDDEN: address is not your session address",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: no such action for your address",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT: action no longer open",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "CERT_INVALID: entry does not authorise exactly this action or signature invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/obligations/{id}/history": {
+      "get": {
+        "operationId": "getObligationHistory",
+        "tags": [
+          "Obligations"
+        ],
+        "summary": "Invoice-level history from contract events",
+        "description": "Every indexed contract event that mentions this obligation (registered, accepted, state changes, payments, cleared amounts), with ledger and transaction hash.\n\n**Side effects:** None: read-only.\n\n**Retry:** Idempotent.\n\n**Security:** Public chain data only.",
+        "security": [],
+        "x-rate-limit": "120 per 60s per IP",
+        "x-idempotency": "none",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Obligation id (64 hex).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "events": {
+                      "description": "`{event_id,ledger,tx_hash,topic,payload}` in ledger order."
+                    },
+                    "source": {
+                      "description": "Provenance."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "BAD_REQUEST: id is not 64 hex characters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/orgs/{org}/entities": {
+      "get": {
+        "operationId": "listEntities",
+        "tags": [
+          "Organizations"
+        ],
+        "summary": "Financial entities of an organization",
+        "description": "Stellar addresses the organization speaks for on-chain. Entities are separate from workspace members.\n\n**Side effects:** None: read-only.\n\n**Retry:** Idempotent.\n\n**Security:** Cookie session (httpOnly, SameSite=Lax). Mutations additionally need the x-csrf-token returned by POST /v1/session/verify.",
+        "security": [
+          {
+            "clearingSession": []
+          }
+        ],
+        "x-required-role": "reviewer",
+        "x-idempotency": "none",
+        "parameters": [
+          {
+            "name": "org",
+            "in": "path",
+            "required": true,
+            "description": "Organization id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "entities": {
+                      "description": "`{address,label,status,requested_by,created_at,resolved_at}`; status pending, active or revoked."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: no valid session cookie",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: role too low, or missing/invalid x-csrf-token, or cross-origin mutation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: organization absent OR not yours (the same answer, so ids cannot be enumerated)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "addEntity",
+        "tags": [
+          "Organizations"
+        ],
+        "summary": "Request a financial entity",
+        "description": "Names an address as an on-chain party of the organization. It stays pending until the wallet that controls the address consents with its own session.\n\n**Side effects:** Inserts a pending entity; audit-log entry.\n\n**Retry:** Safe to retry with the SAME Idempotency-Key: a completed outcome is replayed byte-for-byte (response header idempotent-replay: true). Transient failures (5xx, RATE_LIMITED, CONFLICT) release the key so the retry runs again.\n\n**Security:** Cookie session (httpOnly, SameSite=Lax). Mutations additionally need the x-csrf-token returned by POST /v1/session/verify.",
+        "security": [
+          {
+            "clearingSession": []
+          }
+        ],
+        "x-required-role": "owner",
+        "x-idempotency": "required",
+        "parameters": [
+          {
+            "name": "org",
+            "in": "path",
+            "required": true,
+            "description": "Organization id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "8–128 chars of [A-Za-z0-9_.:-]. Same key + same request replays the stored outcome.",
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": true,
+            "description": "CSRF token from POST /v1/session/verify.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "address": {
+                    "type": "string",
+                    "pattern": "^G[A-Z2-7]{55}$"
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  }
+                },
+                "required": [
+                  "address",
+                  "label"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "address": {
+                      "description": "Entity."
+                    },
+                    "status": {
+                      "description": "`pending`."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "BAD_REQUEST: missing/malformed Idempotency-Key (8–128 chars of [A-Za-z0-9_.:-]) or body failed validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: no valid session cookie",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: role too low, or missing/invalid x-csrf-token, or cross-origin mutation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: organization absent OR not yours (the same answer, so ids cannot be enumerated)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT: already an entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "IDEMPOTENCY_MISMATCH: the key was already used with a different request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/entity-requests": {
+      "get": {
+        "operationId": "listMyEntityRequests",
+        "tags": [
+          "Organizations"
+        ],
+        "summary": "Organizations asking me to be their entity",
+        "description": "Pending requests addressed to the signed-in wallet.\n\n**Side effects:** None: read-only.\n\n**Retry:** Idempotent.\n\n**Security:** Address-specific.",
+        "security": [
+          {
+            "clearingSession": []
+          }
+        ],
+        "x-idempotency": "none",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "requests": {
+                      "description": "`{org_id,org_name,label,created_at}`."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: no valid session cookie",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: role too low, or missing/invalid x-csrf-token, or cross-origin mutation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/orgs/{org}/entities/me/accept": {
+      "post": {
+        "operationId": "acceptEntity",
+        "tags": [
+          "Organizations"
+        ],
+        "summary": "Consent to be an organization's financial entity",
+        "description": "The wallet controlling the address activates its own pending entity request.\n\n**Side effects:** Sets the entity active; audit-log entry.\n\n**Retry:** Repeating returns NOT_FOUND.\n\n**Security:** Only the controlling wallet can consent.",
+        "security": [
+          {
+            "clearingSession": []
+          }
+        ],
+        "x-idempotency": "none",
+        "parameters": [
+          {
+            "name": "org",
+            "in": "path",
+            "required": true,
+            "description": "Organization id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": true,
+            "description": "CSRF token from POST /v1/session/verify.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "description": "`active`."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: no valid session cookie",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: role too low, or missing/invalid x-csrf-token, or cross-origin mutation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: no pending request for your address",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/orgs/{org}/entities/me/decline": {
+      "post": {
+        "operationId": "declineEntity",
+        "tags": [
+          "Organizations"
+        ],
+        "summary": "Decline an entity request",
+        "description": "Refuses a pending request.\n\n**Side effects:** Marks revoked; audit-log entry.\n\n**Retry:** Repeating returns NOT_FOUND.\n\n**Security:** Only the controlling wallet.",
+        "security": [
+          {
+            "clearingSession": []
+          }
+        ],
+        "x-idempotency": "none",
+        "parameters": [
+          {
+            "name": "org",
+            "in": "path",
+            "required": true,
+            "description": "Organization id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": true,
+            "description": "CSRF token from POST /v1/session/verify.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "description": "`revoked`."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: no valid session cookie",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: role too low, or missing/invalid x-csrf-token, or cross-origin mutation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: no pending request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/orgs/{org}/entities/{address}": {
+      "delete": {
+        "operationId": "revokeEntity",
+        "tags": [
+          "Organizations"
+        ],
+        "summary": "Revoke a financial entity",
+        "description": "Removes the address from the organization's entities (on-chain obligations are unaffected).\n\n**Side effects:** Marks revoked; audit-log entry.\n\n**Retry:** Repeating returns NOT_FOUND.\n\n**Security:** Cookie session (httpOnly, SameSite=Lax). Mutations additionally need the x-csrf-token returned by POST /v1/session/verify.",
+        "security": [
+          {
+            "clearingSession": []
+          }
+        ],
+        "x-required-role": "owner",
+        "x-idempotency": "none",
+        "parameters": [
+          {
+            "name": "org",
+            "in": "path",
+            "required": true,
+            "description": "Organization id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "address",
+            "in": "path",
+            "required": true,
+            "description": "Entity address.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": true,
+            "description": "CSRF token from POST /v1/session/verify.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "description": "`revoked`."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: no valid session cookie",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: role too low, or missing/invalid x-csrf-token, or cross-origin mutation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: organization absent OR not yours (the same answer, so ids cannot be enumerated); NOT_FOUND: no such entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/orgs/{org}/networks/{net}/leave": {
+      "post": {
+        "operationId": "leaveNetwork",
+        "tags": [
+          "Networks"
+        ],
+        "summary": "Leave a network (or decline an invitation)",
+        "description": "Ends this organization's membership and withdraws its shared proposals from that network's rooms.\n\n**Side effects:** Updates membership; deletes this organization's shares into the network; audit-log entry.\n\n**Retry:** Repeating returns NOT_FOUND.\n\n**Security:** Cookie session (httpOnly, SameSite=Lax). Mutations additionally need the x-csrf-token returned by POST /v1/session/verify.",
+        "security": [
+          {
+            "clearingSession": []
+          }
+        ],
+        "x-required-role": "owner",
+        "x-idempotency": "none",
+        "parameters": [
+          {
+            "name": "org",
+            "in": "path",
+            "required": true,
+            "description": "Organization id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "net",
+            "in": "path",
+            "required": true,
+            "description": "Network id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": true,
+            "description": "CSRF token from POST /v1/session/verify.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "description": "`left`."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: no valid session cookie",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: role too low, or missing/invalid x-csrf-token, or cross-origin mutation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: organization absent OR not yours (the same answer, so ids cannot be enumerated); NOT_FOUND: not in this network",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/orgs/{org}/networks/{net}/remove": {
+      "post": {
+        "operationId": "removeNetworkOrg",
+        "tags": [
+          "Networks"
+        ],
+        "summary": "Remove an organization from a network I created",
+        "description": "Only the creating organization can remove a member.\n\n**Side effects:** Updates membership; deletes the removed organization's shares; audit-log entry.\n\n**Retry:** Repeating returns NOT_FOUND.\n\n**Security:** Cookie session (httpOnly, SameSite=Lax). Mutations additionally need the x-csrf-token returned by POST /v1/session/verify.",
+        "security": [
+          {
+            "clearingSession": []
+          }
+        ],
+        "x-required-role": "owner",
+        "x-idempotency": "none",
+        "parameters": [
+          {
+            "name": "org",
+            "in": "path",
+            "required": true,
+            "description": "Organization id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "net",
+            "in": "path",
+            "required": true,
+            "description": "Network id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": true,
+            "description": "CSRF token from POST /v1/session/verify.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "org_id": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 64
+                  }
+                },
+                "required": [
+                  "org_id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "description": "`removed`."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: no valid session cookie",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: role too low, or missing/invalid x-csrf-token, or cross-origin mutation; FORBIDDEN: not the creating organization",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: organization absent OR not yours (the same answer, so ids cannot be enumerated); NOT_FOUND: not in this network",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

@@ -2,7 +2,7 @@
 // run it before ever asking a wallet for a signature, and so a compromised or malicious backend cannot influence the
 // verdict. Nothing here trusts any field of the server's reply except as something to be COMPARED with a value the
 // browser derived itself (pinned deployment manifest + locally solved plan + locally reconstructed preimage).
-import { Address, scValToNative, xdr } from "@stellar/stellar-sdk";
+import { Address, nativeToScVal, scValToNative, xdr } from "@stellar/stellar-sdk";
 import { parseSnapshot, sha256, toHex, transferPlan, type Snapshot } from "@clearing-stellar/schema";
 import { planId, type Plan } from "./plan";
 import { planToScVal } from "./client";
@@ -162,6 +162,46 @@ export function verifyAuthorizationRequest(o: { req: AuthRequestInput; plan: Pla
   const payload = toHex(sha256(fromB64(rebuiltB64)));
   if (payload !== req.payload_sha256.toLowerCase()) reject("PREIMAGE_MISMATCH", "payload hash does not match the locally rebuilt preimage");
   return { preimageXdr: rebuiltB64, payloadSha256: payload, signer, validUntil: req.valid_until, nonce: cr.nonce.toString(), transfers: expected };
+}
+
+/** Browser-side check for a MUTUAL obligation action (cancel / resolve_dispute): the entry must authorise exactly that call on the pinned contract, for the connected wallet, with no sub-invocations, and the preimage the wallet signs is rebuilt locally. */
+export function verifyJointAuthorization(o: { req: AuthRequestInput; call: { method: "cancel" | "resolve_dispute"; id: string; version: number }; trusted: TrustedDeployment; latestLedger: number; signer: string }): VerifiedAuth {
+  const { req, call: want, trusted, latestLedger, signer } = o;
+  assertTrustedNetwork(trusted);
+  if (req.address !== signer) reject("SIGNER_MISMATCH", "authorization is requested for another address than the connected wallet");
+  let entry: xdr.SorobanAuthorizationEntry;
+  try { entry = xdr.SorobanAuthorizationEntry.fromXDR(req.entry_xdr, "base64"); } catch { return reject("MALFORMED", "authorization entry is not valid XDR"); }
+  const cr = creds(entry);
+  if (cr.address !== signer) reject("SIGNER_MISMATCH", "authorization entry is for a different address");
+  if (!isVoid(cr.signature)) reject("ALREADY_SIGNED", "entry already carries a signature");
+  const root = entry.rootInvocation; const fn = call(root);
+  if (Address.fromScAddress(fn.contractAddress).toString() !== trusted.contractId) reject("DEPLOYMENT_MISMATCH", "authorization targets a different contract than the pinned Clearing deployment");
+  if (fn.functionName.toString() !== want.method) reject("FUNCTION_MISMATCH", `authorization is for “${fn.functionName.toString()}”, not ${want.method}`);
+  const idArg = xdr.ScVal.scvBytes(Uint8Array.from(want.id.match(/../g)!.map((h) => parseInt(h, 16))) as any).toXDR("base64");
+  const verArg = nativeToScVal(want.version, { type: "u32" }).toXDR("base64");
+  if (fn.args.length !== 2 || fn.args[0]!.toXDR("base64") !== idArg || fn.args[1]!.toXDR("base64") !== verArg) reject("PLAN_MISMATCH", "authorised arguments are not the obligation and version this browser expects");
+  if (root.subInvocations.length) reject("EXTRA_INVOCATION", "this action must not authorise any sub-invocation");
+  if (!Number.isInteger(req.valid_until) || req.valid_until <= latestLedger) reject("EXPIRY_INVALID", "authorization window already expired");
+  if (req.valid_until > latestLedger + MAX_AUTH_HORIZON_LEDGERS) reject("EXPIRY_INVALID", "authorization stays valid unreasonably long");
+  if (cr.expiry !== req.valid_until && cr.expiry !== 0) reject("EXPIRY_INVALID", "entry expiry differs from the requested expiry");
+  let sent: any;
+  try { sent = xdr.HashIdPreimage.fromXDR(req.preimage_xdr, "base64"); } catch { return reject("MALFORMED", "preimage is not valid XDR"); }
+  const wantNet = toHex(sha256(new TextEncoder().encode(trusted.passphrase)));
+  let sa: any;
+  if (cr.kind === "legacy") { if (sent.type !== "envelopeTypeSorobanAuthorization") return reject("PREIMAGE_MISMATCH", "preimage type does not match the entry's credential type"); sa = sent.sorobanAuthorization; }
+  else { if (sent.type !== "envelopeTypeSorobanAuthorizationWithAddress") return reject("PREIMAGE_MISMATCH", "preimage type does not match the entry's credential type"); sa = sent.sorobanAuthorizationWithAddress; if (Address.fromScAddress(sa.address).toString() !== signer) reject("SIGNER_MISMATCH", "preimage binds a different address"); }
+  if (toHex(new Uint8Array((sa.networkId as any).value ?? sa.networkId)) !== wantNet) reject("NETWORK_MISMATCH", "preimage is bound to a different network than Stellar Testnet");
+  if (BigInt(sa.nonce) !== cr.nonce) reject("NONCE_MISMATCH", "preimage nonce differs from the entry nonce");
+  if (sa.signatureExpirationLedger !== req.valid_until) reject("EXPIRY_INVALID", "preimage expiry differs from the requested expiry");
+  const body = { networkId: sa.networkId, nonce: cr.nonce, signatureExpirationLedger: req.valid_until, invocation: root };
+  const rebuilt = cr.kind === "legacy"
+    ? xdr.HashIdPreimage.envelopeTypeSorobanAuthorization(new xdr.HashIdPreimageSorobanAuthorization(body))
+    : xdr.HashIdPreimage.envelopeTypeSorobanAuthorizationWithAddress(new xdr.HashIdPreimageSorobanAuthorizationWithAddress({ ...body, address: cr.scAddress }));
+  const rebuiltB64 = rebuilt.toXDR("base64");
+  if (rebuiltB64 !== req.preimage_xdr) reject("PREIMAGE_MISMATCH", "server preimage does not match the one rebuilt locally from the verified authorization entry");
+  const payload = toHex(sha256(fromB64(rebuiltB64)));
+  if (payload !== req.payload_sha256.toLowerCase()) reject("PREIMAGE_MISMATCH", "payload hash does not match the locally rebuilt preimage");
+  return { preimageXdr: rebuiltB64, payloadSha256: payload, signer, validUntil: req.valid_until, nonce: cr.nonce.toString(), transfers: [] };
 }
 
 // ---------------------------------------------------------------- human-readable review

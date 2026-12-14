@@ -129,6 +129,7 @@ export function createApp() {
     release: { git_sha: c.env.RELEASE_SHA ?? null },
     network: c.env.STELLAR_NETWORK, passphrase: c.env.STELLAR_NETWORK_PASSPHRASE,
     contract_id: c.env.CLEARING_CONTRACT_ID || null, settlement_token_id: c.env.SETTLEMENT_TOKEN_ID || null,
+    settlement_asset: { code: c.env.SETTLEMENT_ASSET_CODE ?? null, issuer: c.env.SETTLEMENT_ASSET_ISSUER ?? null, class: c.env.ASSET_CLASS ?? null },
     capabilities: { solve: true, verify: true, frontier: true, org_sessions: true, proposals: true, approvals: true, execute: !!c.env.CLEARING_CONTRACT_ID, prepare_wallet_transactions: false, r2_documents: !!c.env.DOCS, demo_live: c.env.DEMO_LIVE_ENABLED === "true" },
     limits: { max_snapshot_bytes: MAX_SNAPSHOT_BYTES, max_frontier_points: 16 },
   }));
@@ -506,8 +507,8 @@ export function createApp() {
   });
   app.get("/v1/orgs/:org/networks", async (c) => {
     const { repo } = await org(c, "reviewer");
-    const nets = (await c.env.DB.prepare("SELECT n.id, n.name, no.status FROM network_orgs no JOIN networks n ON n.id = no.network_id WHERE no.org_id = ? ORDER BY n.created_at").bind(repo.orgId).all()).results as any[];
-    for (const n of nets) n.orgs = (await c.env.DB.prepare("SELECT o.id, o.name, no.status FROM network_orgs no JOIN orgs o ON o.id = no.org_id WHERE no.network_id = ? ORDER BY no.created_at").bind(n.id).all()).results;
+    const nets = (await c.env.DB.prepare("SELECT n.id, n.name, no.status FROM network_orgs no JOIN networks n ON n.id = no.network_id WHERE no.org_id = ? AND no.status IN ('invited','active') ORDER BY n.created_at").bind(repo.orgId).all()).results as any[];
+    for (const n of nets) n.orgs = (await c.env.DB.prepare("SELECT o.id, o.name, no.status FROM network_orgs no JOIN orgs o ON o.id = no.org_id WHERE no.network_id = ? AND no.status IN ('invited','active') ORDER BY no.created_at").bind(n.id).all()).results;
     return c.json({ networks: nets });
   });
   app.post("/v1/orgs/:org/networks/:net/invite", async (c) => {
@@ -518,7 +519,7 @@ export function createApp() {
       if (mine?.status !== "active") throw new ApiError("NOT_FOUND", "network not found");
       const target = await c.env.DB.prepare("SELECT id FROM orgs WHERE id = ?").bind(data.org_id).first();
       if (!target) throw new ApiError("NOT_FOUND", "organization not found");
-      const r = await c.env.DB.prepare("INSERT INTO network_orgs (network_id,org_id,status,invited_by,created_at) VALUES (?,?,'invited',?,?) ON CONFLICT (network_id,org_id) DO NOTHING").bind(c.req.param("net"), data.org_id, address, nowS(c)).run();
+      const r = await c.env.DB.prepare("INSERT INTO network_orgs (network_id,org_id,status,invited_by,created_at) VALUES (?,?,'invited',?,?) ON CONFLICT (network_id,org_id) DO UPDATE SET status='invited', invited_by=excluded.invited_by, created_at=excluded.created_at WHERE network_orgs.status IN ('left','declined','removed')").bind(c.req.param("net"), data.org_id, address, nowS(c)).run();
       if (r.meta.changes !== 1) throw new ApiError("CONFLICT", "organization is already invited or a member");
       await repo.audit(address, "network.invite_org", { network: c.req.param("net"), org_id: data.org_id });
       return { status: 201, json: { network_id: c.req.param("net"), org_id: data.org_id, status: "invited" } };
@@ -535,7 +536,8 @@ export function createApp() {
   app.get("/v1/networks/:net/obligations", async (c) => {
     await needNetworkMember(c, c.req.param("net")!);
     const rows = (await c.env.DB.prepare(`
-      WITH addrs AS (SELECT DISTINCT m.address FROM members m JOIN network_orgs no ON no.org_id = m.org_id WHERE no.network_id = ?1 AND no.status = 'active')
+      WITH addrs AS (SELECT e.address FROM org_entities e JOIN network_orgs no ON no.org_id = e.org_id WHERE no.network_id = ?1 AND no.status = 'active' AND e.status = 'active'
+        UNION SELECT m.address FROM members m JOIN network_orgs no ON no.org_id = m.org_id WHERE no.network_id = ?1 AND no.status = 'active' AND NOT EXISTS (SELECT 1 FROM org_entities x WHERE x.org_id = m.org_id AND x.status = 'active'))
       SELECT o.id, o.debtor, o.creditor, o.original_amount, o.remaining, o.state, o.version, o.due, o.priority, o.verified_ledger FROM chain_obligations o
       WHERE o.contract_id = ?2 AND o.state = 'Accepted' AND o.remaining <> '0' AND o.debtor IN (SELECT address FROM addrs) AND o.creditor IN (SELECT address FROM addrs)
       ORDER BY o.updated_ledger DESC, o.id LIMIT 500`).bind(c.req.param("net"), c.env.CLEARING_CONTRACT_ID).all()).results;
@@ -623,6 +625,160 @@ export function createApp() {
       return { status: r.status === "CONFIRMED" ? 200 : 202, json: { proposal_id: id, status: r.status === "CONFIRMED" ? "CONFIRMED" : out.status === "UNKNOWN" ? "SUBMISSION_UNKNOWN" : "SUBMITTING", tx_hash: out.tx_hash,
         note: r.status === "CONFIRMED" ? "confirmed against the on-chain receipt" : "submitted; confirmation will be recorded only after the chain receipt is verified (poll GET proposal)" } };
     });
+  });
+
+  // ---------------------------------------------------------------- mutual obligation actions (both parties authorise ONE transaction)
+  /** Cancelling an accepted/disputed obligation and resolving a dispute both require the debtor's AND the creditor's authorisation on-chain. */
+  const JOINT_STATES: Record<string, string[]> = { cancel: ["Accepted", "Disputed"], resolve_dispute: ["Disputed"] };
+  const jointCall = (r: any) => ({ method: r.kind as "cancel" | "resolve_dispute", id: r.obligation_id as string, version: r.obligation_version as number });
+  const publicJoint = (r: any, me: string) => {
+    const reqs = JSON.parse(r.requests_json) as any[]; const signed = Object.keys(JSON.parse(r.entries_json));
+    return { id: r.id, kind: r.kind, obligation_id: r.obligation_id, obligation_version: r.obligation_version, debtor: r.debtor, creditor: r.creditor, remaining: r.remaining, status: r.status, tx_hash: r.tx_hash, ledger: r.ledger,
+      expires_ledger: r.expires_ledger, created_by: r.created_by, created_at: r.created_at, signed, my_request: r.status === "COLLECTING" && !signed.includes(me) ? reqs.find((x) => x.address === me) ?? null : null };
+  };
+  async function refreshJoint(c: Context<AppEnv>, r: any): Promise<any> {
+    if (r.status === "SUBMITTED" && r.tx_hash) {
+      const st = await c.var.chain.txStatus(r.tx_hash);
+      if (st.status === "SUCCESS" || st.status === "FAILED") {
+        await c.env.DB.prepare("UPDATE joint_actions SET status=?, ledger=?, updated_at=? WHERE id=? AND status='SUBMITTED'").bind(st.status === "SUCCESS" ? "CONFIRMED" : "FAILED", st.ledger ?? null, nowS(c), r.id).run();
+        return { ...r, status: st.status === "SUCCESS" ? "CONFIRMED" : "FAILED", ledger: st.ledger ?? null };
+      }
+    }
+    if (r.status === "COLLECTING" && r.expires_ledger < (await c.var.chain.latestLedger())) {
+      await c.env.DB.prepare("UPDATE joint_actions SET status='EXPIRED', updated_at=? WHERE id=? AND status='COLLECTING'").bind(nowS(c), r.id).run();
+      return { ...r, status: "EXPIRED" };
+    }
+    return r;
+  }
+  app.post("/v1/joint-actions", async (c) => {
+    const s = needSession(c);
+    const { data } = await body(c, S.jointCreate, 1024);
+    const contract = c.env.CLEARING_CONTRACT_ID;
+    const o = await c.var.chain.getObligation(contract, data.obligation_id);
+    if (!o) throw new ApiError("NOT_FOUND", "obligation not found on chain");
+    if (s.address !== o.debtor && s.address !== o.creditor) throw new ApiError("FORBIDDEN", "only a party to the obligation can start a mutual action");
+    if (!JOINT_STATES[data.kind]!.includes(o.state)) throw new ApiError("CONFLICT", `${data.kind} is not possible while the obligation is ${o.state}`);
+    const open = await c.env.DB.prepare("SELECT * FROM joint_actions WHERE contract_id=? AND obligation_id=? AND kind=? AND obligation_version=? AND status IN ('COLLECTING','SUBMITTED')").bind(contract, o.id, data.kind, o.version).first<any>();
+    if (open) return c.json(publicJoint(open, s.address));
+    let requests;
+    try { requests = await c.var.chain.prepareJointAuth(contract, { method: data.kind, id: o.id, version: o.version }); }
+    catch (e) { throw new ApiError("INFEASIBLE", `contract simulation rejected this action: ${(e as Error).message}`); }
+    const addrs = requests.map((r) => r.address).sort().join();
+    if (requests.length !== 2 || addrs !== [o.debtor, o.creditor].sort().join()) throw new ApiError("INFEASIBLE", "unexpected authorisation set for this action");
+    const id = randomId("jnt"), t = nowS(c);
+    await c.env.DB.prepare("INSERT INTO joint_actions (id,contract_id,kind,obligation_id,obligation_version,debtor,creditor,remaining,requests_json,status,expires_ledger,created_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,'COLLECTING',?,?,?,?)")
+      .bind(id, contract, data.kind, o.id, o.version, o.debtor, o.creditor, o.remaining, JSON.stringify(requests), Math.min(...requests.map((r) => r.valid_until)), s.address, t, t).run();
+    return c.json(publicJoint(await c.env.DB.prepare("SELECT * FROM joint_actions WHERE id=?").bind(id).first<any>(), s.address), 201);
+  });
+  app.get("/v1/me/joint-actions", async (c) => {
+    const s = needSession(c);
+    const rows = (await c.env.DB.prepare("SELECT * FROM joint_actions WHERE contract_id=?1 AND (debtor=?2 OR creditor=?2) AND (status IN ('COLLECTING','SUBMITTED') OR updated_at > ?3) ORDER BY created_at DESC LIMIT 50").bind(c.env.CLEARING_CONTRACT_ID, s.address, nowS(c) - 86400).all()).results as any[];
+    const out = []; for (const r of rows) out.push(publicJoint(await refreshJoint(c, r), s.address));
+    return c.json({ actions: out });
+  });
+  app.get("/v1/obligations/:id/joint-actions", async (c) => {
+    const s = needSession(c);
+    const rows = (await c.env.DB.prepare("SELECT * FROM joint_actions WHERE contract_id=? AND obligation_id=? AND (debtor=? OR creditor=?) ORDER BY created_at DESC LIMIT 20").bind(c.env.CLEARING_CONTRACT_ID, c.req.param("id"), s.address, s.address).all()).results as any[];
+    const out = []; for (const r of rows) out.push(publicJoint(await refreshJoint(c, r), s.address));
+    return c.json({ actions: out });
+  });
+  app.post("/v1/joint-actions/:id/signatures", async (c) => {
+    const s = needSession(c);
+    const { data } = await body(c, ApprovalBody, 32 * 1024);
+    let r = await c.env.DB.prepare("SELECT * FROM joint_actions WHERE id=? AND (debtor=? OR creditor=?)").bind(c.req.param("id"), s.address, s.address).first<any>();
+    if (!r) throw new ApiError("NOT_FOUND", "no such action for your address");
+    if (data.address !== s.address) throw new ApiError("FORBIDDEN", "you can only sign for your own address");
+    r = await refreshJoint(c, r);
+    if (r.status !== "COLLECTING") throw new ApiError("CONFLICT", `action is ${r.status}`);
+    let signed: string;
+    try { signed = await c.var.chain.completeJointEntry(c.env.CLEARING_CONTRACT_ID, jointCall(r), { address: data.address, entry_xdr: data.entry_xdr, valid_until: data.valid_until, signature: b64.dec(data.signature_b64) }); }
+    catch (e) { throw new ApiError("CERT_INVALID", `authorisation rejected: ${(e as Error).message}`); }
+    const entries = JSON.parse(r.entries_json); entries[data.address] = await seal(c.env.AUTH_ENC_KEY, `joint|${r.id}|${data.address}`, signed);
+    const upd = await c.env.DB.prepare("UPDATE joint_actions SET entries_json=?, updated_at=? WHERE id=? AND status='COLLECTING'").bind(JSON.stringify(entries), nowS(c), r.id).run();
+    if (upd.meta.changes !== 1) throw new ApiError("CONFLICT", "action changed; reload");
+    if (Object.keys(entries).length < 2) return c.json(publicJoint({ ...r, entries_json: JSON.stringify(entries) }, s.address));
+    // both parties authorised: claim the single submission atomically, then build and send
+    const claim = await c.env.DB.prepare("UPDATE joint_actions SET status='SUBMITTED', updated_at=? WHERE id=? AND status='COLLECTING'").bind(nowS(c), r.id).run();
+    if (claim.meta.changes !== 1) return c.json(publicJoint(await c.env.DB.prepare("SELECT * FROM joint_actions WHERE id=?").bind(r.id).first<any>(), s.address));
+    try {
+      const opened: string[] = []; for (const a of [r.debtor, r.creditor]) opened.push(await (await import("./crypto")).open(c.env.AUTH_ENC_KEY, `joint|${r.id}|${a}`, entries[a]));
+      const tx = await c.var.chain.buildJointTx(c.env.CLEARING_CONTRACT_ID, jointCall(r), opened);
+      await c.env.DB.prepare("UPDATE joint_actions SET tx_hash=?, updated_at=? WHERE id=?").bind(tx.hash, nowS(c), r.id).run();
+      const sent = await c.var.chain.sendTransaction(tx.xdr);
+      if (sent.status === "ERROR") { await c.env.DB.prepare("UPDATE joint_actions SET status='FAILED', updated_at=? WHERE id=?").bind(nowS(c), r.id).run(); throw new ApiError("CONFLICT", `network refused the transaction: ${sent.error ?? "error"}`); }
+    } catch (e) {
+      if (e instanceof ApiError) throw e;
+      await c.env.DB.prepare("UPDATE joint_actions SET status='FAILED', updated_at=? WHERE id=?").bind(nowS(c), r.id).run();
+      throw new ApiError("INFEASIBLE", `could not submit: ${(e as Error).message}`);
+    }
+    return c.json(publicJoint(await refreshJoint(c, await c.env.DB.prepare("SELECT * FROM joint_actions WHERE id=?").bind(r.id).first<any>()), s.address));
+  });
+
+  // ---------------------------------------------------------------- invoice history (contract events for one obligation)
+  app.get("/v1/obligations/:id/history", async (c) => {
+    await rateLimit(c, "events", 120, 60);
+    const id = c.req.param("id")!; if (!HEX64.test(id)) throw new ApiError("BAD_REQUEST", "id must be 64 hex characters");
+    const rows = (await c.env.DB.prepare("SELECT event_id, ledger, tx_hash, topic, payload_json FROM chain_events WHERE contract_id = ? AND payload_json LIKE ? ORDER BY ledger, event_id LIMIT 200").bind(c.env.CLEARING_CONTRACT_ID, `%${id}%`).all<any>()).results;
+    const events = rows.map((r) => ({ event_id: r.event_id, ledger: r.ledger, tx_hash: r.tx_hash, topic: r.topic, payload: JSON.parse(r.payload_json) })).filter((e) => JSON.stringify(e.payload).includes(id));
+    return c.json({ obligation_id: id, events, source: "indexed contract events", note: "Ledger numbers and transaction hashes link every entry to public chain data." });
+  });
+
+  // ---------------------------------------------------------------- financial entities (on-chain parties) are separate from workspace members
+  app.get("/v1/orgs/:org/entities", async (c) => {
+    const { repo } = await org(c, "reviewer");
+    return c.json({ entities: (await c.env.DB.prepare("SELECT address, label, status, requested_by, created_at, resolved_at FROM org_entities WHERE org_id = ? ORDER BY created_at").bind(repo.orgId).all()).results });
+  });
+  app.post("/v1/orgs/:org/entities", async (c) => {
+    const { repo, address } = await org(c, "owner");
+    const { data, raw } = await body(c, S.entityAdd, 1024);
+    return idempotent(c, repo, raw, async () => {
+      const r = await c.env.DB.prepare("INSERT INTO org_entities (org_id,address,label,status,requested_by,created_at) VALUES (?,?,?,'pending',?,?) ON CONFLICT (org_id,address) DO UPDATE SET status='pending', label=excluded.label, resolved_at=NULL WHERE org_entities.status='revoked'").bind(repo.orgId, data.address, data.label, address, nowS(c)).run();
+      if (r.meta.changes !== 1) throw new ApiError("CONFLICT", "this address is already an entity of the organisation");
+      await repo.audit(address, "entity.request", { address: data.address });
+      return { status: 201, json: { address: data.address, label: data.label, status: "pending", note: "The wallet that controls this address must consent with its own signed-in session before it becomes active." } };
+    });
+  });
+  app.get("/v1/me/entity-requests", async (c) => {
+    const s = needSession(c);
+    return c.json({ requests: (await c.env.DB.prepare("SELECT e.org_id, o.name AS org_name, e.label, e.created_at FROM org_entities e JOIN orgs o ON o.id = e.org_id WHERE e.address = ? AND e.status = 'pending'").bind(s.address).all()).results });
+  });
+  for (const verb of ["accept", "decline"] as const) {
+    app.post(`/v1/orgs/:org/entities/me/${verb}`, async (c) => {
+      const s = needSession(c);
+      const r = await c.env.DB.prepare("UPDATE org_entities SET status=?, resolved_at=? WHERE org_id=? AND address=? AND status='pending'").bind(verb === "accept" ? "active" : "revoked", nowS(c), c.req.param("org"), s.address).run();
+      if (r.meta.changes !== 1) throw new ApiError("NOT_FOUND", "no pending entity request for your address in this organisation");
+      await intentRepo(c.env.DB, c.req.param("org")!, c.var.now).audit(s.address, `entity.${verb}`, { address: s.address });
+      return c.json({ org_id: c.req.param("org"), address: s.address, status: verb === "accept" ? "active" : "revoked" });
+    });
+  }
+  app.delete("/v1/orgs/:org/entities/:address", async (c) => {
+    const { repo, address } = await org(c, "owner");
+    const r = await c.env.DB.prepare("UPDATE org_entities SET status='revoked', resolved_at=? WHERE org_id=? AND address=? AND status IN ('pending','active')").bind(nowS(c), repo.orgId, c.req.param("address")).run();
+    if (r.meta.changes !== 1) throw new ApiError("NOT_FOUND", "no such entity");
+    await repo.audit(address, "entity.revoke", { address: c.req.param("address") });
+    return c.json({ address: c.req.param("address"), status: "revoked" });
+  });
+
+  // ---------------------------------------------------------------- network membership can end
+  app.post("/v1/orgs/:org/networks/:net/leave", async (c) => {
+    const { repo, address } = await org(c, "owner");
+    const r = await c.env.DB.prepare("UPDATE network_orgs SET status=CASE status WHEN 'invited' THEN 'declined' ELSE 'left' END WHERE network_id = ? AND org_id = ? AND status IN ('invited','active')").bind(c.req.param("net"), repo.orgId).run();
+    if (r.meta.changes !== 1) throw new ApiError("NOT_FOUND", "your organization is not in this network");
+    await c.env.DB.prepare("DELETE FROM proposal_shares WHERE network_id = ? AND org_id = ?").bind(c.req.param("net"), repo.orgId).run();
+    await repo.audit(address, "network.leave", { network: c.req.param("net") });
+    return c.json({ network_id: c.req.param("net"), status: "left" });
+  });
+  app.post("/v1/orgs/:org/networks/:net/remove", async (c) => {
+    const { repo, address } = await org(c, "owner");
+    const { data } = await body(c, S.networkRemove, 1024);
+    const net = await c.env.DB.prepare("SELECT created_by_org FROM networks WHERE id = ?").bind(c.req.param("net")).first<{ created_by_org: string }>();
+    if (!net || net.created_by_org !== repo.orgId) throw new ApiError("FORBIDDEN", "only the organisation that created the network can remove a member");
+    if (data.org_id === repo.orgId) throw new ApiError("BAD_REQUEST", "the creating organisation cannot remove itself; leave instead");
+    const r = await c.env.DB.prepare("UPDATE network_orgs SET status='removed' WHERE network_id = ? AND org_id = ? AND status IN ('invited','active')").bind(c.req.param("net"), data.org_id).run();
+    if (r.meta.changes !== 1) throw new ApiError("NOT_FOUND", "that organization is not in this network");
+    await c.env.DB.prepare("DELETE FROM proposal_shares WHERE network_id = ? AND org_id = ?").bind(c.req.param("net"), data.org_id).run();
+    await repo.audit(address, "network.remove_org", { network: c.req.param("net"), org_id: data.org_id });
+    return c.json({ network_id: c.req.param("net"), org_id: data.org_id, status: "removed" });
   });
 
   return app;

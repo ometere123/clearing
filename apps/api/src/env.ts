@@ -9,6 +9,10 @@ export interface Env {
   STELLAR_RPC_URL: string;
   CLEARING_CONTRACT_ID: string;
   SETTLEMENT_TOKEN_ID: string;
+  /** Display/identity of the settlement asset: "USDC" (Circle Testnet) for the primary environment, "CLRUSD" (sandbox) otherwise. */
+  SETTLEMENT_ASSET_CODE?: string;
+  SETTLEMENT_ASSET_ISSUER?: string;
+  ASSET_CLASS?: string;
   APP_ORIGIN: string;
   /** Non-sensitive release identifier (git commit sha) passed at deploy time: `wrangler deploy --var RELEASE_SHA:<sha>`. */
   RELEASE_SHA?: string;

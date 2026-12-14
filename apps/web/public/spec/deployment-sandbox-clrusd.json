@@ -1,0 +1,17 @@
+{
+  "network": "stellar-testnet",
+  "passphrase": "Test SDF Network ; September 2015",
+  "note": "Disposable Testnet deployment (contract v2: cumulative budgets + scoped delegation). The settlement asset CLRUSD is a throwaway test asset with no value. v1 evidence is retained in deployments/testnet-v1.json.",
+  "contract_id": "CAVLOS45PYAXMLD4ACFPEQEF47QL5XL3E5BO2JVZZGLUXSMH4SKMGMMA",
+  "settlement_token_contract": "CDKZBYEH5Z6MYPUEORZC6WQIPYODL5HPNQL2TVBMLL4EYKHZYWXGPRBN",
+  "wasm_sha256": "1f2f963a3c34e402f5472d51ee837e75dae0762d7a7ae2289c7f5f7d08c6569b",
+  "wasm_build": "stellar contract build --package clearing (stellar-cli 30.0.1, soroban-sdk 30.0.0) at the commit that carries this file's parent",
+  "deploy_tx": "fc4d30aa56f499a734911244dbc6f2f29f428224dd5eb612478a84fc6c52a3bd",
+  "deploy_ledger": 6242351,
+  "settle_tx": "485ab5575c95386a73f8db7f841bbe9a73699b643cc0d6f9b7066f4f24eaee34",
+  "settle_ledger": 6242364,
+  "batch_id": "1f162527674321ca39a01c6003da4c3f67a5af6c237de6d000ca82cf76ed2055",
+  "evidence_file": "evidence/testnet/api-e2e-1797235480520.json",
+  "explorer_tx": "https://stellar.expert/explorer/testnet/tx/485ab5575c95386a73f8db7f841bbe9a73699b643cc0d6f9b7066f4f24eaee34",
+  "independent_check": "Status SUCCESS at ledger 6236355 was re-read from the public Soroban RPC getTransaction and Horizon (successful=true). Reproduce with `clearing verify-receipt` or the 'Re-check on public Testnet RPC' button on /proof/latest."
+}

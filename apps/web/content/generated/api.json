@@ -389,8 +389,8 @@
       "fullPath": "/v1/session/challenge",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 137,
-        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L137"
+        "line": 138,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L138"
       },
       "capture": {
         "id": "createChallenge",
@@ -505,8 +505,8 @@
       "fullPath": "/v1/session/verify",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 142,
-        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L142"
+        "line": 143,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L143"
       },
       "capture": {
         "id": "verifySession",
@@ -567,8 +567,8 @@
       "fullPath": "/v1/session",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 151,
-        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L151"
+        "line": 152,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L152"
       },
       "capture": {
         "id": "getSession",
@@ -614,8 +614,8 @@
       "fullPath": "/v1/session/logout",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 157,
-        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L157"
+        "line": 158,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L158"
       },
       "capture": {
         "id": "logout",
@@ -709,8 +709,8 @@
       "fullPath": "/v1/orgs",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 168,
-        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L168"
+        "line": 169,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L169"
       },
       "capture": {
         "id": "createOrg",
@@ -774,8 +774,8 @@
       "fullPath": "/v1/orgs/:org/members",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 206,
-        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L206"
+        "line": 207,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L207"
       },
       "capture": {
         "id": "listMembers",
@@ -895,8 +895,8 @@
       "fullPath": "/v1/orgs/:org/members",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 193,
-        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L193"
+        "line": 194,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L194"
       },
       "capture": {
         "id": "setMember",
@@ -972,8 +972,8 @@
       "fullPath": "/v1/orgs/:org/members/:address",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 181,
-        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L181"
+        "line": 182,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L182"
       },
       "capture": {
         "id": "removeMember",
@@ -1095,8 +1095,8 @@
       "fullPath": "/v1/orgs/:org/invitations",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 213,
-        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L213"
+        "line": 214,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L214"
       },
       "capture": {
         "id": "createInvitation",
@@ -1161,8 +1161,8 @@
       "fullPath": "/v1/orgs/:org/invitations",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 226,
-        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L226"
+        "line": 227,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L227"
       },
       "capture": {
         "id": "listInvitations",
@@ -1235,8 +1235,8 @@
       "fullPath": "/v1/orgs/:org/invitations/:id",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 231,
-        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L231"
+        "line": 232,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L232"
       },
       "capture": {
         "id": "revokeInvitation",
@@ -1283,8 +1283,8 @@
       "fullPath": "/v1/me/invitations",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 238,
-        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L238"
+        "line": 239,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L239"
       },
       "capture": {
         "id": "listMyInvitations",
@@ -1357,8 +1357,8 @@
       "fullPath": "/v1/invitations/:id/accept",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 244,
-        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L244"
+        "line": 245,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L245"
       },
       "capture": {
         "id": "acceptInvitation",
@@ -1423,8 +1423,8 @@
       "fullPath": "/v1/invitations/:id/decline",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 244,
-        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L244"
+        "line": 245,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L245"
       },
       "capture": {
         "id": "declineInvitation",
@@ -1593,8 +1593,8 @@
       "fullPath": "/v1/solve",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 265,
-        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L265"
+        "line": 266,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L266"
       },
       "capture": {
         "id": "solve",
@@ -2044,8 +2044,8 @@
       "fullPath": "/v1/verify",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 271,
-        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L271"
+        "line": 272,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L272"
       },
       "capture": {
         "id": "verify",
@@ -2463,8 +2463,8 @@
       "fullPath": "/v1/frontier",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 280,
-        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L280"
+        "line": 281,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L281"
       },
       "capture": {
         "id": "frontier",
@@ -2637,8 +2637,8 @@
       "fullPath": "/v1/transactions/:hash",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 294,
-        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L294"
+        "line": 295,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L295"
       },
       "capture": {
         "id": "getTransaction",
@@ -2708,8 +2708,8 @@
       "fullPath": "/v1/receipts/:batch",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 299,
-        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L299"
+        "line": 300,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L300"
       },
       "capture": {
         "id": "getReceipt",
@@ -2794,8 +2794,8 @@
       "fullPath": "/v1/events",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 307,
-        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L307"
+        "line": 308,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L308"
       },
       "capture": {
         "id": "listEvents",
@@ -2855,8 +2855,8 @@
       "fullPath": "/v1/policies/:address",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 314,
-        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L314"
+        "line": 315,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L315"
       },
       "capture": {
         "id": "getPolicy",
@@ -2935,8 +2935,8 @@
       "fullPath": "/v1/obligations",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 321,
-        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L321"
+        "line": 322,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L322"
       },
       "capture": {
         "id": "listObligations",
@@ -2976,8 +2976,8 @@
       "fullPath": "/v1/obligations/prepare",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 328,
-        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L328"
+        "line": 329,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L329"
       },
       "capture": {
         "id": "prepareObligation",
@@ -3022,8 +3022,8 @@
       "fullPath": "/v1/obligations/:id/actions/prepare",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 328,
-        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L328"
+        "line": 329,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L329"
       },
       "capture": {
         "id": "prepareObligationAction",
@@ -3065,8 +3065,8 @@
       "fullPath": "/v1/policies/prepare",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 328,
-        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L328"
+        "line": 329,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L329"
       },
       "capture": {
         "id": "preparePolicy",
@@ -3128,8 +3128,8 @@
       "fullPath": "/v1/orgs/:org/obligations",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 333,
-        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L333"
+        "line": 334,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L334"
       },
       "capture": {
         "id": "listOrgObligations",
@@ -3267,8 +3267,8 @@
       "fullPath": "/v1/orgs/:org/snapshots",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 338,
-        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L338"
+        "line": 339,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L339"
       },
       "capture": {
         "id": "createSnapshot",
@@ -3439,8 +3439,8 @@
       "fullPath": "/v1/orgs/:org/proposals",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 378,
-        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L378"
+        "line": 379,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L379"
       },
       "capture": {
         "id": "createProposal",
@@ -3514,8 +3514,8 @@
       "fullPath": "/v1/orgs/:org/proposals",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 405,
-        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L405"
+        "line": 406,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L406"
       },
       "capture": {
         "id": "listProposals",
@@ -3626,8 +3626,8 @@
       "fullPath": "/v1/orgs/:org/proposals/:id",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 419,
-        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L419"
+        "line": 420,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L420"
       },
       "capture": {
         "id": "getProposal",
@@ -4045,8 +4045,8 @@
       "fullPath": "/v1/orgs/:org/proposals/:id/bundle",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 426,
-        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L426"
+        "line": 427,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L427"
       },
       "capture": {
         "id": "getBundle",
@@ -4405,8 +4405,8 @@
       "fullPath": "/v1/orgs/:org/proposals/:id/prepare-auth",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 441,
-        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L441"
+        "line": 442,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L442"
       },
       "capture": {
         "id": "prepareAuth",
@@ -4575,8 +4575,8 @@
       "fullPath": "/v1/orgs/:org/proposals/:id/approvals",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 479,
-        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L479"
+        "line": 480,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L480"
       },
       "capture": {
         "id": "submitApproval",
@@ -4703,8 +4703,8 @@
       "fullPath": "/v1/orgs/:org/proposals/:id/execute",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 609,
-        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L609"
+        "line": 611,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L611"
       },
       "capture": {
         "id": "executeProposal",
@@ -4803,8 +4803,8 @@
       "fullPath": "/v1/orgs/:org/networks",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 494,
-        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L494"
+        "line": 495,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L495"
       },
       "capture": {
         "id": "createNetwork",
@@ -4866,8 +4866,8 @@
       "fullPath": "/v1/orgs/:org/networks",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 507,
-        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L507"
+        "line": 508,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L508"
       },
       "capture": {
         "id": "listNetworks",
@@ -4989,8 +4989,8 @@
       "fullPath": "/v1/orgs/:org/networks/:net/invite",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 513,
-        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L513"
+        "line": 514,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L514"
       },
       "capture": {
         "id": "inviteOrg",
@@ -5064,8 +5064,8 @@
       "fullPath": "/v1/orgs/:org/networks/:net/join",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 527,
-        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L527"
+        "line": 528,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L528"
       },
       "capture": {
         "id": "joinNetwork",
@@ -5136,8 +5136,8 @@
       "fullPath": "/v1/networks/:net/obligations",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 535,
-        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L535"
+        "line": 536,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L536"
       },
       "capture": {
         "id": "listNetworkObligations",
@@ -5244,8 +5244,8 @@
       "fullPath": "/v1/orgs/:org/proposals/:id/share",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 544,
-        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L544"
+        "line": 546,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L546"
       },
       "capture": {
         "id": "shareProposal",
@@ -5340,8 +5340,8 @@
       "fullPath": "/v1/rooms/:net/:org/proposals/:id",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 563,
-        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L563"
+        "line": 565,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L565"
       },
       "capture": {
         "id": "getRoomProposal",
@@ -5747,8 +5747,8 @@
       "fullPath": "/v1/rooms/:net/:org/proposals/:id/prepare-auth",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 568,
-        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L568"
+        "line": 570,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L570"
       },
       "capture": {
         "id": "roomPrepareAuth",
@@ -5892,8 +5892,8 @@
       "fullPath": "/v1/rooms/:net/:org/proposals/:id/approvals",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 580,
-        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L580"
+        "line": 582,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L582"
       },
       "capture": {
         "id": "roomSubmitApproval",
@@ -5948,8 +5948,8 @@
       "fullPath": "/v1/me/inbox",
       "source": {
         "file": "apps/api/src/app.ts",
-        "line": 587,
-        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L587"
+        "line": 589,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L589"
       },
       "capture": {
         "id": "getInbox",
@@ -5971,6 +5971,818 @@
         },
         "idempotency_key": null
       }
+    },
+    {
+      "id": "createJointAction",
+      "method": "POST",
+      "path": "/v1/joint-actions",
+      "tag": "Obligations",
+      "summary": "Start a mutual action (cancel / resolve dispute)",
+      "description": "Cancelling an Accepted or Disputed obligation and resolving a dispute need BOTH the debtor's and the creditor's on-chain authorisation in one transaction. This prepares the two authorisation requests; each party then signs its own in its own wallet.",
+      "auth": "session",
+      "idempotency": "natural",
+      "bodyExample": {
+        "kind": "cancel",
+        "obligation_id": "<64 hex>"
+      },
+      "success": 201,
+      "response": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "Action id.",
+          "optional": false
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "description": "`COLLECTING`, `SUBMITTED`, `CONFIRMED`, `FAILED` or `EXPIRED`.",
+          "optional": false
+        },
+        {
+          "name": "my_request",
+          "type": "object|null",
+          "description": "The caller's unsigned authorisation request (null once signed).",
+          "optional": false
+        }
+      ],
+      "errors": [
+        [
+          "UNAUTHENTICATED",
+          "no valid session cookie"
+        ],
+        [
+          "FORBIDDEN",
+          "role too low, or missing/invalid x-csrf-token, or cross-origin mutation"
+        ],
+        [
+          "NOT_FOUND",
+          "obligation not found"
+        ],
+        [
+          "FORBIDDEN",
+          "caller is not a party"
+        ],
+        [
+          "CONFLICT",
+          "state does not allow this action"
+        ],
+        [
+          "INFEASIBLE",
+          "contract simulation rejected it"
+        ]
+      ],
+      "effects": "Inserts a joint_actions row. Repeating while one is open returns it.",
+      "retry": "Naturally idempotent per (obligation, kind, version).",
+      "security": "Only a party can start it; the relayer is only the fee payer and can neither start nor sign.",
+      "related": [
+        "signJointAction"
+      ],
+      "bodySchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "cancel",
+              "resolve_dispute"
+            ]
+          },
+          "obligation_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "required": [
+          "kind",
+          "obligation_id"
+        ],
+        "additionalProperties": false
+      },
+      "fullPath": "/v1/joint-actions",
+      "source": {
+        "file": "apps/api/src/app.ts",
+        "line": 653,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L653"
+      },
+      "capture": null
+    },
+    {
+      "id": "listMyJointActions",
+      "method": "GET",
+      "path": "/v1/me/joint-actions",
+      "tag": "Obligations",
+      "summary": "Mutual actions involving my address",
+      "description": "Open and recently finished mutual actions in which the signed-in address is a party.",
+      "auth": "session",
+      "idempotency": "none",
+      "success": 200,
+      "response": [
+        {
+          "name": "actions[]",
+          "type": "object[]",
+          "description": "Each with `signed` addresses and the caller's own `my_request`.",
+          "optional": false
+        }
+      ],
+      "errors": [
+        [
+          "UNAUTHENTICATED",
+          "no valid session cookie"
+        ],
+        [
+          "FORBIDDEN",
+          "role too low, or missing/invalid x-csrf-token, or cross-origin mutation"
+        ]
+      ],
+      "effects": "Reads; reconciles submitted transactions with the chain.",
+      "retry": "Idempotent.",
+      "security": "Party-specific.",
+      "related": [
+        "createJointAction"
+      ],
+      "fullPath": "/v1/me/joint-actions",
+      "source": {
+        "file": "apps/api/src/app.ts",
+        "line": 673,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L673"
+      },
+      "capture": null
+    },
+    {
+      "id": "listObligationJointActions",
+      "method": "GET",
+      "path": "/v1/obligations/:id/joint-actions",
+      "tag": "Obligations",
+      "summary": "Mutual actions on one obligation",
+      "description": "Actions on this obligation in which the caller is a party.",
+      "auth": "session",
+      "idempotency": "none",
+      "pathParams": {
+        "id": "Obligation id (64 hex)."
+      },
+      "success": 200,
+      "response": [
+        {
+          "name": "actions[]",
+          "type": "object[]",
+          "description": "Joint actions.",
+          "optional": false
+        }
+      ],
+      "errors": [
+        [
+          "UNAUTHENTICATED",
+          "no valid session cookie"
+        ],
+        [
+          "FORBIDDEN",
+          "role too low, or missing/invalid x-csrf-token, or cross-origin mutation"
+        ]
+      ],
+      "effects": "None: read-only.",
+      "retry": "Idempotent.",
+      "security": "Party-specific.",
+      "related": [
+        "createJointAction"
+      ],
+      "fullPath": "/v1/obligations/:id/joint-actions",
+      "source": {
+        "file": "apps/api/src/app.ts",
+        "line": 679,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L679"
+      },
+      "capture": null
+    },
+    {
+      "id": "signJointAction",
+      "method": "POST",
+      "path": "/v1/joint-actions/:id/signatures",
+      "tag": "Obligations",
+      "summary": "Submit my authorisation for a mutual action",
+      "description": "Attaches the caller's own signed authorisation entry. When both parties have signed, the relayer submits the single transaction.",
+      "auth": "session",
+      "idempotency": "none",
+      "pathParams": {
+        "id": "Action id."
+      },
+      "bodyExample": {
+        "address": "G…",
+        "entry_xdr": "<base64>",
+        "valid_until": 6250000,
+        "signature_b64": "<base64 signature>"
+      },
+      "success": 200,
+      "response": [
+        {
+          "name": "status",
+          "type": "string",
+          "description": "COLLECTING until both signed, then SUBMITTED, later CONFIRMED.",
+          "optional": false
+        },
+        {
+          "name": "tx_hash",
+          "type": "string|null",
+          "description": "Transaction hash once submitted.",
+          "optional": false
+        }
+      ],
+      "errors": [
+        [
+          "UNAUTHENTICATED",
+          "no valid session cookie"
+        ],
+        [
+          "FORBIDDEN",
+          "role too low, or missing/invalid x-csrf-token, or cross-origin mutation"
+        ],
+        [
+          "NOT_FOUND",
+          "no such action for your address"
+        ],
+        [
+          "FORBIDDEN",
+          "address is not your session address"
+        ],
+        [
+          "CERT_INVALID",
+          "entry does not authorise exactly this action or signature invalid"
+        ],
+        [
+          "CONFLICT",
+          "action no longer open"
+        ]
+      ],
+      "effects": "Stores the sealed entry; on the second signature claims and submits the transaction exactly once.",
+      "retry": "Re-sending after CONFLICT is harmless.",
+      "security": "Entry is checked to authorise exactly the named function and arguments with no sub-invocations.",
+      "related": [
+        "createJointAction"
+      ],
+      "bodySchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "pattern": "^G[A-Z2-7]{55}$"
+          },
+          "entry_xdr": {
+            "type": "string",
+            "maxLength": 16384
+          },
+          "valid_until": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "signature_b64": {
+            "type": "string",
+            "minLength": 80,
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "address",
+          "entry_xdr",
+          "valid_until",
+          "signature_b64"
+        ],
+        "additionalProperties": false
+      },
+      "fullPath": "/v1/joint-actions/:id/signatures",
+      "source": {
+        "file": "apps/api/src/app.ts",
+        "line": 685,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L685"
+      },
+      "capture": null
+    },
+    {
+      "id": "getObligationHistory",
+      "method": "GET",
+      "path": "/v1/obligations/:id/history",
+      "tag": "Obligations",
+      "summary": "Invoice-level history from contract events",
+      "description": "Every indexed contract event that mentions this obligation (registered, accepted, state changes, payments, cleared amounts), with ledger and transaction hash.",
+      "auth": "none",
+      "idempotency": "none",
+      "rate": {
+        "max": 120,
+        "window_s": 60,
+        "scope": "ip"
+      },
+      "pathParams": {
+        "id": "Obligation id (64 hex)."
+      },
+      "success": 200,
+      "response": [
+        {
+          "name": "events[]",
+          "type": "object[]",
+          "description": "`{event_id,ledger,tx_hash,topic,payload}` in ledger order.",
+          "optional": false
+        },
+        {
+          "name": "source",
+          "type": "string",
+          "description": "Provenance.",
+          "optional": false
+        }
+      ],
+      "errors": [
+        [
+          "BAD_REQUEST",
+          "id is not 64 hex characters"
+        ]
+      ],
+      "effects": "None: read-only.",
+      "retry": "Idempotent.",
+      "security": "Public chain data only.",
+      "related": [
+        "listEvents"
+      ],
+      "fullPath": "/v1/obligations/:id/history",
+      "source": {
+        "file": "apps/api/src/app.ts",
+        "line": 718,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L718"
+      },
+      "capture": null
+    },
+    {
+      "id": "listEntities",
+      "method": "GET",
+      "path": "/v1/orgs/:org/entities",
+      "tag": "Organizations",
+      "summary": "Financial entities of an organization",
+      "description": "Stellar addresses the organization speaks for on-chain. Entities are separate from workspace members.",
+      "auth": "session",
+      "role": "reviewer",
+      "idempotency": "none",
+      "pathParams": {
+        "org": "Organization id."
+      },
+      "success": 200,
+      "response": [
+        {
+          "name": "entities[]",
+          "type": "object[]",
+          "description": "`{address,label,status,requested_by,created_at,resolved_at}`; status pending, active or revoked.",
+          "optional": false
+        }
+      ],
+      "errors": [
+        [
+          "UNAUTHENTICATED",
+          "no valid session cookie"
+        ],
+        [
+          "FORBIDDEN",
+          "role too low, or missing/invalid x-csrf-token, or cross-origin mutation"
+        ],
+        [
+          "NOT_FOUND",
+          "organization absent OR not yours (the same answer, so ids cannot be enumerated)"
+        ]
+      ],
+      "effects": "None: read-only.",
+      "retry": "Idempotent.",
+      "security": "Cookie session (httpOnly, SameSite=Lax). Mutations additionally need the x-csrf-token returned by POST /v1/session/verify.",
+      "related": [
+        "addEntity"
+      ],
+      "fullPath": "/v1/orgs/:org/entities",
+      "source": {
+        "file": "apps/api/src/app.ts",
+        "line": 727,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L727"
+      },
+      "capture": null
+    },
+    {
+      "id": "addEntity",
+      "method": "POST",
+      "path": "/v1/orgs/:org/entities",
+      "tag": "Organizations",
+      "summary": "Request a financial entity",
+      "description": "Names an address as an on-chain party of the organization. It stays pending until the wallet that controls the address consents with its own session.",
+      "auth": "session",
+      "role": "owner",
+      "idempotency": "required",
+      "pathParams": {
+        "org": "Organization id."
+      },
+      "bodyExample": {
+        "address": "G…",
+        "label": "Treasury account"
+      },
+      "success": 201,
+      "response": [
+        {
+          "name": "address",
+          "type": "string",
+          "description": "Entity.",
+          "optional": false
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "description": "`pending`.",
+          "optional": false
+        }
+      ],
+      "errors": [
+        [
+          "UNAUTHENTICATED",
+          "no valid session cookie"
+        ],
+        [
+          "FORBIDDEN",
+          "role too low, or missing/invalid x-csrf-token, or cross-origin mutation"
+        ],
+        [
+          "NOT_FOUND",
+          "organization absent OR not yours (the same answer, so ids cannot be enumerated)"
+        ],
+        [
+          "BAD_REQUEST",
+          "missing/malformed Idempotency-Key (8–128 chars of [A-Za-z0-9_.:-]) or body failed validation"
+        ],
+        [
+          "IDEMPOTENCY_MISMATCH",
+          "the key was already used with a different request"
+        ],
+        [
+          "IDEMPOTENCY_IN_FLIGHT",
+          "a request with this key is still running"
+        ],
+        [
+          "CONFLICT",
+          "already an entity"
+        ]
+      ],
+      "effects": "Inserts a pending entity; audit-log entry.",
+      "retry": "Safe to retry with the SAME Idempotency-Key: a completed outcome is replayed byte-for-byte (response header idempotent-replay: true). Transient failures (5xx, RATE_LIMITED, CONFLICT) release the key so the retry runs again.",
+      "security": "Cookie session (httpOnly, SameSite=Lax). Mutations additionally need the x-csrf-token returned by POST /v1/session/verify.",
+      "related": [
+        "acceptEntity"
+      ],
+      "bodySchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "pattern": "^G[A-Z2-7]{55}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "address",
+          "label"
+        ],
+        "additionalProperties": false
+      },
+      "fullPath": "/v1/orgs/:org/entities",
+      "source": {
+        "file": "apps/api/src/app.ts",
+        "line": 731,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L731"
+      },
+      "capture": null
+    },
+    {
+      "id": "listMyEntityRequests",
+      "method": "GET",
+      "path": "/v1/me/entity-requests",
+      "tag": "Organizations",
+      "summary": "Organizations asking me to be their entity",
+      "description": "Pending requests addressed to the signed-in wallet.",
+      "auth": "session",
+      "idempotency": "none",
+      "success": 200,
+      "response": [
+        {
+          "name": "requests[]",
+          "type": "object[]",
+          "description": "`{org_id,org_name,label,created_at}`.",
+          "optional": false
+        }
+      ],
+      "errors": [
+        [
+          "UNAUTHENTICATED",
+          "no valid session cookie"
+        ],
+        [
+          "FORBIDDEN",
+          "role too low, or missing/invalid x-csrf-token, or cross-origin mutation"
+        ]
+      ],
+      "effects": "None: read-only.",
+      "retry": "Idempotent.",
+      "security": "Address-specific.",
+      "related": [
+        "acceptEntity"
+      ],
+      "fullPath": "/v1/me/entity-requests",
+      "source": {
+        "file": "apps/api/src/app.ts",
+        "line": 741,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L741"
+      },
+      "capture": null
+    },
+    {
+      "id": "acceptEntity",
+      "method": "POST",
+      "path": "/v1/orgs/:org/entities/me/accept",
+      "tag": "Organizations",
+      "summary": "Consent to be an organization's financial entity",
+      "description": "The wallet controlling the address activates its own pending entity request.",
+      "auth": "session",
+      "idempotency": "none",
+      "pathParams": {
+        "org": "Organization id."
+      },
+      "success": 200,
+      "response": [
+        {
+          "name": "status",
+          "type": "string",
+          "description": "`active`.",
+          "optional": false
+        }
+      ],
+      "errors": [
+        [
+          "UNAUTHENTICATED",
+          "no valid session cookie"
+        ],
+        [
+          "FORBIDDEN",
+          "role too low, or missing/invalid x-csrf-token, or cross-origin mutation"
+        ],
+        [
+          "NOT_FOUND",
+          "no pending request for your address"
+        ]
+      ],
+      "effects": "Sets the entity active; audit-log entry.",
+      "retry": "Repeating returns NOT_FOUND.",
+      "security": "Only the controlling wallet can consent.",
+      "related": [
+        "addEntity"
+      ],
+      "fullPath": "/v1/orgs/:org/entities/me/accept",
+      "source": {
+        "file": "apps/api/src/app.ts",
+        "line": null,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L1"
+      },
+      "capture": null
+    },
+    {
+      "id": "declineEntity",
+      "method": "POST",
+      "path": "/v1/orgs/:org/entities/me/decline",
+      "tag": "Organizations",
+      "summary": "Decline an entity request",
+      "description": "Refuses a pending request.",
+      "auth": "session",
+      "idempotency": "none",
+      "pathParams": {
+        "org": "Organization id."
+      },
+      "success": 200,
+      "response": [
+        {
+          "name": "status",
+          "type": "string",
+          "description": "`revoked`.",
+          "optional": false
+        }
+      ],
+      "errors": [
+        [
+          "UNAUTHENTICATED",
+          "no valid session cookie"
+        ],
+        [
+          "FORBIDDEN",
+          "role too low, or missing/invalid x-csrf-token, or cross-origin mutation"
+        ],
+        [
+          "NOT_FOUND",
+          "no pending request"
+        ]
+      ],
+      "effects": "Marks revoked; audit-log entry.",
+      "retry": "Repeating returns NOT_FOUND.",
+      "security": "Only the controlling wallet.",
+      "related": [
+        "acceptEntity"
+      ],
+      "fullPath": "/v1/orgs/:org/entities/me/decline",
+      "source": {
+        "file": "apps/api/src/app.ts",
+        "line": null,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L1"
+      },
+      "capture": null
+    },
+    {
+      "id": "revokeEntity",
+      "method": "DELETE",
+      "path": "/v1/orgs/:org/entities/:address",
+      "tag": "Organizations",
+      "summary": "Revoke a financial entity",
+      "description": "Removes the address from the organization's entities (on-chain obligations are unaffected).",
+      "auth": "session",
+      "role": "owner",
+      "idempotency": "none",
+      "pathParams": {
+        "org": "Organization id.",
+        "address": "Entity address."
+      },
+      "success": 200,
+      "response": [
+        {
+          "name": "status",
+          "type": "string",
+          "description": "`revoked`.",
+          "optional": false
+        }
+      ],
+      "errors": [
+        [
+          "UNAUTHENTICATED",
+          "no valid session cookie"
+        ],
+        [
+          "FORBIDDEN",
+          "role too low, or missing/invalid x-csrf-token, or cross-origin mutation"
+        ],
+        [
+          "NOT_FOUND",
+          "organization absent OR not yours (the same answer, so ids cannot be enumerated)"
+        ],
+        [
+          "NOT_FOUND",
+          "no such entity"
+        ]
+      ],
+      "effects": "Marks revoked; audit-log entry.",
+      "retry": "Repeating returns NOT_FOUND.",
+      "security": "Cookie session (httpOnly, SameSite=Lax). Mutations additionally need the x-csrf-token returned by POST /v1/session/verify.",
+      "related": [
+        "listEntities"
+      ],
+      "fullPath": "/v1/orgs/:org/entities/:address",
+      "source": {
+        "file": "apps/api/src/app.ts",
+        "line": 754,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L754"
+      },
+      "capture": null
+    },
+    {
+      "id": "leaveNetwork",
+      "method": "POST",
+      "path": "/v1/orgs/:org/networks/:net/leave",
+      "tag": "Networks",
+      "summary": "Leave a network (or decline an invitation)",
+      "description": "Ends this organization's membership and withdraws its shared proposals from that network's rooms.",
+      "auth": "session",
+      "role": "owner",
+      "idempotency": "none",
+      "pathParams": {
+        "org": "Organization id.",
+        "net": "Network id."
+      },
+      "success": 200,
+      "response": [
+        {
+          "name": "status",
+          "type": "string",
+          "description": "`left`.",
+          "optional": false
+        }
+      ],
+      "errors": [
+        [
+          "UNAUTHENTICATED",
+          "no valid session cookie"
+        ],
+        [
+          "FORBIDDEN",
+          "role too low, or missing/invalid x-csrf-token, or cross-origin mutation"
+        ],
+        [
+          "NOT_FOUND",
+          "organization absent OR not yours (the same answer, so ids cannot be enumerated)"
+        ],
+        [
+          "NOT_FOUND",
+          "not in this network"
+        ]
+      ],
+      "effects": "Updates membership; deletes this organization's shares into the network; audit-log entry.",
+      "retry": "Repeating returns NOT_FOUND.",
+      "security": "Cookie session (httpOnly, SameSite=Lax). Mutations additionally need the x-csrf-token returned by POST /v1/session/verify.",
+      "related": [
+        "joinNetwork"
+      ],
+      "fullPath": "/v1/orgs/:org/networks/:net/leave",
+      "source": {
+        "file": "apps/api/src/app.ts",
+        "line": 763,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L763"
+      },
+      "capture": null
+    },
+    {
+      "id": "removeNetworkOrg",
+      "method": "POST",
+      "path": "/v1/orgs/:org/networks/:net/remove",
+      "tag": "Networks",
+      "summary": "Remove an organization from a network I created",
+      "description": "Only the creating organization can remove a member.",
+      "auth": "session",
+      "role": "owner",
+      "idempotency": "none",
+      "pathParams": {
+        "org": "Organization id.",
+        "net": "Network id."
+      },
+      "bodyExample": {
+        "org_id": "org_…"
+      },
+      "success": 200,
+      "response": [
+        {
+          "name": "status",
+          "type": "string",
+          "description": "`removed`.",
+          "optional": false
+        }
+      ],
+      "errors": [
+        [
+          "UNAUTHENTICATED",
+          "no valid session cookie"
+        ],
+        [
+          "FORBIDDEN",
+          "role too low, or missing/invalid x-csrf-token, or cross-origin mutation"
+        ],
+        [
+          "NOT_FOUND",
+          "organization absent OR not yours (the same answer, so ids cannot be enumerated)"
+        ],
+        [
+          "FORBIDDEN",
+          "not the creating organization"
+        ],
+        [
+          "NOT_FOUND",
+          "not in this network"
+        ]
+      ],
+      "effects": "Updates membership; deletes the removed organization's shares; audit-log entry.",
+      "retry": "Repeating returns NOT_FOUND.",
+      "security": "Cookie session (httpOnly, SameSite=Lax). Mutations additionally need the x-csrf-token returned by POST /v1/session/verify.",
+      "related": [
+        "leaveNetwork"
+      ],
+      "bodySchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "org_id": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "org_id"
+        ],
+        "additionalProperties": false
+      },
+      "fullPath": "/v1/orgs/:org/networks/:net/remove",
+      "source": {
+        "file": "apps/api/src/app.ts",
+        "line": 771,
+        "url": "https://github.com/ometere123/clearing/blob/main/apps/api/src/app.ts#L771"
+      },
+      "capture": null
     }
   ],
   "rateLimitNote": "Rate limits are per client IP in fixed one-minute windows, counted in D1; a limited call returns 429 RATE_LIMITED with details.retry_after_s."

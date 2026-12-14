@@ -197,6 +197,53 @@ export class Chain {
     return { xdr: tx.toXDR(), hash: Buffer.from(tx.hash()).toString("hex"), sequence: tx.sequence };
   }
 
+  // ---- generic multi-party contract calls (mutual cancel, dispute resolution): same prepare -> sign -> build -> send flow as `settle` ----
+
+  /** Simulate `method(args)` sourced from the relayer and return one unsigned auth request per address that must sign. */
+  async prepareJointAuth(relayerPublic: string, contractId: string, method: string, args: xdr.ScVal[], ttlLedgers = 720): Promise<AuthRequest[]> {
+    const acct = await this.server.getAccount(relayerPublic);
+    const tx = new TransactionBuilder(acct, { fee: "1000000", networkPassphrase: this.cfg.passphrase }).addOperation(new Contract(contractId).call(method, ...args)).setTimeout(120).build();
+    const sim = await this.server.simulateTransaction(tx);
+    if (rpc.Api.isSimulationError(sim)) throw new ContractCallError(sim.error);
+    const validUntil = (await this.latestLedger()) + ttlLedgers;
+    const out: AuthRequest[] = [];
+    for (const entry of sim.result!.auth) {
+      const [who] = pendingSigners(entry.credentials);
+      if (!who) continue;
+      let captured: { preimage: string; payload: string } | undefined;
+      try { await authorizeEntry(entry, async (preimage, payload) => { captured = { preimage: preimage.toXDR("base64"), payload: Buffer.from(payload).toString("hex") }; throw new CapturedPreimage(); }, validUntil, this.cfg.passphrase); }
+      catch (e) { if (!(e instanceof CapturedPreimage)) throw e; }
+      out.push({ address: who, entry_xdr: entry.toXDR("base64"), valid_until: validUntil, preimage_xdr: captured!.preimage, payload_sha256: captured!.payload });
+    }
+    return out;
+  }
+
+  /** The entry must authorise EXACTLY `method(args)` on `contractId` for `address`, with no sub-invocations. */
+  static assertJointEntry(entryB64: string, address: string, contractId: string, method: string, args: xdr.ScVal[]): xdr.SorobanAuthorizationEntry {
+    const entry = xdr.SorobanAuthorizationEntry.fromXDR(entryB64, "base64");
+    const [who] = pendingSigners(entry.credentials);
+    if (who !== address) throw new Error("entry address mismatch");
+    const inv = entry.rootInvocation; const fn = (inv.function as any).contractFn as xdr.InvokeContractArgs | undefined;
+    if (!fn) throw new Error("entry is not a contract invocation");
+    if (Address.fromScAddress(fn.contractAddress).toString() !== contractId) throw new Error("entry targets another contract");
+    if (fn.functionName.toString() !== method) throw new Error("entry authorises another function");
+    if (fn.args.length !== args.length || fn.args.some((a, i) => a.toXDR("base64") !== args[i]!.toXDR("base64"))) throw new Error("entry authorises different arguments");
+    if (inv.subInvocations.length !== 0) throw new Error("sub-invocations are not allowed here");
+    return entry;
+  }
+
+  async buildJointTx(relayer: Keypair, contractId: string, method: string, args: xdr.ScVal[], signedEntriesB64: string[]): Promise<{ xdr: string; hash: string }> {
+    const acct = await this.server.getAccount(relayer.publicKey()); const seq = acct.sequenceNumber();
+    const auth = signedEntriesB64.map((e) => xdr.SorobanAuthorizationEntry.fromXDR(e, "base64"));
+    const inv = new Contract(contractId).call(method, ...args);
+    const op = Operation.invokeHostFunction({ func: (inv.body as any).invokeHostFunctionOp.hostFunction, auth });
+    const build = () => new TransactionBuilder(new Account(relayer.publicKey(), seq), { fee: "1000000", networkPassphrase: this.cfg.passphrase }).addOperation(op).setTimeout(120).build();
+    const sim = await this.server.simulateTransaction(build());
+    if (rpc.Api.isSimulationError(sim)) throw new ContractCallError(sim.error);
+    const tx = rpc.assembleTransaction(build(), sim).build(); tx.sign(relayer);
+    return { xdr: tx.toXDR(), hash: Buffer.from(tx.hash()).toString("hex") };
+  }
+
   async sendRaw(envelopeXdr: string) {
     const tx = TransactionBuilder.fromXDR(envelopeXdr, this.cfg.passphrase);
     const r = await this.server.sendTransaction(tx);
