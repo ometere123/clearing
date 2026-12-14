@@ -1,0 +1,12 @@
+{
+ "csv_file": "clearing-obligations-USDC.csv",
+ "party": "GD33QDEGPWHZI2HKJXKHHIDJ5SK5NZCRPPEJZKX3DTQHOU23UKXJY3EX",
+ "ui_rows": 7,
+ "csv_rows": 7,
+ "checked_against": "Soroban RPC contract reads + public API list + Horizon",
+ "mismatches": [],
+ "obligations": 7,
+ "history_events": 21,
+ "ok": true,
+ "verified_at": "2026-12-14T20:58:41.513Z"
+}
