@@ -26,7 +26,7 @@ Status words are literal: **Done** = implemented, tested and (where applicable) 
 | 14 | Resource measurements / practical limits | Partial | R03/R06(/R12) rings, S13 | limits stated only for measured sizes |
 | 15 | D1 reliability: scoped idempotency, event cursor, rebuild, relayer sequencing | Done | cursor verified against real Testnet events (`event-cursor-check.json`); wipe-and-rebuild test; relayer lease + sequence hint (migration 0005, concurrency test) | tx↔receipt binding strengthened only by receipt+hash checks; invocation/event binding open |
 | 16 | Endpoint hardening | Partial | schemas, rate limits, body caps, 49 API tests | production Worker CPU measurement and per-endpoint budgets open |
-| 17 | Evidence bundles / proof page | Partial | proof page, raw logs, `EVIDENCE.md` | downloadable verifiable bundle open |
+| 17 | Evidence bundles / proof page | Done | `GET /v1/orgs/:org/proposals/:id/bundle`, `verifyBundleOffline` (`packages/stellar/src/bundle.ts`), CLI `verify-bundle`, in-browser verify + download on the settlement page; tests (5 + API) | in-browser check of the chain itself (tx/receipt) only via CLI `--online`; proof page for arbitrary batches not bundle-based |
 | 18 | Benchmarks | Partial | equal-outcome table, baselines | cash-cap-only baseline, priority metrics, chain cost integration, competitor reproductions open |
 | 19 | Judge Lab incl. live Testnet run | Done | `app/lab` Testnet tab; real browser run `judge-lab-browser-run-1.json` | — |
 | 20 | Full UI surface | Partial | overview, obligations, liquidity, engine, settlements, inbox, networks, team | activity/settings page, delegation UI |

@@ -424,6 +424,19 @@ export function createApp() {
     return c.json(await proposalDetail(c, repo, orgId, c.req.param("id")));
   });
 
+  /** Downloadable, independently verifiable proof bundle. Available only once the chain itself has produced the receipt:
+   *  a bundle never claims a settlement that Soroban has not recorded. Verify offline with `clearing verify-bundle`. */
+  app.get("/v1/orgs/:org/proposals/:id/bundle", async (c) => {
+    const { repo, orgId } = await org(c, "reviewer");
+    const d = await proposalDetail(c, repo, orgId, c.req.param("id"));
+    if (d.proposal.status !== "CONFIRMED" || !d.plan) throw new ApiError("CONFLICT", "a proof bundle exists only for a CONFIRMED settlement");
+    const receipt = await c.var.chain.getReceipt(c.env.CLEARING_CONTRACT_ID, (d.plan as PlanJson).batch_id);
+    if (!receipt) throw new ApiError("NOT_FOUND", "receipt not readable from the chain right now");
+    const { raw: _raw, ...rc } = receipt;
+    const bundle = { format: "clearing-proof-bundle/1" as const, network: c.env.STELLAR_NETWORK, contract_id: c.env.CLEARING_CONTRACT_ID, token: (d.plan as PlanJson).token, snapshot: d.snapshot, result: (d.result as any).result ?? d.result, plan: d.plan, tx_hash: d.proposal.tx_hash ?? null, receipt: rc };
+    return new Response(JSON.stringify(bundle, null, 2), { headers: { "content-type": "application/json", "content-disposition": `attachment; filename="clearing-proof-${(d.plan as PlanJson).batch_id.slice(0, 12)}.json"` } });
+  });
+
   app.post("/v1/orgs/:org/proposals/:id/prepare-auth", async (c) => {
     const { repo, address } = await org(c, "accountant");
     const { raw } = await body(c, z.object({}).strict(), 64);

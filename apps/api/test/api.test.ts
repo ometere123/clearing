@@ -144,6 +144,12 @@ describe("full settlement flow against a deterministic chain", () => {
     const rc = await s.owner.req("GET", `/v1/receipts/${g.json.proposal.batch_id}`);
     expect(rc.json.receipt.gross_discharge).toBe("300");
     expect(rc.json.tx_hash).toBe(hash);
+    // downloadable proof bundle: re-verified here by the standalone offline verifier
+    const bd = await s.owner.req("GET", `/v1/orgs/${s.org}/proposals/${pid}/bundle`);
+    expect(bd.status).toBe(200);
+    const { verifyBundleOffline } = await import("@clearing/stellar");
+    const vb = verifyBundleOffline(bd.json);
+    expect(vb.checks.filter((c: any) => !c.ok), JSON.stringify(vb.checks.filter((c: any) => !c.ok))).toEqual([]);
   });
 
   it("a receipt that disagrees with the approved plan (snapshot hash, transfers hash, gross discharge) is never confirmed", async () => {

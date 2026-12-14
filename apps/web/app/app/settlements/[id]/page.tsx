@@ -9,6 +9,7 @@ import { useSession } from "@/components/Session";
 import { StatusChip } from "@/components/StatusChip";
 import { signAuth, walletPassphrase, WalletError } from "@/lib/wallet";
 import { prepareForSigning, PINNED, AuthRejection, type SigningDossier } from "@/lib/trust";
+import { verifyBundleOffline } from "@clearing/stellar";
 import { EXPLORER, fmtAmount, shortAddr, shortHash } from "@/lib/format";
 
 function SharePanel({ orgId, proposalId }: { orgId: string; proposalId: string }) {
@@ -72,6 +73,7 @@ export default function Settlement({ params }: { params: Promise<{ id: string }>
     <div className="row between"><div><span className="eyebrow">Settlement proposal</span><h1 className="h2" style={{ marginTop: 8, wordBreak: "break-all" }}>{p.id}</h1></div><StatusChip s={p.status} /></div>
     {err && <div className="banner err" role="alert">{err}</div>}
     {p.status === "CONFIRMED" && <div className="banner ok"><b>Confirmed on chain.</b> Receipt read back from Soroban at ledger {p.evidence_ledger}. <a href={`${EXPLORER}/tx/${p.tx_hash}`}>View transaction</a> · <Link href={`/proof/${p.batch_id}`}>Proof page</Link></div>}
+    {p.status === "CONFIRMED" && !(roomNet && roomOrg) && <BundlePanel basePath={base} />}
     {["SUBMITTING", "UNKNOWN"].includes(p.status) && <div className="banner warn" aria-live="polite"><b>{p.status === "UNKNOWN" ? "Outcome not yet known." : "Submitted, waiting for the chain."}</b> This is not confirmed. The status updates only after the receipt is verified on-chain. Transaction {p.tx_hash ?? d.attempts?.[0]?.tx_hash ? shortHash(d.attempts[0].tx_hash) : ""}.</div>}
     {["EXPIRED", "STALE"].includes(p.status) && <div className="banner err"><b>This plan can no longer be executed.</b> Its snapshot expired or the chain moved on. Existing approvals are not reused; build a new proposal.</div>}
     {!plan && <div className="card err"><h2 className="h3">No executable plan</h2><p className="label" style={{ marginTop: 8, fontSize: 15 }}>Solver status: {p.solve_status}. {d.result?.result?.message ?? "No plan satisfies every limit for this snapshot."}</p></div>}
@@ -117,4 +119,34 @@ export default function Settlement({ params }: { params: Promise<{ id: string }>
       {d.attempts?.length > 0 && <div className="card"><h2 className="h3">Attempts</h2><div className="table-wrap" style={{ marginTop: 12 }}><table><thead><tr><th>Transaction</th><th>Status</th><th>Note</th></tr></thead><tbody>{d.attempts.map((a: any) => <tr key={a.id}><td className="mono"><a href={`${EXPLORER}/tx/${a.tx_hash}`}>{shortHash(a.tx_hash)}</a></td><td>{a.status}</td><td>{a.error ?? ""}</td></tr>)}</tbody></table></div></div>}
     </>)}
   </div>);
+}
+
+function BundlePanel({ basePath }: { basePath: string }) {
+  const [state, setState] = useState<{ busy?: boolean; err?: string; checks?: { name: string; ok: boolean; detail?: string }[]; ok?: boolean }>({});
+  async function load(download: boolean) {
+    setState({ busy: true });
+    try {
+      const b = await api("GET", `${basePath}/bundle`);
+      if (download) {
+        const url = URL.createObjectURL(new Blob([JSON.stringify(b, null, 2)], { type: "application/json" }));
+        const a = document.createElement("a"); a.href = url; a.download = `clearing-proof-${String(b.plan.batch_id).slice(0, 12)}.json`; a.click(); URL.revokeObjectURL(url);
+        setState({});
+      } else { const v = verifyBundleOffline(b); setState({ checks: v.checks, ok: v.ok }); }
+    } catch (e: any) { setState({ err: e.message ?? "Could not load the proof bundle." }); }
+  }
+  return (
+    <div className="card" style={{ marginTop: 16 }}>
+      <h2 className="h3">Proof bundle</h2>
+      <p className="label">A self-contained file with the approved snapshot, the optimality certificate, the plan and the on-chain receipt. Anyone can re-verify it offline with <code>clearing verify-bundle</code>, without trusting this site.</p>
+      <div className="row" style={{ margin: "12px 0" }}>
+        <button className="btn btn-primary" disabled={state.busy} onClick={() => void load(true)}>Download proof bundle</button>
+        <button className="btn" disabled={state.busy} onClick={() => void load(false)}>Verify it here, in this browser</button>
+      </div>
+      {state.err && <div className="banner err" role="alert">{state.err}</div>}
+      {state.checks && (
+        <div role="status"><div className={`banner ${state.ok ? "ok" : "err"}`}>{state.ok ? "All checks passed — recomputed locally in your browser." : "At least one check failed."}</div>
+          <ul className="label" style={{ marginTop: 8 }}>{state.checks.map((c) => <li key={c.name}>{c.ok ? "✓" : "✗"} {c.name}{c.detail ? ` — ${c.detail}` : ""}</li>)}</ul></div>
+      )}
+    </div>
+  );
 }

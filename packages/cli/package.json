@@ -5,6 +5,6 @@
   "type": "module",
   "bin": { "clearing": "src/main.ts" },
   "scripts": { "clearing": "tsx src/main.ts", "test": "vitest run", "typecheck": "tsc --noEmit" },
-  "dependencies": { "@clearing/sdk": "workspace:*", "@clearing/schema": "workspace:*", "@clearing/verifier": "workspace:*", "@clearing/fixtures": "workspace:*", "@stellar/stellar-sdk": "17.5.0" },
+  "dependencies": { "@clearing/sdk": "workspace:*", "@clearing/schema": "workspace:*", "@clearing/verifier": "workspace:*", "@clearing/stellar": "workspace:*", "@clearing/fixtures": "workspace:*", "@stellar/stellar-sdk": "17.5.0" },
   "devDependencies": { "tsx": "^4.23.16", "typescript": "^5.9.0", "vitest": "^3.2.0" }
 }

@@ -2,3 +2,4 @@ export * from "./plan";
 export * from "./client";
 export * from "./build-plan";
 export * from "./authcheck";
+export * from "./bundle";
