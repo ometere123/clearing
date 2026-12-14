@@ -9,7 +9,7 @@ const go = async (p, path) => { await p.goto(base + "/app" + path, { waitUntil: 
   const csv = ["ref,debtor,creditor,amount", `${tag}-1,${keys[2]},${keys[0]},10000000`, `${tag}-2,${keys[2]},${keys[0]},20000000`, `${tag}-3,${keys[2]},${keys[0]},30000000`].join("\n");
   await go(p, "/obligations"); await p.getByRole("button", { name: "Import CSV" }).click(); await p.locator("textarea").fill(csv); await p.getByRole("button", { name: "Validate" }).click();
   await p.getByText(/All 3 rows are valid/).waitFor({ timeout: 15000 });
-  await p.getByRole("button", { name: /^Register/ }).click();
+  await p.getByRole("dialog").getByRole("button", { name: /^Register/ }).click();
   // first row signs; as soon as it is registered, switch the wallet to decline the next signature
   const rowOf = (n) => p.locator("tr", { hasText: `${tag}-${n}` });
   for (let k = 0; k < 90 && !(await rowOf(1).getByText(/registered/i).count()); k++) await p.waitForTimeout(1000);
@@ -19,7 +19,7 @@ const go = async (p, path) => { await p.goto(base + "/app" + path, { waitUntil: 
   // the browser draft survives a reload; Resume continues without re-signing row 1
   ap.setMode("approve"); await p.reload({ waitUntil: "domcontentloaded" }); await p.waitForTimeout(3000); await p.getByRole("button", { name: "Import CSV" }).click(); await p.waitForTimeout(1500);
   res.draft_restored = (await p.locator("textarea").inputValue()).includes(`${tag}-1`); L("draft restored: " + res.draft_restored);
-  const before = counters["/sign-transaction"] || 0; await p.getByRole("button", { name: /^Resume/ }).click();
+  const before = counters["/sign-transaction"] || 0; await p.getByRole("dialog").getByRole("button", { name: /^Resume/ }).click();
   for (let k = 0; k < 150 && !((await rowOf(2).getByText(/registered/i).count()) && (await rowOf(3).getByText(/registered/i).count())); k++) await p.waitForTimeout(1000);
   res.resume = { row1: (await rowOf(1).innerText()).replace(/\s+/g, " "), row2: (await rowOf(2).innerText()).replace(/\s+/g, " "), row3: (await rowOf(3).innerText()).replace(/\s+/g, " "), additional_signatures: (counters["/sign-transaction"] || 0) - before }; L("resume: " + JSON.stringify(res.resume));
   await p.screenshot({ path: "../../docs/screenshots/app/csv-import-resumed.png" });
