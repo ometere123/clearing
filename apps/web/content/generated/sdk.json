@@ -1305,7 +1305,7 @@
           "name": "confirmExecutionOnline",
           "kind": "function",
           "doc": "Ask the public RPC whether the chain really holds exactly this transaction and runs exactly this contract code. NOT_FOUND is never a pass.",
-          "signature": "(b: ProofBundle, v: BundleVerdict, rpcUrl: string, fetchImpl?: { (input: RequestInfo | URL, init?: RequestInit | undefined): Promise<Response>; (input: string | Request | URL, init?: RequestInit | undefined): Promise<Response>; }, trusted?: readonly TrustAnchor[]): Promise<BundleVerdict>"
+          "signature": "(b: ProofBundle, v: BundleVerdict, rpcUrl: string, fetchImpl?: { (input: RequestInfo | URL, init?: RequestInit | undefined): Promise<Response>; (input: string | Request | URL, init?: RequestInit | undefined): Promise<Response>; }, trusted?: readonly TrustAnchor[], codeHashOf?: ((contractId: string, rpcUrl: string) => Promise<string>) | undefined): Promise<BundleVerdict>"
         },
         {
           "name": "ContractCallError",
@@ -1991,6 +1991,12 @@
           "signature": "(v: number | bigint): ScVal"
         },
         {
+          "name": "validateBundleShape",
+          "kind": "function",
+          "doc": "Structural validation. Returns a list of problems; never throws, whatever the input is.",
+          "signature": "(b: unknown): string[]"
+        },
+        {
           "name": "vec",
           "kind": "const",
           "doc": "",
@@ -2055,7 +2061,7 @@
         {
           "name": "verifyBundleOffline",
           "kind": "function",
-          "doc": "Offline verification: every check is recomputed locally from the bundle's own contents.",
+          "doc": "Offline verification: every check is recomputed locally from the bundle's own contents. Never throws.",
           "signature": "(b: ProofBundle): { ok: boolean; checks: BundleCheck[]; }"
         },
         {

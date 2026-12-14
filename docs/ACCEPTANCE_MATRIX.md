@@ -81,3 +81,12 @@ Verification tiers: **L** tested locally, **A** tested in GitHub Actions, **D** 
 | 67 | CLRUSD sandbox Worker | Done | D | `clearing-api-sandbox`, own D1, relayer and contract; `deployments/hosting.json` |
 | 68 | Integration guides (browser, Node.js, Python) | Done | L | `apps/web/content/developers/guide-*.md`; Python guide covers read/solve/verify and the session protocol; no Python SDK exists |
 | 69 | Final frontend deployment | Blocked (external) | | Vercel Hobby allowance exhausted; builds now require `[deploy]` in the commit message. Worker (additive changes) is compatible with the deployed frontend `b640cd5` |
+| 70 | Proof-bundle verifier hardening | Done | T | Exact unique invoice coverage, authoritative result-XDR comparison, structured failures on malformed evidence, trust anchors; `packages/stellar/test/bundle-adversarial.test.ts` (37 regressions); historical bundles still EXECUTION_VERIFIED online |
+| 71 | Playground request identity and in-flight state | Done | T | Canonical JSON identity, confirmation cleared by any change, key reuse only for the same request, endpoint-switch fix; `apps/web/qa/playground-mutation.cjs` runs in CI against a controlled mock API (not live Testnet) |
+| 72 | Security matrix I25/I33/I34/I38/I42/I49/I50 regressions | Done / partial | T | `apps/api/test/hardening.test.ts`; I50 partial, I27 partial (measured TTLs), I52 assessed and intentionally not implemented; see `docs/SECURITY_MATRIX_STATUS.md` |
+| 73 | CSV export and invoice history vs chain | Done | I | `evidence/testnet/export-history-verification.json`: 7 rows, 0 mismatches, 21 history events confirmed on Horizon |
+| 74 | Expired and superseded authorizations | Done (Worker undeployed) | T | Expired approvals refused with `PLAN_EXPIRED`; replacement plan approvable; old entries refused on other plans (`apps/api/test/api.test.ts`) |
+| 75 | Runtimes matrix | Done | I | Node 20/22/24 × Ubuntu/Windows on registry packages, 6/6 |
+| 76 | npm `0.1.0-testnet.1` | Prepared, not published | L | Archives validated and smoke-installed locally; packed WASM == committed; publish needs the owner's Trusted Publishing |
+| 77 | Beta assignments and submission package | Done (drafts) | L | `docs/beta/ASSIGNMENTS.md`, `docs/submission/`; no participants, no submission |
+

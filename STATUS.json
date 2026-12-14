@@ -1,105 +1,113 @@
 {
- "updated_utc": "2026-12-14T20:45:00Z",
- "scope": "Stellar Testnet only. Not audited. Not production-ready for real funds.",
- "legend": [
-  "implemented",
-  "tested_locally",
-  "tested_github_actions",
-  "deployed",
-  "verified_on_testnet",
-  "independently_verified",
-  "blocked_external",
-  "out_of_scope"
- ],
- "repository": {
-  "visibility": "public",
-  "default_branch": "main",
-  "only_branch": true,
-  "license": "MIT"
- },
- "primary_asset": "Circle Testnet USDC (CLRUSD is a separate sandbox)",
- "deployed": {
-  "worker_primary": {
-   "url": "https://clearing-api.delealufejoel.workers.dev",
-   "git_sha": "e35917d62dc6ea64a2c9a44caf49b326d4b4492d",
-   "version_id": "21b05b2d-af42-4211-bb0c-579dff253bef",
-   "solver_wasm_sha256": "439716207d7a4cf6f217c8d540137e8515ffde30d4c8ed9f6982d45de2739630"
-  },
-  "worker_sandbox": {
-   "url": "https://clearing-api-sandbox.delealufejoel.workers.dev",
-   "git_sha": "e35917d62dc6ea64a2c9a44caf49b326d4b4492d",
-   "version_id": "d9bda0ab-15fc-4a5c-b00c-944418cf28c3"
-  },
-  "frontend": {
-   "url": "https://clearing-web.vercel.app",
-   "git_sha": "b640cd5ec46f023b78b07bfb7c9dc7faae434a9f",
-   "note": "Older than the Worker. The Worker changes since then are additive (config field, history query fix); the frontend works against it. The final frontend deploy is waiting for the Vercel Hobby deployment allowance to reset."
-  }
- },
- "verification": {
-  "github_actions_ci": {
-   "run": "https://github.com/ometere123/clearing/actions/runs/49383878089",
-   "commit": "e35917d62dc6ea64a2c9a44caf49b326d4b4492d",
-   "jobs": [
-    "actionlint",
-    "rust",
-    "contract",
-    "ts",
-    "guards",
-    "browser",
-    "localnet"
-   ],
-   "result": "success"
-  },
-  "github_actions_runtimes": {
-   "run": "https://github.com/ometere123/clearing/actions/runs/49380825572",
-   "result": "registry install of the published packages succeeded on Node 20, 22, 24 on ubuntu-24.04 and windows-2022",
-   "commit": "6580d23"
-  },
-  "release_dry_run": {
-   "run": "https://github.com/ometere123/clearing/actions/runs/49368253493",
-   "result": "success; nothing published"
-  },
-  "local": "scripts/verify-local.sh writes evidence/local-verification/*.json; these are local results, never Actions results"
- },
- "testnet_evidence": {
-  "hosted_flagship_usdc_test_signer": "evidence/testnet/hosted-flagship-usdc.json (tx 77cccf8d\u20263b13)",
-  "genuine_varial_flagship": "evidence/testnet/varial-extension-e2e.json (tx bab30992\u20267ce5, ledger 6249781)",
-  "proof_bundles": [
-   "evidence/testnet/bundle-flagship-usdc.json",
-   "evidence/testnet/bundle-flagship-clrusd.json",
-   "evidence/testnet/hosted-flagship-proof-bundle.json"
-  ]
- },
- "packages": {
-  "count": 7,
-  "scope": "@clearing-stellar",
-  "version": "0.1.0-testnet.0",
-  "published": true,
-  "unpublished_source_changes": "EXECUTION_VERIFIED trust anchors (soroban) and reproducible WASM are in the repository, not in the published version"
- },
- "wallets": {
-  "supported": [
-   "Varial (formerly Freighter) 5.54.0, genuine extension verified"
+  "updated_utc": "2026-12-14T21:05Z",
+  "scope": "Stellar Testnet only. Not audited. Not production-ready for real funds.",
+  "legend": [
+    "implemented",
+    "tested_locally",
+    "tested_github_actions",
+    "deployed",
+    "verified_on_testnet",
+    "independently_verified",
+    "blocked_external",
+    "out_of_scope"
   ],
-  "not_supported": [
-   "Albedo",
-   "xBull",
-   "LOBSTR"
+  "repository": {
+    "visibility": "public",
+    "default_branch": "main",
+    "only_branch": true,
+    "license": "MIT"
+  },
+  "primary_asset": "Circle Testnet USDC (CLRUSD is a separate sandbox)",
+  "deployed": {
+    "worker_primary": {
+      "url": "https://clearing-api.delealufejoel.workers.dev",
+      "git_sha": "e35917d62dc6ea64a2c9a44caf49b326d4b4492d",
+      "version_id": "21b05b2d-af42-4211-bb0c-579dff253bef",
+      "solver_wasm_sha256": "439716207d7a4cf6f217c8d540137e8515ffde30d4c8ed9f6982d45de2739630",
+      "source_ahead_of_deployed": "PLAN_EXPIRED refusal of expired approvals (additive, not yet deployed)"
+    },
+    "worker_sandbox": {
+      "url": "https://clearing-api-sandbox.delealufejoel.workers.dev",
+      "git_sha": "e35917d62dc6ea64a2c9a44caf49b326d4b4492d",
+      "version_id": "d9bda0ab-15fc-4a5c-b00c-944418cf28c3"
+    },
+    "frontend": {
+      "url": "https://clearing-web.vercel.app",
+      "git_sha": "b640cd5ec46f023b78b07bfb7c9dc7faae434a9f",
+      "note": "Older than the Worker. The Worker changes since then are additive (config field, history query fix); the frontend works against it. The final frontend deploy is waiting for the Vercel Hobby deployment allowance to reset."
+    }
+  },
+  "verification": {
+    "github_actions_ci": {
+      "run": "https://github.com/ometere123/clearing/actions/runs/49383878089",
+      "commit": "e35917d62dc6ea64a2c9a44caf49b326d4b4492d",
+      "jobs": [
+        "actionlint",
+        "rust",
+        "contract",
+        "ts",
+        "guards",
+        "browser",
+        "localnet"
+      ],
+      "result": "success"
+    },
+    "github_actions_runtimes": {
+      "run": "https://github.com/ometere123/clearing/actions/runs/49380825572",
+      "result": "registry install of the published packages succeeded on Node 20, 22, 24 on ubuntu-24.04 and windows-2022",
+      "commit": "6580d23"
+    },
+    "release_dry_run": {
+      "run": "https://github.com/ometere123/clearing/actions/runs/49368253493",
+      "result": "success; nothing published"
+    },
+    "local": "scripts/verify-local.sh writes evidence/local-verification/*.json; these are local results, never Actions results"
+  },
+  "testnet_evidence": {
+    "hosted_flagship_usdc_test_signer": "evidence/testnet/hosted-flagship-usdc.json (tx 77cccf8d…3b13)",
+    "genuine_varial_flagship": "evidence/testnet/varial-extension-e2e.json (tx bab30992…7ce5, ledger 6249781)",
+    "proof_bundles": [
+      "evidence/testnet/bundle-flagship-usdc.json",
+      "evidence/testnet/bundle-flagship-clrusd.json",
+      "evidence/testnet/hosted-flagship-proof-bundle.json"
+    ]
+  },
+  "packages": {
+    "count": 7,
+    "scope": "@clearing-stellar",
+    "version": "0.1.0-testnet.0",
+    "published": true,
+    "unpublished_source_changes": "0.1.0-testnet.1 (verifier trust anchors/coverage/result-XDR hardening, reproducible WASM) is in source only",
+    "prepared_version": "0.1.0-testnet.1",
+    "prepared_published": false,
+    "prepared_note": "verifier hardening and reproducible WASM 43971620…9630; archives validated and smoke-installed locally; publishing needs the owner's npm Trusted Publishing"
+  },
+  "wallets": {
+    "supported": [
+      "Varial (formerly Freighter) 5.54.0, genuine extension verified"
+    ],
+    "not_supported": [
+      "Albedo",
+      "xBull",
+      "LOBSTR"
+    ]
+  },
+  "beta": {
+    "participants_invited": 0,
+    "note": "none invited; no external feedback exists"
+  },
+  "submission": {
+    "submitted": false,
+    "note": "requires owner authorisation",
+    "package": "docs/submission/SUBMISSION_PACKAGE.md"
+  },
+  "open": [
+    "final Vercel deployment (needs capacity and owner authorization; no [deploy] commit made)",
+    "final production acceptance run and real footage",
+    "npm Trusted Publishing configuration, then publish 0.1.0-testnet.1; revoke both npm tokens",
+    "3-10 beta participants (after production acceptance)",
+    "competition eligibility clarification and authorization to submit",
+    "contract storage restoration (I27) not demonstrated",
+    "see docs/SECURITY_MATRIX_STATUS.md partial rows I27, I50, I52"
   ]
- },
- "beta": {
-  "participants_invited": 0,
-  "note": "none invited; no external feedback exists"
- },
- "submission": {
-  "submitted": false,
-  "note": "requires owner authorisation"
- },
- "open": [
-  "invoice-history screenshot against the fixed endpoint (needs frontend deploy)",
-  "keyboard-only walkthrough record",
-  "contract storage archival/restoration (I27) not implemented",
-  "see docs/SECURITY_MATRIX_STATUS.md partial rows I25, I33, I34, I38, I42, I49, I50, I52"
- ]
 }
