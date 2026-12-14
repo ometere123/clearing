@@ -26,13 +26,13 @@ const START = Number(process.env.START || 1); const log = []; const L = (s) => {
   L("2 network: created by org 0, orgs 1 and 2 invited and accepted"); }
   fs.writeFileSync("/tmp/claude-0/s/925556134148/scratchpad/journey-state.json", JSON.stringify({ orgIds }));
   // 3 obligations: creditor registers debtor owes. cycle: B owed 100 by A; C owed 80 by B; A owed 60 by C
-  const FLAG = process.env.SCEN === "flagship"; const tag = FLAG ? "FLG" : "INV";
+  const FLAG = process.env.SCEN === "flagship"; const tag = process.env.TAG || (FLAG ? "FLG" : "INV");
   const defs = [[1, 0, `${tag}-B-A-100`, "100"], [2, 1, `${tag}-C-B-80`, "80"], [0, 2, `${tag}-A-C-60`, "60"]];
   if (START <= 3) for (const [cred, deb, ref, amt] of defs) {
     const p = P[cred]; await go(p, "/obligations"); await p.getByRole("button", { name: "Register obligation" }).first().click();
     await p.getByLabel("Debtor address").fill(keys[deb].publicKey()); await p.getByLabel("Reference").fill(ref); await p.getByLabel(/^Amount/).fill(amt);
     await shot(p, `03-register-${ref}`);
-    await p.locator("button[form=reg-form]").click(); await p.getByText(/Registered (INV|FLG)/).waitFor({ timeout: 90000 }); L(`3 registered ${ref} ${amt} USDC by org ${cred}: ${(await p.getByText(/Registered (INV|FLG)/).first().innerText()).slice(0, 160)}`);
+    await p.locator("button[form=reg-form]").click(); await p.getByText(/Registered \w+-/).waitFor({ timeout: 90000 }); L(`3 registered ${ref} ${amt} USDC by org ${cred}: ${(await p.getByText(/Registered \w+-/).first().innerText()).slice(0, 160)}`);
   }
   // 4 acceptance
   if (START <= 4) for (const [cred, deb, ref] of defs) {
