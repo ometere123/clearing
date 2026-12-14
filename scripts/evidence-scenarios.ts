@@ -38,8 +38,8 @@ async function main() {
     const { built } = await planFor(chain, d, d.ids); const before = await Promise.all(d.parties.map((k) => bal(d, k)));
     const s = await settle(chain, d, built.plan, d.parties); r.tx("settle", s.tx.hash, s.ledger); r.res(s.resources);
     const after = await Promise.all(d.parties.map((k) => bal(d, k)));
-    const ok = built.grossDischarge === u(80) && after[0]! === before[0]! - 0n && true;
-    return { observed: `discharged ${built.grossDischarge}, cash moved ${built.cashMoved}, balance deltas ${J(after.map((x, i) => x - before[i]!))}`, pass: built.grossDischarge === u(80) && built.cashMoved === 0n && ok };
+    const ok = after[0]! === before[0]! - u(40) && after[1]! === before[1]! && after[2]! === before[2]! + u(40);
+    return { observed: `discharged ${built.grossDischarge}, cash moved ${built.cashMoved}, balance deltas ${J(after.map((x, i) => x - before[i]!))}`, pass: built.grossDischarge === u(80) && built.cashMoved === u(40) && ok };
   });
 
   await scenario("S02", "Zero-cash 3-cycle: all three sign, nothing moves", "gross discharge 300, cash moved 0, balances unchanged", async (r) => {
