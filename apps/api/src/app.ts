@@ -121,9 +121,15 @@ export function createApp() {
   app.get("/v1/health", async (c) => {
     const h = await c.var.chain.health();
     const cur = c.env.CLEARING_CONTRACT_ID ? await chainReader(c.env.DB).cursor(c.env.CLEARING_CONTRACT_ID) : null;
-    return c.json({ status: h.ok ? "ok" : "degraded", network: c.env.STELLAR_NETWORK, rpc: h, indexer: cur ? { last_ledger: cur.last_ledger, gap_detected: !!cur.gap_detected, updated_at: cur.updated_at } : null, time: new Date().toISOString() });
+    const lag = cur && h.latestLedger ? Math.max(0, h.latestLedger - cur.last_ledger) : null;
+    const mig = await c.env.DB.prepare("SELECT name FROM d1_migrations ORDER BY id DESC LIMIT 1").first<{ name: string }>().catch(() => null);
+    const open = await c.env.DB.prepare("SELECT COUNT(*) n FROM reconcile_discrepancies").first<{ n: number }>().catch(() => null);
+    const degraded = !h.ok || !!cur?.gap_detected || (lag !== null && lag > 200);
+    return c.json({ status: degraded ? "degraded" : "ok", network: c.env.STELLAR_NETWORK, release: { git_sha: c.env.RELEASE_SHA ?? null, last_migration: mig?.name ?? null }, rpc: h,
+      indexer: cur ? { last_ledger: cur.last_ledger, lag_ledgers: lag, gap_detected: !!cur.gap_detected, updated_at: cur.updated_at } : null, recorded_discrepancies: open?.n ?? null, time: new Date().toISOString() });
   });
   app.get("/v1/config", (c) => c.json({
+    release: { git_sha: c.env.RELEASE_SHA ?? null },
     network: c.env.STELLAR_NETWORK, passphrase: c.env.STELLAR_NETWORK_PASSPHRASE,
     contract_id: c.env.CLEARING_CONTRACT_ID || null, settlement_token_id: c.env.SETTLEMENT_TOKEN_ID || null,
     capabilities: { solve: true, verify: true, frontier: true, org_sessions: true, proposals: true, approvals: true, execute: !!c.env.CLEARING_CONTRACT_ID, prepare_wallet_transactions: false, r2_documents: !!c.env.DOCS, demo_live: c.env.DEMO_LIVE_ENABLED === "true" },

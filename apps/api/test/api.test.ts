@@ -68,7 +68,7 @@ async function toReady(s: Awaited<ReturnType<typeof scenario>>) {
 
 beforeEach(async () => {
   chain = new FakeChain(); setChainOverride(chain);
-  for (const t of ["approvals", "execution_attempts", "proposals", "snapshots", "obligation_meta", "idempotency_keys", "audit_log", "proposal_shares", "network_orgs", "networks", "invitations", "members", "orgs", "sessions", "challenges", "chain_receipts", "chain_obligations", "chain_events", "indexer_cursor", "reconcile_discrepancies", "job_leases", "rate_limits", "relayer_state"]) await E.DB.prepare(`DELETE FROM ${t}`).run();
+  for (const t of ["approvals", "execution_attempts", "proposals", "snapshots", "obligation_meta", "idempotency_keys", "audit_log", "proposal_shares", "network_orgs", "networks", "invitations", "members", "orgs", "sessions", "challenges", "chain_receipts", "chain_obligations", "chain_events", "indexer_cursor", "reconcile_discrepancies", "job_leases", "rate_limits", "relayer_state", "pending_projection"]) await E.DB.prepare(`DELETE FROM ${t}`).run();
 });
 
 describe("wallet session", () => {
@@ -428,6 +428,52 @@ describe("event indexing cursor semantics", () => {
     const again = await indexOnce(E, chain, E.CLEARING_CONTRACT_ID, 7003);
     expect(again.gap).toBe(true); // sticky
     expect((await E.DB.prepare("SELECT gap_detected g FROM indexer_cursor").first()).g).toBe(1);
+  });
+});
+
+describe("crash-consistent projection (durable pending queue)", () => {
+  const oid = (n: number) => (n + 5000).toString(16).padStart(64, "0");
+  const ev = (n: number, ledger: number) => ({ id: `${String(ledger).padStart(10, "0")}-${String(n).padStart(6, "0")}`, ledger, tx_hash: "cd".repeat(32), topic: "registered", payload: { id: oid(n) } });
+  const reset = async () => { for (const t of ["chain_events", "indexer_cursor", "reconcile_discrepancies", "chain_obligations", "pending_projection"]) await E.DB.prepare(`DELETE FROM ${t}`).run(); chain.events = []; chain.oldest = 1; chain.eventsFailing = false; chain.obligations.clear(); };
+  const objs = async () => (await E.DB.prepare("SELECT id FROM chain_obligations ORDER BY id").all()).results.map((r: any) => r.id);
+  const pend = async () => (await E.DB.prepare("SELECT COUNT(*) c FROM pending_projection").first()).c;
+  const seed = (n: number) => { for (let i = 1; i <= n; i++) chain.addObligation({ id: oid(i), debtor: "GA", creditor: "GB", amount: "10" }); chain.events = Array.from({ length: n }, (_, i) => ev(i + 1, 7000)); chain.ledger = 7001; };
+
+  it("cursor advanced, then the chain read fails: the obligation stays queued and is projected on the next run even though no new events arrive", async () => {
+    await reset(); seed(3);
+    const orig = chain.getObligation.bind(chain);
+    chain.getObligation = async () => { throw new Error("rpc unavailable"); };
+    const r1 = await indexOnce(E, chain, E.CLEARING_CONTRACT_ID, 9000);
+    expect(r1.events).toBe(3); expect(await objs()).toHaveLength(0); expect(await pend()).toBe(3);
+    expect((await E.DB.prepare("SELECT last_event_id FROM indexer_cursor").first()).last_event_id).toBe(chain.events[2]!.id);   // cursor DID advance
+    chain.getObligation = orig;
+    const r2 = await indexOnce(E, chain, E.CLEARING_CONTRACT_ID, 9001);
+    expect(r2.events).toBe(0); expect(await objs()).toHaveLength(3); expect(await pend()).toBe(0);
+  });
+  it("a process that dies at EVERY point of a run loses nothing: after each simulated crash a fresh run converges to the full projection", async () => {
+    // inject a fatal failure into the Nth D1 write of a run, for every N, then recover with a healthy run
+    for (let crashAt = 1; crashAt <= 12; crashAt++) {
+      await reset(); seed(4);
+      const realBatch = E.DB.batch.bind(E.DB); let n = 0;
+      const flaky = { ...E, DB: new Proxy(E.DB, { get: (t: any, k) => k === "batch" ? async (x: any) => { if (++n === crashAt) throw new Error("worker terminated"); return realBatch(x); } : typeof t[k] === "function" ? t[k].bind(t) : t[k] }) } as any;
+      await indexOnce(flaky, chain, E.CLEARING_CONTRACT_ID, 9100, 2, 5).catch(() => {});
+      await indexOnce(E, chain, E.CLEARING_CONTRACT_ID, 9101, 2, 10);
+      await indexOnce(E, chain, E.CLEARING_CONTRACT_ID, 9102, 2, 10);
+      expect(await objs(), `crash at write ${crashAt}`).toHaveLength(4);
+      expect(await pend(), `crash at write ${crashAt}`).toBe(0);
+      expect((await E.DB.prepare("SELECT COUNT(*) c FROM chain_events").first()).c, `crash at write ${crashAt}`).toBe(4);
+    }
+  });
+  it("a temporary RPC outage is NOT recorded as lost history; only an out-of-range cursor is", async () => {
+    await reset(); seed(2);
+    await indexOnce(E, chain, E.CLEARING_CONTRACT_ID, 9200);
+    chain.eventsFailing = true;
+    await expect(indexOnce(E, chain, E.CLEARING_CONTRACT_ID, 9201)).rejects.toThrow();
+    chain.eventsFailing = false;
+    expect((await E.DB.prepare("SELECT COUNT(*) c FROM reconcile_discrepancies WHERE kind='EVENT_GAP'").first()).c).toBe(0);
+    const { isCursorExpiredError } = await import("../src/reconcile");
+    for (const m of ["fetch failed", "429 Too Many Requests", "502 Bad Gateway", "request timed out"]) expect(isCursorExpiredError(new Error(m)), m).toBe(false);
+    for (const m of ["cursor outside retention window", "startLedger must be within the ledger range: 100 - 200"]) expect(isCursorExpiredError(new Error(m)), m).toBe(true);
   });
 });
 

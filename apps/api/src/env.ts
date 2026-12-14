@@ -10,6 +10,8 @@ export interface Env {
   CLEARING_CONTRACT_ID: string;
   SETTLEMENT_TOKEN_ID: string;
   APP_ORIGIN: string;
+  /** Non-sensitive release identifier (git commit sha) passed at deploy time: `wrangler deploy --var RELEASE_SHA:<sha>`. */
+  RELEASE_SHA?: string;
   DEMO_LIVE_ENABLED: string;
   /** Delay between post-submit reconcile polls in /execute (ms). */
   EXECUTE_POLL_MS?: string;

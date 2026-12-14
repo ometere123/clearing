@@ -18,21 +18,60 @@ export async function withLease<T>(env: Env, name: string, ttl: number, now: num
 
 const HEX64 = /^[0-9a-f]{64}$/;
 
-/** Pull new contract events, store them idempotently, and re-read every touched obligation/policy from chain state. */
+/** Only an RPC answer that says "this cursor/ledger is outside the served range" is an expired cursor. Timeouts, 5xx, rate limits and
+ *  network errors are temporary outages and must NOT be recorded as lost history. */
+export function isCursorExpiredError(e: unknown): boolean {
+  const m = String((e as any)?.message ?? e);
+  if (/timeout|timed out|unavailable|fetch failed|network|econn|enotfound|429|too many|5\d\d\b|internal|socket|abort/i.test(m)) return false;
+  return /cursor|outside|out of range|range|retention|older|start ?ledger|not (found|within)/i.test(m);
+}
+
+/** Re-read queued obligations/policies from chain state. Each item is removed in the same batch that writes its projection, so a crash or an RPC
+ *  failure at any point leaves the item queued. Returns how many are still pending. */
+export async function drainProjections(env: Env, chain: ChainClient, contractId: string, now = nowS(), limit = 60) {
+  const w = chainWriter(env.DB, () => now);
+  const rows = (await env.DB.prepare("SELECT kind, subject FROM pending_projection WHERE contract_id = ? ORDER BY enqueued_at, subject LIMIT ?").bind(contractId, limit).all<{ kind: string; subject: string }>()).results;
+  let done = 0;
+  const ledger = rows.length ? await chain.latestLedger().catch(() => null) : null;
+  if (rows.length && ledger === null) return { done: 0, pending: (await countPending(env, contractId)) };
+  for (const r of rows) {
+    const del = env.DB.prepare("DELETE FROM pending_projection WHERE contract_id = ? AND kind = ? AND subject = ?").bind(contractId, r.kind, r.subject);
+    try {
+      if (r.kind === "obligation") {
+        const o = await chain.getObligation(contractId, r.subject);
+        if (o) await env.DB.batch([w.upsertObligation(contractId, o, ledger!), del]);
+        else await env.DB.batch([w.recordDiscrepancy(contractId, "OBLIGATION_MISSING_ON_CHAIN", r.subject, null, null), del]);
+      } else {
+        const pol = await chain.getPolicy(contractId, r.subject);
+        if (pol) await env.DB.batch([w.upsertPolicy(contractId, pol, ledger!), del]);
+        else await env.DB.batch([del]);
+      }
+      done++;
+    } catch (e) {
+      await env.DB.prepare("UPDATE pending_projection SET attempts = attempts + 1, last_error = ? WHERE contract_id = ? AND kind = ? AND subject = ?").bind(String((e as any)?.message ?? e).slice(0, 200), contractId, r.kind, r.subject).run();
+    }
+  }
+  return { done, pending: await countPending(env, contractId) };
+}
+const countPending = async (env: Env, contractId: string) => (await env.DB.prepare("SELECT COUNT(*) n FROM pending_projection WHERE contract_id = ?").bind(contractId).first<{ n: number }>())?.n ?? 0;
+
+/** Pull new contract events, store them idempotently, queue every touched obligation/policy durably, then project the queue from chain state. */
 export async function indexOnce(env: Env, chain: ChainClient, contractId: string, now = nowS(), pageSize = 200, maxPages = 5) {
   const w = chainWriter(env.DB, () => now);
+  // 0. finish whatever a previous (possibly crashed) run left queued BEFORE reading new events
+  await drainProjections(env, chain, contractId, now);
   const cur = await chainReader(env.DB).cursor(contractId);
   const latest = await chain.latestLedger();
   // a previously detected gap stays flagged until an operator resolves it: it is never cleared automatically
   let gap = !!cur?.gap_detected, newGap = false;
   let from: { ledger: number } | { cursor: string } = cur?.last_event_id ? { cursor: cur.last_event_id } : { ledger: cur ? cur.last_ledger : Math.max(1, latest - 1000) };
-  const touchedObl = new Set<string>(), touchedPol = new Set<string>();
   let lastLedger = cur?.last_ledger ?? 0, lastId: string | null = cur?.last_event_id ?? null, total = 0, ledgerNow = latest;
+  const touched = { obl: new Set<string>(), pol: new Set<string>() };
   for (let pageNo = 0; pageNo < maxPages; pageNo++) {
     let page;
     try { page = await chain.getEvents(contractId, from, pageSize); }
     catch (e) {
-      if (!("cursor" in from)) throw e;
+      if (!("cursor" in from) || !isCursorExpiredError(e)) throw e;   // temporary outage: retry next run, record nothing
       // the stored cursor has fallen out of the RPC retention window: events were lost. Record it, then resume from the oldest ledger still served.
       const h = await chain.health().catch(() => null as any);
       const oldest = Number(h?.oldestLedger ?? 0);
@@ -48,27 +87,30 @@ export async function indexOnce(env: Env, chain: ChainClient, contractId: string
     }
     ledgerNow = page.latestLedger;
     const stmts: D1PreparedStatement[] = [];
+    const enqueue = (kind: string, subject: string) => stmts.push(env.DB.prepare("INSERT OR IGNORE INTO pending_projection (contract_id, kind, subject, enqueued_at) VALUES (?,?,?,?)").bind(contractId, kind, subject, now));
     for (const e of page.events) {
       stmts.push(w.insertEvent({ event_id: e.id, contract_id: contractId, ledger: e.ledger, tx_hash: e.tx_hash, topic: e.topic, payload_json: JSON.stringify(e.payload) })); // idempotent on event_id
       const p = e.payload as any;
       if (p && typeof p === "object") {
-        if (typeof p.id === "string" && HEX64.test(p.id)) touchedObl.add(p.id);
-        if (e.topic.startsWith("policy") && typeof p.owner === "string") touchedPol.add(p.owner);
+        if (typeof p.id === "string" && HEX64.test(p.id)) { touched.obl.add(p.id); enqueue("obligation", p.id); }
+        if (e.topic.startsWith("policy") && typeof p.owner === "string") { touched.pol.add(p.owner); enqueue("policy", p.owner); }
       }
       lastLedger = Math.max(lastLedger, e.ledger); lastId = e.id;
     }
     total += page.events.length;
-    // events and the cursor advance together so an interrupted run never skips events
-    if (page.events.length) { stmts.push(w.setCursor(contractId, lastLedger, lastId, gap)); for (let i = 0; i < stmts.length; i += 80) await env.DB.batch(stmts.slice(i, i + 80)); from = { cursor: lastId! }; }
+    // events, the projection to-do list and the cursor advance in ONE atomic batch (chunked only if D1's statement cap forces it, with the cursor last),
+    // so a crash at any point leaves either nothing, or events + to-do list recorded, never a cursor ahead of unrecorded work.
+    if (page.events.length) {
+      stmts.push(w.setCursor(contractId, lastLedger, lastId, gap));
+      for (let i = 0; i < stmts.length; i += 80) await env.DB.batch(stmts.slice(i, i + 80));
+      from = { cursor: lastId! };
+    }
     if (page.events.length < pageSize) break;
   }
-  const stmts: D1PreparedStatement[] = [];
-  for (const id of touchedObl) { const o = await chain.getObligation(contractId, id); if (o) stmts.push(w.upsertObligation(contractId, o, ledgerNow)); }
-  for (const owner of touchedPol) { const pol = await chain.getPolicy(contractId, owner); if (pol) stmts.push(w.upsertPolicy(contractId, pol, ledgerNow)); }
-  // no events: only refresh the cursor's heartbeat; the event cursor itself is untouched
-  stmts.push(w.setCursor(contractId, Math.max(lastLedger, total ? lastLedger : Math.min(latest, ledgerNow)), lastId, gap));
-  for (let i = 0; i < stmts.length; i += 80) await env.DB.batch(stmts.slice(i, i + 80));
-  return { events: total, obligations: touchedObl.size, policies: touchedPol.size, gap };
+  // heartbeat only when nothing new was read; the event cursor itself is untouched
+  if (!total) await env.DB.batch([w.setCursor(contractId, Math.max(lastLedger, Math.min(latest, ledgerNow)), lastId, gap)]);
+  const drained = await drainProjections(env, chain, contractId, now);
+  return { events: total, obligations: touched.obl.size, policies: touched.pol.size, gap, pending_projection: drained.pending };
 }
 
 /** Re-verify a sample of projected obligations directly against chain state; repair and record any divergence. */

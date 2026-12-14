@@ -69,4 +69,4 @@ Soroban is authoritative; D1 is a cache and workflow store. Details: [`docs/spec
 `crates/optimizer` solver · `crates/reference` brute-force oracle · `contracts/clearing` Soroban contract · `packages/{schema,verifier,stellar,db,sdk,cli,baselines,fixtures}` · `apps/api` Worker · `apps/web` UI · `scripts/` integration, e2e, benchmark, guards · `evidence/` raw run logs · `benchmarks/` generated results.
 
 ## License
-Apache-2.0. See [`docs/ACKNOWLEDGEMENTS.md`](docs/ACKNOWLEDGEMENTS.md).
+MIT (original code; see `LICENSE` and `THIRD_PARTY_NOTICES.md` for dependencies). See [`docs/ACKNOWLEDGEMENTS.md`](docs/ACKNOWLEDGEMENTS.md).
