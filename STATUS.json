@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-14T00:30:00Z",
+  "updated_utc": "2026-12-14T03:00:00Z",
   "network": "stellar-testnet",
   "gates": {
     "G0": {
@@ -32,7 +32,7 @@
     },
     "G7": {
       "state": "partial",
-      "note": "CI workflow defined (unrun on GitHub as of this update); benchmarks generated; matrix has unmet items I27, I29, I51, I52"
+      "note": "CI green on the commit above; benchmarks generated; matrix has unmet items I27, I29, I51, I52"
     },
     "G8": {
       "state": "not_started",
@@ -64,5 +64,11 @@
     "I29",
     "I51",
     "I52"
-  ]
+  ],
+  "ci": {
+    "run": "https://github.com/ometere123/clearing/actions/runs/49196489498",
+    "commit": "aa2ad4ef5a690c45af1efeaefe3f4380a5a77d95",
+    "result": "guards, rust (fmt, tests, clippy -D warnings, solver WASM), contract (WASM hash reproduces deployments/testnet.json), ts (typecheck, all vitest, web build, benchmarks run), browser (layout QA), localnet (real Soroban integration) all passed",
+    "note": "later commits (docs/status only) are not covered by this run"
+  }
 }
