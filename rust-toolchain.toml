@@ -1,0 +1,6 @@
+# Pinned so the contract WASM is reproducible (see deployments/testnet.json). Bump deliberately and re-record the hash.
+[toolchain]
+channel = "1.97.0"
+components = ["rustfmt", "clippy"]
+targets = ["wasm32-unknown-unknown", "wasm32v1-none"]
+profile = "minimal"
