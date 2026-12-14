@@ -7,7 +7,7 @@
 | Gate | Status 2026-12-14 |
 |---|---|
 | Hosted app signs and settles the flagship scenario with three independent Testnet wallets, recorded once by the team | NO — not yet performed end to end in the browser |
-| Real wallet-extension test (Freighter) of sign-in, auth-entry signing and rejection paths | NO — wallet code exists; no extension-driven E2E has been run |
+| Real wallet-extension test (Varial, formerly Freighter) of sign-in, auth-entry signing and rejection paths | NO — wallet code exists; no extension-driven E2E has been run |
 | Hosted deployment uses the asset participants will actually hold (Circle Testnet USDC) | NO — the hosted Worker and contract still use the CLRUSD sandbox asset (`deployments/`); migrating requires a new contract deployment and data separation |
 | Bilateral dispute resolution and mutual cancellation available in the browser | NO |
 | Participant-specific approval access and financial-entity vs workspace-membership separation | NO |
@@ -16,11 +16,11 @@
 
 ## 2. Supported wallet
 
-Only **Freighter** is implemented. No other wallet provider is supported or should be advertised. Participants control their own keys; the team never requests secret keys, seed phrases or screenshots of them.
+Only **Varial (formerly Freighter)** is implemented; its injected provider id is still `freighter`, which is the same wallet, not a second one. No other wallet provider is supported or should be advertised. Participants control their own keys; the team never requests secret keys, seed phrases or screenshots of them.
 
 ## 3. Funding (Testnet only, no real money)
 
-1. Install Freighter, create a **new** Testnet account (not a personal or mainnet account), switch the wallet to Testnet.
+1. Install the Varial extension from the Chrome Web Store (or Firefox add-ons) via the official links at docs.varialwallet.com, create a **new** Testnet account (not a personal or mainnet account), switch the wallet to Testnet.
 2. Fund XLM with Stellar Friendbot (`https://friendbot.stellar.org/?addr=<your G…>`).
 3. Add a trustline to the asset the hosted deployment uses. For Circle Testnet USDC the issuer is `GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5` (code `USDC`).
 4. Obtain test USDC from Circle's official faucet (`https://faucet.circle.com`, Stellar Testnet). If the faucet is rate limited, do not bypass it; ask the organizer, who may offer the documented DEX path-payment route (U01/U02 in `docs/EVIDENCE.md`: XLM → USDC through the Testnet DEX, with a maximum-input limit and simulation first).

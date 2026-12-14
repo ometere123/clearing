@@ -21,7 +21,7 @@ The settlement asset in the Testnet run is **CLRUSD, a disposable test asset** i
 
 ## What is *not* done (read before trusting anything)
 - Full status per requirement, with limits: [`docs/ACCEPTANCE_MATRIX.md`](docs/ACCEPTANCE_MATRIX.md). Hosting state: `deployments/hosting.json` (Worker on Cloudflare with D1, frontend on Vercel, both built from `main`).
-- Ledger-entry archival/restoration is **not demonstrated** (the Soroban test environment cannot expire TTLs). Wallet compatibility was exercised with Freighter only. Contract-account (C…) addresses and delegation grant/revoke have no web UI yet.
+- Ledger-entry archival/restoration is **not demonstrated** (the Soroban test environment cannot expire TTLs). Wallet compatibility: **Varial (formerly Freighter)** only; see the wallet page for what was and was not tested. Contract-account (C…) addresses and delegation grant/revoke have no web UI yet.
 - **No market validation and no customer evidence exist.** The interview instrument is in `docs/market`; no interviews have been conducted. Benchmarks are synthetic and no competitor software was executed (`docs/COMPETITIVE_MATRIX.md` states what is and is not verified).
 - Optimality is guaranteed only with ≤ 8 indivisible obligations; otherwise results are labelled `FEASIBLE_ONLY`/`UNKNOWN` and are never executable. The solver rejects totals above 2^100.
 - Not audited. Testnet only.

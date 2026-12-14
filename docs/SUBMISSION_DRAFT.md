@@ -34,7 +34,7 @@ Worked example (reproducible in the no-wallet demo): 240 owed, 210 discharged, 2
 - CI: see GitHub Actions for the submitted commit.
 
 ## Stack
-Rust optimizer (native + WASM), Soroban contract (soroban-sdk 30), Cloudflare Workers + Hono + D1 + Durable Object + Cron, Next.js on Vercel, Stellar SDK, Freighter.
+Rust optimizer (native + WASM), Soroban contract (soroban-sdk 30), Cloudflare Workers + Hono + D1 + Durable Object + Cron, Next.js on Vercel, Stellar SDK, Varial wallet (formerly Freighter).
 
 ## Honest limits (include these)
 - Testnet only, not audited. Archival/restoration (I27) is not demonstrated; see `docs/SECURITY_MATRIX_STATUS.md` and `docs/ACCEPTANCE_MATRIX.md` for every limitation.

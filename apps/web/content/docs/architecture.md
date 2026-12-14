@@ -9,7 +9,7 @@ summary: Components and trust boundaries.
       │                                              │  ▲
       │ wallet signatures                            │  └─ cron indexer ◄─ Stellar RPC
       ▼                                              ▼
-   Freighter etc. ──────────────► Soroban contract `clearing` ◄─ relayer (fee payer only)
+   Varial etc. ──────────────► Soroban contract `clearing` ◄─ relayer (fee payer only)
 ```
 
 | Trust boundary | Rule |
