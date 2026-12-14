@@ -22,7 +22,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   ci-gate:
-    # The six CI jobs must already be green for this exact commit; a release never ships an untested revision.
+    # The CI jobs must already be green for this exact commit; a release never ships an untested revision. CI skips docs/evidence-only commits, so for such a head run the ci workflow manually (workflow_dispatch) on that ref first.
     runs-on: ubuntu-24.04
     steps:
       - name: Require a successful CI run for this exact revision

@@ -1,7 +1,25 @@
 name: ci
 on:
   push:
+    paths-ignore:
+      - 'docs/**'
+      - 'evidence/**'
+      - '**/*.md'
+      - '!apps/web/content/**'
+      - 'deployments/**'
+      - 'STATUS.json'
+      - 'LICENSE'
   pull_request:
+    paths-ignore:
+      - 'docs/**'
+      - 'evidence/**'
+      - '**/*.md'
+      - 'deployments/**'
+  workflow_dispatch:
+# A newer push to the same ref supersedes a running CI run.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 env:
