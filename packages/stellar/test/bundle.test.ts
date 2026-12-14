@@ -4,7 +4,8 @@ import { Keypair, StrKey } from "@stellar/stellar-sdk";
 import { loadReferenceCases, fixtureToSnapshot } from "@clearing/fixtures";
 import { buildPlan } from "../src/build-plan";
 import { planToScVal } from "../src/client";
-import { verifyBundleOffline, type ProofBundle } from "../src/bundle";
+import { readFileSync } from "node:fs";
+import { verifyBundleOffline, verifyBundle, confirmExecutionOnline, type ProofBundle } from "../src/bundle";
 
 const BIN = new URL("../../../target/release/clearing-solve", import.meta.url).pathname;
 const solve = (s: unknown) => JSON.parse(spawnSync(BIN, { input: JSON.stringify(s), encoding: "utf8", maxBuffer: 1 << 28 }).stdout);
@@ -37,5 +38,28 @@ describe("proof bundle verification (offline, no trust in any server)", () => {
   it("rejects a receipt that disagrees with the plan, and claims nothing without a receipt", () => {
     const b = makeBundle(); b.receipt!.transfers_hash = "cd".repeat(32); expect(verifyBundleOffline(b).ok).toBe(false);
     const c = makeBundle(); c.receipt = null; const v = verifyBundleOffline(c); expect(v.ok).toBe(false); expect(v.checks.at(-1)!.name).toBe("receipt present");
+  });
+});
+
+const real = JSON.parse(readFileSync(new URL("./fixtures/settle-485ab.json", import.meta.url), "utf8"));
+describe("proof bundle v2 statuses (never confuse internal consistency with execution)", () => {
+  it("an offline bundle without transaction evidence is MATHEMATICALLY_VERIFIED at best and says execution evidence is unavailable", () => {
+    const v = verifyBundle(makeBundle()); expect(v.status).toBe("MATHEMATICALLY_VERIFIED"); expect(v.execution.status).toBe("EVIDENCE_UNAVAILABLE");
+  });
+  it("a tampered certificate is UNVERIFIED regardless of any evidence", () => { const b = makeBundle(); b.result.D = String(BigInt(b.result.D) + 1n); expect(verifyBundle(b).status).toBe("UNVERIFIED"); });
+  it("a forged transaction (a real tx that is not this plan's execution) is UNVERIFIED, not 'verified because a tx exists'", () => {
+    const b: ProofBundle = { ...makeBundle(), format: "clearing-proof-bundle/2", tx_evidence: real };
+    const v = verifyBundle(b); expect(v.status).toBe("UNVERIFIED"); expect(v.execution.status).toBe("UNVERIFIED"); expect(v.execution.checks.some((c) => !c.ok)).toBe(true);
+  });
+  it("online confirmation: RPC NOT_FOUND is EVIDENCE_UNAVAILABLE and unreachable RPC never upgrades the status", async () => {
+    const b = makeBundle() as ProofBundle;
+    const fake: any = { ...verifyBundle(b), execution: { status: "NOT_CHAIN_CONFIRMED", checks: [], note: "" } };
+    const bb: ProofBundle = { ...b, format: "clearing-proof-bundle/2", tx_evidence: real };
+    const nf = await confirmExecutionOnline(bb, fake, "http://x", (async () => ({ json: async () => ({ result: { status: "NOT_FOUND" } }) })) as any);
+    expect(nf.execution.status).toBe("EVIDENCE_UNAVAILABLE"); expect(nf.status).toBe("MATHEMATICALLY_VERIFIED");
+    const down = await confirmExecutionOnline(bb, fake, "http://x", (async () => { throw new Error("net"); }) as any);
+    expect(down.status).toBe("MATHEMATICALLY_VERIFIED");
+    const diff = await confirmExecutionOnline(bb, fake, "http://x", (async () => ({ json: async () => ({ result: { status: "SUCCESS", ledger: real.ledger, envelopeXdr: "AAAA", events: { contractEventsXdr: [real.contract_events_xdr] } } }) })) as any);
+    expect(diff.status).toBe("UNVERIFIED");
   });
 });

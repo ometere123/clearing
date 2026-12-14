@@ -148,9 +148,12 @@ describe("full settlement flow against a deterministic chain", () => {
     // downloadable proof bundle: re-verified here by the standalone offline verifier
     const bd = await s.owner.req("GET", `/v1/orgs/${s.org}/proposals/${pid}/bundle`);
     expect(bd.status).toBe(200);
-    const { verifyBundleOffline } = await import("@clearing/stellar");
-    const vb = verifyBundleOffline(bd.json);
-    expect(vb.checks.filter((c: any) => !c.ok), JSON.stringify(vb.checks.filter((c: any) => !c.ok))).toEqual([]);
+    const { verifyBundle } = await import("@clearing/stellar");
+    const vb = verifyBundle(bd.json);
+    expect(vb.math.checks.filter((c: any) => !c.ok), JSON.stringify(vb.math.checks.filter((c: any) => !c.ok))).toEqual([]);
+    // the fake chain has no transaction XDR: the bundle must say so rather than claim execution
+    expect(vb.status).toBe("MATHEMATICALLY_VERIFIED"); expect(vb.execution.status).toBe("EVIDENCE_UNAVAILABLE");
+    expect(bd.json.format).toBe("clearing-proof-bundle/2");
   });
 
   it("a receipt that disagrees with the approved plan (snapshot hash, transfers hash, gross discharge) is never confirmed", async () => {

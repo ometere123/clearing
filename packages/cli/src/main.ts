@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { fileURLToPath } from "node:url";
 import { xdr } from "@stellar/stellar-sdk";
-import { verifyBundleOffline } from "@clearing/stellar";
+import { verifyBundle, confirmExecutionOnline } from "@clearing/stellar";
 import { ClearingClient, loadSolver, parseObligationCsv, verifyResult } from "@clearing/sdk";
 import { loadReferenceCases, fixtureToSnapshot } from "@clearing/fixtures";
 
@@ -17,7 +17,7 @@ const USAGE = `clearing <command>
   verify-certificate <snapshot.json> <result.json>
                                              re-check a certificate with the independent TypeScript verifier (exit 1 if it fails)
   verify-receipt <batch_id> --api <url>      fetch and show a settlement receipt as read from Soroban by the API
-  verify-bundle <bundle.json> [--online]     verify a downloaded proof bundle offline (certificate, plan, receipt binding); --online also checks the tx on Testnet RPC
+  verify-bundle <bundle.json> [--online]     verify a proof bundle. Offline: MATHEMATICALLY_VERIFIED at best (exit 3). --online asks the public RPC and may return EXECUTION_VERIFIED (exit 0)
   inspect-xdr <base64> --type <T>            decode XDR (TransactionEnvelope | SorobanAuthorizationEntry | ScVal | HashIdPreimage)
   import-csv <file.csv>                      validate an obligation CSV (canonical integer amounts, G… addresses)
   demo                                       run all reference fixtures end to end and print a verification table
@@ -49,20 +49,15 @@ export async function run(argv: string[]): Promise<number> {
     case "verify-bundle": {
       if (!positionals[0]) { console.error(USAGE); return 2; }
       const b = read(positionals[0]) as any;
-      const v = verifyBundleOffline(b);
-      if (process.argv.includes("--online") && b.tx_hash) {
-        const rpc = b.network === "testnet" ? "https://soroban-testnet.stellar.org" : null;
-        if (!rpc) v.checks.push({ name: "online transaction check", ok: false, detail: `no public RPC known for network ${b.network}` });
-        else {
-          const r: any = await (await fetch(rpc, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getTransaction", params: { hash: b.tx_hash } }) })).json();
-          const st = r.result?.status, led = r.result?.ledger;
-          // NOT_FOUND is NOT verification: it only means this RPC does not (or no longer) holds the transaction
-          v.checks.push({ name: "transaction SUCCESS on the public RPC at the receipt's ledger", ok: st === "SUCCESS" && (!b.receipt || Number(led) === b.receipt.ledger), detail: `rpc says ${st} at ledger ${led}` });
-          v.ok = v.checks.every((c) => c.ok);
-        }
+      let v = verifyBundle(b);
+      if (process.argv.includes("--online")) {
+        const rpcUrl = b.network === "testnet" ? "https://soroban-testnet.stellar.org" : null;
+        if (!rpcUrl) { console.error(`no public RPC known for network ${b.network}`); return 2; }
+        v = await confirmExecutionOnline(b, v, rpcUrl);
       }
       out(v);
-      return v.ok ? 0 : 1;
+      // exit 0 only for a verdict the file+chain actually support; MATHEMATICALLY_VERIFIED alone exits 3 so scripts cannot mistake it for execution proof
+      return v.status === "EXECUTION_VERIFIED" ? 0 : v.status === "MATHEMATICALLY_VERIFIED" ? 3 : 1;
     }
     case "inspect-xdr": {
       if (!positionals[0] || !values.type) { console.error(USAGE); return 2; }

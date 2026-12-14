@@ -34,5 +34,5 @@ export interface ChainClient {
   txStatus(hash: string): Promise<TxStatus>;
   /** Decode the transaction itself and compare envelope, invocation, authorizations, token transfers and settlement events with the plan.
    *  `unavailable` = the RPC cannot serve the transaction right now (never a pass). */
-  verifyExecution(contractId: string, tokenId: string, txHash: string, plan: Plan, receiptLedger: number): Promise<{ ok: boolean; unavailable?: boolean; checks: { name: string; ok: boolean; detail?: string }[] }>;
+  verifyExecution(contractId: string, tokenId: string, txHash: string, plan: Plan, receiptLedger: number): Promise<{ ok: boolean; unavailable?: boolean; checks: { name: string; ok: boolean; detail?: string }[]; evidence?: import("@clearing/stellar").TxEvidence }>;
 }

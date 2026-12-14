@@ -439,7 +439,11 @@ export function createApp() {
     const receipt = await c.var.chain.getReceipt(c.env.CLEARING_CONTRACT_ID, (d.plan as PlanJson).batch_id);
     if (!receipt) throw new ApiError("NOT_FOUND", "receipt not readable from the chain right now");
     const { raw: _raw, ...rc } = receipt;
-    const bundle = { format: "clearing-proof-bundle/1" as const, network: c.env.STELLAR_NETWORK, contract_id: c.env.CLEARING_CONTRACT_ID, token: (d.plan as PlanJson).token, snapshot: d.snapshot, result: (d.result as any).result ?? d.result, plan: d.plan, tx_hash: d.proposal.tx_hash ?? null, receipt: rc };
+    const evRow = d.proposal.tx_hash ? await c.env.DB.prepare("SELECT evidence_json FROM tx_evidence WHERE tx_hash = ?").bind(d.proposal.tx_hash).first<{ evidence_json: string }>() : null;
+    const snapshotEdges = ((d.snapshot as any)?.edges ?? []) as any[];
+    const cl = new Map<string, string>(((d.plan as PlanJson).clearings).map((x) => [x.id, x.amount]));
+    const invoice_states = snapshotEdges.map((e) => { const dis = BigInt(cl.get(e.id) ?? "0"); return { id: e.id, before_remaining: String(e.amount), discharged: dis.toString(), after_remaining: (BigInt(e.amount) - dis).toString() }; });
+    const bundle = { format: "clearing-proof-bundle/2" as const, tx_evidence: evRow ? JSON.parse(evRow.evidence_json) : null, contract_wasm_sha256: c.env.CONTRACT_WASM_SHA256 ?? null, invoice_states, network: c.env.STELLAR_NETWORK, contract_id: c.env.CLEARING_CONTRACT_ID, token: (d.plan as PlanJson).token, snapshot: d.snapshot, result: (d.result as any).result ?? d.result, plan: d.plan, tx_hash: d.proposal.tx_hash ?? null, receipt: rc };
     return new Response(JSON.stringify(bundle, null, 2), { headers: { "content-type": "application/json", "content-disposition": `attachment; filename="clearing-proof-${(d.plan as PlanJson).batch_id.slice(0, 12)}.json"` } });
   });
 

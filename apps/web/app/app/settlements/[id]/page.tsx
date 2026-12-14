@@ -9,7 +9,7 @@ import { useSession } from "@/components/Session";
 import { StatusChip } from "@/components/StatusChip";
 import { signAuth, walletPassphrase, WalletError } from "@/lib/wallet";
 import { prepareForSigning, PINNED, AuthRejection, type SigningDossier } from "@/lib/trust";
-import { verifyBundleOffline } from "@clearing/stellar";
+import { verifyBundle, confirmExecutionOnline, type BundleVerdict } from "@clearing/stellar";
 import { EXPLORER, fmtAmount, shortAddr, shortHash } from "@/lib/format";
 
 function SharePanel({ orgId, proposalId }: { orgId: string; proposalId: string }) {
@@ -122,30 +122,38 @@ export default function Settlement({ params }: { params: Promise<{ id: string }>
 }
 
 function BundlePanel({ basePath }: { basePath: string }) {
-  const [state, setState] = useState<{ busy?: boolean; err?: string; checks?: { name: string; ok: boolean; detail?: string }[]; ok?: boolean }>({});
-  async function load(download: boolean) {
+  const [state, setState] = useState<{ busy?: boolean; err?: string; verdict?: BundleVerdict }>({});
+  async function load(mode: "download" | "verify") {
     setState({ busy: true });
     try {
       const b = await api("GET", `${basePath}/bundle`);
-      if (download) {
+      if (mode === "download") {
         const url = URL.createObjectURL(new Blob([JSON.stringify(b, null, 2)], { type: "application/json" }));
         const a = document.createElement("a"); a.href = url; a.download = `clearing-proof-${String(b.plan.batch_id).slice(0, 12)}.json`; a.click(); URL.revokeObjectURL(url);
         setState({});
-      } else { const v = verifyBundleOffline(b); setState({ checks: v.checks, ok: v.ok }); }
+      } else {
+        const offline = verifyBundle(b);
+        setState({ busy: true, verdict: offline });
+        const online = await confirmExecutionOnline(b, offline, PINNED.rpcUrl);
+        setState({ verdict: online });
+      }
     } catch (e: any) { setState({ err: e.message ?? "Could not load the proof bundle." }); }
   }
+  const v = state.verdict;
   return (
     <div className="card" style={{ marginTop: 16 }}>
       <h2 className="h3">Proof bundle</h2>
-      <p className="label">A self-contained file with the approved snapshot, the optimality certificate, the plan and the on-chain receipt. Anyone can re-verify it offline with <code>clearing verify-bundle</code>, without trusting this site.</p>
+      <p className="label">A self-contained file with the approved snapshot, the optimality certificate, the plan, the on-chain receipt and the settling transaction itself. Verify it here, or offline with <code>clearing verify-bundle</code>.</p>
       <div className="row" style={{ margin: "12px 0" }}>
-        <button className="btn btn-primary" disabled={state.busy} onClick={() => void load(true)}>Download proof bundle</button>
-        <button className="btn" disabled={state.busy} onClick={() => void load(false)}>Verify it here, in this browser</button>
+        <button className="btn btn-primary" disabled={state.busy} onClick={() => void load("download")}>Download proof bundle</button>
+        <button className="btn" disabled={state.busy} onClick={() => void load("verify")}>{state.busy ? "Verifying…" : "Verify in this browser + public chain"}</button>
       </div>
       {state.err && <div className="banner err" role="alert">{state.err}</div>}
-      {state.checks && (
-        <div role="status"><div className={`banner ${state.ok ? "ok" : "err"}`}>{state.ok ? "All checks passed — recomputed locally in your browser." : "At least one check failed."}</div>
-          <ul className="label" style={{ marginTop: 8 }}>{state.checks.map((c) => <li key={c.name}>{c.ok ? "✓" : "✗"} {c.name}{c.detail ? ` — ${c.detail}` : ""}</li>)}</ul></div>
+      {v && (
+        <div role="status">
+          <div className={`banner ${v.status === "EXECUTION_VERIFIED" ? "ok" : v.status === "UNVERIFIED" ? "err" : "warn"}`}><b>{v.status.replace(/_/g, " ")}</b>. {v.execution.note}</div>
+          <ul className="label" style={{ marginTop: 8 }}>{[...v.math.checks, ...v.execution.checks].map((c) => <li key={c.name}>{c.ok ? "✓" : "✗"} {c.name}{c.detail ? ` — ${c.detail}` : ""}</li>)}</ul>
+        </div>
       )}
     </div>
   );

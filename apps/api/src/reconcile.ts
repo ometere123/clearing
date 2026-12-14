@@ -130,6 +130,10 @@ export async function reconcileObligations(env: Env, chain: ChainClient, contrac
 }
 
 
+async function storeEvidence(env: Env, ev: { tx_hash: string; ledger: number }, now: number) {
+  await env.DB.prepare("INSERT OR IGNORE INTO tx_evidence (tx_hash, ledger, evidence_json, captured_at) VALUES (?,?,?,?)").bind(ev.tx_hash, ev.ledger, JSON.stringify(ev), now).run();
+}
+
 /** A batch can be settled by a transaction this system never recorded (another relayer, a participant submitting the signed plan themselves, or an
  *  attempt whose submission response was lost). Find the settling transaction from the indexed `batch_settled` event, then require the SAME
  *  execution binding as for our own attempts before the proposal is confirmed with that transaction. */
@@ -145,9 +149,10 @@ export async function adoptExternalSettlement(env: Env, chain: ChainClient, orgI
   const w = chainWriter(env.DB, () => now);
   const gross = plan.clearings.reduce((a, c) => a + c.amount, 0n).toString();
   const bound = r.cert_hash === p.cert_hash && r.snapshot_hash === plan.snapshot_hash && r.transfers_hash === plan.expected_transfers_hash && r.gross_discharge === gross && r.batch_id === plan.batch_id;
-  const exec = bound ? await chain.verifyExecution(contractId, env.SETTLEMENT_TOKEN_ID, hit.tx_hash, plan, r.ledger).catch(() => ({ ok: false, unavailable: true, checks: [] as any[] })) : { ok: false, unavailable: false, checks: [] as any[] };
+  const exec: { ok: boolean; unavailable?: boolean; checks: any[]; evidence?: any } = bound ? await chain.verifyExecution(contractId, env.SETTLEMENT_TOKEN_ID, hit.tx_hash, plan, r.ledger).catch(() => ({ ok: false, unavailable: true, checks: [] as any[] })) : { ok: false, unavailable: false, checks: [] as any[] };
   if (bound && !exec.ok && exec.unavailable) return "NONE";
   if (!bound || !exec.ok) { await env.DB.batch([w.recordDiscrepancy(contractId, "EXTERNAL_SETTLEMENT_NOT_BOUND", p.batch_id, { tx: hit.tx_hash }, { receipt: r, failed: exec.checks.filter((c: any) => !c.ok) })]); return "UNKNOWN"; }
+  if (exec.evidence) await storeEvidence(env, exec.evidence, now);
   const attId = randomId("att");
   const repo = intentRepo(env.DB, orgId, () => now);
   await env.DB.prepare(`INSERT OR IGNORE INTO execution_attempts (org_id,id,proposal_id,idempotency_key,tx_hash,status,submitted_at,resolved_at) VALUES (?,?,?,?,?,'CONFIRMED',?,?)`).bind(orgId, attId, p.id, `external:${hit.tx_hash}`, hit.tx_hash, now, now).run();
@@ -179,7 +184,7 @@ export async function reconcileProposal(env: Env, chain: ChainClient, orgId: str
       && r.transfers_hash === plan.expected_transfers_hash && r.gross_discharge === gross && r.batch_id === plan.batch_id;
     // Causality: the receipt and the tx being in the same ledger is not enough. Decode the transaction itself and require that IT is the settle of
     // THIS plan (envelope, invocation, authorizations, token transfers and settlement events).
-    let exec: { ok: boolean; unavailable?: boolean; checks: any[] } = { ok: false, checks: [] };
+    let exec: { ok: boolean; unavailable?: boolean; checks: any[]; evidence?: any } = { ok: false, checks: [] };
     if (bound && plan) exec = await chain.verifyExecution(contractId, env.SETTLEMENT_TOKEN_ID, att.tx_hash, plan, r!.ledger).catch(() => ({ ok: false, unavailable: true, checks: [] }));
     if (bound && !exec.ok && exec.unavailable) return { status: p.status };   // evidence temporarily unavailable: stay in flight, never confirm, never fail
     if (!r || !bound || !exec.ok) {
@@ -188,6 +193,7 @@ export async function reconcileProposal(env: Env, chain: ChainClient, orgId: str
       if (p.status === "SUBMITTING") await repo.transition(proposalId, p.version, "SUBMITTING", "UNKNOWN").catch(() => {});
       return { status: "UNKNOWN" as const };
     }
+    if (exec.evidence) await storeEvidence(env, exec.evidence, now);
     await env.DB.batch([w.upsertReceipt(contractId, { batch_id: r.batch_id, tx_hash: att.tx_hash, ledger: r.ledger, gross_discharge: r.gross_discharge, cash_moved: r.cash_moved, snapshot_hash: r.snapshot_hash, cert_hash: r.cert_hash, transfers_hash: r.transfers_hash, receipt_json: JSON.stringify(r.raw) })]);
     await w.confirmProposal(orgId, proposalId, p.version, contractId, att.tx_hash);
     await env.DB.prepare("UPDATE execution_attempts SET status='CONFIRMED', resolved_at=? WHERE org_id=? AND id=?").bind(now, orgId, att.id).run();

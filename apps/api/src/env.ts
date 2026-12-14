@@ -12,6 +12,8 @@ export interface Env {
   APP_ORIGIN: string;
   /** Non-sensitive release identifier (git commit sha) passed at deploy time: `wrangler deploy --var RELEASE_SHA:<sha>`. */
   RELEASE_SHA?: string;
+  /** sha256 of the deployed contract WASM (from deployments/testnet.json), embedded in proof bundles as the contract identity. */
+  CONTRACT_WASM_SHA256?: string;
   DEMO_LIVE_ENABLED: string;
   /** Delay between post-submit reconcile polls in /execute (ms). */
   EXECUTE_POLL_MS?: string;

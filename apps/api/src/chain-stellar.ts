@@ -67,7 +67,7 @@ export function stellarChain(env: Env): ChainClient {
     async verifyExecution(contractId, tokenId, txHash, plan, receiptLedger) {
       const ev = await chain.getTxEvidence(txHash);
       if (!ev) return { ok: false, unavailable: true, checks: [] };
-      return verifySettlementExecution(ev, { passphrase: env.STELLAR_NETWORK_PASSPHRASE, contractId, tokenId, plan, receiptLedger });
+      return { ...verifySettlementExecution(ev, { passphrase: env.STELLAR_NETWORK_PASSPHRASE, contractId, tokenId, plan, receiptLedger }), evidence: ev };
     },
   };
 }
