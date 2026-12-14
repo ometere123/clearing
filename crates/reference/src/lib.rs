@@ -21,10 +21,14 @@ pub enum Oracle {
 }
 
 fn s(v: &Value, k: &str) -> String {
-    v[k].as_str().unwrap_or_else(|| panic!("missing {k}")).to_string()
+    v[k].as_str()
+        .unwrap_or_else(|| panic!("missing {k}"))
+        .to_string()
 }
 fn n(v: &Value, k: &str) -> i128 {
-    s(v, k).parse::<i128>().unwrap_or_else(|_| panic!("bad {k}"))
+    s(v, k)
+        .parse::<i128>()
+        .unwrap_or_else(|_| panic!("bad {k}"))
 }
 
 /// `max_states` bounds the number of enumerated assignments.
@@ -34,8 +38,14 @@ pub fn brute_force(snapshot: &Value, max_states: u128) -> Oracle {
     let names: Vec<String> = parties.iter().map(|p| s(p, "address")).collect();
     let idx = |name: &str| names.iter().position(|x| x == name).expect("unknown party");
     let amounts: Vec<i128> = edges.iter().map(|e| n(e, "amount")).collect();
-    let weights: Vec<i128> = edges.iter().map(|e| e["weight"].as_i64().unwrap() as i128).collect();
-    let partial: Vec<bool> = edges.iter().map(|e| e["partial_allowed"].as_bool().unwrap()).collect();
+    let weights: Vec<i128> = edges
+        .iter()
+        .map(|e| e["weight"].as_i64().unwrap() as i128)
+        .collect();
+    let partial: Vec<bool> = edges
+        .iter()
+        .map(|e| e["partial_allowed"].as_bool().unwrap())
+        .collect();
     let deb: Vec<usize> = edges.iter().map(|e| idx(&s(e, "debtor"))).collect();
     let cre: Vec<usize> = edges.iter().map(|e| idx(&s(e, "creditor"))).collect();
     let mut states: u128 = 1;
@@ -53,7 +63,8 @@ pub fn brute_force(snapshot: &Value, max_states: u128) -> Oracle {
 
     let m = edges.len();
     let mut x = vec![0i128; m];
-    let mut best: Option<(i128, i128, i128, Vec<i128>, Vec<i128>)> = None;
+    type Candidate = (i128, i128, i128, Vec<i128>, Vec<i128>);
+    let mut best: Option<Candidate> = None;
     // odometer over x
     loop {
         // evaluate
@@ -62,7 +73,8 @@ pub fn brute_force(snapshot: &Value, max_states: u128) -> Oracle {
             p[deb[e]] += x[e];
             p[cre[e]] -= x[e];
         }
-        let ok = (0..parties.len()).all(|i| p[i] <= cap[i] && bal[i] - p[i] >= res[i] && (rec[i] == 0 || p[i] <= -rec[i]));
+        let ok = (0..parties.len())
+            .all(|i| p[i] <= cap[i] && bal[i] - p[i] >= res[i] && (rec[i] == 0 || p[i] <= -rec[i]));
         if ok {
             let w: i128 = (0..m).map(|e| weights[e] * x[e]).sum();
             let d: i128 = x.iter().sum();

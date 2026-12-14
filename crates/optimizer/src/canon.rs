@@ -99,7 +99,11 @@ pub fn transfer_plan(addrs: &[String], net: &[BigInt]) -> Vec<Transfer> {
     let mut out = Vec::new();
     while i < payers.len() && j < receivers.len() {
         let m = std::cmp::min(payers[i].1.clone(), receivers[j].1.clone());
-        out.push(Transfer { from: addrs[payers[i].0].clone(), to: addrs[receivers[j].0].clone(), amount: m.to_string() });
+        out.push(Transfer {
+            from: addrs[payers[i].0].clone(),
+            to: addrs[receivers[j].0].clone(),
+            amount: m.to_string(),
+        });
         payers[i].1 -= &m;
         receivers[j].1 -= &m;
         if payers[i].1.is_zero() {

@@ -58,14 +58,20 @@ impl std::error::Error for SolveError {}
 /// Strict canonical decimal parser: digits only, no sign, no leading zeros, no whitespace.
 pub fn parse_amount(field: &str, s: &str) -> Result<BigInt, SolveError> {
     if s.is_empty() || !s.bytes().all(|b| b.is_ascii_digit()) {
-        return Err(SolveError::Invalid(format!("{field}: not a canonical non-negative integer")));
+        return Err(SolveError::Invalid(format!(
+            "{field}: not a canonical non-negative integer"
+        )));
     }
     if s.len() > 1 && s.starts_with('0') {
         return Err(SolveError::Invalid(format!("{field}: leading zeros")));
     }
-    let v: BigInt = s.parse().map_err(|_| SolveError::Invalid(format!("{field}: parse failure")))?;
+    let v: BigInt = s
+        .parse()
+        .map_err(|_| SolveError::Invalid(format!("{field}: parse failure")))?;
     if v.bits() > MAX_AMOUNT_BITS {
-        return Err(SolveError::Invalid(format!("{field}: exceeds 2^{MAX_AMOUNT_BITS}")));
+        return Err(SolveError::Invalid(format!(
+            "{field}: exceeds 2^{MAX_AMOUNT_BITS}"
+        )));
     }
     Ok(v)
 }
@@ -98,12 +104,15 @@ pub struct ParsedEdge {
 }
 
 pub fn validate_and_parse(s: &Snapshot) -> Result<Parsed, SolveError> {
-    use crate::canon::{party_cmp, bytes_cmp};
+    use crate::canon::{bytes_cmp, party_cmp};
     let mut parties = s.parties.clone();
     parties.sort_by(|a, b| party_cmp(&a.address, &b.address));
     for w in parties.windows(2) {
         if w[0].address == w[1].address {
-            return Err(SolveError::Invalid(format!("duplicate party {}", w[0].address)));
+            return Err(SolveError::Invalid(format!(
+                "duplicate party {}",
+                w[0].address
+            )));
         }
     }
     let mut pp = Vec::with_capacity(parties.len());
@@ -126,27 +135,54 @@ pub fn validate_and_parse(s: &Snapshot) -> Result<Parsed, SolveError> {
             return Err(SolveError::Invalid(format!("duplicate edge id {}", e.id)));
         }
         if e.debtor == e.creditor {
-            return Err(SolveError::Invalid(format!("edge {} is a self obligation", e.id)));
+            return Err(SolveError::Invalid(format!(
+                "edge {} is a self obligation",
+                e.id
+            )));
         }
         if e.weight > MAX_WEIGHT {
-            return Err(SolveError::Invalid(format!("edge {} weight exceeds {MAX_WEIGHT}", e.id)));
+            return Err(SolveError::Invalid(format!(
+                "edge {} weight exceeds {MAX_WEIGHT}",
+                e.id
+            )));
         }
         let amount = parse_amount("amount", &e.amount)?;
         if !amount.is_positive() {
-            return Err(SolveError::Invalid(format!("edge {} amount must be positive", e.id)));
+            return Err(SolveError::Invalid(format!(
+                "edge {} amount must be positive",
+                e.id
+            )));
         }
         let find = |addr: &str| {
-            parties.binary_search_by(|p| party_cmp(&p.address, addr)).map_err(|_| {
-                SolveError::Invalid(format!("edge {} references party {addr} with no policy", e.id))
-            })
+            parties
+                .binary_search_by(|p| party_cmp(&p.address, addr))
+                .map_err(|_| {
+                    SolveError::Invalid(format!(
+                        "edge {} references party {addr} with no policy",
+                        e.id
+                    ))
+                })
         };
         let debtor = find(&e.debtor)?;
         let creditor = find(&e.creditor)?;
         total += &amount;
-        pe.push(ParsedEdge { id: e.id.clone(), debtor, creditor, amount, weight: e.weight, partial_allowed: e.partial_allowed });
+        pe.push(ParsedEdge {
+            id: e.id.clone(),
+            debtor,
+            creditor,
+            amount,
+            weight: e.weight,
+            partial_allowed: e.partial_allowed,
+        });
     }
     if total.bits() > MAX_TOTAL_BITS {
-        return Err(SolveError::Invalid(format!("total obligations exceed 2^{MAX_TOTAL_BITS}")));
+        return Err(SolveError::Invalid(format!(
+            "total obligations exceed 2^{MAX_TOTAL_BITS}"
+        )));
     }
-    Ok(Parsed { parties: pp, edges: pe, total })
+    Ok(Parsed {
+        parties: pp,
+        edges: pe,
+        total,
+    })
 }

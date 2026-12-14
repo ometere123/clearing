@@ -1,4 +1,12 @@
 #![no_std]
+// `register` mirrors the specified public ABI (9 arguments). The remaining allows keep the audited source byte-for-byte
+// equivalent to the build that is deployed on Testnet (WASM sha256 f4f038b5...), so lint-only refactors are deliberately not applied.
+#![allow(
+    clippy::too_many_arguments,
+    clippy::type_complexity,
+    clippy::manual_range_contains,
+    clippy::manual_find
+)]
 //! Clearing: obligation registry, per-participant settlement policies and exact-plan atomic
 //! settlement on a single fixed Stellar asset contract. No admin, no upgrade path, no pooled funds:
 //! settlement moves tokens directly from net payers to net receivers under each participant's own
@@ -12,9 +20,7 @@ mod events;
 mod types;
 
 use events::*;
-use soroban_sdk::{
-    contract, contractimpl, token, xdr::ToXdr, Address, Bytes, BytesN, Env, Vec,
-};
+use soroban_sdk::{contract, contractimpl, token, xdr::ToXdr, Address, Bytes, BytesN, Env, Vec};
 pub use types::*;
 
 const BUMP_DAYS_LEDGERS: u32 = 17_280; // 1 day at ~5 s/ledger
@@ -26,28 +32,47 @@ const MAX_KEEP_ALIVE: u32 = 24;
 fn extend_to(env: &Env) -> u32 {
     let want = EXTEND_TO_DAYS * BUMP_DAYS_LEDGERS;
     let max = env.storage().max_ttl();
-    if want > max { max } else { want }
+    if want > max {
+        max
+    } else {
+        want
+    }
 }
 fn threshold(env: &Env) -> u32 {
     let t = THRESHOLD_DAYS * BUMP_DAYS_LEDGERS;
     let e = extend_to(env);
-    if t > e { e / 2 } else { t }
+    if t > e {
+        e / 2
+    } else {
+        t
+    }
 }
 fn bump<K: soroban_sdk::IntoVal<Env, soroban_sdk::Val>>(env: &Env, key: &K) {
-    env.storage().persistent().extend_ttl(key, threshold(env), extend_to(env));
+    env.storage()
+        .persistent()
+        .extend_ttl(key, threshold(env), extend_to(env));
 }
 fn bump_instance(env: &Env) {
-    env.storage().instance().extend_ttl(threshold(env), extend_to(env));
+    env.storage()
+        .instance()
+        .extend_ttl(threshold(env), extend_to(env));
 }
 
 fn config(env: &Env) -> Result<Config, Error> {
     bump_instance(env);
-    env.storage().instance().get(&DataKey::Config).ok_or(Error::NotInitialized)
+    env.storage()
+        .instance()
+        .get(&DataKey::Config)
+        .ok_or(Error::NotInitialized)
 }
 
 fn load_obligation(env: &Env, id: &BytesN<32>) -> Result<Obligation, Error> {
     let key = DataKey::Obligation(id.clone());
-    let o: Obligation = env.storage().persistent().get(&key).ok_or(Error::ObligationNotFound)?;
+    let o: Obligation = env
+        .storage()
+        .persistent()
+        .get(&key)
+        .ok_or(Error::ObligationNotFound)?;
     bump(env, &key);
     Ok(o)
 }
@@ -132,7 +157,11 @@ pub fn compute_plan_id(env: &Env, plan: &Plan) -> BytesN<32> {
 }
 
 /// Deterministic two-pointer matching; `participants` and `net` are in canonical (ascending) order.
-fn derive_transfers(env: &Env, participants: &Vec<Participant>, net: &Vec<i128>) -> Result<(Vec<(Address, Address, i128)>, BytesN<32>), Error> {
+fn derive_transfers(
+    env: &Env,
+    participants: &Vec<Participant>,
+    net: &Vec<i128>,
+) -> Result<(Vec<(Address, Address, i128)>, BytesN<32>), Error> {
     let mut payers: Vec<(Address, i128)> = Vec::new(env);
     let mut receivers: Vec<(Address, i128)> = Vec::new(env);
     for i in 0..participants.len() {
@@ -159,8 +188,18 @@ fn derive_transfers(env: &Env, participants: &Vec<Participant>, net: &Vec<i128>)
         out.push_back((p.0.clone(), r.0.clone(), m));
         count += 1;
         let (pa, ra) = (p.1 - m, r.1 - m);
-        pr = if pa == 0 { i += 1; payers.get(i) } else { Some((p.0, pa)) };
-        rc = if ra == 0 { j += 1; receivers.get(j) } else { Some((r.0, ra)) };
+        pr = if pa == 0 {
+            i += 1;
+            payers.get(i)
+        } else {
+            Some((p.0, pa))
+        };
+        rc = if ra == 0 {
+            j += 1;
+            receivers.get(j)
+        } else {
+            Some((r.0, ra))
+        };
     }
     put_str(&mut hbuf, b"CLEARING-TRANSFERS-V1");
     put_u32(&mut hbuf, count);
@@ -174,13 +213,30 @@ pub struct ClearingContract;
 #[contractimpl]
 impl ClearingContract {
     /// Immutable configuration. `token` is the only asset this deployment can ever move.
-    pub fn __constructor(env: Env, token: Address, config_version: u32, max_clearings: u32, max_participants: u32) {
-        if max_clearings == 0 || max_clearings > 256 || max_participants < 2 || max_participants > 128 || config_version == 0 {
+    pub fn __constructor(
+        env: Env,
+        token: Address,
+        config_version: u32,
+        max_clearings: u32,
+        max_participants: u32,
+    ) {
+        if max_clearings == 0
+            || max_clearings > 256
+            || max_participants < 2
+            || max_participants > 128
+            || config_version == 0
+        {
             soroban_sdk::panic_with_error!(&env, Error::BadConfig);
         }
         // Metadata read doubles as a liveness check that `token` answers the SEP-41 interface.
         let decimals = token::TokenClient::new(&env, &token).decimals();
-        let cfg = Config { token, config_version, max_clearings, max_participants, decimals };
+        let cfg = Config {
+            token,
+            config_version,
+            max_clearings,
+            max_participants,
+            decimals,
+        };
         env.storage().instance().set(&DataKey::Config, &cfg);
         bump_instance(&env);
     }
@@ -239,7 +295,14 @@ impl ClearingContract {
         env.storage().persistent().set(&rk, &id);
         bump(&env, &rk);
         save_obligation(&env, &o);
-        Registered { id: id.clone(), creditor, debtor, amount, version: 1 }.publish(&env);
+        Registered {
+            id: id.clone(),
+            creditor,
+            debtor,
+            amount,
+            version: 1,
+        }
+        .publish(&env);
         Ok(id)
     }
 
@@ -252,7 +315,13 @@ impl ClearingContract {
             return Err(Error::InvalidState);
         }
         Self::transition(&env, &mut o, State::Accepted);
-        StateChanged { id, state: State::Accepted, version: o.version, remaining: o.remaining }.publish(&env);
+        StateChanged {
+            id,
+            state: State::Accepted,
+            version: o.version,
+            remaining: o.remaining,
+        }
+        .publish(&env);
         Ok(())
     }
 
@@ -265,12 +334,23 @@ impl ClearingContract {
             return Err(Error::InvalidState);
         }
         Self::transition(&env, &mut o, State::Rejected);
-        StateChanged { id, state: State::Rejected, version: o.version, remaining: o.remaining }.publish(&env);
+        StateChanged {
+            id,
+            state: State::Rejected,
+            version: o.version,
+            remaining: o.remaining,
+        }
+        .publish(&env);
         Ok(())
     }
 
     /// Either party may freeze an accepted obligation. A frozen obligation cannot be settled.
-    pub fn dispute(env: Env, id: BytesN<32>, expected_version: u32, caller: Address) -> Result<(), Error> {
+    pub fn dispute(
+        env: Env,
+        id: BytesN<32>,
+        expected_version: u32,
+        caller: Address,
+    ) -> Result<(), Error> {
         config(&env)?;
         let mut o = load_obligation(&env, &id)?;
         if caller != o.debtor && caller != o.creditor {
@@ -282,7 +362,13 @@ impl ClearingContract {
             return Err(Error::InvalidState);
         }
         Self::transition(&env, &mut o, State::Disputed);
-        StateChanged { id, state: State::Disputed, version: o.version, remaining: o.remaining }.publish(&env);
+        StateChanged {
+            id,
+            state: State::Disputed,
+            version: o.version,
+            remaining: o.remaining,
+        }
+        .publish(&env);
         Ok(())
     }
 
@@ -297,7 +383,13 @@ impl ClearingContract {
             return Err(Error::InvalidState);
         }
         Self::transition(&env, &mut o, State::Accepted);
-        StateChanged { id, state: State::Accepted, version: o.version, remaining: o.remaining }.publish(&env);
+        StateChanged {
+            id,
+            state: State::Accepted,
+            version: o.version,
+            remaining: o.remaining,
+        }
+        .publish(&env);
         Ok(())
     }
 
@@ -316,12 +408,22 @@ impl ClearingContract {
         }
         let residual = o.remaining;
         Self::transition(&env, &mut o, State::Cancelled);
-        Cancelled { id, cancelled_residual: residual, version: o.version }.publish(&env);
+        Cancelled {
+            id,
+            cancelled_residual: residual,
+            version: o.version,
+        }
+        .publish(&env);
         Ok(())
     }
 
     /// Direct payment by the debtor to the creditor, independent of any batch policy.
-    pub fn pay_direct(env: Env, id: BytesN<32>, expected_version: u32, amount: i128) -> Result<(), Error> {
+    pub fn pay_direct(
+        env: Env,
+        id: BytesN<32>,
+        expected_version: u32,
+        amount: i128,
+    ) -> Result<(), Error> {
         let cfg = config(&env)?;
         let mut o = load_obligation(&env, &id)?;
         o.debtor.require_auth();
@@ -343,7 +445,13 @@ impl ClearingContract {
         }
         save_obligation(&env, &o);
         token::TokenClient::new(&env, &cfg.token).transfer(&o.debtor, &o.creditor, &amount);
-        DirectPayment { id, amount, remaining: o.remaining, version: o.version }.publish(&env);
+        DirectPayment {
+            id,
+            amount,
+            remaining: o.remaining,
+            version: o.version,
+        }
+        .publish(&env);
         Ok(())
     }
 
@@ -361,7 +469,13 @@ impl ClearingContract {
     ) -> Result<u32, Error> {
         config(&env)?;
         owner.require_auth();
-        if max_debit < 0 || min_balance < 0 || min_receipt < 0 || max_debit > MAX_I128_BOUND || min_balance > MAX_I128_BOUND || min_receipt > MAX_I128_BOUND {
+        if max_debit < 0
+            || min_balance < 0
+            || min_receipt < 0
+            || max_debit > MAX_I128_BOUND
+            || min_balance > MAX_I128_BOUND
+            || min_receipt > MAX_I128_BOUND
+        {
             return Err(Error::InvalidPolicy);
         }
         if valid_until_ledger <= env.ledger().sequence() {
@@ -374,10 +488,26 @@ impl ClearingContract {
             return Err(Error::StaleVersion);
         }
         let version = current_version.checked_add(1).ok_or(Error::Overflow)?;
-        let p = Policy { owner: owner.clone(), version, max_debit, min_balance, min_receipt, valid_until_ledger, enabled: true };
+        let p = Policy {
+            owner: owner.clone(),
+            version,
+            max_debit,
+            min_balance,
+            min_receipt,
+            valid_until_ledger,
+            enabled: true,
+        };
         env.storage().persistent().set(&key, &p);
         bump(&env, &key);
-        PolicySet { owner, version, max_debit, min_balance, min_receipt, valid_until_ledger }.publish(&env);
+        PolicySet {
+            owner,
+            version,
+            max_debit,
+            min_balance,
+            min_receipt,
+            valid_until_ledger,
+        }
+        .publish(&env);
         Ok(version)
     }
 
@@ -386,7 +516,11 @@ impl ClearingContract {
         config(&env)?;
         owner.require_auth();
         let key = DataKey::Policy(owner.clone());
-        let mut p: Policy = env.storage().persistent().get(&key).ok_or(Error::PolicyNotFound)?;
+        let mut p: Policy = env
+            .storage()
+            .persistent()
+            .get(&key)
+            .ok_or(Error::PolicyNotFound)?;
         if p.version != expected_version {
             return Err(Error::StaleVersion);
         }
@@ -394,7 +528,11 @@ impl ClearingContract {
         p.version = p.version.checked_add(1).ok_or(Error::Overflow)?;
         env.storage().persistent().set(&key, &p);
         bump(&env, &key);
-        PolicyRevoked { owner, version: p.version }.publish(&env);
+        PolicyRevoked {
+            owner,
+            version: p.version,
+        }
+        .publish(&env);
         Ok(())
     }
 
@@ -413,7 +551,11 @@ impl ClearingContract {
         if plan.expires_ledger < env.ledger().sequence() {
             return Err(Error::PlanExpired);
         }
-        if plan.clearings.is_empty() || plan.clearings.len() > cfg.max_clearings || plan.participants.len() < 2 || plan.participants.len() > cfg.max_participants {
+        if plan.clearings.is_empty()
+            || plan.clearings.len() > cfg.max_clearings
+            || plan.participants.len() < 2
+            || plan.participants.len() > cfg.max_participants
+        {
             return Err(Error::LimitExceeded);
         }
         if plan.expected_net.len() != plan.participants.len() {
@@ -428,7 +570,9 @@ impl ClearingContract {
         }
         // canonical ordering: strictly ascending (rejects duplicates and shuffles)
         for i in 1..plan.participants.len() {
-            if plan.participants.get(i - 1).unwrap().address >= plan.participants.get(i).unwrap().address {
+            if plan.participants.get(i - 1).unwrap().address
+                >= plan.participants.get(i).unwrap().address
+            {
                 return Err(Error::NotCanonical);
             }
         }
@@ -463,10 +607,24 @@ impl ClearingContract {
             if !o.partial_allowed && c.amount != o.remaining {
                 return Err(Error::PartialNotAllowed);
             }
-            let di = Self::index_of(&plan.participants, &o.debtor).ok_or(Error::ParticipantMissing)?;
-            let ci = Self::index_of(&plan.participants, &o.creditor).ok_or(Error::ParticipantMissing)?;
-            net.set(di, net.get(di).unwrap().checked_add(c.amount).ok_or(Error::Overflow)?);
-            net.set(ci, net.get(ci).unwrap().checked_sub(c.amount).ok_or(Error::Overflow)?);
+            let di =
+                Self::index_of(&plan.participants, &o.debtor).ok_or(Error::ParticipantMissing)?;
+            let ci =
+                Self::index_of(&plan.participants, &o.creditor).ok_or(Error::ParticipantMissing)?;
+            net.set(
+                di,
+                net.get(di)
+                    .unwrap()
+                    .checked_add(c.amount)
+                    .ok_or(Error::Overflow)?,
+            );
+            net.set(
+                ci,
+                net.get(ci)
+                    .unwrap()
+                    .checked_sub(c.amount)
+                    .ok_or(Error::Overflow)?,
+            );
             used.set(di, true);
             used.set(ci, true);
             gross = gross.checked_add(c.amount).ok_or(Error::Overflow)?;
@@ -486,7 +644,11 @@ impl ClearingContract {
         let mut cash_moved: i128 = 0;
         for i in 0..np {
             let part = plan.participants.get(i).unwrap();
-            let p: Policy = env.storage().persistent().get(&DataKey::Policy(part.address.clone())).ok_or(Error::PolicyNotFound)?;
+            let p: Policy = env
+                .storage()
+                .persistent()
+                .get(&DataKey::Policy(part.address.clone()))
+                .ok_or(Error::PolicyNotFound)?;
             bump(&env, &DataKey::Policy(part.address.clone()));
             if !p.enabled {
                 return Err(Error::PolicyRevoked);
@@ -537,12 +699,30 @@ impl ClearingContract {
         for o in updated.iter() {
             save_obligation(&env, &o);
             let amount = plan.clearings.iter().find(|c| c.id == o.id).unwrap().amount;
-            Discharged { batch_id: plan.batch_id.clone(), id: o.id.clone(), amount, remaining: o.remaining, version: o.version }.publish(&env);
-            records.push_back(ClearingRecord { id: o.id.clone(), amount, remaining_after: o.remaining, version_after: o.version });
+            Discharged {
+                batch_id: plan.batch_id.clone(),
+                id: o.id.clone(),
+                amount,
+                remaining: o.remaining,
+                version: o.version,
+            }
+            .publish(&env);
+            records.push_back(ClearingRecord {
+                id: o.id.clone(),
+                amount,
+                remaining_after: o.remaining,
+                version_after: o.version,
+            });
         }
         for (from, to, amount) in transfers.iter() {
             token.transfer(&from, &to, &amount);
-            NetPayment { batch_id: plan.batch_id.clone(), from, to, amount }.publish(&env);
+            NetPayment {
+                batch_id: plan.batch_id.clone(),
+                from,
+                to,
+                amount,
+            }
+            .publish(&env);
         }
         // 6. post-conditions: exact conservation and reserves on live balances
         for i in 0..np {
@@ -552,7 +732,11 @@ impl ClearingContract {
             if after != expect {
                 return Err(Error::ConservationViolated);
             }
-            let p: Policy = env.storage().persistent().get(&DataKey::Policy(part.address.clone())).unwrap();
+            let p: Policy = env
+                .storage()
+                .persistent()
+                .get(&DataKey::Policy(part.address.clone()))
+                .unwrap();
             if after < p.min_balance {
                 return Err(Error::ReserveViolation);
             }
@@ -576,7 +760,14 @@ impl ClearingContract {
         };
         env.storage().persistent().set(&rkey, &receipt);
         bump(&env, &rkey);
-        BatchSettled { batch_id: plan.batch_id, gross_discharge: gross, cash_moved, snapshot_hash: plan.snapshot_hash, cert_hash: plan.cert_hash }.publish(&env);
+        BatchSettled {
+            batch_id: plan.batch_id,
+            gross_discharge: gross,
+            cash_moved,
+            snapshot_hash: plan.snapshot_hash,
+            cert_hash: plan.cert_hash,
+        }
+        .publish(&env);
         Ok(())
     }
 
@@ -585,24 +776,38 @@ impl ClearingContract {
     pub fn plan_id(env: Env, plan: Plan) -> BytesN<32> {
         compute_plan_id(&env, &plan)
     }
-    pub fn derive_transfers_hash(env: Env, participants: Vec<Participant>, net: Vec<i128>) -> Result<BytesN<32>, Error> {
+    pub fn derive_transfers_hash(
+        env: Env,
+        participants: Vec<Participant>,
+        net: Vec<i128>,
+    ) -> Result<BytesN<32>, Error> {
         Ok(derive_transfers(&env, &participants, &net)?.1)
     }
     pub fn get_obligation(env: Env, id: BytesN<32>) -> Result<Obligation, Error> {
         load_obligation(&env, &id)
     }
     pub fn obligation_id(env: Env, creditor: Address, ref_hash: BytesN<32>) -> Option<BytesN<32>> {
-        env.storage().persistent().get(&DataKey::RefKey(creditor, ref_hash))
+        env.storage()
+            .persistent()
+            .get(&DataKey::RefKey(creditor, ref_hash))
     }
     pub fn get_policy(env: Env, owner: Address) -> Result<Policy, Error> {
         let key = DataKey::Policy(owner);
-        let p = env.storage().persistent().get(&key).ok_or(Error::PolicyNotFound)?;
+        let p = env
+            .storage()
+            .persistent()
+            .get(&key)
+            .ok_or(Error::PolicyNotFound)?;
         bump(&env, &key);
         Ok(p)
     }
     pub fn get_receipt(env: Env, batch_id: BytesN<32>) -> Result<BatchReceipt, Error> {
         let key = DataKey::Receipt(batch_id);
-        let r = env.storage().persistent().get(&key).ok_or(Error::ReceiptNotFound)?;
+        let r = env
+            .storage()
+            .persistent()
+            .get(&key)
+            .ok_or(Error::ReceiptNotFound)?;
         bump(&env, &key);
         Ok(r)
     }

@@ -4,10 +4,14 @@ use crate::solve::{solve, SolveLimits};
 
 pub fn solve_json(input: &str) -> String {
     let out = match serde_json::from_str::<Snapshot>(input) {
-        Err(e) => serde_json::json!({"error": {"code": "INVALID_SNAPSHOT", "message": e.to_string()}}),
+        Err(e) => {
+            serde_json::json!({"error": {"code": "INVALID_SNAPSHOT", "message": e.to_string()}})
+        }
         Ok(s) => match solve(&s, &SolveLimits::default()) {
             Ok(r) => serde_json::to_value(r).unwrap(),
-            Err(e) => serde_json::json!({"error": {"code": "INVALID_SNAPSHOT", "message": e.to_string()}}),
+            Err(e) => {
+                serde_json::json!({"error": {"code": "INVALID_SNAPSHOT", "message": e.to_string()}})
+            }
         },
     };
     serde_json::to_string(&out).unwrap()
@@ -38,7 +42,9 @@ mod wasm_abi {
         let input = std::slice::from_raw_parts(ptr, len);
         let out = match std::str::from_utf8(input) {
             Ok(s) => solve_json(s),
-            Err(_) => "{\"error\":{\"code\":\"INVALID_SNAPSHOT\",\"message\":\"not utf-8\"}}".to_string(),
+            Err(_) => {
+                "{\"error\":{\"code\":\"INVALID_SNAPSHOT\",\"message\":\"not utf-8\"}}".to_string()
+            }
         };
         let mut b = out.into_bytes().into_boxed_slice();
         LAST_LEN.store(b.len(), Ordering::SeqCst);

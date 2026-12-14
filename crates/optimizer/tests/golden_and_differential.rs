@@ -5,7 +5,10 @@ use common::*;
 use serde_json::Value;
 
 fn fixtures() -> Value {
-    let p = concat!(env!("CARGO_MANIFEST_DIR"), "/../../packages/fixtures/data/reference_cases.json");
+    let p = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../packages/fixtures/data/reference_cases.json"
+    );
     serde_json::from_str(&std::fs::read_to_string(p).unwrap()).unwrap()
 }
 
@@ -20,13 +23,33 @@ fn golden_fixtures_match_expected() {
         assert_eq!(r.status, exp["status"].as_str().unwrap(), "{}", c["name"]);
         if r.status == "OPTIMAL" {
             let got: Vec<String> = r.discharge.iter().map(|d| d.amount.clone()).collect();
-            let want: Vec<String> = exp["discharge_by_edge"].as_array().unwrap().iter().map(|v| v.as_str().unwrap().to_string()).collect();
+            let want: Vec<String> = exp["discharge_by_edge"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|v| v.as_str().unwrap().to_string())
+                .collect();
             assert_eq!(got, want, "{} discharge", c["name"]);
-            assert_eq!(r.d.as_deref().unwrap(), exp["gross_discharge"].as_str().unwrap());
-            assert_eq!(r.cash_moved.as_deref().unwrap(), exp["cash_moved"].as_str().unwrap());
-            assert_eq!(r.residual.as_deref().unwrap(), exp["residual"].as_str().unwrap());
+            assert_eq!(
+                r.d.as_deref().unwrap(),
+                exp["gross_discharge"].as_str().unwrap()
+            );
+            assert_eq!(
+                r.cash_moved.as_deref().unwrap(),
+                exp["cash_moved"].as_str().unwrap()
+            );
+            assert_eq!(
+                r.residual.as_deref().unwrap(),
+                exp["residual"].as_str().unwrap()
+            );
             for np in &r.net_positions {
-                assert_eq!(np.net, exp["net_positions"][&np.address].as_str().unwrap(), "{} net {}", c["name"], np.address);
+                assert_eq!(
+                    np.net,
+                    exp["net_positions"][&np.address].as_str().unwrap(),
+                    "{} net {}",
+                    c["name"],
+                    np.address
+                );
             }
         }
         n += 1;
@@ -57,9 +80,17 @@ fn check_feasible(s: &Snapshot, r: &SolveResult) {
     assert_eq!(net.values().sum::<i128>(), 0);
     for p in &s.parties {
         let v = net[&p.address];
-        let (b, rs, c, m): (i128, i128, i128, i128) =
-            (p.balance.parse().unwrap(), p.reserve.parse().unwrap(), p.max_debit.parse().unwrap(), p.min_receipt.parse().unwrap());
-        assert!(v <= c && b - v >= rs && (m == 0 || v <= -m), "policy violated for {}", p.address);
+        let (b, rs, c, m): (i128, i128, i128, i128) = (
+            p.balance.parse().unwrap(),
+            p.reserve.parse().unwrap(),
+            p.max_debit.parse().unwrap(),
+            p.min_receipt.parse().unwrap(),
+        );
+        assert!(
+            v <= c && b - v >= rs && (m == 0 || v <= -m),
+            "policy violated for {}",
+            p.address
+        );
     }
     // transfers conserve net positions and are at most n-1
     let mut tnet = std::collections::BTreeMap::<String, i128>::new();
@@ -70,7 +101,11 @@ fn check_feasible(s: &Snapshot, r: &SolveResult) {
         *tnet.entry(t.to.clone()).or_default() -= a;
     }
     for (k, v) in &net {
-        assert_eq!(tnet.get(k).copied().unwrap_or(0), *v, "transfer plan must realise net position of {k}");
+        assert_eq!(
+            tnet.get(k).copied().unwrap_or(0),
+            *v,
+            "transfer plan must realise net position of {k}"
+        );
     }
     assert!(r.transfers.len() <= s.parties.len().saturating_sub(1));
 }
@@ -79,7 +114,7 @@ fn check_feasible(s: &Snapshot, r: &SolveResult) {
 fn differential_vs_bruteforce_3000_seeds() {
     let (mut optimal, mut infeasible, mut with_indivisible) = (0u32, 0u32, 0u32);
     for seed in 0..3000u64 {
-        let mut rng = Rng(seed.wrapping_mul(0x1234_5678_9ABC_DEF1) ^ 0xC1EA_21);
+        let mut rng = Rng(seed.wrapping_mul(0x1234_5678_9ABC_DEF1) ^ 0x00C1_EA21);
         let s = random_snapshot(&mut rng, 5, 5, 6);
         let r = solve(&s, &SolveLimits::default()).unwrap();
         match brute_force(&to_json(&s), 2_000_000) {
@@ -92,7 +127,11 @@ fn differential_vs_bruteforce_3000_seeds() {
                 assert_eq!(r.status, "OPTIMAL", "seed {seed}");
                 assert_eq!(r.w.as_deref().unwrap(), b.w.to_string(), "seed {seed} W");
                 assert_eq!(r.d.as_deref().unwrap(), b.d.to_string(), "seed {seed} D");
-                assert_eq!(r.cash_moved.as_deref().unwrap(), b.t.to_string(), "seed {seed} t");
+                assert_eq!(
+                    r.cash_moved.as_deref().unwrap(),
+                    b.t.to_string(),
+                    "seed {seed} t"
+                );
                 check_feasible(&s, &r);
                 optimal += 1;
             }
@@ -101,8 +140,13 @@ fn differential_vs_bruteforce_3000_seeds() {
             with_indivisible += 1;
         }
     }
-    println!("seeds=3000 optimal={optimal} infeasible={infeasible} with_indivisible={with_indivisible}");
-    assert!(optimal > 500 && infeasible > 100, "generator should exercise both outcomes");
+    println!(
+        "seeds=3000 optimal={optimal} infeasible={infeasible} with_indivisible={with_indivisible}"
+    );
+    assert!(
+        optimal > 500 && infeasible > 100,
+        "generator should exercise both outcomes"
+    );
 }
 
 #[test]
@@ -119,13 +163,20 @@ fn shuffle_invariance() {
         let a = solve(&s, &SolveLimits::default()).unwrap();
         let b = solve(&t, &SolveLimits::default()).unwrap();
         assert_eq!(a.snapshot_hash, b.snapshot_hash, "seed {seed}");
-        assert_eq!(serde_json::to_string(&a).unwrap(), serde_json::to_string(&b).unwrap(), "seed {seed}");
+        assert_eq!(
+            serde_json::to_string(&a).unwrap(),
+            serde_json::to_string(&b).unwrap(),
+            "seed {seed}"
+        );
     }
 }
 
 #[test]
 fn rejects_malformed_input() {
-    let base = snapshot(vec![party("A", 10, 0, 10, 0), party("B", 0, 0, 0, 0)], vec![edge("e1", "A", "B", 5, 1, true)]);
+    let base = snapshot(
+        vec![party("A", 10, 0, 10, 0), party("B", 0, 0, 0, 0)],
+        vec![edge("e1", "A", "B", 5, 1, true)],
+    );
     let bad = |f: &dyn Fn(&mut Snapshot)| {
         let mut s = base.clone();
         f(&mut s);
@@ -149,13 +200,36 @@ fn rejects_malformed_input() {
 fn huge_values_are_exact() {
     // 2^100-scale amounts: no float, no overflow; result must still be exact.
     let big = "633825300114114700748351602688"; // 2^99
-    let mut s = snapshot(vec![party("A", 0, 0, 0, 0), party("B", 0, 0, 0, 0), party("C", 0, 0, 0, 0)], vec![]);
+    let mut s = snapshot(
+        vec![
+            party("A", 0, 0, 0, 0),
+            party("B", 0, 0, 0, 0),
+            party("C", 0, 0, 0, 0),
+        ],
+        vec![],
+    );
     for p in &mut s.parties {
         p.balance = "1000".into();
     }
     s.edges = vec![
-        Edge { id: "e1".into(), debtor: "A".into(), creditor: "B".into(), amount: big.into(), version: 1, weight: 1, partial_allowed: true },
-        Edge { id: "e2".into(), debtor: "B".into(), creditor: "C".into(), amount: big.into(), version: 1, weight: 1, partial_allowed: true },
+        Edge {
+            id: "e1".into(),
+            debtor: "A".into(),
+            creditor: "B".into(),
+            amount: big.into(),
+            version: 1,
+            weight: 1,
+            partial_allowed: true,
+        },
+        Edge {
+            id: "e2".into(),
+            debtor: "B".into(),
+            creditor: "C".into(),
+            amount: big.into(),
+            version: 1,
+            weight: 1,
+            partial_allowed: true,
+        },
     ];
     // 2*2^99 = 2^100 total => rejected by the total bound (>= 2^100)
     assert!(solve(&s, &SolveLimits::default()).is_err());
@@ -179,7 +253,10 @@ fn more_than_eight_indivisible_is_feasible_only() {
     let s = snapshot(parties, edges);
     let r = solve(&s, &SolveLimits::default()).unwrap();
     assert_eq!(r.status, "FEASIBLE_ONLY");
-    assert!(r.certificate.is_none(), "no optimality evidence may be attached");
+    assert!(
+        r.certificate.is_none(),
+        "no optimality evidence may be attached"
+    );
     assert!(r.bound_relaxed.is_some());
     check_feasible(&s, &r);
 }
@@ -194,7 +271,14 @@ fn eight_indivisible_edges_exact() {
         for i in 0..8 {
             let n = format!("R{i}");
             parties.push(party(&n, 0, 0, 0, 0));
-            edges.push(edge(&format!("e{i}"), "S", &n, rng.range(1, 9), rng.range(0, 3), false));
+            edges.push(edge(
+                &format!("e{i}"),
+                "S",
+                &n,
+                rng.range(1, 9),
+                rng.range(0, 3),
+                false,
+            ));
         }
         let s = snapshot(parties, edges);
         let r = solve(&s, &SolveLimits::default()).unwrap();

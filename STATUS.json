@@ -1,13 +1,68 @@
 {
-  "updated_utc": "2026-12-13T23:10:00Z",
+  "updated_utc": "2026-12-14T00:30:00Z",
   "network": "stellar-testnet",
   "gates": {
-    "G0": {"state": "in_progress", "note": "toolchain pinned partially; official rules unverified (see PROVENANCE.md)"},
-    "G1": {"state": "tested", "note": "canonical encoding parity Rust<->TS on 12 fixtures"},
-    "G2": {"state": "tested", "note": "Rust exact solver, brute-force oracle, independent TS verifier; frontier + UI pending"},
-    "G3": {"state": "not_started"}, "G4": {"state": "not_started"}, "G5": {"state": "not_started"},
-    "G6": {"state": "not_started"}, "G7": {"state": "not_started"}, "G8": {"state": "not_started"},
-    "G9": {"state": "not_started"}, "G10": {"state": "not_started"}, "G11": {"state": "not_started"}
+    "G0": {
+      "state": "partial",
+      "note": "toolchain pinned; official rules page unverified (PROVENANCE.md eligibility question open)"
+    },
+    "G1": {
+      "state": "tested",
+      "note": "Rust<->TS canonical encoding parity on 12 fixtures"
+    },
+    "G2": {
+      "state": "tested",
+      "note": "exact solver + brute-force oracle (3000 seeds) + independent TS verifier (mutation tests)"
+    },
+    "G3": {
+      "state": "tested",
+      "note": "Soroban contract, 30 tests (I01-I40 mapped in docs/SECURITY_MATRIX_STATUS.md)"
+    },
+    "G4": {
+      "state": "tested",
+      "note": "localnet integration with real auth entries and 3 signers; replay rejected"
+    },
+    "G5": {
+      "state": "tested",
+      "note": "Hono Worker + D1 + DO + cron; 36 API/D1/solver tests; e2e on localnet and public Testnet"
+    },
+    "G6": {
+      "state": "built",
+      "note": "Next.js UI + Judge Lab; layout/console QA at 4 widths; no automated keyboard/contrast/wallet tests yet; /app/network, /app/liquidity not built"
+    },
+    "G7": {
+      "state": "partial",
+      "note": "CI workflow defined (unrun on GitHub as of this update); benchmarks generated; matrix has unmet items I27, I29, I51, I52"
+    },
+    "G8": {
+      "state": "not_started",
+      "note": "Cloudflare/Vercel hosting not deployed (needs owner approval)"
+    },
+    "G9": {
+      "state": "not_started",
+      "note": "no demo video, no customer evidence, no market validation"
+    },
+    "G10": {
+      "state": "not_started",
+      "note": "submission not made"
+    },
+    "G11": {
+      "state": "not_started"
+    }
   },
-  "deployed": false, "testnet_transactions": 0
+  "deployed_hosting": false,
+  "testnet_deployment": "deployments/testnet.json",
+  "testnet_transactions_recorded": "deploy + full settlement via API e2e (evidence/testnet/api-e2e-1797205435859.json)",
+  "test_counts_local": {
+    "typescript_vitest": 93,
+    "rust_contract": 30,
+    "rust_optimizer": 7,
+    "note": "counts from the last local full run; CI is authoritative"
+  },
+  "known_unmet": [
+    "I27",
+    "I29",
+    "I51",
+    "I52"
+  ]
 }

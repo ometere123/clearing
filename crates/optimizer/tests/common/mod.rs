@@ -44,7 +44,15 @@ pub fn party(addr: &str, balance: u64, reserve: u64, max_debit: u64, min_receipt
 }
 
 pub fn edge(id: &str, d: &str, c: &str, amount: u64, weight: u64, partial: bool) -> Edge {
-    Edge { id: id.into(), debtor: d.into(), creditor: c.into(), amount: amount.to_string(), version: 1, weight, partial_allowed: partial }
+    Edge {
+        id: id.into(),
+        debtor: d.into(),
+        creditor: c.into(),
+        amount: amount.to_string(),
+        version: 1,
+        weight,
+        partial_allowed: partial,
+    }
 }
 
 /// Convert a planning fixture case (`policies` map form) into a Snapshot.
@@ -99,7 +107,14 @@ pub fn random_snapshot(rng: &mut Rng, max_parties: u64, max_edges: u64, max_amt:
         if c == d {
             c = (c + 1) % np;
         }
-        edges.push(edge(&format!("e{i:02}"), &names[d as usize], &names[c as usize], rng.range(1, max_amt), rng.range(0, 3), !rng.chance(20)));
+        edges.push(edge(
+            &format!("e{i:02}"),
+            &names[d as usize],
+            &names[c as usize],
+            rng.range(1, max_amt),
+            rng.range(0, 3),
+            !rng.chance(20),
+        ));
     }
     snapshot(parties, edges)
 }

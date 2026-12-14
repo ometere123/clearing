@@ -1,0 +1,105 @@
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+env:
+  CARGO_TERM_COLOR: never
+jobs:
+  guards:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: No legacy database (D1 is the only database)
+        run: scripts/check-no-legacy-db.sh
+      - name: No committed secrets (simple pattern scan)
+        run: |
+          if grep -rnE "S[A-Z2-7]{55}\b" --include='*.ts' --include='*.tsx' --include='*.json' --include='*.md' --include='*.yml' --include='*.sh' --include='*.toml' --exclude-dir=node_modules --exclude-dir=target --exclude-dir=.next --exclude-dir=.git --exclude=pnpm-lock.yaml . ; then echo "possible Stellar secret seed committed"; exit 1; fi
+          echo ok
+
+  rust:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+          targets: wasm32-unknown-unknown, wasm32v1-none
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all -- --check
+      - name: Optimizer, differential oracle and contract tests
+        run: cargo test --workspace --release --locked
+      - run: cargo clippy --workspace --all-targets --release --locked -- -D warnings
+      - name: Build solver WASM and record hash
+        run: |
+          bash scripts/build-solver-wasm.sh
+          cat apps/api/src/solver/clearing_optimizer.wasm.sha256
+      - uses: actions/upload-artifact@v4
+        with: { name: solver-wasm, path: "apps/api/src/solver/clearing_optimizer.wasm*" }
+      - name: Contract WASM via stellar-cli
+        run: |
+          cargo install --locked stellar-cli --version 30.0.1
+          stellar contract build --package clearing
+          sha256sum target/wasm32v1-none/release/clearing.wasm   # compare with deployments/testnet.json wasm_sha256
+
+  ts:
+    runs-on: ubuntu-24.04
+    needs: [rust]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: wasm32-unknown-unknown }
+      - uses: Swatinem/rust-cache@v2
+      - run: pnpm install --frozen-lockfile
+      - run: bash scripts/build-solver-wasm.sh
+      - run: cargo build --release -p clearing-optimizer
+      - name: Typecheck
+        run: pnpm -r --if-present typecheck
+      - name: Unit, D1 (workerd), API, SDK, CLI, baseline tests
+        run: pnpm -r --if-present test
+      - name: Web production build
+        run: pnpm --filter @clearing/web build
+      - name: Benchmarks are reproducible (does not assert numbers, only that the run completes and certificates verify)
+        run: pnpm exec tsx scripts/benchmark.ts > /dev/null
+
+  browser:
+    runs-on: ubuntu-24.04
+    needs: [ts]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @clearing/web exec playwright install --with-deps chromium
+      - run: pnpm --filter @clearing/web build
+      - name: Layout, console and verified-chip checks at 390/768/1024/1440
+        run: |
+          pnpm --filter @clearing/web exec next start -p 3100 &
+          sleep 6
+          node apps/web/qa/qa.cjs
+
+  localnet:
+    runs-on: ubuntu-24.04
+    needs: [ts]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: wasm32v1-none }
+      - uses: Swatinem/rust-cache@v2
+      - run: pnpm install --frozen-lockfile
+      - run: cargo install --locked stellar-cli --version 30.0.1
+      - run: stellar contract build --package clearing
+      - name: Start Stellar Quickstart (local network only)
+        run: |
+          docker run -d --name clearing-local -p 8000:8000 stellar/quickstart:latest --local --enable rpc,lab --limits unlimited
+          for i in $(seq 1 90); do curl -sf localhost:8000/friendbot >/dev/null 2>&1 && break || sleep 2; done
+      - name: Contract integration on localnet (real auth entries, 3 signers)
+        run: pnpm exec tsx scripts/integration.ts

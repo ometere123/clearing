@@ -14,9 +14,17 @@ use std::collections::BinaryHeap;
 
 #[derive(Debug, Clone)]
 pub enum Outcome {
-    Optimal { flow: Vec<BigInt>, potentials: Vec<BigInt>, augmentations: u64 },
-    Infeasible { set: Vec<usize> },
-    Limit { augmentations: u64 },
+    Optimal {
+        flow: Vec<BigInt>,
+        potentials: Vec<BigInt>,
+        augmentations: u64,
+    },
+    Infeasible {
+        set: Vec<usize>,
+    },
+    Limit {
+        augmentations: u64,
+    },
 }
 
 pub fn min_cost_circulation(n: usize, arcs: &[Arc], max_augmentations: u64) -> Outcome {
@@ -27,7 +35,11 @@ pub fn min_cost_circulation(n: usize, arcs: &[Arc], max_augmentations: u64) -> O
     let mut adj: Vec<Vec<usize>> = vec![Vec::new(); n];
     let mut excess = vec![BigInt::zero(); n];
     for (i, a) in arcs.iter().enumerate() {
-        let f0 = if a.cost.is_negative() { a.hi.clone() } else { a.lo.clone() };
+        let f0 = if a.cost.is_negative() {
+            a.hi.clone()
+        } else {
+            a.lo.clone()
+        };
         to[2 * i] = a.to;
         to[2 * i + 1] = a.from;
         cap[2 * i] = &a.hi - &f0;
@@ -47,7 +59,9 @@ pub fn min_cost_circulation(n: usize, arcs: &[Arc], max_augmentations: u64) -> O
             break;
         }
         if augs >= max_augmentations {
-            return Outcome::Limit { augmentations: augs };
+            return Outcome::Limit {
+                augmentations: augs,
+            };
         }
         let mut dist: Vec<Option<BigInt>> = vec![None; n];
         let mut prev = vec![usize::MAX; n];
@@ -103,7 +117,9 @@ pub fn min_cost_circulation(n: usize, arcs: &[Arc], max_augmentations: u64) -> O
                         }
                     }
                 }
-                return Outcome::Infeasible { set: (0..n).filter(|&v| seen[v]).collect() };
+                return Outcome::Infeasible {
+                    set: (0..n).filter(|&v| seen[v]).collect(),
+                };
             }
         };
         for v in 0..n {
@@ -138,5 +154,9 @@ pub fn min_cost_circulation(n: usize, arcs: &[Arc], max_augmentations: u64) -> O
         augs += 1;
     }
     let flow: Vec<BigInt> = (0..m).map(|i| &arcs[i].lo + &cap[2 * i + 1]).collect();
-    Outcome::Optimal { flow, potentials: pot, augmentations: augs }
+    Outcome::Optimal {
+        flow,
+        potentials: pot,
+        augmentations: augs,
+    }
 }

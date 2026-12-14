@@ -27,24 +27,78 @@ fn err_of(ctx: &Ctx, p: &Plan) -> Error {
         other => panic!("expected contract error, got {:?}", other),
     }
 }
-fn unchanged(ctx: &Ctx, ids: &[BytesN<32>; 3], bals: (i128, i128, i128), who: (&Address, &Address, &Address)) {
+fn unchanged(
+    ctx: &Ctx,
+    ids: &[BytesN<32>; 3],
+    bals: (i128, i128, i128),
+    who: (&Address, &Address, &Address),
+) {
     assert_eq!((ctx.bal(who.0), ctx.bal(who.1), ctx.bal(who.2)), bals);
     for (id, (rem, ver)) in ids.iter().zip([(100, 2), (80, 2), (60, 2)]) {
         let o = ctx.client.get_obligation(id);
-        assert_eq!((o.remaining, o.version), (rem, ver), "state must be untouched");
+        assert_eq!(
+            (o.remaining, o.version),
+            (rem, ver),
+            "state must be untouched"
+        );
     }
 }
 
 // ---------------- I01-I05 registration and lifecycle
 
 #[test]
-fn i01_register_requires_creditor_auth() { // [real-auth]
+fn i01_register_requires_creditor_auth() {
+    // [real-auth]
     let ctx = setup(8, 8);
     let (cr, db) = (ctx.party(0), ctx.party(0));
     ctx.env.mock_auths(&[]); // nobody authorized
-    assert!(ctx.client.try_register(&cr, &db, &h32(&ctx.env, 1), &10, &0, &true, &1, &h32(&ctx.env, 0)).is_err());
-    ctx.env.mock_auths(&[MockAuth { address: &db, invoke: &MockAuthInvoke { contract: &ctx.contract, fn_name: "register", args: (&cr, &db, h32(&ctx.env, 1), 10i128, 0u64, true, 1u32, h32(&ctx.env, 0)).into_val(&ctx.env), sub_invokes: &[] } }]);
-    assert!(ctx.client.try_register(&cr, &db, &h32(&ctx.env, 1), &10, &0, &true, &1, &h32(&ctx.env, 0)).is_err(), "debtor cannot register for creditor");
+    assert!(ctx
+        .client
+        .try_register(
+            &cr,
+            &db,
+            &h32(&ctx.env, 1),
+            &10,
+            &0,
+            &true,
+            &1,
+            &h32(&ctx.env, 0)
+        )
+        .is_err());
+    ctx.env.mock_auths(&[MockAuth {
+        address: &db,
+        invoke: &MockAuthInvoke {
+            contract: &ctx.contract,
+            fn_name: "register",
+            args: (
+                &cr,
+                &db,
+                h32(&ctx.env, 1),
+                10i128,
+                0u64,
+                true,
+                1u32,
+                h32(&ctx.env, 0),
+            )
+                .into_val(&ctx.env),
+            sub_invokes: &[],
+        },
+    }]);
+    assert!(
+        ctx.client
+            .try_register(
+                &cr,
+                &db,
+                &h32(&ctx.env, 1),
+                &10,
+                &0,
+                &true,
+                &1,
+                &h32(&ctx.env, 0)
+            )
+            .is_err(),
+        "debtor cannot register for creditor"
+    );
     assert!(ctx.client.obligation_id(&cr, &h32(&ctx.env, 1)).is_none());
 }
 
@@ -52,75 +106,269 @@ fn i01_register_requires_creditor_auth() { // [real-auth]
 fn i02_duplicate_reference_rejected_and_state_unchanged() {
     let ctx = setup(8, 8);
     let (cr, db) = (ctx.party(0), ctx.party(0));
-    let id = ctx.client.mock_all_auths().register(&cr, &db, &h32(&ctx.env, 7), &10, &0, &true, &1, &h32(&ctx.env, 0));
-    let r = ctx.client.mock_all_auths().try_register(&cr, &db, &h32(&ctx.env, 7), &99, &0, &true, &1, &h32(&ctx.env, 0));
+    let id = ctx.client.mock_all_auths().register(
+        &cr,
+        &db,
+        &h32(&ctx.env, 7),
+        &10,
+        &0,
+        &true,
+        &1,
+        &h32(&ctx.env, 0),
+    );
+    let r = ctx.client.mock_all_auths().try_register(
+        &cr,
+        &db,
+        &h32(&ctx.env, 7),
+        &99,
+        &0,
+        &true,
+        &1,
+        &h32(&ctx.env, 0),
+    );
     assert_eq!(r.err().unwrap().ok().unwrap(), Error::DuplicateReference);
     assert_eq!(ctx.client.get_obligation(&id).original_amount, 10);
     // same ref after cancellation is still a duplicate (persistent tombstone)
     ctx.client.mock_all_auths().cancel(&id, &1);
-    assert_eq!(ctx.client.mock_all_auths().try_register(&cr, &db, &h32(&ctx.env, 7), &10, &0, &true, &1, &h32(&ctx.env, 0)).err().unwrap().ok().unwrap(), Error::DuplicateReference);
+    assert_eq!(
+        ctx.client
+            .mock_all_auths()
+            .try_register(
+                &cr,
+                &db,
+                &h32(&ctx.env, 7),
+                &10,
+                &0,
+                &true,
+                &1,
+                &h32(&ctx.env, 0)
+            )
+            .err()
+            .unwrap()
+            .ok()
+            .unwrap(),
+        Error::DuplicateReference
+    );
     // a different creditor may reuse the same external reference (scoped per creditor)
     let cr2 = ctx.party(0);
-    ctx.client.mock_all_auths().register(&cr2, &db, &h32(&ctx.env, 7), &10, &0, &true, &1, &h32(&ctx.env, 0));
+    ctx.client.mock_all_auths().register(
+        &cr2,
+        &db,
+        &h32(&ctx.env, 7),
+        &10,
+        &0,
+        &true,
+        &1,
+        &h32(&ctx.env, 0),
+    );
 }
 
 #[test]
 fn i03_invalid_amounts_and_self_obligation() {
     let ctx = setup(8, 8);
     let (cr, db) = (ctx.party(0), ctx.party(0));
-    let reg = |amt: i128, d: &Address, n: u8| ctx.client.mock_all_auths().try_register(&cr, d, &h32(&ctx.env, n), &amt, &0, &true, &1, &h32(&ctx.env, 0));
-    assert_eq!(reg(0, &db, 1).err().unwrap().ok().unwrap(), Error::InvalidAmount);
-    assert_eq!(reg(-5, &db, 2).err().unwrap().ok().unwrap(), Error::InvalidAmount);
-    assert_eq!(reg(i128::MAX, &db, 3).err().unwrap().ok().unwrap(), Error::InvalidAmount);
-    assert_eq!(reg(i128::MAX / 4 + 1, &db, 4).err().unwrap().ok().unwrap(), Error::InvalidAmount);
-    assert_eq!(reg(10, &cr, 5).err().unwrap().ok().unwrap(), Error::SelfObligation);
+    let reg = |amt: i128, d: &Address, n: u8| {
+        ctx.client.mock_all_auths().try_register(
+            &cr,
+            d,
+            &h32(&ctx.env, n),
+            &amt,
+            &0,
+            &true,
+            &1,
+            &h32(&ctx.env, 0),
+        )
+    };
+    assert_eq!(
+        reg(0, &db, 1).err().unwrap().ok().unwrap(),
+        Error::InvalidAmount
+    );
+    assert_eq!(
+        reg(-5, &db, 2).err().unwrap().ok().unwrap(),
+        Error::InvalidAmount
+    );
+    assert_eq!(
+        reg(i128::MAX, &db, 3).err().unwrap().ok().unwrap(),
+        Error::InvalidAmount
+    );
+    assert_eq!(
+        reg(i128::MAX / 4 + 1, &db, 4).err().unwrap().ok().unwrap(),
+        Error::InvalidAmount
+    );
+    assert_eq!(
+        reg(10, &cr, 5).err().unwrap().ok().unwrap(),
+        Error::SelfObligation
+    );
     assert!(reg(i128::MAX / 4, &db, 6).is_ok());
-    let r = ctx.client.mock_all_auths().try_register(&cr, &db, &h32(&ctx.env, 9), &1, &0, &true, &2_000_000, &h32(&ctx.env, 0));
+    let r = ctx.client.mock_all_auths().try_register(
+        &cr,
+        &db,
+        &h32(&ctx.env, 9),
+        &1,
+        &0,
+        &true,
+        &2_000_000,
+        &h32(&ctx.env, 0),
+    );
     assert_eq!(r.err().unwrap().ok().unwrap(), Error::InvalidPriority);
 }
 
 #[test]
-fn i04_only_the_debtor_accepts_or_rejects() { // [real-auth]
+fn i04_only_the_debtor_accepts_or_rejects() {
+    // [real-auth]
     let ctx = setup(8, 8);
     let (cr, db, other) = (ctx.party(0), ctx.party(0), ctx.party(0));
-    let id = ctx.client.mock_all_auths().register(&cr, &db, &h32(&ctx.env, 1), &10, &0, &true, &1, &h32(&ctx.env, 0));
+    let id = ctx.client.mock_all_auths().register(
+        &cr,
+        &db,
+        &h32(&ctx.env, 1),
+        &10,
+        &0,
+        &true,
+        &1,
+        &h32(&ctx.env, 0),
+    );
     for who in [&cr, &other] {
-        ctx.env.mock_auths(&[MockAuth { address: who, invoke: &MockAuthInvoke { contract: &ctx.contract, fn_name: "accept", args: (&id, 1u32).into_val(&ctx.env), sub_invokes: &[] } }]);
+        ctx.env.mock_auths(&[MockAuth {
+            address: who,
+            invoke: &MockAuthInvoke {
+                contract: &ctx.contract,
+                fn_name: "accept",
+                args: (&id, 1u32).into_val(&ctx.env),
+                sub_invokes: &[],
+            },
+        }]);
         assert!(ctx.client.try_accept(&id, &1).is_err());
-        ctx.env.mock_auths(&[MockAuth { address: who, invoke: &MockAuthInvoke { contract: &ctx.contract, fn_name: "reject", args: (&id, 1u32).into_val(&ctx.env), sub_invokes: &[] } }]);
+        ctx.env.mock_auths(&[MockAuth {
+            address: who,
+            invoke: &MockAuthInvoke {
+                contract: &ctx.contract,
+                fn_name: "reject",
+                args: (&id, 1u32).into_val(&ctx.env),
+                sub_invokes: &[],
+            },
+        }]);
         assert!(ctx.client.try_reject(&id, &1).is_err());
     }
     assert_eq!(ctx.client.get_obligation(&id).state, State::Proposed);
     ctx.client.mock_all_auths().accept(&id, &1);
     // terminal: cannot reject after accept; cannot accept twice
-    assert_eq!(ctx.client.mock_all_auths().try_reject(&id, &2).err().unwrap().ok().unwrap(), Error::InvalidState);
-    assert_eq!(ctx.client.mock_all_auths().try_accept(&id, &2).err().unwrap().ok().unwrap(), Error::InvalidState);
+    assert_eq!(
+        ctx.client
+            .mock_all_auths()
+            .try_reject(&id, &2)
+            .err()
+            .unwrap()
+            .ok()
+            .unwrap(),
+        Error::InvalidState
+    );
+    assert_eq!(
+        ctx.client
+            .mock_all_auths()
+            .try_accept(&id, &2)
+            .err()
+            .unwrap()
+            .ok()
+            .unwrap(),
+        Error::InvalidState
+    );
     // stale version
-    let id2 = ctx.client.mock_all_auths().register(&cr, &db, &h32(&ctx.env, 2), &10, &0, &true, &1, &h32(&ctx.env, 0));
-    assert_eq!(ctx.client.mock_all_auths().try_accept(&id2, &7).err().unwrap().ok().unwrap(), Error::StaleVersion);
+    let id2 = ctx.client.mock_all_auths().register(
+        &cr,
+        &db,
+        &h32(&ctx.env, 2),
+        &10,
+        &0,
+        &true,
+        &1,
+        &h32(&ctx.env, 0),
+    );
+    assert_eq!(
+        ctx.client
+            .mock_all_auths()
+            .try_accept(&id2, &7)
+            .err()
+            .unwrap()
+            .ok()
+            .unwrap(),
+        Error::StaleVersion
+    );
     ctx.client.mock_all_auths().reject(&id2, &1);
     assert_eq!(ctx.client.get_obligation(&id2).state, State::Rejected);
 }
 
 #[test]
-fn i05_cancellation_consent_and_dispute_flow() { // [real-auth]
+fn i05_cancellation_consent_and_dispute_flow() {
+    // [real-auth]
     let ctx = setup(8, 8);
     let (cr, db) = (ctx.party(0), ctx.party(0));
-    let id = ctx.client.mock_all_auths().register(&cr, &db, &h32(&ctx.env, 1), &10, &0, &true, &1, &h32(&ctx.env, 0));
+    let id = ctx.client.mock_all_auths().register(
+        &cr,
+        &db,
+        &h32(&ctx.env, 1),
+        &10,
+        &0,
+        &true,
+        &1,
+        &h32(&ctx.env, 0),
+    );
     // pending: creditor alone may cancel; debtor alone may not
-    ctx.env.mock_auths(&[MockAuth { address: &db, invoke: &MockAuthInvoke { contract: &ctx.contract, fn_name: "cancel", args: (&id, 1u32).into_val(&ctx.env), sub_invokes: &[] } }]);
+    ctx.env.mock_auths(&[MockAuth {
+        address: &db,
+        invoke: &MockAuthInvoke {
+            contract: &ctx.contract,
+            fn_name: "cancel",
+            args: (&id, 1u32).into_val(&ctx.env),
+            sub_invokes: &[],
+        },
+    }]);
     assert!(ctx.client.try_cancel(&id, &1).is_err());
-    let id2 = ctx.client.mock_all_auths().register(&cr, &db, &h32(&ctx.env, 2), &10, &0, &true, &1, &h32(&ctx.env, 0));
+    let id2 = ctx.client.mock_all_auths().register(
+        &cr,
+        &db,
+        &h32(&ctx.env, 2),
+        &10,
+        &0,
+        &true,
+        &1,
+        &h32(&ctx.env, 0),
+    );
     ctx.client.mock_all_auths().accept(&id2, &1);
     // accepted: creditor alone cannot cancel
-    ctx.env.mock_auths(&[MockAuth { address: &cr, invoke: &MockAuthInvoke { contract: &ctx.contract, fn_name: "cancel", args: (&id2, 2u32).into_val(&ctx.env), sub_invokes: &[] } }]);
+    ctx.env.mock_auths(&[MockAuth {
+        address: &cr,
+        invoke: &MockAuthInvoke {
+            contract: &ctx.contract,
+            fn_name: "cancel",
+            args: (&id2, 2u32).into_val(&ctx.env),
+            sub_invokes: &[],
+        },
+    }]);
     assert!(ctx.client.try_cancel(&id2, &2).is_err());
     // dispute by a stranger is not allowed; by a party it is; unfreezing needs both
     let stranger = ctx.party(0);
-    assert_eq!(ctx.client.mock_all_auths().try_dispute(&id2, &2, &stranger).err().unwrap().ok().unwrap(), Error::NotAParty);
+    assert_eq!(
+        ctx.client
+            .mock_all_auths()
+            .try_dispute(&id2, &2, &stranger)
+            .err()
+            .unwrap()
+            .ok()
+            .unwrap(),
+        Error::NotAParty
+    );
     ctx.client.mock_all_auths().dispute(&id2, &2, &cr);
     assert_eq!(ctx.client.get_obligation(&id2).state, State::Disputed);
-    ctx.env.mock_auths(&[MockAuth { address: &cr, invoke: &MockAuthInvoke { contract: &ctx.contract, fn_name: "resolve_dispute", args: (&id2, 3u32).into_val(&ctx.env), sub_invokes: &[] } }]);
+    ctx.env.mock_auths(&[MockAuth {
+        address: &cr,
+        invoke: &MockAuthInvoke {
+            contract: &ctx.contract,
+            fn_name: "resolve_dispute",
+            args: (&id2, 3u32).into_val(&ctx.env),
+            sub_invokes: &[],
+        },
+    }]);
     assert!(ctx.client.try_resolve_dispute(&id2, &3).is_err());
     ctx.client.mock_all_auths().resolve_dispute(&id2, &3);
     assert_eq!(ctx.client.get_obligation(&id2).state, State::Accepted);
@@ -128,7 +376,16 @@ fn i05_cancellation_consent_and_dispute_flow() { // [real-auth]
     ctx.client.mock_all_auths().cancel(&id2, &4);
     let o = ctx.client.get_obligation(&id2);
     assert_eq!((o.state, o.remaining), (State::Cancelled, 10));
-    assert_eq!(ctx.client.mock_all_auths().try_cancel(&id2, &5).err().unwrap().ok().unwrap(), Error::InvalidState);
+    assert_eq!(
+        ctx.client
+            .mock_all_auths()
+            .try_cancel(&id2, &5)
+            .err()
+            .unwrap()
+            .ok()
+            .unwrap(),
+        Error::InvalidState
+    );
 }
 
 // ---------------- I06-I13 plan validity
@@ -146,9 +403,25 @@ fn i06_settle_rejects_non_accepted_states() {
     assert_eq!(err_of(&ctx, &built.plan), Error::StaleVersion);
     // proposed (never accepted)
     let (cr, db) = (ctx.party(0), ctx.party(0));
-    let pid = ctx.client.mock_all_auths().register(&cr, &db, &h32(&ctx.env, 99), &5, &0, &true, &1, &h32(&ctx.env, 0));
+    let pid = ctx.client.mock_all_auths().register(
+        &cr,
+        &db,
+        &h32(&ctx.env, 99),
+        &5,
+        &0,
+        &true,
+        &1,
+        &h32(&ctx.env, 0),
+    );
     let mut p = built.plan.clone();
-    p.clearings = SVec::from_array(&ctx.env, [Clearing { id: pid.clone(), expected_version: 1, amount: 5 }]);
+    p.clearings = SVec::from_array(
+        &ctx.env,
+        [Clearing {
+            id: pid.clone(),
+            expected_version: 1,
+            amount: 5,
+        }],
+    );
     let p = resign(&ctx, p);
     assert_eq!(err_of(&ctx, &p), Error::InvalidState);
 }
@@ -158,12 +431,16 @@ fn i07_i40_stale_obligation_or_policy_version() {
     let ctx = setup(8, 8);
     let (built, a, _b, _c, ids) = good(&ctx);
     // policy updated between approval and execution (I40)
-    ctx.client.mock_all_auths().set_policy(&a, &1, &20, &0, &0, &2_000_000);
+    ctx.client
+        .mock_all_auths()
+        .set_policy(&a, &1, &20, &0, &0, &2_000_000);
     assert_eq!(err_of(&ctx, &built.plan), Error::StaleVersion);
     // obligation version changed by a direct payment interleave (I39)
     let ctx2 = setup(8, 8);
     let (built2, _a2, _b2, _c2, ids2) = good(&ctx2);
-    ctx2.admin.mock_all_auths().mint(&ctx2.client.get_obligation(&ids2[0]).debtor, &0);
+    ctx2.admin
+        .mock_all_auths()
+        .mint(&ctx2.client.get_obligation(&ids2[0]).debtor, &0);
     ctx2.client.mock_all_auths().pay_direct(&ids2[0], &2, &10);
     assert_eq!(err_of(&ctx2, &built2.plan), Error::StaleVersion);
     let _ = ids;
@@ -183,7 +460,10 @@ fn i08_duplicate_or_shuffled_entries_rejected() {
     assert_eq!(err_of(&ctx, &resign(&ctx, sh)), Error::NotCanonical);
     // I25: shuffled / duplicate participants, malformed lengths
     let mut sp = built.plan.clone();
-    let (x, y) = (sp.participants.get(0).unwrap(), sp.participants.get(1).unwrap());
+    let (x, y) = (
+        sp.participants.get(0).unwrap(),
+        sp.participants.get(1).unwrap(),
+    );
     sp.participants.set(0, y);
     sp.participants.set(1, x);
     assert_eq!(err_of(&ctx, &resign(&ctx, sp)), Error::NotCanonical);
@@ -212,7 +492,14 @@ fn i09_amount_bounds_and_indivisible() {
     // indivisible obligation partially cleared
     let ind = ctx.obligation(&a, &b, 50, 30, false, 1);
     let mut p = built.plan.clone();
-    p.clearings = SVec::from_array(&ctx.env, [Clearing { id: ind, expected_version: 2, amount: 10 }]);
+    p.clearings = SVec::from_array(
+        &ctx.env,
+        [Clearing {
+            id: ind,
+            expected_version: 2,
+            amount: 10,
+        }],
+    );
     assert_eq!(err_of(&ctx, &resign(&ctx, p)), Error::PartialNotAllowed);
     let _ = ids;
 }
@@ -225,7 +512,9 @@ fn i10_wrong_token_and_wrong_contract_context() {
     p.token = Address::generate(&ctx.env);
     assert_eq!(err_of(&ctx, &resign(&ctx, p)), Error::WrongToken);
     // a plan id computed for another deployment of the contract does not verify here
-    let other = ctx.env.register(ClearingContract, (&ctx.token, 1u32, 8u32, 8u32));
+    let other = ctx
+        .env
+        .register(ClearingContract, (&ctx.token, 1u32, 8u32, 8u32));
     let id_elsewhere = ClearingContractClient::new(&ctx.env, &other).plan_id(&built.plan);
     assert_ne!(id_elsewhere, built.plan.batch_id);
     let mut forged = built.plan.clone();
@@ -251,12 +540,16 @@ fn i11_incorrect_net_and_fake_transfer_route() {
 }
 
 #[test]
-fn i12_i13_i28_missing_or_wrong_authorization_fails() { // [real-auth]
+fn i12_i13_i28_missing_or_wrong_authorization_fails() {
+    // [real-auth]
     let ctx = setup(8, 8);
     let (built, a, b, c, ids) = good(&ctx);
     // every single missing signer (payer A, receivers B and C) makes the transaction fail
     for skip in 0..3 {
-        assert!(settle_with_auths(&ctx, &built, &[skip]).is_err(), "signer {skip} omitted");
+        assert!(
+            settle_with_auths(&ctx, &built, &[skip]).is_err(),
+            "signer {skip} omitted"
+        );
         unchanged(&ctx, &ids, (1000, 1000, 1000), (&a, &b, &c));
     }
     // a relayer/admin with no participant authorization cannot move anyone's funds
@@ -267,17 +560,39 @@ fn i12_i13_i28_missing_or_wrong_authorization_fails() { // [real-auth]
     c0.amount -= 1;
     tampered.clearings.set(0, c0);
     let tampered = resign(&ctx, tampered);
-    let other = Built { plan: tampered, snapshot: built.snapshot.clone(), status: built.status.clone(), transfers: built.transfers.clone() };
+    let other = Built {
+        plan: tampered,
+        snapshot: built.snapshot.clone(),
+        status: built.status.clone(),
+        transfers: built.transfers.clone(),
+    };
     mock_plan_auths(&ctx, &other, &[]);
-    assert!(ctx.client.try_settle(&built.plan).is_err(), "approvals for another plan must not authorize this one");
+    assert!(
+        ctx.client.try_settle(&built.plan).is_err(),
+        "approvals for another plan must not authorize this one"
+    );
     // payer authorizes the root call but omits the token transfer subtree -> token transfer unauthorized
     let env = &ctx.env;
     let plan_args: soroban_sdk::Vec<soroban_sdk::Val> = (built.plan.clone(),).into_val(env);
-    let root_only = MockAuthInvoke { contract: &ctx.contract, fn_name: "settle", args: plan_args.clone(), sub_invokes: &[] };
+    let root_only = MockAuthInvoke {
+        contract: &ctx.contract,
+        fn_name: "settle",
+        args: plan_args.clone(),
+        sub_invokes: &[],
+    };
     let addrs: Vec<Address> = built.plan.participants.iter().map(|p| p.address).collect();
-    let auths: Vec<MockAuth> = addrs.iter().map(|x| MockAuth { address: x, invoke: &root_only }).collect();
+    let auths: Vec<MockAuth> = addrs
+        .iter()
+        .map(|x| MockAuth {
+            address: x,
+            invoke: &root_only,
+        })
+        .collect();
     env.mock_auths(&auths);
-    assert!(ctx.client.try_settle(&built.plan).is_err(), "payer without token-transfer authorization must fail");
+    assert!(
+        ctx.client.try_settle(&built.plan).is_err(),
+        "payer without token-transfer authorization must fail"
+    );
     unchanged(&ctx, &ids, (1000, 1000, 1000), (&a, &b, &c));
     // and the fully authorized plan still works afterwards
     settle_with_auths(&ctx, &built, &[]).unwrap();
@@ -285,15 +600,44 @@ fn i12_i13_i28_missing_or_wrong_authorization_fails() { // [real-auth]
 
 // ---------------- I14-I20 policy and balances
 
-fn manual(ctx: &Ctx, clear: &[(&BytesN<32>, u32, i128)], parts: &[(&Address, u32)], net: &[i128], expires: u32) -> Plan {
+fn manual(
+    ctx: &Ctx,
+    clear: &[(&BytesN<32>, u32, i128)],
+    parts: &[(&Address, u32)],
+    net: &[i128],
+    expires: u32,
+) -> Plan {
     let env = &ctx.env;
     let mut cl = SVec::new(env);
-    for (id, v, a) in clear { cl.push_back(Clearing { id: (*id).clone(), expected_version: *v, amount: *a }); }
+    for (id, v, a) in clear {
+        cl.push_back(Clearing {
+            id: (*id).clone(),
+            expected_version: *v,
+            amount: *a,
+        });
+    }
     let mut pv = SVec::new(env);
-    for (a, v) in parts { pv.push_back(Participant { address: (*a).clone(), expected_policy_version: *v }); }
+    for (a, v) in parts {
+        pv.push_back(Participant {
+            address: (*a).clone(),
+            expected_policy_version: *v,
+        });
+    }
     let nv = SVec::from_slice(env, net);
     let th = ctx.client.derive_transfers_hash(&pv, &nv);
-    let mut p = Plan { version: 1, batch_id: h32(env, 0), token: ctx.token.clone(), expires_ledger: expires, snapshot_hash: h32(env, 1), objective_version: 1, cert_hash: h32(env, 2), clearings: cl, participants: pv, expected_net: nv, expected_transfers_hash: th };
+    let mut p = Plan {
+        version: 1,
+        batch_id: h32(env, 0),
+        token: ctx.token.clone(),
+        expires_ledger: expires,
+        snapshot_hash: h32(env, 1),
+        objective_version: 1,
+        cert_hash: h32(env, 2),
+        clearings: cl,
+        participants: pv,
+        expected_net: nv,
+        expected_transfers_hash: th,
+    };
     p.batch_id = ctx.client.plan_id(&p);
     p
 }
@@ -313,23 +657,81 @@ fn i14_i15_i16_policy_limits_enforced_live() {
     let ps = sorted(&[&a, &b]);
     let net = |x: i128| -> Vec<i128> { ps.iter().map(|p| if *p == &a { x } else { -x }).collect() };
     // I14: spend cap 20, plan pays 30
-    let p = manual(&ctx, &[(&e, 2, 30)], &ps.iter().map(|p| (*p, 1)).collect::<Vec<_>>(), &net(30), 1_100);
+    let p = manual(
+        &ctx,
+        &[(&e, 2, 30)],
+        &ps.iter().map(|p| (*p, 1)).collect::<Vec<_>>(),
+        &net(30),
+        1_100,
+    );
     assert_eq!(err_of(&ctx, &p), Error::SpendCapExceeded);
     // within cap but within-cap reserve: raise reserve so balance 1000 - 10 < min_balance
-    ctx.client.mock_all_auths().set_policy(&a, &1, &20, &995, &0, &2_000_000);
-    let p = manual(&ctx, &[(&e, 2, 10)], &ps.iter().map(|p| (*p, if *p == &a { 2 } else { 1 })).collect::<Vec<_>>(), &net(10), 1_100);
+    ctx.client
+        .mock_all_auths()
+        .set_policy(&a, &1, &20, &995, &0, &2_000_000);
+    let p = manual(
+        &ctx,
+        &[(&e, 2, 10)],
+        &ps.iter()
+            .map(|p| (*p, if *p == &a { 2 } else { 1 }))
+            .collect::<Vec<_>>(),
+        &net(10),
+        1_100,
+    );
     assert_eq!(err_of(&ctx, &p), Error::ReserveViolation); // I15
-    // I16: B demands min receipt 15 but plan gives 10
-    ctx.client.mock_all_auths().set_policy(&a, &2, &20, &0, &0, &2_000_000);
-    ctx.client.mock_all_auths().set_policy(&b, &1, &0, &0, &15, &2_000_000);
-    let p = manual(&ctx, &[(&e, 2, 10)], &ps.iter().map(|p| (*p, if *p == &a { 3 } else { 2 })).collect::<Vec<_>>(), &net(10), 1_100);
+                                                           // I16: B demands min receipt 15 but plan gives 10
+    ctx.client
+        .mock_all_auths()
+        .set_policy(&a, &2, &20, &0, &0, &2_000_000);
+    ctx.client
+        .mock_all_auths()
+        .set_policy(&b, &1, &0, &0, &15, &2_000_000);
+    let p = manual(
+        &ctx,
+        &[(&e, 2, 10)],
+        &ps.iter()
+            .map(|p| (*p, if *p == &a { 3 } else { 2 }))
+            .collect::<Vec<_>>(),
+        &net(10),
+        1_100,
+    );
     assert_eq!(err_of(&ctx, &p), Error::ReceiptFloorMissed);
     // a participant with a floor but nothing to receive cannot be silently ignored
     let c = ctx.party(5);
     ctx.policy(&c, pol(0, 0, 3));
     let ps2 = sorted(&[&a, &b, &c]);
-    let net2: Vec<i128> = ps2.iter().map(|p| if *p == &a { 15 } else if *p == &b { -15 } else { 0 }).collect();
-    let p = manual(&ctx, &[(&e, 2, 15)], &ps2.iter().map(|p| (*p, if *p == &a { 3 } else if *p == &b { 2 } else { 1 })).collect::<Vec<_>>(), &net2, 1_100);
+    let net2: Vec<i128> = ps2
+        .iter()
+        .map(|p| {
+            if *p == &a {
+                15
+            } else if *p == &b {
+                -15
+            } else {
+                0
+            }
+        })
+        .collect();
+    let p = manual(
+        &ctx,
+        &[(&e, 2, 15)],
+        &ps2.iter()
+            .map(|p| {
+                (
+                    *p,
+                    if *p == &a {
+                        3
+                    } else if *p == &b {
+                        2
+                    } else {
+                        1
+                    },
+                )
+            })
+            .collect::<Vec<_>>(),
+        &net2,
+        1_100,
+    );
     assert_eq!(err_of(&ctx, &p), Error::ReceiptFloorMissed);
 }
 
@@ -346,13 +748,19 @@ fn i17_revoked_expired_policy_and_plan() {
     assert_eq!(err_of(&ctx, &built.plan), Error::PolicyRevoked); // revocation is detected before version comparison
     let mut fresh = built.plan.clone();
     let mut part = fresh.participants.iter().collect::<Vec<_>>();
-    for p in part.iter_mut() { if p.address == b { p.expected_policy_version = 2; } }
+    for p in part.iter_mut() {
+        if p.address == b {
+            p.expected_policy_version = 2;
+        }
+    }
     fresh.participants = SVec::from_slice(&ctx.env, &part);
     assert_eq!(err_of(&ctx, &resign(&ctx, fresh)), Error::PolicyRevoked);
     // policy expiry by ledger advance
     let ctx2 = setup(8, 8);
     let (built2, ..) = good(&ctx2);
-    ctx2.env.ledger().with_mut(|l| l.sequence_number = 2_000_001);
+    ctx2.env
+        .ledger()
+        .with_mut(|l| l.sequence_number = 2_000_001);
     let mut p = built2.plan.clone();
     p.expires_ledger = 3_000_000;
     assert_eq!(err_of(&ctx2, &resign(&ctx2, p)), Error::PolicyExpired);
@@ -366,7 +774,15 @@ fn i18_duplicate_batch_and_replay() {
     settle_with_auths(&ctx, &built, &[]).unwrap();
     for _ in 0..2 {
         mock_plan_auths(&ctx, &built, &[]);
-        assert_eq!(ctx.client.try_settle(&built.plan).err().unwrap().ok().unwrap(), Error::DuplicateBatch);
+        assert_eq!(
+            ctx.client
+                .try_settle(&built.plan)
+                .err()
+                .unwrap()
+                .ok()
+                .unwrap(),
+            Error::DuplicateBatch
+        );
     }
     assert_eq!((ctx.bal(&a), ctx.bal(&b), ctx.bal(&c)), (980, 1010, 1010));
 }
@@ -380,9 +796,22 @@ fn i19_insufficient_funds_atomic_failure() {
     let e = ctx.obligation(&a, &b, 1, 50, true, 1);
     let ps = sorted(&[&a, &b]);
     let net: Vec<i128> = ps.iter().map(|p| if *p == &a { 40 } else { -40 }).collect();
-    let p = manual(&ctx, &[(&e, 2, 40)], &ps.iter().map(|p| (*p, 1)).collect::<Vec<_>>(), &net, 1_100);
+    let p = manual(
+        &ctx,
+        &[(&e, 2, 40)],
+        &ps.iter().map(|p| (*p, 1)).collect::<Vec<_>>(),
+        &net,
+        1_100,
+    );
     assert_eq!(err_of(&ctx, &p), Error::ReserveViolation);
-    assert_eq!((ctx.bal(&a), ctx.bal(&b), ctx.client.get_obligation(&e).remaining), (5, 0, 50));
+    assert_eq!(
+        (
+            ctx.bal(&a),
+            ctx.bal(&b),
+            ctx.client.get_obligation(&e).remaining
+        ),
+        (5, 0, 50)
+    );
 }
 
 #[test]
@@ -390,7 +819,9 @@ fn i20_mid_batch_token_failure_rolls_everything_back() {
     // A pays B and C; C is de-authorized by the issuer so the 2nd transfer fails AFTER the 1st succeeded.
     let ctx = setup(8, 8);
     let (a, b, c) = (ctx.party(1000), ctx.party(0), ctx.party(0));
-    for p in [&b, &c] { ctx.policy(p, pol(0, 0, 0)); }
+    for p in [&b, &c] {
+        ctx.policy(p, pol(0, 0, 0));
+    }
     ctx.policy(&a, pol(100, 0, 0));
     let e1 = ctx.obligation(&a, &b, 1, 40, true, 1);
     let e2 = ctx.obligation(&a, &c, 2, 40, true, 1);
@@ -402,7 +833,10 @@ fn i20_mid_batch_token_failure_rolls_everything_back() {
     let r = ctx.client.mock_all_auths().try_settle(&built.plan);
     assert!(r.is_err(), "token failure must fail the whole settlement");
     assert_eq!((ctx.bal(&a), ctx.bal(&b), ctx.bal(&c)), (1000, 0, 0));
-    for e in [&e1, &e2] { let o = ctx.client.get_obligation(e); assert_eq!((o.remaining, o.version), (40, 2)); }
+    for e in [&e1, &e2] {
+        let o = ctx.client.get_obligation(e);
+        assert_eq!((o.remaining, o.version), (40, 2));
+    }
     assert!(ctx.client.try_get_receipt(&built.plan.batch_id).is_err());
     // after re-authorizing, the same plan succeeds (nothing was consumed by the failed attempt)
     sac_admin.mock_all_auths().set_authorized(&c, &true);
@@ -444,17 +878,65 @@ fn i39_direct_payment_updates_residual_and_invalidates_batch() {
     let e = ctx.obligation(&a, &b, 1, 50, true, 1);
     ctx.client.mock_all_auths().pay_direct(&e, &2, &20);
     let o = ctx.client.get_obligation(&e);
-    assert_eq!((o.remaining, o.version, ctx.bal(&a), ctx.bal(&b)), (30, 3, 80, 20));
+    assert_eq!(
+        (o.remaining, o.version, ctx.bal(&a), ctx.bal(&b)),
+        (30, 3, 80, 20)
+    );
     // invalid direct payments
-    assert_eq!(ctx.client.mock_all_auths().try_pay_direct(&e, &3, &31).err().unwrap().ok().unwrap(), Error::InvalidAmount);
-    assert_eq!(ctx.client.mock_all_auths().try_pay_direct(&e, &3, &0).err().unwrap().ok().unwrap(), Error::InvalidAmount);
-    assert_eq!(ctx.client.mock_all_auths().try_pay_direct(&e, &2, &1).err().unwrap().ok().unwrap(), Error::StaleVersion);
+    assert_eq!(
+        ctx.client
+            .mock_all_auths()
+            .try_pay_direct(&e, &3, &31)
+            .err()
+            .unwrap()
+            .ok()
+            .unwrap(),
+        Error::InvalidAmount
+    );
+    assert_eq!(
+        ctx.client
+            .mock_all_auths()
+            .try_pay_direct(&e, &3, &0)
+            .err()
+            .unwrap()
+            .ok()
+            .unwrap(),
+        Error::InvalidAmount
+    );
+    assert_eq!(
+        ctx.client
+            .mock_all_auths()
+            .try_pay_direct(&e, &2, &1)
+            .err()
+            .unwrap()
+            .ok()
+            .unwrap(),
+        Error::StaleVersion
+    );
     ctx.client.mock_all_auths().pay_direct(&e, &3, &30);
     assert_eq!(ctx.client.get_obligation(&e).state, State::Settled);
-    assert_eq!(ctx.client.mock_all_auths().try_pay_direct(&e, &4, &1).err().unwrap().ok().unwrap(), Error::InvalidState);
+    assert_eq!(
+        ctx.client
+            .mock_all_auths()
+            .try_pay_direct(&e, &4, &1)
+            .err()
+            .unwrap()
+            .ok()
+            .unwrap(),
+        Error::InvalidState
+    );
     // indivisible must be paid in full
     let ind = ctx.obligation(&a, &b, 2, 10, false, 1);
-    assert_eq!(ctx.client.mock_all_auths().try_pay_direct(&ind, &2, &5).err().unwrap().ok().unwrap(), Error::PartialNotAllowed);
+    assert_eq!(
+        ctx.client
+            .mock_all_auths()
+            .try_pay_direct(&ind, &2, &5)
+            .err()
+            .unwrap()
+            .ok()
+            .unwrap(),
+        Error::PartialNotAllowed
+    );
 }
 
 // ---------------- policies, config, maintenance
@@ -463,23 +945,60 @@ fn i39_direct_payment_updates_residual_and_invalidates_batch() {
 fn policy_validation_and_versioning() {
     let ctx = setup(8, 8);
     let a = ctx.party(0);
-    let set = |v: u32, d: i128, r: i128, m: i128, until: u32| ctx.client.mock_all_auths().try_set_policy(&a, &v, &d, &r, &m, &until);
-    assert_eq!(set(0, -1, 0, 0, 2_000).err().unwrap().ok().unwrap(), Error::InvalidPolicy);
-    assert_eq!(set(0, 0, -1, 0, 2_000).err().unwrap().ok().unwrap(), Error::InvalidPolicy);
-    assert_eq!(set(0, 0, 0, -1, 2_000).err().unwrap().ok().unwrap(), Error::InvalidPolicy);
-    assert_eq!(set(0, 0, 0, 0, 1_000).err().unwrap().ok().unwrap(), Error::InvalidPolicy); // expiry not in the future
-    assert_eq!(set(0, i128::MAX, 0, 0, 2_000).err().unwrap().ok().unwrap(), Error::InvalidPolicy);
-    assert_eq!(set(1, 0, 0, 0, 2_000).err().unwrap().ok().unwrap(), Error::StaleVersion); // first must be 0
+    let set = |v: u32, d: i128, r: i128, m: i128, until: u32| {
+        ctx.client
+            .mock_all_auths()
+            .try_set_policy(&a, &v, &d, &r, &m, &until)
+    };
+    assert_eq!(
+        set(0, -1, 0, 0, 2_000).err().unwrap().ok().unwrap(),
+        Error::InvalidPolicy
+    );
+    assert_eq!(
+        set(0, 0, -1, 0, 2_000).err().unwrap().ok().unwrap(),
+        Error::InvalidPolicy
+    );
+    assert_eq!(
+        set(0, 0, 0, -1, 2_000).err().unwrap().ok().unwrap(),
+        Error::InvalidPolicy
+    );
+    assert_eq!(
+        set(0, 0, 0, 0, 1_000).err().unwrap().ok().unwrap(),
+        Error::InvalidPolicy
+    ); // expiry not in the future
+    assert_eq!(
+        set(0, i128::MAX, 0, 0, 2_000).err().unwrap().ok().unwrap(),
+        Error::InvalidPolicy
+    );
+    assert_eq!(
+        set(1, 0, 0, 0, 2_000).err().unwrap().ok().unwrap(),
+        Error::StaleVersion
+    ); // first must be 0
     assert_eq!(set(0, 5, 1, 1, 2_000).ok().unwrap().ok().unwrap(), 1);
-    assert_eq!(set(0, 5, 1, 1, 2_000).err().unwrap().ok().unwrap(), Error::StaleVersion);
+    assert_eq!(
+        set(0, 5, 1, 1, 2_000).err().unwrap().ok().unwrap(),
+        Error::StaleVersion
+    );
     assert_eq!(set(1, 6, 1, 1, 2_000).ok().unwrap().ok().unwrap(), 2);
     ctx.client.mock_all_auths().revoke_policy(&a, &2);
     let p = ctx.client.get_policy(&a);
     assert_eq!((p.version, p.enabled), (3, false));
-    assert_eq!(ctx.client.mock_all_auths().try_revoke_policy(&a, &2).err().unwrap().ok().unwrap(), Error::StaleVersion);
+    assert_eq!(
+        ctx.client
+            .mock_all_auths()
+            .try_revoke_policy(&a, &2)
+            .err()
+            .unwrap()
+            .ok()
+            .unwrap(),
+        Error::StaleVersion
+    );
     // set_policy needs the owner's own authorization
     ctx.env.mock_auths(&[]);
-    assert!(ctx.client.try_set_policy(&a, &3, &1, &1, &1, &9_999).is_err());
+    assert!(ctx
+        .client
+        .try_set_policy(&a, &3, &1, &1, &1, &9_999)
+        .is_err());
 }
 
 #[test]
@@ -487,8 +1006,16 @@ fn constructor_validation_and_config_immutability() {
     let env = Env::default();
     let issuer = Address::generate(&env);
     let token = env.register_stellar_asset_contract_v2(issuer).address();
-    for args in [(1u32, 0u32, 4u32), (1, 300, 4), (1, 4, 1), (1, 4, 200), (0, 4, 4)] {
-        let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| env.register(ClearingContract, (&token, args.0, args.1, args.2))));
+    for args in [
+        (1u32, 0u32, 4u32),
+        (1, 300, 4),
+        (1, 4, 1),
+        (1, 4, 200),
+        (0, 4, 4),
+    ] {
+        let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            env.register(ClearingContract, (&token, args.0, args.1, args.2))
+        }));
         assert!(r.is_err(), "bad config {:?} must be rejected", args);
     }
     let ok = env.register(ClearingContract, (&token, 1u32, 4u32, 4u32));
@@ -504,10 +1031,22 @@ fn keep_alive_is_permissionless_bounded_and_value_preserving() {
     let e = ctx.obligation(&a, &b, 1, 5, true, 1);
     let before = ctx.client.get_obligation(&e);
     ctx.env.mock_auths(&[]);
-    assert_eq!(ctx.client.keep_alive(&SVec::from_array(&ctx.env, [e.clone(), h32(&ctx.env, 9)])), 1);
+    assert_eq!(
+        ctx.client
+            .keep_alive(&SVec::from_array(&ctx.env, [e.clone(), h32(&ctx.env, 9)])),
+        1
+    );
     assert_eq!(ctx.client.get_obligation(&e), before);
     let many: Vec<BytesN<32>> = (0..25).map(|i| h32(&ctx.env, i)).collect();
-    assert_eq!(ctx.client.try_keep_alive(&SVec::from_slice(&ctx.env, &many)).err().unwrap().ok().unwrap(), Error::LimitExceeded);
+    assert_eq!(
+        ctx.client
+            .try_keep_alive(&SVec::from_slice(&ctx.env, &many))
+            .err()
+            .unwrap()
+            .ok()
+            .unwrap(),
+        Error::LimitExceeded
+    );
 }
 
 #[test]
@@ -518,12 +1057,34 @@ fn unused_participant_cannot_be_dragged_into_a_batch() {
     ctx.policy(&stranger, pol(0, 0, 0));
     let mut p = built.plan.clone();
     let mut parts: Vec<Participant> = p.participants.iter().collect();
-    parts.push(Participant { address: stranger.clone(), expected_policy_version: 1 });
+    parts.push(Participant {
+        address: stranger.clone(),
+        expected_policy_version: 1,
+    });
     parts.sort_by(|x, y| x.address.cmp(&y.address));
     let mut net: Vec<i128> = Vec::new();
-    for q in &parts { net.push(if q.address == stranger { 0 } else { built.plan.expected_net.get(built.plan.participants.iter().position(|z| z.address == q.address).unwrap() as u32).unwrap() }); }
+    for q in &parts {
+        net.push(if q.address == stranger {
+            0
+        } else {
+            built
+                .plan
+                .expected_net
+                .get(
+                    built
+                        .plan
+                        .participants
+                        .iter()
+                        .position(|z| z.address == q.address)
+                        .unwrap() as u32,
+                )
+                .unwrap()
+        });
+    }
     p.participants = SVec::from_slice(&ctx.env, &parts);
     p.expected_net = SVec::from_slice(&ctx.env, &net);
-    p.expected_transfers_hash = ctx.client.derive_transfers_hash(&p.participants, &p.expected_net);
+    p.expected_transfers_hash = ctx
+        .client
+        .derive_transfers_hash(&p.participants, &p.expected_net);
     assert_eq!(err_of(&ctx, &resign(&ctx, p)), Error::UnusedParticipant);
 }

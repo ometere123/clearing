@@ -8,7 +8,10 @@ use soroban_sdk::{
     token::{StellarAssetClient, TokenClient},
     Address, BytesN, Env, IntoVal, Vec as SVec,
 };
-use std::{string::{String as StdString, ToString}, vec::Vec};
+use std::{
+    string::{String as StdString, ToString},
+    vec::Vec,
+};
 
 pub struct Ctx {
     pub env: Env,
@@ -32,11 +35,21 @@ pub fn setup(max_clearings: u32, max_participants: u32) -> Ctx {
     // a revocable issuer, like real regulated stablecoins: lets tests freeze a holder
     sac.issuer().set_flag(IssuerFlags::RevocableFlag);
     let token = sac.address();
-    let contract = env.register(ClearingContract, (&token, 1u32, max_clearings, max_participants));
+    let contract = env.register(
+        ClearingContract,
+        (&token, 1u32, max_clearings, max_participants),
+    );
     let client = ClearingContractClient::new(&env, &contract);
     let tclient = TokenClient::new(&env, &token);
     let admin = StellarAssetClient::new(&env, &token);
-    Ctx { env, contract, client, token, tclient, admin }
+    Ctx {
+        env,
+        contract,
+        client,
+        token,
+        tclient,
+        admin,
+    }
 }
 
 pub fn addr_str(a: &Address) -> StdString {
@@ -56,8 +69,18 @@ pub fn unhex(env: &Env, s: &str) -> BytesN<32> {
     BytesN::from_array(env, &a)
 }
 
-pub struct Pol { pub max_debit: i128, pub min_balance: i128, pub min_receipt: i128 }
-pub fn pol(max_debit: i128, min_balance: i128, min_receipt: i128) -> Pol { Pol { max_debit, min_balance, min_receipt } }
+pub struct Pol {
+    pub max_debit: i128,
+    pub min_balance: i128,
+    pub min_receipt: i128,
+}
+pub fn pol(max_debit: i128, min_balance: i128, min_receipt: i128) -> Pol {
+    Pol {
+        max_debit,
+        min_balance,
+        min_receipt,
+    }
+}
 
 impl Ctx {
     pub fn party(&self, funded: i128) -> Address {
@@ -68,15 +91,41 @@ impl Ctx {
         a
     }
     pub fn policy(&self, who: &Address, p: Pol) {
-        self.client.mock_all_auths().set_policy(who, &0, &p.max_debit, &p.min_balance, &p.min_receipt, &2_000_000);
+        self.client.mock_all_auths().set_policy(
+            who,
+            &0,
+            &p.max_debit,
+            &p.min_balance,
+            &p.min_receipt,
+            &2_000_000,
+        );
     }
     /// register (creditor) + accept (debtor); returns id
-    pub fn obligation(&self, debtor: &Address, creditor: &Address, refn: u8, amount: i128, partial: bool, priority: u32) -> BytesN<32> {
-        let id = self.client.mock_all_auths().register(creditor, debtor, &h32(&self.env, refn), &amount, &0u64, &partial, &priority, &h32(&self.env, 0));
+    pub fn obligation(
+        &self,
+        debtor: &Address,
+        creditor: &Address,
+        refn: u8,
+        amount: i128,
+        partial: bool,
+        priority: u32,
+    ) -> BytesN<32> {
+        let id = self.client.mock_all_auths().register(
+            creditor,
+            debtor,
+            &h32(&self.env, refn),
+            &amount,
+            &0u64,
+            &partial,
+            &priority,
+            &h32(&self.env, 0),
+        );
         self.client.mock_all_auths().accept(&id, &1);
         id
     }
-    pub fn bal(&self, a: &Address) -> i128 { self.tclient.balance(a) }
+    pub fn bal(&self, a: &Address) -> i128 {
+        self.tclient.balance(a)
+    }
 }
 
 pub struct Built {
@@ -127,30 +176,59 @@ pub fn build_plan(ctx: &Ctx, parties: &[&Address], ids: &[&BytesN<32>], expires:
         edges: sedges,
     };
     let r = solve(&snapshot, &SolveLimits::default()).unwrap();
-    assert_eq!(r.status, "OPTIMAL", "builder needs a feasible optimum: {:?}", r.message);
+    assert_eq!(
+        r.status, "OPTIMAL",
+        "builder needs a feasible optimum: {:?}",
+        r.message
+    );
     plan_from_result(ctx, parties, &snapshot, &r, expires)
 }
 
-pub fn plan_from_result(ctx: &Ctx, parties: &[&Address], snapshot: &Snapshot, r: &clearing_optimizer::SolveResult, expires: u32) -> Built {
+pub fn plan_from_result(
+    ctx: &Ctx,
+    parties: &[&Address],
+    snapshot: &Snapshot,
+    r: &clearing_optimizer::SolveResult,
+    expires: u32,
+) -> Built {
     let env = &ctx.env;
-    let by_str = |s: &str| -> Address { parties.iter().find(|a| addr_str(a) == s).map(|a| (*a).clone()).unwrap() };
+    let by_str = |s: &str| -> Address {
+        parties
+            .iter()
+            .find(|a| addr_str(a) == s)
+            .map(|a| (*a).clone())
+            .unwrap()
+    };
     let mut clearings: SVec<Clearing> = SVec::new(env);
     let mut used = std::collections::BTreeSet::new();
     for d in &r.discharge {
         let amt: i128 = d.amount.parse().unwrap();
-        if amt == 0 { continue }
+        if amt == 0 {
+            continue;
+        }
         let e = snapshot.edges.iter().find(|e| e.id == d.id).unwrap();
         used.insert(e.debtor.clone());
         used.insert(e.creditor.clone());
-        clearings.push_back(Clearing { id: unhex(env, &d.id), expected_version: e.version as u32, amount: amt });
+        clearings.push_back(Clearing {
+            id: unhex(env, &d.id),
+            expected_version: e.version as u32,
+            amount: amt,
+        });
     }
     // participants: used parties plus any with a receipt floor, in the solver's canonical order
     let mut participants: SVec<Participant> = SVec::new(env);
     let mut expected_net: SVec<i128> = SVec::new(env);
     for np in &r.net_positions {
-        let sp = snapshot.parties.iter().find(|p| p.address == np.address).unwrap();
+        let sp = snapshot
+            .parties
+            .iter()
+            .find(|p| p.address == np.address)
+            .unwrap();
         if used.contains(&np.address) || sp.min_receipt != "0" {
-            participants.push_back(Participant { address: by_str(&np.address), expected_policy_version: sp.policy_version as u32 });
+            participants.push_back(Participant {
+                address: by_str(&np.address),
+                expected_policy_version: sp.policy_version as u32,
+            });
             expected_net.push_back(np.net.parse().unwrap());
         }
     }
@@ -168,8 +246,23 @@ pub fn plan_from_result(ctx: &Ctx, parties: &[&Address], snapshot: &Snapshot, r:
         expected_transfers_hash: unhex(env, r.transfers_hash.as_ref().unwrap()),
     };
     plan.batch_id = ctx.client.plan_id(&plan);
-    let transfers = r.transfers.iter().map(|t| (by_str(&t.from), by_str(&t.to), t.amount.parse::<i128>().unwrap())).collect();
-    Built { plan, snapshot: snapshot.clone(), status: r.status.clone(), transfers }
+    let transfers = r
+        .transfers
+        .iter()
+        .map(|t| {
+            (
+                by_str(&t.from),
+                by_str(&t.to),
+                t.amount.parse::<i128>().unwrap(),
+            )
+        })
+        .collect();
+    Built {
+        plan,
+        snapshot: snapshot.clone(),
+        status: r.status.clone(),
+        transfers,
+    }
 }
 
 /// Precise per-participant authorization trees for `settle(plan)`: each signer authorizes the root call
@@ -181,7 +274,12 @@ pub fn mock_plan_auths(ctx: &Ctx, b: &Built, skip: &[usize]) {
     // keep the transfer arg vectors alive
     let mut subs: Vec<Vec<(Address, Address, i128)>> = Vec::new();
     for (i, p) in b.plan.participants.iter().enumerate() {
-        let mine: Vec<_> = b.transfers.iter().filter(|t| t.0 == p.address).cloned().collect();
+        let mine: Vec<_> = b
+            .transfers
+            .iter()
+            .filter(|t| t.0 == p.address)
+            .cloned()
+            .collect();
         subs.push(mine);
         let _ = i;
     }
@@ -196,16 +294,36 @@ pub fn mock_plan_auths(ctx: &Ctx, b: &Built, skip: &[usize]) {
     for s in &subs {
         let mut v = Vec::new();
         for _ in s {
-            v.push(MockAuthInvoke { contract: &ctx.token, fn_name: "transfer", args: arg_store[k].clone(), sub_invokes: &[] });
+            v.push(MockAuthInvoke {
+                contract: &ctx.token,
+                fn_name: "transfer",
+                args: arg_store[k].clone(),
+                sub_invokes: &[],
+            });
             k += 1;
         }
         sub_invokes.push(v);
     }
-    let invokes: Vec<MockAuthInvoke> = sub_invokes.iter().map(|_| ()).enumerate().map(|(i, _)| MockAuthInvoke { contract: &ctx.contract, fn_name: "settle", args: plan_args.clone(), sub_invokes: &sub_invokes[i] }).collect();
+    let invokes: Vec<MockAuthInvoke> = sub_invokes
+        .iter()
+        .map(|_| ())
+        .enumerate()
+        .map(|(i, _)| MockAuthInvoke {
+            contract: &ctx.contract,
+            fn_name: "settle",
+            args: plan_args.clone(),
+            sub_invokes: &sub_invokes[i],
+        })
+        .collect();
     let addrs: Vec<Address> = b.plan.participants.iter().map(|p| p.address).collect();
     for i in 0..addrs.len() {
-        if skip.contains(&i) { continue }
-        auths.push(MockAuth { address: &addrs[i], invoke: &invokes[i] });
+        if skip.contains(&i) {
+            continue;
+        }
+        auths.push(MockAuth {
+            address: &addrs[i],
+            invoke: &invokes[i],
+        });
     }
     ctx.env.mock_auths(&auths);
 }
@@ -220,6 +338,6 @@ fn settle_with_auths(ctx: &Ctx, b: &Built, skip: &[usize]) -> Result<(), std::st
     }
 }
 
-mod golden;
 mod adversarial;
+mod golden;
 mod parity;

@@ -14,7 +14,9 @@ pub struct SolveLimits {
 
 impl Default for SolveLimits {
     fn default() -> Self {
-        SolveLimits { max_augmentations_per_branch: 5_000_000 }
+        SolveLimits {
+            max_augmentations_per_branch: 5_000_000,
+        }
     }
 }
 
@@ -80,7 +82,12 @@ struct BranchSolution {
 }
 
 fn objective_spec(c: &Compiled) -> ObjectiveSpec {
-    ObjectiveSpec { version: 1, k1: c.k1.to_string(), k2: c.k2.to_string(), a: c.a.to_string() }
+    ObjectiveSpec {
+        version: 1,
+        k1: c.k1.to_string(),
+        k2: c.k2.to_string(),
+        a: c.a.to_string(),
+    }
 }
 
 pub fn totals(p: &Parsed, c: &Compiled, flows: &[BigInt]) -> (BigInt, BigInt, BigInt, BigInt) {
@@ -103,11 +110,14 @@ pub fn totals(p: &Parsed, c: &Compiled, flows: &[BigInt]) -> (BigInt, BigInt, Bi
 
 fn party_witness(p: &Parsed, w: network::Witness) -> Witness {
     match w {
-        network::Witness::EmptyInterval(i) => Witness::EmptyInterval { party: p.parties[i].address.clone() },
+        network::Witness::EmptyInterval(i) => Witness::EmptyInterval {
+            party: p.parties[i].address.clone(),
+        },
         network::Witness::Hoffman(nodes) => Witness::HoffmanCut { nodes },
     }
 }
 
+#[allow(clippy::large_enum_variant)] // short-lived value returned once per branch; boxing would only add allocation
 enum BranchOutcome {
     Feasible(BranchSolution, u64),
     Infeasible(Witness),
@@ -128,16 +138,30 @@ fn solve_branch(
     let (nn, na) = (c.n_nodes, c.arcs.len());
     match mcf::min_cost_circulation(c.n_nodes, &c.arcs, limits.max_augmentations_per_branch) {
         Outcome::Infeasible { set } => {
-            debug_assert!(network::hoffman_violated(&c, &set), "witness must violate Hoffman");
-            (BranchOutcome::Infeasible(Witness::HoffmanCut { nodes: set }), nn, na)
+            debug_assert!(
+                network::hoffman_violated(&c, &set),
+                "witness must violate Hoffman"
+            );
+            (
+                BranchOutcome::Infeasible(Witness::HoffmanCut { nodes: set }),
+                nn,
+                na,
+            )
         }
         Outcome::Limit { .. } => (BranchOutcome::Limit, nn, na),
-        Outcome::Optimal { flow, potentials, augmentations } => {
+        Outcome::Optimal {
+            flow,
+            potentials,
+            augmentations,
+        } => {
             let (w, d, t, cost) = totals(p, &c, &flow);
             let branch: Vec<BranchEntry> = indivisible
                 .iter()
                 .zip(choices.iter())
-                .map(|(id, ch)| BranchEntry { edge_id: id.clone(), take: matches!(ch, BranchChoice::Take(true)) as u8 })
+                .map(|(id, ch)| BranchEntry {
+                    edge_id: id.clone(),
+                    take: matches!(ch, BranchChoice::Take(true)) as u8,
+                })
                 .collect();
             let cert = BranchCertificate {
                 kind: "CIRCULATION_OPTIMAL".into(),
@@ -147,9 +171,27 @@ fn solve_branch(
                 branch,
                 flows: flow.iter().map(|f| f.to_string()).collect(),
                 potentials: potentials.iter().map(|f| f.to_string()).collect(),
-                claimed: Claimed { w: w.to_string(), d: d.to_string(), t: t.to_string(), cost: cost.to_string() },
+                claimed: Claimed {
+                    w: w.to_string(),
+                    d: d.to_string(),
+                    t: t.to_string(),
+                    cost: cost.to_string(),
+                },
             };
-            (BranchOutcome::Feasible(BranchSolution { certificate: cert, cost, flows: flow, w, d }, augmentations), nn, na)
+            (
+                BranchOutcome::Feasible(
+                    BranchSolution {
+                        certificate: cert,
+                        cost,
+                        flows: flow,
+                        w,
+                        d,
+                    },
+                    augmentations,
+                ),
+                nn,
+                na,
+            )
         }
     }
 }
@@ -157,14 +199,30 @@ fn solve_branch(
 pub fn solve(snapshot: &Snapshot, limits: &SolveLimits) -> Result<SolveResult, SolveError> {
     let p = validate_and_parse(snapshot)?;
     let snap_hash = hex::encode(canon::snapshot_hash(snapshot, &p));
-    let indivisible: Vec<String> = p.edges.iter().filter(|e| !e.partial_allowed).map(|e| e.id.clone()).collect();
+    let indivisible: Vec<String> = p
+        .edges
+        .iter()
+        .filter(|e| !e.partial_allowed)
+        .map(|e| e.id.clone())
+        .collect();
     let k = indivisible.len();
     let base_obj = {
         let (k1, k2) = network::objective_constants(&p.total);
-        ObjectiveSpec { version: 1, k1: k1.to_string(), k2: k2.to_string(), a: p.total.to_string() }
+        ObjectiveSpec {
+            version: 1,
+            k1: k1.to_string(),
+            k2: k2.to_string(),
+            a: p.total.to_string(),
+        }
     };
     let addrs: Vec<String> = p.parties.iter().map(|x| x.address.clone()).collect();
-    let mut stats = Stats { branches: 0, feasible_branches: 0, augmentations: 0, nodes: 0, arcs: 0 };
+    let mut stats = Stats {
+        branches: 0,
+        feasible_branches: 0,
+        augmentations: 0,
+        nodes: 0,
+        arcs: 0,
+    };
 
     let mut empty = SolveResult {
         status: "UNKNOWN".into(),
@@ -186,7 +244,15 @@ pub fn solve(snapshot: &Snapshot, limits: &SolveLimits) -> Result<SolveResult, S
     };
 
     if k > MAX_INDIVISIBLE {
-        return Ok(feasible_only(&p, &snap_hash, &indivisible, &addrs, limits, empty, base_obj));
+        return Ok(feasible_only(
+            &p,
+            &snap_hash,
+            &indivisible,
+            &addrs,
+            limits,
+            empty,
+            base_obj,
+        ));
     }
 
     let mut branches: Vec<BranchResult> = Vec::with_capacity(1 << k);
@@ -196,7 +262,10 @@ pub fn solve(snapshot: &Snapshot, limits: &SolveLimits) -> Result<SolveResult, S
     for idx in 0..(1usize << k) {
         // first indivisible edge is the most significant bit
         let assignment: Vec<u8> = (0..k).map(|j| ((idx >> (k - 1 - j)) & 1) as u8).collect();
-        let choices: Vec<BranchChoice> = assignment.iter().map(|&b| BranchChoice::Take(b == 1)).collect();
+        let choices: Vec<BranchChoice> = assignment
+            .iter()
+            .map(|&b| BranchChoice::Take(b == 1))
+            .collect();
         let (out, nn, na) = solve_branch(&p, &snap_hash, &choices, &indivisible, limits);
         stats.nodes = nn.max(stats.nodes);
         stats.arcs = na.max(stats.arcs);
@@ -221,7 +290,12 @@ pub fn solve(snapshot: &Snapshot, limits: &SolveLimits) -> Result<SolveResult, S
                 }
             }
             BranchOutcome::Infeasible(w) => {
-                branches.push(BranchResult { assignment, status: "INFEASIBLE".into(), certificate: None, witness: Some(w) });
+                branches.push(BranchResult {
+                    assignment,
+                    status: "INFEASIBLE".into(),
+                    certificate: None,
+                    witness: Some(w),
+                });
             }
             BranchOutcome::Limit => {
                 limit_hit = true;
@@ -234,7 +308,11 @@ pub fn solve(snapshot: &Snapshot, limits: &SolveLimits) -> Result<SolveResult, S
         empty.message = Some("resource limit reached before all branches were decided; no optimality or infeasibility claim".into());
         return Ok(empty);
     }
-    let status = if best.is_some() { "OPTIMAL" } else { "INFEASIBLE" };
+    let status = if best.is_some() {
+        "OPTIMAL"
+    } else {
+        "INFEASIBLE"
+    };
     let cert = ResultCertificate {
         kind: "CLEARING_RESULT".into(),
         version: 1,
@@ -255,16 +333,41 @@ pub fn solve(snapshot: &Snapshot, limits: &SolveLimits) -> Result<SolveResult, S
     Ok(res)
 }
 
-fn fill_plan(res: &mut SolveResult, p: &Parsed, addrs: &[String], flows: &[BigInt], w: &BigInt, d: &BigInt) {
+fn fill_plan(
+    res: &mut SolveResult,
+    p: &Parsed,
+    addrs: &[String],
+    flows: &[BigInt],
+    w: &BigInt,
+    d: &BigInt,
+) {
     let mut net = vec![BigInt::zero(); p.parties.len()];
     for (i, e) in p.edges.iter().enumerate() {
         net[e.debtor] += &flows[i];
         net[e.creditor] -= &flows[i];
     }
-    res.discharge = p.edges.iter().enumerate().map(|(i, e)| Discharge { id: e.id.clone(), amount: flows[i].to_string() }).collect();
-    res.net_positions = addrs.iter().zip(net.iter()).map(|(a, n)| NetPosition { address: a.clone(), net: n.to_string() }).collect();
+    res.discharge = p
+        .edges
+        .iter()
+        .enumerate()
+        .map(|(i, e)| Discharge {
+            id: e.id.clone(),
+            amount: flows[i].to_string(),
+        })
+        .collect();
+    res.net_positions = addrs
+        .iter()
+        .zip(net.iter())
+        .map(|(a, n)| NetPosition {
+            address: a.clone(),
+            net: n.to_string(),
+        })
+        .collect();
     let transfers = canon::transfer_plan(addrs, &net);
-    let cash: BigInt = net.iter().filter(|v| v.is_positive()).fold(BigInt::zero(), |a, v| a + v);
+    let cash: BigInt = net
+        .iter()
+        .filter(|v| v.is_positive())
+        .fold(BigInt::zero(), |a, v| a + v);
     res.transfers_hash = Some(hex::encode(canon::transfers_hash(&transfers)));
     res.transfers = transfers;
     res.w = Some(w.to_string());
@@ -289,9 +392,14 @@ fn feasible_only(
     // relaxation bound
     let relaxed: Vec<BranchChoice> = vec![BranchChoice::Relaxed; k];
     if let Ok(c) = network::compile(p, &relaxed) {
-        if let Outcome::Optimal { flow, .. } = mcf::min_cost_circulation(c.n_nodes, &c.arcs, limits.max_augmentations_per_branch) {
+        if let Outcome::Optimal { flow, .. } =
+            mcf::min_cost_circulation(c.n_nodes, &c.arcs, limits.max_augmentations_per_branch)
+        {
             let (w, d, _, _) = totals(p, &c, &flow);
-            res.bound_relaxed = Some(RelaxedBound { w: w.to_string(), d: d.to_string() });
+            res.bound_relaxed = Some(RelaxedBound {
+                w: w.to_string(),
+                d: d.to_string(),
+            });
         }
     }
     let mut take = vec![false; k];
@@ -308,15 +416,25 @@ fn feasible_only(
     };
     // greedy: try to switch indivisible edges on by descending weight*amount
     let mut order: Vec<usize> = (0..k).collect();
-    let idx_of: Vec<usize> = p.edges.iter().enumerate().filter(|(_, e)| !e.partial_allowed).map(|(i, _)| i).collect();
+    let idx_of: Vec<usize> = p
+        .edges
+        .iter()
+        .enumerate()
+        .filter(|(_, e)| !e.partial_allowed)
+        .map(|(i, _)| i)
+        .collect();
     order.sort_by(|&a, &b| {
         let ea = &p.edges[idx_of[a]];
         let eb = &p.edges[idx_of[b]];
-        (BigInt::from(eb.weight) * &eb.amount).cmp(&(BigInt::from(ea.weight) * &ea.amount)).then(a.cmp(&b))
+        (BigInt::from(eb.weight) * &eb.amount)
+            .cmp(&(BigInt::from(ea.weight) * &ea.amount))
+            .then(a.cmp(&b))
     });
     for j in order {
         take[j] = true;
-        if let (BranchOutcome::Feasible(s, _), _, _) = solve_branch(p, snap_hash, &mk(&take), indivisible, limits) {
+        if let (BranchOutcome::Feasible(s, _), _, _) =
+            solve_branch(p, snap_hash, &mk(&take), indivisible, limits)
+        {
             if s.cost < cur.cost {
                 cur = s;
                 continue;

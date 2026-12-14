@@ -62,7 +62,13 @@ pub fn compile(p: &Parsed, choices: &[BranchChoice]) -> Result<Compiled, Witness
         };
         incoming_hi[e.creditor] += &hi;
         let cost = -(&k1 * BigInt::from(e.weight) + &k2);
-        arcs.push(Arc { from: e.debtor + 1, to: e.creditor + 1, lo, hi, cost });
+        arcs.push(Arc {
+            from: e.debtor + 1,
+            to: e.creditor + 1,
+            lo,
+            hi,
+            cost,
+        });
     }
     debug_assert_eq!(ci, choices.len());
     for (i, party) in p.parties.iter().enumerate() {
@@ -86,10 +92,29 @@ pub fn compile(p: &Parsed, choices: &[BranchChoice]) -> Result<Compiled, Witness
         let pay_hi = std::cmp::max(zero.clone(), u.clone());
         let rec_lo = std::cmp::max(zero.clone(), -u.clone());
         let rec_hi = std::cmp::max(zero.clone(), -l.clone());
-        arcs.push(Arc { from: 0, to: i + 1, lo: pay_lo, hi: pay_hi, cost: BigInt::one() });
-        arcs.push(Arc { from: i + 1, to: 0, lo: rec_lo, hi: rec_hi, cost: BigInt::zero() });
+        arcs.push(Arc {
+            from: 0,
+            to: i + 1,
+            lo: pay_lo,
+            hi: pay_hi,
+            cost: BigInt::one(),
+        });
+        arcs.push(Arc {
+            from: i + 1,
+            to: 0,
+            lo: rec_lo,
+            hi: rec_hi,
+            cost: BigInt::zero(),
+        });
     }
-    Ok(Compiled { n_nodes: n + 1, arcs, n_edges: p.edges.len(), k1, k2, a: p.total.clone() })
+    Ok(Compiled {
+        n_nodes: n + 1,
+        arcs,
+        n_edges: p.edges.len(),
+        k1,
+        k2,
+        a: p.total.clone(),
+    })
 }
 
 /// Hoffman violation: sum lo over arcs entering S exceeds sum hi over arcs leaving S.

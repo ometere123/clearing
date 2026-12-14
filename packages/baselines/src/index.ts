@@ -59,6 +59,7 @@ function grossPrefund(snap: Snapshot, p: P): BaselineResult {
 }
 
 function sequentialReuse(snap: Snapshot, p: P): BaselineResult {
+  // spend cap is on the NET position (paid minus received), exactly as the contract enforces it, so incoming payments restore headroom
   const bal = p.parties.map((q) => q.balance), spent = p.parties.map(() => 0n);
   const amt = p.edges.map(() => 0n);
   for (let round = 0; round < p.edges.length + 2; round++) {
@@ -70,7 +71,7 @@ function sequentialReuse(snap: Snapshot, p: P): BaselineResult {
       const room = [bal[e.debtor]! - d.reserve, d.maxDebit - spent[e.debtor]!, rem].reduce((m, x) => (x < m ? x : m));
       let pay = room > 0n ? room : 0n;
       if (!e.partial && pay !== rem) pay = 0n;
-      if (pay > 0n) { amt[i]! += pay; bal[e.debtor]! -= pay; bal[e.creditor]! += pay; spent[e.debtor]! += pay; progress = true; }
+      if (pay > 0n) { amt[i]! += pay; bal[e.debtor]! -= pay; bal[e.creditor]! += pay; spent[e.debtor]! += pay; spent[e.creditor]! -= pay; progress = true; }
     }
     if (!progress) break;
   }

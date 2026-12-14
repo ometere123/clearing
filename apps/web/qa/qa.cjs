@@ -1,4 +1,4 @@
-const { chromium } = require("playwright");
+let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require("@playwright/test")); }
 const base = process.env.BASE || "http://localhost:3100";
 const widths = [390, 768, 1024, 1440];
 const pages = ["/", "/demo", "/lab", "/proof/latest", "/developers", "/docs", "/app"];
