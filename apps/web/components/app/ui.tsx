@@ -15,7 +15,7 @@ export function Amount({ v, asset = true, signed = false }: { v: string | bigint
   const { code } = useAsset(); const n = BigInt(v);
   const s = fmtAmount(n < 0n ? -n : n, 7); const sign = n < 0n ? "−" : signed && n > 0n ? "+" : "";
   const [i, f] = s.split(".");
-  return <span className="amt" title={`${n.toString()} base units`}>{sign}{i}{f ? <span style={{ opacity: .65 }}>.{f}</span> : null}{asset && <span style={{ opacity: .6, fontSize: "0.85em", marginLeft: 4 }}>{code}</span>}</span>;
+  return <span className="amt" title={`${n.toString()} base units`}>{sign}{i}{f ? <span style={{ color: "var(--ws-text-3)" }}>.{f}</span> : null}{asset && <span style={{ color: "var(--ws-text-3)", fontSize: "0.85em", marginLeft: 4 }}>{code}</span>}</span>;
 }
 
 export function PageHeader({ title, sub, actions }: { title: string; sub?: ReactNode; actions?: ReactNode }) {
