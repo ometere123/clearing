@@ -32,7 +32,7 @@ Requirements: Node 22, pnpm 10, Rust (stable) with `wasm32-unknown-unknown`, `wa
 
 ```bash
 pnpm install
-cargo build --release -p clearing-optimizer       # native solver used by tests/benchmarks
+cargo build --release -p @clearing-stellar/optimizer       # native solver used by tests/benchmarks
 bash scripts/build-solver-wasm.sh                 # WASM solver for the Worker/browser/CLI
 cp .env.example .env.local        # no secrets needed for the demo
 
@@ -52,7 +52,7 @@ pnpm exec tsx scripts/e2e-api.ts                  # Worker + D1 + real Soroban c
 node apps/web/qa/qa.cjs                           # browser layout/console checks at 4 widths (needs `next start -p 3100`)
 ```
 
-CLI: `pnpm --filter clearing-cli clearing demo` verifies all 12 reference fixtures; `solve`, `verify-certificate`, `verify-receipt`, `inspect-xdr`, `import-csv` are also available.
+CLI: `pnpm --filter @clearing-stellar/cli clearing demo` verifies all 12 reference fixtures; `solve`, `verify-certificate`, `verify-receipt`, `inspect-xdr`, `import-csv` are also available.
 
 ## Architecture
 ```

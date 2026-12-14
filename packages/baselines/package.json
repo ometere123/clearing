@@ -1,10 +1,58 @@
 {
-  "name": "@clearing/baselines",
-  "version": "0.1.0",
-  "private": true,
+  "name": "@clearing-stellar/baselines",
+  "version": "0.1.0-testnet.0",
   "type": "module",
   "main": "src/index.ts",
-  "scripts": { "test": "vitest run", "typecheck": "tsc --noEmit" },
-  "dependencies": { "clearing-schema": "workspace:*", "clearing-verifier": "workspace:*" },
-  "devDependencies": { "@clearing/fixtures": "workspace:*", "typescript": "^5.9.0", "vitest": "^3.2.0" }
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "build": "tsup",
+    "prepack": "tsup"
+  },
+  "dependencies": {
+    "@clearing-stellar/schema": "workspace:*",
+    "@clearing-stellar/verifier": "workspace:*"
+  },
+  "devDependencies": {
+    "@clearing/fixtures": "workspace:*",
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0"
+  },
+  "description": "Exact comparators and baseline settlement strategies used to benchmark Clearing honestly (Stellar Testnet research release).",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ometere123/clearing.git",
+    "directory": "packages/baselines"
+  },
+  "homepage": "https://clearing-web.vercel.app/developers",
+  "keywords": [
+    "stellar",
+    "clearing",
+    "netting",
+    "benchmark"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "tag": "testnet",
+    "main": "./dist/index.cjs",
+    "module": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js",
+        "require": "./dist/index.cjs"
+      }
+    }
+  }
 }

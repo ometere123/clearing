@@ -3,8 +3,8 @@
 // Every step below is an actual network operation; the result lists only what the network confirmed.
 import { Buffer } from "buffer";
 import { Asset, Keypair, Operation } from "@stellar/stellar-sdk";
-import { Chain, TESTNET, addr, bool, buildPlan, bytes32, i128, obligationId, planToScVal, u32, u64, verifyAuthorizationRequest } from "clearing-stellar";
-import { sha256Hex, type Snapshot } from "clearing-schema";
+import { Chain, TESTNET, addr, bool, buildPlan, bytes32, i128, obligationId, planToScVal, u32, u64, verifyAuthorizationRequest } from "@clearing-stellar/soroban";
+import { sha256Hex, type Snapshot } from "@clearing-stellar/schema";
 import { solveAndVerify } from "./solver";
 import manifest from "../../../deployments/testnet.json";
 

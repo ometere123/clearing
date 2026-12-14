@@ -73,7 +73,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: pnpm install --frozen-lockfile
       - run: bash scripts/build-solver-wasm.sh
-      - run: cargo build --release -p clearing-optimizer
+      - run: cargo build --release -p @clearing-stellar/optimizer
       - name: Typecheck
         run: pnpm -r --if-present typecheck
       - name: Unit, D1 (workerd), API, SDK, CLI, baseline tests
@@ -137,7 +137,7 @@ jobs:
           pnpm exec tsx scripts/gen-docs.ts
           git diff --exit-code -- apps/web/content/generated/api.json apps/web/content/generated/sdk.json apps/web/content/generated/cli.json apps/web/content/generated/types.json apps/web/public/spec/openapi.json
       - name: Build native solver used by the integration script
-        run: cargo build --release -p clearing-optimizer --locked
+        run: cargo build --release -p @clearing-stellar/optimizer --locked
       - name: Start Stellar Quickstart (local network only)
         run: |
           docker run -d --name clearing-local -p 8000:8000 stellar/quickstart:latest --local --enable rpc,lab --limits unlimited

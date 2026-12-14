@@ -4,7 +4,7 @@ import { fixtureToSnapshot } from "@clearing/fixtures/src/core";
 import cases from "../../../packages/fixtures/data/reference_cases.json";
 import { solveAndVerify, type Solved } from "@/lib/solver";
 import { Network } from "./Network";
-import { transferPlan } from "clearing-schema";
+import { transferPlan } from "@clearing-stellar/schema";
 import { dischargeById, netByAddress } from "@/lib/results";
 
 /** The landing-page example is not a mock-up: it runs the real solver in your browser and shows the independent checker's verdict. */

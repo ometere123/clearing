@@ -16,14 +16,14 @@ jobs:
       - name: Build and pack every public package
         run: |
           mkdir -p dist-tgz
-          for n in schema verifier optimizer stellar sdk cli; do (cd packages/$n && pnpm pack --pack-destination ../../dist-tgz); done
+          for n in schema verifier optimizer stellar sdk cli baselines; do (cd packages/$n && pnpm pack --pack-destination ../../dist-tgz); done
       - name: Clean-project install smoke test (tarballs; registry check happens after publishing)
         run: |
           mkdir /tmp/smoke && cd /tmp/smoke && V=0.1.0-testnet.0 T=$GITHUB_WORKSPACE/dist-tgz
           cat > package.json <<EOF
           { "name":"smoke","private":true,"type":"module",
-            "dependencies":{"clearing-sdk":"file:$T/clearing-sdk-$V.tgz","clearing-cli":"file:$T/clearing-cli-$V.tgz"},
-            "overrides":{"clearing-schema":"file:$T/clearing-schema-$V.tgz","clearing-verifier":"file:$T/clearing-verifier-$V.tgz","clearing-optimizer":"file:$T/clearing-optimizer-$V.tgz","clearing-stellar":"file:$T/clearing-stellar-$V.tgz","clearing-sdk":"file:$T/clearing-sdk-$V.tgz"} }
+            "dependencies":{"@clearing-stellar/sdk":"file:$T/clearing-stellar-sdk-$V.tgz","@clearing-stellar/cli":"file:$T/clearing-stellar-cli-$V.tgz"},
+            "overrides":{"@clearing-stellar/schema":"file:$T/clearing-stellar-schema-$V.tgz","@clearing-stellar/verifier":"file:$T/clearing-stellar-verifier-$V.tgz","@clearing-stellar/optimizer":"file:$T/clearing-stellar-optimizer-$V.tgz","@clearing-stellar/soroban":"file:$T/clearing-stellar-soroban-$V.tgz","@clearing-stellar/sdk":"file:$T/clearing-stellar-sdk-$V.tgz"} }
           EOF
           npm install
           cp $GITHUB_WORKSPACE/external-acceptance/{acceptance.mjs,flagship-snapshot.json,bundle-flagship-clrusd.json} .
@@ -32,5 +32,5 @@ jobs:
         run: for f in dist-tgz/*.tgz; do tar -xzOf "$f" | (! grep -aIEi "npm_[A-Za-z0-9]{30,}|_authToken|BEGIN (RSA|PRIVATE)|S[A-Z2-7]{55}") ; done
       - name: Publish (testnet dist-tag, provenance)
         if: inputs.publish
-        run: for n in schema verifier optimizer stellar sdk cli; do (cd packages/$n && pnpm publish --no-git-checks --access public --tag testnet --provenance); done
+        run: for n in schema verifier optimizer stellar sdk cli baselines; do (cd packages/$n && pnpm publish --no-git-checks --access public --tag testnet --provenance); done
         env: { NODE_AUTH_TOKEN: "${{ secrets.NPM_TOKEN }}" }

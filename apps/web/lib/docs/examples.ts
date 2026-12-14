@@ -35,7 +35,7 @@ export function examples(e: E, cap: any | null): Record<Lang, string> {
   if (e.sdk && !session) {
     const m = e.sdk.split(" / ")[0]!.replace("ClearingClient.", "");
     const args = m === "solve" || m === "verifyCertificate" ? "snapshot" : m === "verifyReceipt" ? "batchId" : m === "frontier" ? "snapshot, party, caps" : m === "receipt" ? "batchId" : m === "events" ? '"", 50' : m === "obligations" ? "party" : "";
-    typescript = `import { ClearingClient } from "clearing-sdk";\n\nconst client = new ClearingClient({ baseUrl: "${API_BASE}" });\n${args.includes("snapshot") ? "// snapshot: see the flagship fixture in /developers/downloads\n" : ""}const out = await client.${m}(${args});\nconsole.log(out);`;
+    typescript = `import { ClearingClient } from "@clearing-stellar/sdk";\n\nconst client = new ClearingClient({ baseUrl: "${API_BASE}" });\n${args.includes("snapshot") ? "// snapshot: see the flagship fixture in /developers/downloads\n" : ""}const out = await client.${m}(${args});\nconsole.log(out);`;
   }
   const javascript = fetchBlock(false);
   // python

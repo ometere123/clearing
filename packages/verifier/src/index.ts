@@ -3,7 +3,7 @@
 import {
   Writer, fromHex, parseSnapshot, snapshotHash, transferPlan, transfersHash, toHex, sha256, MAX_INDIVISIBLE,
   type Snapshot, type ParsedSnapshot, SchemaError,
-} from "clearing-schema";
+} from "@clearing-stellar/schema";
 
 export interface Check { name: string; ok: boolean; detail?: string }
 export interface Verdict {

@@ -3,13 +3,13 @@ import Link from "next/link";
 import { FrontierPanel } from "@/components/FrontierPanel";
 import { useSearchParams } from "next/navigation";
 import { use, useCallback, useEffect, useMemo, useState } from "react";
-import { transferPlan } from "clearing-schema";
+import { transferPlan } from "@clearing-stellar/schema";
 import { api } from "@/lib/api";
 import { useSession } from "@/components/Session";
 import { StatusChip } from "@/components/StatusChip";
 import { signAuth, walletPassphrase, WalletError } from "@/lib/wallet";
 import { prepareForSigning, PINNED, AuthRejection, type SigningDossier } from "@/lib/trust";
-import { verifyBundle, confirmExecutionOnline, type BundleVerdict } from "clearing-stellar";
+import { verifyBundle, confirmExecutionOnline, type BundleVerdict } from "@clearing-stellar/soroban";
 import { EXPLORER, fmtAmount, shortAddr, shortHash } from "@/lib/format";
 
 function SharePanel({ orgId, proposalId }: { orgId: string; proposalId: string }) {

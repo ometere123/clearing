@@ -1,7 +1,7 @@
 // Off-chain mirror of the contract's canonical encodings (contracts/clearing/src/lib.rs).
 // Every function here is cross-checked against vectors produced by the contract tests.
 import { Address } from "@stellar/stellar-sdk";
-import { Writer, fromHex, sha256, toHex } from "clearing-schema";
+import { Writer, fromHex, sha256, toHex } from "@clearing-stellar/schema";
 
 const enc = new TextEncoder();
 const addrXdr = (a: string): Uint8Array => new Uint8Array(new Address(a).toScVal().toXDR());
@@ -39,5 +39,5 @@ export function planId(contractId: string, p: Plan): string {
 }
 
 /** Compare as the contract does (Soroban Address ordering == (type, 32-byte payload)). */
-export { partyCmp } from "clearing-schema";
+export { partyCmp } from "@clearing-stellar/schema";
 export const _enc = enc;

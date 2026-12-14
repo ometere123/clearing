@@ -1,5 +1,5 @@
-import { type Snapshot, parseSnapshot, partyCmp, transferPlan, transfersHash, snapshotHash } from "clearing-schema";
-import { verifyPlanFeasibility, verifyResult } from "clearing-verifier";
+import { type Snapshot, parseSnapshot, partyCmp, transferPlan, transfersHash, snapshotHash } from "@clearing-stellar/schema";
+import { verifyPlanFeasibility, verifyResult } from "@clearing-stellar/verifier";
 import { type Plan, planId } from "./plan";
 
 export interface BuiltPlan { plan: Plan; transfers: { from: string; to: string; amount: string }[]; grossDischarge: bigint; cashMoved: bigint }

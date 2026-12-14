@@ -1,7 +1,7 @@
 import { Keypair, scValToNative } from "@stellar/stellar-sdk";
-import { Chain, addr, bytes32, Chain as C } from "clearing-stellar";
-import type { Plan } from "clearing-stellar";
-import { verifySettlementExecution } from "clearing-stellar";
+import { Chain, addr, bytes32, Chain as C } from "@clearing-stellar/soroban";
+import type { Plan } from "@clearing-stellar/soroban";
+import { verifySettlementExecution } from "@clearing-stellar/soroban";
 import type { ChainClient, ChainObligationRead, ChainPolicyRead, ChainReceiptRead } from "./chain";
 import type { Env } from "./env";
 

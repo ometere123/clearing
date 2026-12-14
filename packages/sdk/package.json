@@ -1,5 +1,5 @@
 {
-  "name": "clearing-sdk",
+  "name": "@clearing-stellar/sdk",
   "version": "0.1.0-testnet.0",
   "type": "module",
   "main": "src/index.ts",
@@ -11,10 +11,10 @@
     "prepack": "tsup"
   },
   "dependencies": {
-    "clearing-optimizer": "workspace:*",
-    "clearing-schema": "workspace:*",
-    "clearing-stellar": "workspace:*",
-    "clearing-verifier": "workspace:*"
+    "@clearing-stellar/optimizer": "workspace:*",
+    "@clearing-stellar/schema": "workspace:*",
+    "@clearing-stellar/soroban": "workspace:*",
+    "@clearing-stellar/verifier": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.9.0",

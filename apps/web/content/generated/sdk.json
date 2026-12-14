@@ -1,7 +1,7 @@
 {
   "packages": [
     {
-      "package": "clearing-sdk",
+      "package": "@clearing-stellar/sdk",
       "entry": "packages/sdk/src/index.ts",
       "source": "https://github.com/ometere123/clearing/blob/main/packages/sdk/src/index.ts",
       "exports": [
@@ -279,7 +279,7 @@
         {
           "name": "loadSolver",
           "kind": "function",
-          "doc": "Compile the optimizer from WASM bytes or a file path. Use `loadBundledSolver()` for the binary shipped with `clearing-optimizer`.",
+          "doc": "Compile the optimizer from WASM bytes or a file path. Use `loadBundledSolver()` for the binary shipped with `@clearing-stellar/optimizer`.",
           "signature": "(wasm: string | Uint8Array<ArrayBufferLike>): SolveFn"
         },
         {
@@ -440,7 +440,7 @@
       ]
     },
     {
-      "package": "clearing-schema",
+      "package": "@clearing-stellar/schema",
       "entry": "packages/schema/src/index.ts",
       "source": "https://github.com/ometere123/clearing/blob/main/packages/schema/src/index.ts",
       "exports": [
@@ -825,7 +825,7 @@
       ]
     },
     {
-      "package": "clearing-verifier",
+      "package": "@clearing-stellar/verifier",
       "entry": "packages/verifier/src/index.ts",
       "source": "https://github.com/ometere123/clearing/blob/main/packages/verifier/src/index.ts",
       "exports": [
@@ -944,7 +944,7 @@
       ]
     },
     {
-      "package": "clearing-stellar",
+      "package": "@clearing-stellar/soroban",
       "entry": "packages/stellar/src/index.ts",
       "source": "https://github.com/ometere123/clearing/blob/main/packages/stellar/src/index.ts",
       "exports": [

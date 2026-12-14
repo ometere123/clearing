@@ -1,4 +1,4 @@
-import type { Plan } from "clearing-stellar";
+import type { Plan } from "@clearing-stellar/soroban";
 export interface PlanJson {
   version: number; batch_id: string; token: string; expires_ledger: number; snapshot_hash: string; objective_version: number; cert_hash: string;
   clearings: { id: string; expected_version: number; amount: string }[];

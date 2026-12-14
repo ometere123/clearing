@@ -10,12 +10,12 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@clearing/baselines": "workspace:*",
+    "@clearing-stellar/baselines": "workspace:*",
     "@clearing/fixtures": "workspace:*",
-    "clearing-schema": "workspace:*",
-    "clearing-sdk": "workspace:*",
-    "clearing-stellar": "workspace:*",
-    "clearing-verifier": "workspace:*",
+    "@clearing-stellar/schema": "workspace:*",
+    "@clearing-stellar/sdk": "workspace:*",
+    "@clearing-stellar/soroban": "workspace:*",
+    "@clearing-stellar/verifier": "workspace:*",
     "@stellar/freighter-api": "6.0.1",
     "@stellar/stellar-sdk": "17.5.0",
     "buffer": "6.0.3",

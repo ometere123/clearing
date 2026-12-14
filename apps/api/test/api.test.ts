@@ -1,7 +1,7 @@
 import { env, exports } from "cloudflare:workers";
 import { describe, it, expect, beforeEach } from "vitest";
 import { Keypair } from "@stellar/stellar-sdk";
-import { sha256Hex } from "clearing-schema";
+import { sha256Hex } from "@clearing-stellar/schema";
 import { FakeChain } from "./fake-chain";
 import { setChainOverride } from "../src/hooks";
 import { indexOnce, withLease, reconcileProposal, resolveInFlight } from "../src/reconcile";
@@ -148,7 +148,7 @@ describe("full settlement flow against a deterministic chain", () => {
     // downloadable proof bundle: re-verified here by the standalone offline verifier
     const bd = await s.owner.req("GET", `/v1/orgs/${s.org}/proposals/${pid}/bundle`);
     expect(bd.status).toBe(200);
-    const { verifyBundle } = await import("clearing-stellar");
+    const { verifyBundle } = await import("@clearing-stellar/soroban");
     const vb = verifyBundle(bd.json);
     expect(vb.math.checks.filter((c: any) => !c.ok), JSON.stringify(vb.math.checks.filter((c: any) => !c.ok))).toEqual([]);
     // the fake chain has no transaction XDR: the bundle must say so rather than claim execution

@@ -2,8 +2,8 @@
 // (contracts/clearing/src/test/parity.rs) must reproduce every value byte-for-byte.
 import { writeFileSync } from "node:fs";
 import { Keypair, StrKey } from "@stellar/stellar-sdk";
-import { partyCmp, transferPlan, transfersHash } from "clearing-schema";
-import { obligationId, planId, type Plan } from "clearing-stellar";
+import { partyCmp, transferPlan, transfersHash } from "@clearing-stellar/schema";
+import { obligationId, planId, type Plan } from "@clearing-stellar/soroban";
 
 const g = [1, 2, 3, 4].map((i) => Keypair.fromRawEd25519Seed(Buffer.alloc(32, i)).publicKey());
 const contract = StrKey.encodeContract(Buffer.alloc(32, 0xa1));

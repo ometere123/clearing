@@ -1,5 +1,5 @@
 {
-  "name": "clearing-schema",
+  "name": "@clearing-stellar/schema",
   "version": "0.1.0-testnet.0",
   "type": "module",
   "main": "src/index.ts",

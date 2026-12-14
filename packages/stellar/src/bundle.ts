@@ -1,7 +1,7 @@
-import { snapshotHash } from "clearing-schema";
-import { verifyResult } from "clearing-verifier";
+import { snapshotHash } from "@clearing-stellar/schema";
+import { verifyResult } from "@clearing-stellar/verifier";
 import { rpc } from "@stellar/stellar-sdk";
-import { sha256Hex } from "clearing-schema";
+import { sha256Hex } from "@clearing-stellar/schema";
 import { buildPlan } from "./build-plan";
 import { verifySettlementExecution, type TxEvidence } from "./execution";
 import type { Plan } from "./plan";

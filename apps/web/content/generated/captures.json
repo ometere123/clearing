@@ -1752,7 +1752,7 @@
       "response": {
         "error": {
           "code": "NOT_IMPLEMENTED",
-          "message": "server-side wallet transaction preparation is not available; use the SDK (clearing-sdk) to build and sign this call locally"
+          "message": "server-side wallet transaction preparation is not available; use the SDK (@clearing-stellar/sdk) to build and sign this call locally"
         }
       },
       "idempotency_key": null
@@ -1766,7 +1766,7 @@
       "response": {
         "error": {
           "code": "NOT_IMPLEMENTED",
-          "message": "server-side wallet transaction preparation is not available; use the SDK (clearing-sdk) to build and sign this call locally"
+          "message": "server-side wallet transaction preparation is not available; use the SDK (@clearing-stellar/sdk) to build and sign this call locally"
         }
       },
       "idempotency_key": null
@@ -1780,7 +1780,7 @@
       "response": {
         "error": {
           "code": "NOT_IMPLEMENTED",
-          "message": "server-side wallet transaction preparation is not available; use the SDK (clearing-sdk) to build and sign this call locally"
+          "message": "server-side wallet transaction preparation is not available; use the SDK (@clearing-stellar/sdk) to build and sign this call locally"
         }
       },
       "idempotency_key": null

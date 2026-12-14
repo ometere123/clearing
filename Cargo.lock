@@ -305,14 +305,14 @@ dependencies = [
 name = "clearing"
 version = "0.1.0"
 dependencies = [
- "clearing-optimizer",
+ "@clearing-stellar/optimizer",
  "hex",
  "serde_json",
  "soroban-sdk",
 ]
 
 [[package]]
-name = "clearing-optimizer"
+name = "@clearing-stellar/optimizer"
 version = "0.1.0"
 dependencies = [
  "clearing-reference",

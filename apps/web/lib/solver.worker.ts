@@ -1,7 +1,7 @@
 /// <reference lib="webworker" />
 // Runs the WASM optimizer and the independent TS verifier off the main thread so the UI never freezes and a solve can be cancelled by terminating this worker.
-import { parseSnapshot } from "clearing-schema";
-import { verifyResult } from "clearing-verifier";
+import { parseSnapshot } from "@clearing-stellar/schema";
+import { verifyResult } from "@clearing-stellar/verifier";
 
 interface Exports extends WebAssembly.Exports { memory: WebAssembly.Memory; clearing_alloc(n: number): number; clearing_free(p: number, c: number): void; clearing_solve(p: number, n: number): number; clearing_result_len(): number }
 let mod: Promise<WebAssembly.Module> | undefined;

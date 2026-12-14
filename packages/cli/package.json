@@ -1,5 +1,5 @@
 {
-  "name": "clearing-cli",
+  "name": "@clearing-stellar/cli",
   "version": "0.1.0-testnet.0",
   "type": "module",
   "bin": {
@@ -13,11 +13,11 @@
     "prepack": "tsup"
   },
   "dependencies": {
-    "clearing-optimizer": "workspace:*",
-    "clearing-sdk": "workspace:*",
-    "clearing-schema": "workspace:*",
-    "clearing-verifier": "workspace:*",
-    "clearing-stellar": "workspace:*",
+    "@clearing-stellar/optimizer": "workspace:*",
+    "@clearing-stellar/sdk": "workspace:*",
+    "@clearing-stellar/schema": "workspace:*",
+    "@clearing-stellar/verifier": "workspace:*",
+    "@clearing-stellar/soroban": "workspace:*",
     "@stellar/stellar-sdk": "17.5.0"
   },
   "devDependencies": {

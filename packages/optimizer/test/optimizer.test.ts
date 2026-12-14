@@ -1,11 +1,11 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { bundledSolver, wasmPath, wasmSha256, SolverInputError } from "../src/node";
-import { verifyResult } from "clearing-verifier";
+import { verifyResult } from "@clearing-stellar/verifier";
 
 const snapshot = JSON.parse(readFileSync(new URL("../../../examples/flagship-snapshot.json", import.meta.url), "utf8"));
 
-describe("clearing-optimizer", () => {
+describe("@clearing-stellar/optimizer", () => {
   it("solves the flagship scenario exactly (210 discharged, 20 cash) and the independent verifier agrees", () => {
     const r = bundledSolver()(snapshot);
     expect(r.status).toBe("OPTIMAL"); expect(r.D).toBe("2100000000"); expect(r.cash_moved).toBe("200000000");

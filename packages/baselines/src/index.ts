@@ -2,8 +2,8 @@
 // (spend cap, reserve, receipt floor, indivisibility) by the independent feasibility checker. If a strategy's raw proposal
 // violates a constraint, it is repaired by dropping its lowest-priority discharges that touch the violating party until feasible.
 // So every baseline number is something that could actually have been executed under the same policies.
-import { parseSnapshot, transferPlan, type Snapshot } from "clearing-schema";
-import { verifyPlanFeasibility } from "clearing-verifier";
+import { parseSnapshot, transferPlan, type Snapshot } from "@clearing-stellar/schema";
+import { verifyPlanFeasibility } from "@clearing-stellar/verifier";
 
 export type BaselineName = "gross_prefund" | "sequential_reuse" | "bilateral_netting" | "multilateral_net" | "zero_cash_cycles" | "cap_only_blind"
   | "exact_full_multilateral" | "exact_cap_only" | "exact_unweighted";

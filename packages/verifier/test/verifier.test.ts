@@ -4,11 +4,11 @@ import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { verifyResult, verifyPlanFeasibility } from "../src/index";
 import { loadReferenceCases, fixtureToSnapshot, randomSnapshot } from "@clearing/fixtures";
-import { snapshotHash, type Snapshot } from "clearing-schema";
+import { snapshotHash, type Snapshot } from "@clearing-stellar/schema";
 
 const BIN = fileURLToPath(new URL("../../../target/release/clearing-solve", import.meta.url));
 beforeAll(() => {
-  if (!existsSync(BIN)) execFileSync("cargo", ["build", "--release", "-p", "clearing-optimizer"], { cwd: fileURLToPath(new URL("../../..", import.meta.url)), stdio: "inherit" });
+  if (!existsSync(BIN)) execFileSync("cargo", ["build", "--release", "-p", "@clearing-stellar/optimizer"], { cwd: fileURLToPath(new URL("../../..", import.meta.url)), stdio: "inherit" });
 });
 const solve = (s: Snapshot): any => JSON.parse(execFileSync(BIN, { input: JSON.stringify(s), maxBuffer: 1 << 28 }).toString());
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));

@@ -1,4 +1,4 @@
-# clearing-verifier
+# @clearing-stellar/verifier
 
 Independent TypeScript verifier for Clearing optimality certificates and feasibility. Shares no code with the Rust solver (Stellar Testnet research release).
 

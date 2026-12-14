@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { verifyResult } from "clearing-verifier";
+import { verifyResult } from "@clearing-stellar/verifier";
 import { highlight } from "@/lib/docs/highlight";
 import { Copy } from "./CodeTabs";
 

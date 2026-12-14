@@ -1,5 +1,5 @@
 // Browser- and Node-safe loader for the exact Rust optimizer compiled to WebAssembly (C ABI, no imports, one instance per call).
-import { parseSnapshot, type Snapshot } from "clearing-schema";
+import { parseSnapshot, type Snapshot } from "@clearing-stellar/schema";
 
 interface Exports extends WebAssembly.Exports { memory: WebAssembly.Memory; clearing_alloc(n: number): number; clearing_free(p: number, c: number): void; clearing_solve(p: number, n: number): number; clearing_result_len(): number }
 
@@ -8,7 +8,7 @@ export class SolverInputError extends Error { constructor(m: string, readonly co
 
 export type SolveFn = (snapshot: Snapshot) => any;
 
-/** Compile the optimizer from raw WASM bytes (fetch it in a browser, or use `clearing-optimizer/node`). */
+/** Compile the optimizer from raw WASM bytes (fetch it in a browser, or use `@clearing-stellar/optimizer/node`). */
 export function loadSolver(wasm: Uint8Array): SolveFn {
   const mod = new WebAssembly.Module(wasm as unknown as BufferSource);
   return (snapshot) => {
