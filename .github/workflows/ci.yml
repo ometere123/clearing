@@ -37,9 +37,13 @@ jobs:
           cat apps/api/src/solver/clearing_optimizer.wasm.sha256
       - uses: actions/upload-artifact@v4
         with: { name: solver-wasm, path: "apps/api/src/solver/clearing_optimizer.wasm*" }
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cargo/bin/stellar
+          key: stellar-cli-30.0.1-${{ runner.os }}
       - name: Contract WASM via stellar-cli
         run: |
-          cargo install --locked stellar-cli --version 30.0.1
+          stellar --version 2>/dev/null | grep -q 30.0.1 || { sudo apt-get update -qq && sudo apt-get install -y -qq libdbus-1-dev pkg-config && cargo install --locked stellar-cli --version 30.0.1; }
           stellar contract build --package clearing
           sha256sum target/wasm32v1-none/release/clearing.wasm   # compare with deployments/testnet.json wasm_sha256
 
@@ -95,7 +99,13 @@ jobs:
         with: { targets: wasm32v1-none }
       - uses: Swatinem/rust-cache@v2
       - run: pnpm install --frozen-lockfile
-      - run: cargo install --locked stellar-cli --version 30.0.1
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cargo/bin/stellar
+          key: stellar-cli-30.0.1-${{ runner.os }}
+      - name: Install stellar-cli 30.0.1
+        run: |
+          stellar --version 2>/dev/null | grep -q 30.0.1 || { sudo apt-get update -qq && sudo apt-get install -y -qq libdbus-1-dev pkg-config && cargo install --locked stellar-cli --version 30.0.1; }
       - run: stellar contract build --package clearing
       - name: Start Stellar Quickstart (local network only)
         run: |
