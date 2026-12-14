@@ -38,7 +38,7 @@ describe("snapshot hash", () => {
   it("changes when any field changes and is stable for identical input", () => {
     const s = randomSnapshot(3, 5, 6, 9);
     expect(snapshotHash(s)).toBe(snapshotHash(JSON.parse(JSON.stringify(s))));
-    const t: Snapshot = JSON.parse(JSON.stringify(s)); t.ledger += 1;
+    const t: Snapshot = JSON.parse(JSON.stringify(s)); t.ledger = Number(t.ledger) + 1;
     expect(snapshotHash(t)).not.toBe(snapshotHash(s));
     const u: Snapshot = JSON.parse(JSON.stringify(s)); u.edges[0]!.amount = (BigInt(u.edges[0]!.amount) + 1n).toString();
     expect(snapshotHash(u)).not.toBe(snapshotHash(s));
