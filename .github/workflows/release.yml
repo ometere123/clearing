@@ -78,7 +78,7 @@ jobs:
         env: { V: "${{ steps.v.outputs.version }}" }
         run: node scripts/smoke-install.mjs dist-tgz "$V"
       - name: Checksums of the validated archives
-        run: cd dist-tgz && sha256sum *.tgz > SHA256SUMS && cat SHA256SUMS
+        run: cd dist-tgz && sha256sum -- ./*.tgz > SHA256SUMS && cat SHA256SUMS
       - uses: actions/upload-artifact@v4
         with: { name: npm-tarballs, path: dist-tgz, if-no-files-found: error }
 
@@ -94,7 +94,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: npm-tarballs, path: dist-tgz }
       - name: Verify checksums of the downloaded archives
-        run: cd dist-tgz && sha256sum -c SHA256SUMS && test "$(ls *.tgz | wc -l)" = 7
+        run: cd dist-tgz && sha256sum -c SHA256SUMS && test "$(find . -maxdepth 1 -name '*.tgz' | wc -l)" = 7
       - name: Publish the exact archives in dependency order (testnet tag; provenance via OIDC trusted publishing)
         working-directory: dist-tgz
         env:
@@ -103,7 +103,7 @@ jobs:
         run: |
           set -euo pipefail
           for n in schema verifier optimizer soroban sdk cli baselines; do
-            f=$(ls clearing-stellar-$n-*.tgz)
-            if [ -n "$DRY" ]; then npm publish "$f" --access public --tag testnet $DRY
+            f=$(find . -maxdepth 1 -name "clearing-stellar-${n}-*.tgz" | head -1)
+            if [ -n "$DRY" ]; then npm publish "$f" --access public --tag testnet --dry-run
             else npm publish "$f" --access public --tag testnet --provenance; fi
           done

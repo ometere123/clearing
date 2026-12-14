@@ -168,6 +168,6 @@ jobs:
       - name: Start Stellar Quickstart (local network only)
         run: |
           docker run -d --name clearing-local -p 8000:8000 stellar/quickstart:latest --local --enable rpc,lab --limits unlimited
-          for i in $(seq 1 90); do curl -sf localhost:8000/friendbot >/dev/null 2>&1 && break || sleep 2; done
+          for _ in $(seq 1 90); do if curl -sf localhost:8000/friendbot >/dev/null 2>&1; then break; fi; sleep 2; done
       - name: Contract integration on localnet (real auth entries, 3 signers)
         run: pnpm exec tsx scripts/integration.ts
