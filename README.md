@@ -11,7 +11,7 @@ Built for Stellar Hacks: Full Orbit. **Stellar Testnet only. Not audited. No rea
 | An independently written TypeScript verifier rejects any tampered certificate | `packages/verifier` (mutation tests on every field; 1000 seeded networks) |
 | Soroban contract enforces feasibility itself: signer-authorised, exact plan, per-party spend cap / reserve / minimum receipt, replay and stale-version protection | `contracts/clearing` (30 tests, invariants I01–I40 mapped in [`docs/SECURITY_MATRIX_STATUS.md`](docs/SECURITY_MATRIX_STATUS.md)) |
 | A real settlement on **public Stellar Testnet** with three distinct participant signatures: 310 discharged, 10 cash moved | [`deployments/testnet.json`](deployments/testnet.json), [`evidence/testnet`](evidence/testnet), tx `0743cdd7…52c0` at ledger 6236355 — re-check it yourself on `/proof/latest` or with the Soroban RPC |
-| Cloudflare Worker + **D1** API where D1 can never declare a settlement confirmed — only chain evidence read by the reconciler can | `apps/api`, `packages/db` (51 tests incl. forged-evidence, tenant-isolation, concurrency) |
+| Cloudflare Worker + **D1** API where D1 can never declare a settlement confirmed — only chain evidence read by the reconciler can | `apps/api`, `packages/db` (36 tests incl. forged-evidence, tenant-isolation, concurrency) |
 | Fair baselines, same constraints, honest ties | [`benchmarks/RESULTS.md`](benchmarks/RESULTS.md) (generated; synthetic data only) |
 
 The settlement asset in the Testnet run is **CLRUSD, a disposable test asset** issued by a throwaway key. It has no value.
@@ -30,7 +30,7 @@ Requirements: Node 22, pnpm 10, Rust (stable) with `wasm32-unknown-unknown`, `wa
 pnpm install
 cargo build --release -p clearing-optimizer       # native solver used by tests/benchmarks
 bash scripts/build-solver-wasm.sh                 # WASM solver for the Worker/browser/CLI
-cp apps/web/../../.env.example .env.local         # no secrets needed for the demo
+cp .env.example .env.local        # no secrets needed for the demo
 
 pnpm -r test && cargo test --workspace --release  # full test suite
 pnpm exec tsx scripts/benchmark.ts                # regenerate benchmarks/
