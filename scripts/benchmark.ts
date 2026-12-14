@@ -57,7 +57,7 @@ for (const n of SIZES) for (const profile of PROFILES) for (let k = 0; k < SEEDS
   const row: any = { seed, parties: n, edges: snap.edges.length, profile, gross_owed: gross.toString(), status: res.status, certificate_verified: verdict.verified, solve_ms: +solveMs.toFixed(2), verify_ms: +verifyMs.toFixed(2) };
   if (res.status === "OPTIMAL") {
     row.clearing = { W: res.W, D: res.D, cash: res.cash_moved };
-    row.baselines = runBaselines(snap).map((b) => ({ name: b.name, executable: b.executable, W: b.weighted.toString(), D: b.discharged.toString(), cash: b.cashMoved.toString(), repaired: b.repaired }));
+    row.baselines = runBaselines(snap).map((b) => ({ name: b.name, executable: b.executable, W: b.weighted.toString(), D: b.discharged.toString(), cash: b.cashTransferred.toString(), transfers: b.transfers, min_funding: b.minInitialFunding.toString(), raw_violations: b.rawViolations, repaired: b.repaired }));
   }
   rows.push(row);
 }
@@ -68,19 +68,20 @@ const median = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b); retu
 const p95 = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.min(s.length - 1, Math.floor(s.length * 0.95))]! : 0; };
 const statusCounts: Record<string, number> = {};
 for (const r of rows) statusCounts[r.status] = (statusCounts[r.status] ?? 0) + 1;
-const names = ["gross_prefund", "sequential_reuse", "bilateral_netting", "zero_cash_cycles"] as const;
+const names = ["gross_prefund", "sequential_reuse", "bilateral_netting", "multilateral_net", "zero_cash_cycles"] as const;
 const opt = rows.filter((r) => r.status === "OPTIMAL");
 const perBaseline = names.map((nm) => {
-  let better = 0, tie = 0, worse = 0, nonExec = 0, vsW = 0n, optW = 0n, cashBase = 0n, cashOpt = 0n;
+  let better = 0, tie = 0, worse = 0, nonExec = 0, vsW = 0n, optW = 0n, cashBase = 0n, cashOpt = 0n, fundBase = 0n, xfers = 0, viol = 0, eq = 0, cashLower = 0, cashEqual = 0, cashHigher = 0;
   for (const r of opt) {
     const b = r.baselines.find((x: any) => x.name === nm);
     const W = BigInt(r.clearing.W), bw = BigInt(b.W);
     if (!b.executable) nonExec++;
     if (bw < W) better++; else if (bw === W) tie++; else worse++;
-    vsW += bw; optW += W; cashBase += BigInt(b.cash); cashOpt += BigInt(r.clearing.cash);
+    vsW += bw; optW += W; cashBase += BigInt(b.cash); cashOpt += BigInt(r.clearing.cash); fundBase += BigInt(b.min_funding); xfers += b.transfers; viol += b.raw_violations;
+    if (b.executable && BigInt(b.D) === BigInt(r.clearing.D) && bw === W) { eq++; const cb = BigInt(b.cash), co = BigInt(r.clearing.cash); if (co < cb) cashLower++; else if (co === cb) cashEqual++; else cashHigher++; }
   }
   return { baseline: nm, instances: opt.length, optimum_strictly_better: better, ties_no_benefit: tie, baseline_better_than_optimum: worse, baseline_had_no_executable_plan: nonExec,
-    pooled_weighted_discharge_baseline: vsW.toString(), pooled_weighted_discharge_clearing: optW.toString(), pooled_ratio: optW === 0n ? null : Number((vsW * 10000n) / optW) / 10000 };
+    equal_outcome_instances: eq, equal_outcome_clearing_cash_lower: cashLower, equal_outcome_cash_equal: cashEqual, equal_outcome_clearing_cash_higher: cashHigher, pooled_cash_transferred_baseline: cashBase.toString(), pooled_cash_transferred_clearing: cashOpt.toString(), pooled_min_funding_baseline: fundBase.toString(), pooled_payment_transfers_baseline: xfers, raw_constraint_violations_before_trimming: viol, pooled_weighted_discharge_baseline: vsW.toString(), pooled_weighted_discharge_clearing: optW.toString(), pooled_ratio: optW === 0n ? null : Number((vsW * 10000n) / optW) / 10000 };
 });
 const bySize = SIZES.map((n) => {
   const rs = rows.filter((r) => r.parties === n && r.status !== "SOLVER_ERROR");
@@ -103,12 +104,12 @@ const md = [
   `**Fairness.** Every baseline is checked by the independent feasibility checker against the *same* spend caps, reserves, receipt floors and indivisibility rules as Clearing; a baseline plan that breaks a constraint is repaired (lowest-priority discharges dropped) or reported as having no executable plan. Metric is priority-weighted discharge (W), the objective Clearing maximises, so Clearing cannot lose by construction; the question is *by how much*, and how often it is only a tie.`, ``,
   `## Status distribution`, ``, `| Status | Instances |`, `|---|---|`, ...Object.entries(statusCounts).map(([k, v]) => `| ${k} | ${v} |`), ``,
   `## Clearing vs each baseline (instances with an optimal plan)`, ``,
-  `| Baseline | Instances | Clearing strictly better | Tie (no benefit) | Baseline better | Baseline had no executable plan | Pooled baseline W / Clearing W |`, `|---|---|---|---|---|---|---|`,
-  ...perBaseline.map((b) => `| ${b.baseline} | ${b.instances} | ${b.optimum_strictly_better} | ${b.ties_no_benefit} | ${b.baseline_better_than_optimum} | ${b.baseline_had_no_executable_plan} | ${b.pooled_ratio ?? "n/a"} |`), ``,
-  `## Solver and verifier time by size`, ``, `| Parties | Instances | Optimal | Infeasible | Other | Solve median ms | Solve p95 ms | Verify median ms | All certificates verified |`, `|---|---|---|---|---|---|---|---|---|`,
+  `| Baseline | Instances | Clearing strictly better | Tie (no benefit) | Baseline better | Baseline had no executable plan | Pooled baseline W / Clearing W | Pooled cash transferred (baseline vs Clearing) | Pooled min. initial funding (baseline; Clearing = its cash) | Raw violations before trimming |`, `|---|---|---|---|---|---|---|---|---|---|`,
+  ...perBaseline.map((b) => `| ${b.baseline} | ${b.instances} | ${b.optimum_strictly_better} | ${b.ties_no_benefit} | ${b.baseline_better_than_optimum} | ${b.baseline_had_no_executable_plan} | ${b.pooled_ratio ?? "n/a"} | ${b.pooled_cash_transferred_baseline} vs ${b.pooled_cash_transferred_clearing} | ${b.pooled_min_funding_baseline} | ${b.raw_constraint_violations_before_trimming} |`), ``,
+  `## Cash at equal outcome (the only fair cash comparison)`, ``, `Pooled cash above mixes instances where strategies discharge different amounts: a strategy that discharges less naturally moves less cash. Restricting to instances where the baseline reaches exactly Clearing's W and D:`, ``, `| Baseline | Equal-outcome instances | Clearing moves less cash | Equal cash | Clearing moves more cash |`, `|---|---|---|---|---|`, ...perBaseline.map((b) => `| ${b.baseline} | ${b.equal_outcome_instances} | ${b.equal_outcome_clearing_cash_lower} | ${b.equal_outcome_cash_equal} | ${b.equal_outcome_clearing_cash_higher} |`), ``, `## Solver and verifier time by size`, ``, `| Parties | Instances | Optimal | Infeasible | Other | Solve median ms | Solve p95 ms | Verify median ms | All certificates verified |`, `|---|---|---|---|---|---|---|---|---|`,
   ...bySize.map((b) => `| ${b.parties} | ${b.instances} | ${b.optimal} | ${b.infeasible} | ${b.feasible_only_or_other} | ${b.solve_ms_median} | ${b.solve_ms_p95} | ${b.verify_ms_median} | ${b.all_certificates_verified} |`), ``,
   `Raw rows: \`results.json\`, \`results.csv\`. Reproduce: \`cargo build --release -p clearing-optimizer && pnpm exec tsx scripts/benchmark.ts\`.`, ``,
-  `## Not measured`, `Fees and latency of on-chain settlement are not benchmarked here (single Testnet run recorded in \`evidence/testnet\`). Capital saved is not claimed: discharge volume is not liquidity saved. No competitor software was executed.`,
+  `## Not measured`, `Fees, CPU instructions and latency of on-chain settlement are not benchmarked here (one Testnet run is recorded in \`evidence/testnet\`). Cash transferred is the sum of each strategy's actual payments; minimum initial funding is the peak cumulative net outflow per party along the executed sequence (prefunded: all outgoing payments). Lower gross volume is not claimed to mean lower working capital. Not yet implemented: cash-cap-only partial clearing as a separate baseline, priority-weighted metric beyond W, competitor software (none executed).`,
 ].join("\n");
 writeFileSync(`${ROOT}benchmarks/RESULTS.md`, md + "\n");
 console.log(md);

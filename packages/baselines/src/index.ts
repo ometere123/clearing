@@ -2,32 +2,51 @@
 // (spend cap, reserve, receipt floor, indivisibility) by the independent feasibility checker. If a strategy's raw proposal
 // violates a constraint, it is repaired by dropping its lowest-priority discharges that touch the violating party until feasible.
 // So every baseline number is something that could actually have been executed under the same policies.
-import { parseSnapshot, type Snapshot } from "@clearing/schema";
+import { parseSnapshot, transferPlan, type Snapshot } from "@clearing/schema";
 import { verifyPlanFeasibility } from "@clearing/verifier";
 
-export type BaselineName = "gross_prefund" | "sequential_reuse" | "bilateral_netting" | "zero_cash_cycles";
-export interface BaselineResult { name: BaselineName; label: string; discharged: bigint; weighted: bigint; cashMoved: bigint; repaired: boolean; executable: boolean; discharge: { id: string; amount: string }[] }
+export type BaselineName = "gross_prefund" | "sequential_reuse" | "bilateral_netting" | "multilateral_net" | "zero_cash_cycles";
+export type SettlementModel = "sequential" | "bilateral" | "atomic_net";
+export interface Payment { from: string; to: string; amount: bigint }
+export interface BaselineResult {
+  name: BaselineName; label: string; model: SettlementModel;
+  discharged: bigint; weighted: bigint;
+  /** Σ of the actual payments the strategy makes (not derived from final net positions). */
+  cashTransferred: bigint;
+  /** Kept as an alias of cashTransferred for older callers. */
+  cashMoved: bigint;
+  /** number of payment transfers actually made */
+  transfers: number;
+  /** minimum starting liquidity, summed over parties, needed to execute the actual payment sequence from zero balances (peak cumulative net outflow). */
+  minInitialFunding: bigint;
+  payments: Payment[];
+  /** number of hard-constraint violations in the strategy's raw proposal before it was trimmed to the shared limits */
+  rawViolations: number;
+  repaired: boolean; executable: boolean; orderingsTried: number;
+  discharge: { id: string; amount: string }[];
+}
 
 export const LABELS: Record<BaselineName, string> = {
   gross_prefund: "Pay each invoice in full from own cash (no reuse)",
-  sequential_reuse: "Pay one by one, reusing cash as it arrives",
-  bilateral_netting: "Net each pair of parties separately",
+  sequential_reuse: "Pay one by one, reusing cash as it arrives (best of several orders)",
+  bilateral_netting: "Complete bilateral netting: net each pair, pay the residual",
+  multilateral_net: "Complete multilateral net settlement (no optimization)",
   zero_cash_cycles: "Cancel only cycles that need no cash",
 };
 
 type P = ReturnType<typeof parseSnapshot>;
+type Seq = number[]; // edge indices in execution order
 
-function finish(name: BaselineName, snap: Snapshot, p: P, amounts: bigint[]): BaselineResult {
-  let repaired = false;
+function trim(snap: Snapshot, p: P, amounts: bigint[]) {
+  let repaired = false, rawViolations = -1;
   const amt = [...amounts];
   for (let guard = 0; guard < 10_000; guard++) {
     const f = verifyPlanFeasibility(snap, p.edges.map((e, i) => ({ id: e.id, amount: amt[i]!.toString() })));
+    if (rawViolations < 0) rawViolations = f.errors.length;
     if (f.ok) break;
     repaired = true;
-    // find a violated party and zero the cheapest discharge touching it
     const bad = new Set<number>();
     f.net.forEach((v, i) => { const q = p.parties[i]!; if (v > q.maxDebit || q.balance - v < q.reserve || (q.minReceipt > 0n && v > -q.minReceipt)) bad.add(i); });
-    // indivisible partials are also violations
     p.edges.forEach((e, i) => { if (!e.partial && amt[i]! !== 0n && amt[i]! !== e.amount) amt[i] = 0n; });
     const cand = p.edges.map((e, i) => ({ e, i })).filter(({ e, i }) => amt[i]! > 0n && (bad.has(e.debtor) || bad.has(e.creditor)))
       .sort((a, b) => Number(a.e.weight - b.e.weight) || a.e.id.localeCompare(b.e.id));
@@ -35,59 +54,112 @@ function finish(name: BaselineName, snap: Snapshot, p: P, amounts: bigint[]): Ba
     amt[cand[0]!.i] = 0n;
   }
   let f = verifyPlanFeasibility(snap, p.edges.map((e, i) => ({ id: e.id, amount: amt[i]!.toString() })));
-  // Under the shared policy model a party with a receipt floor must actually receive it. If a strategy cannot satisfy every
-  // party even after repair, it has no executable plan for this snapshot: we say so rather than count an illegal plan.
   const executable = f.ok;
   if (!executable) { amt.fill(0n); f = verifyPlanFeasibility(snap, p.edges.map((e) => ({ id: e.id, amount: "0" }))); }
-  const discharged = amt.reduce((s, x) => s + x, 0n);
-  const weighted = p.edges.reduce((s, e, i) => s + BigInt(e.weight) * amt[i]!, 0n);
-  const cash = f.net.reduce((s, v) => (v > 0n ? s + v : s), 0n);
-  return { name, label: LABELS[name], discharged, weighted, cashMoved: cash, repaired, executable, discharge: p.edges.map((e, i) => ({ id: e.id, amount: amt[i]!.toString() })) };
+  return { amt, repaired, executable, net: f.net, rawViolations: Math.max(0, rawViolations) };
 }
 
-const order = (p: P) => p.edges.map((e, i) => ({ e, i })).sort((a, b) => Number(b.e.weight - a.e.weight) || a.e.id.localeCompare(b.e.id));
+/** Build the strategy's ACTUAL payments from its final discharge and model; cash is the sum of those payments. */
+function finish(name: BaselineName, snap: Snapshot, p: P, amounts: bigint[], model: SettlementModel, seq?: Seq, orderingsTried = 1): BaselineResult {
+  const { amt, repaired, executable, net, rawViolations } = trim(snap, p, amounts);
+  const names = p.parties.map((q) => q.address);
+  let payments: Payment[] = [];
+  let funding = 0n;
+  if (model === "sequential") {
+    const order = seq ?? p.edges.map((_, i) => i);
+    const run = names.map(() => 0n), peak = names.map(() => 0n);
+    for (const i of order) {
+      const x = amt[i]!; if (x <= 0n) continue;
+      const e = p.edges[i]!;
+      payments.push({ from: names[e.debtor]!, to: names[e.creditor]!, amount: x });
+      run[e.debtor]! += x; run[e.creditor]! -= x;
+      if (run[e.debtor]! > peak[e.debtor]!) peak[e.debtor] = run[e.debtor]!;
+    }
+    funding = peak.reduce((s, v) => s + v, 0n);
+  } else if (model === "bilateral") {
+    const res = new Map<string, bigint>();
+    p.edges.forEach((e, i) => { if (amt[i]! > 0n) { const k = e.debtor < e.creditor ? `${e.debtor}|${e.creditor}` : `${e.creditor}|${e.debtor}`; res.set(k, (res.get(k) ?? 0n) + (e.debtor < e.creditor ? amt[i]! : -amt[i]!)); } });
+    const out = names.map(() => 0n);
+    for (const [k, v] of [...res.entries()].sort()) {
+      if (v === 0n) continue;
+      const [lo, hi] = k.split("|").map(Number) as [number, number];
+      const from = v > 0n ? lo : hi, to = v > 0n ? hi : lo, m = v > 0n ? v : -v;
+      payments.push({ from: names[from]!, to: names[to]!, amount: m }); out[from]! += m;
+    }
+    funding = out.reduce((s, v) => s + v, 0n);
+  } else {
+    payments = transferPlan(names, net).map((t) => ({ from: t.from, to: t.to, amount: BigInt(t.amount) }));
+    funding = net.reduce((s, v) => (v > 0n ? s + v : s), 0n);
+  }
+  const discharged = amt.reduce((s, x) => s + x, 0n);
+  const weighted = p.edges.reduce((s, e, i) => s + BigInt(e.weight) * amt[i]!, 0n);
+  const cash = payments.reduce((s, t) => s + t.amount, 0n);
+  return { name, label: LABELS[name], model, discharged, weighted, cashTransferred: cash, cashMoved: cash, transfers: payments.length, minInitialFunding: funding, payments,
+    rawViolations, repaired, executable, orderingsTried, discharge: p.edges.map((e, i) => ({ id: e.id, amount: amt[i]!.toString() })) };
+}
+
+type Ord = (p: P) => { e: P["edges"][number]; i: number }[];
+const byWeight: Ord = (p) => p.edges.map((e, i) => ({ e, i })).sort((a, b) => Number(b.e.weight - a.e.weight) || a.e.id.localeCompare(b.e.id));
+const byAmountAsc: Ord = (p) => p.edges.map((e, i) => ({ e, i })).sort((a, b) => Number(a.e.amount - b.e.amount) || a.e.id.localeCompare(b.e.id));
+const byAmountDesc: Ord = (p) => p.edges.map((e, i) => ({ e, i })).sort((a, b) => Number(b.e.amount - a.e.amount) || a.e.id.localeCompare(b.e.id));
+const byId: Ord = (p) => p.edges.map((e, i) => ({ e, i })).sort((a, b) => a.e.id.localeCompare(b.e.id));
+const order = byWeight;
 
 function grossPrefund(snap: Snapshot, p: P): BaselineResult {
   const free = p.parties.map((q) => { const f = q.balance - q.reserve; const c = f < q.maxDebit ? f : q.maxDebit; return c < 0n ? 0n : c; });
-  const amt = p.edges.map(() => 0n);
+  const amt = p.edges.map(() => 0n), seq: number[] = [];
   for (const { e, i } of order(p)) {
     let pay = e.amount < free[e.debtor]! ? e.amount : free[e.debtor]!;
     if (!e.partial && pay !== e.amount) pay = 0n;
-    if (pay > 0n) { amt[i] = pay; free[e.debtor]! -= pay; }
+    if (pay > 0n) { amt[i] = pay; free[e.debtor]! -= pay; seq.push(i); }
   }
-  return finish("gross_prefund", snap, p, amt);
+  const r = finish("gross_prefund", snap, p, amt, "sequential", seq);
+  r.minInitialFunding = r.cashTransferred; // every payment is funded by its payer up front; nothing is reused
+  return r;
 }
 
-function sequentialReuse(snap: Snapshot, p: P): BaselineResult {
-  // spend cap is on the NET position (paid minus received), exactly as the contract enforces it, so incoming payments restore headroom
+/** One sequential run: invoices are paid in the given priority order, repeatedly, reusing cash as it arrives.
+ *  The spend cap is on the NET position (paid minus received), exactly as the contract enforces it. */
+function sequentialRun(p: P, ord: Ord) {
   const bal = p.parties.map((q) => q.balance), spent = p.parties.map(() => 0n);
-  const amt = p.edges.map(() => 0n);
+  const amt = p.edges.map(() => 0n), seq: number[] = [];
   for (let round = 0; round < p.edges.length + 2; round++) {
     let progress = false;
-    for (const { e, i } of order(p)) {
+    for (const { e, i } of ord(p)) {
       const rem = e.amount - amt[i]!;
       if (rem === 0n) continue;
       const d = p.parties[e.debtor]!;
       const room = [bal[e.debtor]! - d.reserve, d.maxDebit - spent[e.debtor]!, rem].reduce((m, x) => (x < m ? x : m));
       let pay = room > 0n ? room : 0n;
       if (!e.partial && pay !== rem) pay = 0n;
-      if (pay > 0n) { amt[i]! += pay; bal[e.debtor]! -= pay; bal[e.creditor]! += pay; spent[e.debtor]! += pay; spent[e.creditor]! -= pay; progress = true; }
+      if (pay > 0n) { if (!seq.includes(i)) seq.push(i); amt[i]! += pay; bal[e.debtor]! -= pay; bal[e.creditor]! += pay; spent[e.debtor]! += pay; spent[e.creditor]! -= pay; progress = true; }
     }
     if (!progress) break;
   }
-  return finish("sequential_reuse", snap, p, amt);
+  return { amt, seq };
 }
 
-function bilateral(snap: Snapshot, p: P): BaselineResult {
-  const amt = p.edges.map(() => 0n);
-  const pairs = new Map<string, number[]>();
-  p.edges.forEach((e, i) => { const k = e.debtor < e.creditor ? `${e.debtor}|${e.creditor}` : `${e.creditor}|${e.debtor}`; (pairs.get(k) ?? pairs.set(k, []).get(k)!).push(i); });
-  for (const idxs of pairs.values()) {
-    const ab = idxs.filter((i) => p.edges[i]!.debtor === p.edges[idxs[0]!]!.debtor), ba = idxs.filter((i) => !ab.includes(i));
-    let cancel = [ab, ba].map((g) => g.reduce((s, i) => s + p.edges[i]!.amount, 0n)).reduce((m, x) => (x < m ? x : m));
-    for (const g of [ab, ba]) { let c = cancel; for (const i of g) { const t = p.edges[i]!.amount < c ? p.edges[i]!.amount : c; if (p.edges[i]!.partial || t === p.edges[i]!.amount) { amt[i] = t; c -= t; } } }
+function sequentialReuse(snap: Snapshot, p: P): BaselineResult {
+  // several execution orders are tried and the best executable outcome (weighted, then total, then least funding) is reported
+  const ords = [byWeight, byAmountAsc, byAmountDesc, byId];
+  let best: BaselineResult | null = null;
+  for (const o of ords) {
+    const { amt, seq } = sequentialRun(p, o);
+    const r = finish("sequential_reuse", snap, p, amt, "sequential", seq, ords.length);
+    if (!best || r.weighted > best.weighted || (r.weighted === best.weighted && (r.discharged > best.discharged || (r.discharged === best.discharged && r.minInitialFunding < best.minInitialFunding)))) best = r;
   }
-  return finish("bilateral_netting", snap, p, amt);
+  return best!;
+}
+
+/** Complete bilateral settlement: every invoice is discharged (subject to the shared limits); each pair of parties
+ *  nets its two directions and pays only the residual to each other. No netting across different pairs. */
+function bilateral(snap: Snapshot, p: P): BaselineResult {
+  return finish("bilateral_netting", snap, p, p.edges.map((e) => e.amount), "bilateral");
+}
+
+/** Complete multilateral net settlement without optimization: discharge every invoice (subject to the shared limits) and pay the net positions. */
+function multilateral(snap: Snapshot, p: P): BaselineResult {
+  return finish("multilateral_net", snap, p, p.edges.map((e) => e.amount), "atomic_net");
 }
 
 function zeroCashCycles(snap: Snapshot, p: P): BaselineResult {
@@ -120,10 +192,10 @@ function zeroCashCycles(snap: Snapshot, p: P): BaselineResult {
     }
     for (const i of cyc) { rem[i]! -= b; amt[i]! += b; }
   }
-  return finish("zero_cash_cycles", snap, p, amt);
+  return finish("zero_cash_cycles", snap, p, amt, "atomic_net");
 }
 
 export function runBaselines(snap: Snapshot): BaselineResult[] {
   const p = parseSnapshot(snap);
-  return [grossPrefund(snap, p), sequentialReuse(snap, p), bilateral(snap, p), zeroCashCycles(snap, p)];
+  return [grossPrefund(snap, p), sequentialReuse(snap, p), bilateral(snap, p), multilateral(snap, p), zeroCashCycles(snap, p)];
 }

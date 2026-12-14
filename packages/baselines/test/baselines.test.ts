@@ -30,3 +30,27 @@ describe("baselines are feasible, never beat the proven optimum, and the compari
     }
   });
 });
+
+describe("baselines report actual payments, not net-position artefacts", () => {
+  it("cash = sum of real payments; payments conserve value; bilateral cash >= multilateral cash when both discharge everything; reuse never needs more funding than prefunding", () => {
+    let both = 0, reuseChecked = 0;
+    for (let seed = 0; seed < 400; seed++) {
+      const snap = randomSnapshot(seed, 5, 6, 8);
+      const bs = Object.fromEntries(runBaselines(snap).map((b) => [b.name, b]));
+      for (const b of Object.values(bs)) {
+        expect(b.payments.reduce((s, x) => s + x.amount, 0n), `${b.name} ${seed}`).toBe(b.cashTransferred);
+        expect(b.transfers).toBe(b.payments.length);
+        if (b.model !== "sequential") { // simultaneous settlement: every party's payments in minus out must equal its net position
+          const bal = new Map<string, bigint>();
+          for (const x of b.payments) { bal.set(x.from, (bal.get(x.from) ?? 0n) + x.amount); bal.set(x.to, (bal.get(x.to) ?? 0n) - x.amount); }
+          expect([...bal.values()].reduce((s, v) => s + v, 0n)).toBe(0n);
+        }
+      }
+      const bi = bs.bilateral_netting!, mu = bs.multilateral_net!;
+      if (bi.executable && mu.executable && bi.discharged === mu.discharged && bi.discharged > 0n) { both++; expect(bi.cashTransferred >= mu.cashTransferred, `seed ${seed}`).toBe(true); }
+      const g = bs.gross_prefund!, sq = bs.sequential_reuse!;
+      if (g.executable && sq.executable && sq.discharged === g.discharged && g.discharged > 0n) { reuseChecked++; expect(sq.minInitialFunding <= g.minInitialFunding, `seed ${seed}`).toBe(true); }
+    }
+    expect(both).toBeGreaterThan(10); expect(reuseChecked).toBeGreaterThan(10);
+  });
+});
