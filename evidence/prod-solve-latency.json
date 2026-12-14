@@ -1,0 +1,43 @@
+{
+  "api": "https://clearing-api.delealufejoel.workers.dev",
+  "measured": "2026-12-14T09:59:42.709Z",
+  "note": "client-observed wall time incl. network from the build container; not Worker CPU time",
+  "rows": [
+    {
+      "parties": 3,
+      "edges": 8,
+      "status": "OPTIMAL",
+      "verified": true,
+      "samples": 7,
+      "wall_ms_median": 103,
+      "wall_ms_max": 523
+    },
+    {
+      "parties": 10,
+      "edges": 25,
+      "status": "OPTIMAL",
+      "verified": true,
+      "samples": 7,
+      "wall_ms_median": 89,
+      "wall_ms_max": 117
+    },
+    {
+      "parties": 20,
+      "edges": 50,
+      "status": "OPTIMAL",
+      "verified": true,
+      "samples": 7,
+      "wall_ms_median": 85,
+      "wall_ms_max": 108
+    },
+    {
+      "parties": 50,
+      "edges": 125,
+      "status": "OPTIMAL",
+      "verified": true,
+      "samples": 7,
+      "wall_ms_median": 113,
+      "wall_ms_max": 136
+    }
+  ]
+}
