@@ -424,6 +424,6 @@ describe("invitations and the treasury-approver role", () => {
     const acc = new Client(Keypair.random()); await acc.login();
     await s.owner.req("POST", `/v1/orgs/${s.org}/members`, { address: acc.address, role: "accountant" });
     expect((await acc.req("POST", `/v1/orgs/${s.org}/proposals/prop_x/execute`, {})).status).toBe(403);
-    expect((await acc.req("POST", `/v1/orgs/${s.org}/proposals/prop_x/approvals`, { address: s.parties?.[0] ?? acc.address, entry_xdr: "x", valid_until: 1, signature_b64: "A".repeat(88) })).status).not.toBe(200);
+    expect((await acc.req("POST", `/v1/orgs/${s.org}/proposals/prop_x/approvals`, { address: s.A.publicKey(), entry_xdr: "x", valid_until: 1, signature_b64: "A".repeat(88) })).status).not.toBe(200);
   });
 });
