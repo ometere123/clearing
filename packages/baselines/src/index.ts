@@ -5,7 +5,7 @@
 import { parseSnapshot, transferPlan, type Snapshot } from "@clearing/schema";
 import { verifyPlanFeasibility } from "@clearing/verifier";
 
-export type BaselineName = "gross_prefund" | "sequential_reuse" | "bilateral_netting" | "multilateral_net" | "zero_cash_cycles";
+export type BaselineName = "gross_prefund" | "sequential_reuse" | "bilateral_netting" | "multilateral_net" | "zero_cash_cycles" | "cap_only_blind";
 export type SettlementModel = "sequential" | "bilateral" | "atomic_net";
 export interface Payment { from: string; to: string; amount: bigint }
 export interface BaselineResult {
@@ -32,12 +32,13 @@ export const LABELS: Record<BaselineName, string> = {
   bilateral_netting: "Complete bilateral netting: net each pair, pay the residual",
   multilateral_net: "Complete multilateral net settlement (no optimization)",
   zero_cash_cycles: "Cancel only cycles that need no cash",
+  cap_only_blind: "Cash-cap-only: net everything, shed obligations when a cap binds, blind to priority/deadlines",
 };
 
 type P = ReturnType<typeof parseSnapshot>;
 type Seq = number[]; // edge indices in execution order
 
-function trim(snap: Snapshot, p: P, amounts: bigint[]) {
+function trim(snap: Snapshot, p: P, amounts: bigint[], priorityBlind = false) {
   let repaired = false, rawViolations = -1;
   const amt = [...amounts];
   for (let guard = 0; guard < 10_000; guard++) {
@@ -49,7 +50,7 @@ function trim(snap: Snapshot, p: P, amounts: bigint[]) {
     f.net.forEach((v, i) => { const q = p.parties[i]!; if (v > q.maxDebit || q.balance - v < q.reserve || (q.minReceipt > 0n && v > -q.minReceipt)) bad.add(i); });
     p.edges.forEach((e, i) => { if (!e.partial && amt[i]! !== 0n && amt[i]! !== e.amount) amt[i] = 0n; });
     const cand = p.edges.map((e, i) => ({ e, i })).filter(({ e, i }) => amt[i]! > 0n && (bad.has(e.debtor) || bad.has(e.creditor)))
-      .sort((a, b) => Number(a.e.weight - b.e.weight) || a.e.id.localeCompare(b.e.id));
+      .sort((a, b) => (priorityBlind ? 0 : Number(a.e.weight - b.e.weight)) || Number(a.e.amount - b.e.amount) * (priorityBlind ? 1 : 0) || a.e.id.localeCompare(b.e.id));
     if (!cand.length) { amt.fill(0n); break; }
     amt[cand[0]!.i] = 0n;
   }
@@ -60,8 +61,8 @@ function trim(snap: Snapshot, p: P, amounts: bigint[]) {
 }
 
 /** Build the strategy's ACTUAL payments from its final discharge and model; cash is the sum of those payments. */
-function finish(name: BaselineName, snap: Snapshot, p: P, amounts: bigint[], model: SettlementModel, seq?: Seq, orderingsTried = 1): BaselineResult {
-  const { amt, repaired, executable, net, rawViolations } = trim(snap, p, amounts);
+function finish(name: BaselineName, snap: Snapshot, p: P, amounts: bigint[], model: SettlementModel, seq?: Seq, orderingsTried = 1, blind = false): BaselineResult {
+  const { amt, repaired, executable, net, rawViolations } = trim(snap, p, amounts, blind);
   const names = p.parties.map((q) => q.address);
   let payments: Payment[] = [];
   let funding = 0n;
@@ -195,7 +196,14 @@ function zeroCashCycles(snap: Snapshot, p: P): BaselineResult {
   return finish("zero_cash_cycles", snap, p, amt, "atomic_net");
 }
 
+/** Cash-cap-only: the strategy of a netting engine that only knows "my cash/spend cap is binding". It nets every invoice and, when a cap
+ *  binds, sheds the smallest obligations touching the violating party. It is blind to priority and deadlines, so it can shed an urgent
+ *  obligation to keep a trivial one. Held to exactly the same hard constraints as every other strategy. */
+function capOnlyBlind(snap: Snapshot, p: P): BaselineResult {
+  return finish("cap_only_blind", snap, p, p.edges.map((e) => e.amount), "atomic_net", undefined, 1, true);
+}
+
 export function runBaselines(snap: Snapshot): BaselineResult[] {
   const p = parseSnapshot(snap);
-  return [grossPrefund(snap, p), sequentialReuse(snap, p), bilateral(snap, p), multilateral(snap, p), zeroCashCycles(snap, p)];
+  return [grossPrefund(snap, p), sequentialReuse(snap, p), bilateral(snap, p), multilateral(snap, p), zeroCashCycles(snap, p), capOnlyBlind(snap, p)];
 }

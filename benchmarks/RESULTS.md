@@ -1,6 +1,6 @@
 # Benchmark results (generated — do not edit)
 
-Commit `c57e2f9476435979efd846f7ce3eb390b4e413f8` · 2026-12-14T07:28:39.511Z · node v22.23.5
+Commit `ee32c7193944937f98d3d6f900fbe20458df0621` · 2026-12-14T09:58:54.558Z · node v22.23.5
 
 **Scope.** SYNTHETIC seeded networks; solver runs natively (same Rust crate as the WASM build); times are single-machine wall clock including process spawn and JSON I/O. 800 instances = 5 sizes × 4 profiles × 40 seeds. These are synthetic networks, not real invoices, and prove nothing about market demand.
 
@@ -22,6 +22,7 @@ Commit `c57e2f9476435979efd846f7ce3eb390b4e413f8` · 2026-12-14T07:28:39.511Z ·
 | bilateral_netting | 718 | 307 | 411 | 0 | 76 | 0.7121 | 8433891 vs 4846585 | 8433891 | 4464 |
 | multilateral_net | 718 | 307 | 411 | 0 | 76 | 0.7121 | 3936428 vs 4846585 | 3936428 | 4464 |
 | zero_cash_cycles | 718 | 717 | 1 | 0 | 86 | 0.2403 | 3343 vs 4846585 | 3343 | 388 |
+| cap_only_blind | 718 | 316 | 402 | 0 | 85 | 0.6671 | 3823344 vs 4846585 | 3823344 | 4464 |
 
 ## Cash at equal outcome (the only fair cash comparison)
 
@@ -34,18 +35,22 @@ Pooled cash above mixes instances where strategies discharge different amounts: 
 | bilateral_netting | 400 | 393 | 7 | 0 |
 | multilateral_net | 400 | 0 | 400 | 0 |
 | zero_cash_cycles | 0 | 0 | 0 | 0 |
+| cap_only_blind | 400 | 0 | 400 | 0 |
 
 ## Solver and verifier time by size
 
 | Parties | Instances | Optimal | Infeasible | Other | Solve median ms | Solve p95 ms | Verify median ms | All certificates verified |
 |---|---|---|---|---|---|---|---|---|
-| 3 | 160 | 147 | 13 | 0 | 3.38 | 5.15 | 0.41 | true |
-| 5 | 160 | 148 | 12 | 0 | 3.68 | 6.43 | 0.57 | true |
-| 10 | 160 | 149 | 11 | 0 | 4.2 | 8.44 | 1.27 | true |
-| 20 | 160 | 144 | 16 | 0 | 10.29 | 36.36 | 7.4 | true |
-| 50 | 160 | 130 | 30 | 0 | 113.71 | 184.87 | 158.82 | true |
+| 3 | 160 | 147 | 13 | 0 | 3.63 | 5 | 0.42 | true |
+| 5 | 160 | 148 | 12 | 0 | 3.29 | 5.89 | 0.56 | true |
+| 10 | 160 | 149 | 11 | 0 | 4.03 | 8.58 | 1.39 | true |
+| 20 | 160 | 144 | 16 | 0 | 11.23 | 39.02 | 8.34 | true |
+| 50 | 160 | 130 | 30 | 0 | 118.25 | 195.05 | 163.04 | true |
 
 Raw rows: `results.json`, `results.csv`. Reproduce: `cargo build --release -p clearing-optimizer && pnpm exec tsx scripts/benchmark.ts`.
 
+## Chain execution cost (measured on Testnet, not simulated here)
+On-chain fees and Soroban resources of real settlements are in `docs/EVIDENCE.md` (rings of 3, 6 and 12 parties, one transaction each). Those are measurements of Clearing's atomic settlement transaction only. Baselines are modelled strategies, not deployed programs, so no chain cost is claimed for them; a sequential strategy would pay a per-transaction base fee for each payment, which is not measured here.
+
 ## Not measured
-Fees, CPU instructions and latency of on-chain settlement are not benchmarked here (one Testnet run is recorded in `evidence/testnet`). Cash transferred is the sum of each strategy's actual payments; minimum initial funding is the peak cumulative net outflow per party along the executed sequence (prefunded: all outgoing payments). Lower gross volume is not claimed to mean lower working capital. Not yet implemented: cash-cap-only partial clearing as a separate baseline, priority-weighted metric beyond W, competitor software (none executed).
+Cash transferred is the sum of each strategy's actual payments; minimum initial funding is the peak cumulative net outflow per party along the executed sequence (prefunded: all outgoing payments). Lower gross volume is not claimed to mean lower working capital. `cap_only_blind` is our own model of a netting engine that enforces cash caps but ignores priority and deadlines; it is not a reproduction of any named competitor, and no competitor software was executed.
