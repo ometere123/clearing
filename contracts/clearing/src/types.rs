@@ -36,6 +36,10 @@ pub enum Error {
     ReceiptFloorMissed = 30,
     TransferMismatch = 31,
     ConservationViolated = 32,
+    BudgetExceeded = 33,
+    NotDelegated = 34,
+    DelegationExpired = 35,
+    InvalidDelegation = 36,
 }
 
 #[contracttype]
@@ -88,6 +92,25 @@ pub struct Policy {
     pub min_receipt: i128,
     pub valid_until_ledger: u32,
     pub enabled: bool,
+    /// cumulative net-payment budget per window (0 = none)
+    pub period_budget: i128,
+    pub period_ledgers: u32,
+}
+
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct SpendWindow {
+    pub start: u32,
+    pub spent: i128,
+}
+
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct BudgetStatus {
+    pub window_start: u32,
+    pub window_end: u32,
+    pub spent: i128,
+    pub remaining: i128,
 }
 
 #[contracttype]
@@ -154,4 +177,16 @@ pub enum DataKey {
     RefKey(Address, BytesN<32>),
     Policy(Address),
     Receipt(BytesN<32>),
+    Spend(Address),
+    Delegation(Address, Address),
+}
+
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Delegation {
+    pub owner: Address,
+    pub delegate: Address,
+    pub scope: u32,
+    pub expires_ledger: u32,
+    pub version: u32,
 }

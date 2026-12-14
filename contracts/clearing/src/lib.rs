@@ -28,6 +28,8 @@ const EXTEND_TO_DAYS: u32 = 60;
 const THRESHOLD_DAYS: u32 = 30;
 const MAX_I128_BOUND: i128 = i128::MAX / 4;
 const MAX_KEEP_ALIVE: u32 = 24;
+/// ~1 year of 5-second ledgers
+const MAX_BUDGET_PERIOD_LEDGERS: u32 = 6_307_200;
 
 fn extend_to(env: &Env) -> u32 {
     let want = EXTEND_TO_DAYS * BUMP_DAYS_LEDGERS;
@@ -80,6 +82,35 @@ fn save_obligation(env: &Env, o: &Obligation) {
     let key = DataKey::Obligation(o.id.clone());
     env.storage().persistent().set(&key, o);
     bump(env, &key);
+}
+
+/// Delegable lifecycle scopes. Spending authority (settle, pay_direct, policies, cancel, resolve) is NEVER delegable.
+pub const SCOPE_REGISTER: u32 = 1;
+pub const SCOPE_ACCEPT: u32 = 2;
+pub const SCOPE_DISPUTE: u32 = 4;
+pub const SCOPE_ALL: u32 = 7;
+const MAX_DELEGATION_LEDGERS: u32 = 6_307_200;
+
+/// The acting address must authorize; if it is not the party itself it must hold a live delegation covering `bit`.
+fn authorize_actor(env: &Env, party: &Address, actor: &Address, bit: u32) -> Result<(), Error> {
+    actor.require_auth();
+    if actor == party {
+        return Ok(());
+    }
+    let key = DataKey::Delegation(party.clone(), actor.clone());
+    let d: Delegation = env
+        .storage()
+        .persistent()
+        .get(&key)
+        .ok_or(Error::NotDelegated)?;
+    bump(env, &key);
+    if d.scope & bit == 0 {
+        return Err(Error::NotDelegated);
+    }
+    if d.expires_ledger < env.ledger().sequence() {
+        return Err(Error::DelegationExpired);
+    }
+    Ok(())
 }
 
 fn check_version(o: &Obligation, expected: u32) -> Result<(), Error> {
@@ -243,6 +274,7 @@ impl ClearingContract {
 
     // ------------------------------------------------------------------ obligations
 
+    #[allow(clippy::too_many_arguments)]
     pub fn register(
         env: Env,
         creditor: Address,
@@ -254,8 +286,36 @@ impl ClearingContract {
         priority: u32,
         doc_commitment: BytesN<32>,
     ) -> Result<BytesN<32>, Error> {
+        Self::register_as(
+            env,
+            creditor.clone(),
+            creditor,
+            debtor,
+            ref_hash,
+            amount,
+            due,
+            partial_allowed,
+            priority,
+            doc_commitment,
+        )
+    }
+
+    /// Register on behalf of `creditor`; `actor` is the creditor itself or a delegate holding SCOPE_REGISTER.
+    #[allow(clippy::too_many_arguments)]
+    pub fn register_as(
+        env: Env,
+        actor: Address,
+        creditor: Address,
+        debtor: Address,
+        ref_hash: BytesN<32>,
+        amount: i128,
+        due: u64,
+        partial_allowed: bool,
+        priority: u32,
+        doc_commitment: BytesN<32>,
+    ) -> Result<BytesN<32>, Error> {
         config(&env)?;
-        creditor.require_auth();
+        authorize_actor(&env, &creditor, &actor, SCOPE_REGISTER)?;
         if amount <= 0 || amount > MAX_I128_BOUND {
             return Err(Error::InvalidAmount);
         }
@@ -307,14 +367,25 @@ impl ClearingContract {
     }
 
     pub fn accept(env: Env, id: BytesN<32>, expected_version: u32) -> Result<(), Error> {
+        let o = load_obligation(&env, &id)?;
+        Self::accept_as(env, o.debtor, id, expected_version)
+    }
+
+    /// `actor` is the debtor itself or a delegate holding SCOPE_ACCEPT.
+    pub fn accept_as(
+        env: Env,
+        actor: Address,
+        id: BytesN<32>,
+        expected_version: u32,
+    ) -> Result<(), Error> {
         config(&env)?;
         let mut o = load_obligation(&env, &id)?;
-        o.debtor.require_auth();
+        authorize_actor(&env, &o.debtor, &actor, SCOPE_ACCEPT)?;
         check_version(&o, expected_version)?;
         if o.state != State::Proposed {
             return Err(Error::InvalidState);
         }
-        Self::transition(&env, &mut o, State::Accepted);
+        Self::transition(&env, &mut o, State::Accepted)?;
         StateChanged {
             id,
             state: State::Accepted,
@@ -326,14 +397,25 @@ impl ClearingContract {
     }
 
     pub fn reject(env: Env, id: BytesN<32>, expected_version: u32) -> Result<(), Error> {
+        let o = load_obligation(&env, &id)?;
+        Self::reject_as(env, o.debtor, id, expected_version)
+    }
+
+    /// `actor` is the debtor itself or a delegate holding SCOPE_ACCEPT.
+    pub fn reject_as(
+        env: Env,
+        actor: Address,
+        id: BytesN<32>,
+        expected_version: u32,
+    ) -> Result<(), Error> {
         config(&env)?;
         let mut o = load_obligation(&env, &id)?;
-        o.debtor.require_auth();
+        authorize_actor(&env, &o.debtor, &actor, SCOPE_ACCEPT)?;
         check_version(&o, expected_version)?;
         if o.state != State::Proposed {
             return Err(Error::InvalidState);
         }
-        Self::transition(&env, &mut o, State::Rejected);
+        Self::transition(&env, &mut o, State::Rejected)?;
         StateChanged {
             id,
             state: State::Rejected,
@@ -351,17 +433,28 @@ impl ClearingContract {
         expected_version: u32,
         caller: Address,
     ) -> Result<(), Error> {
+        Self::dispute_as(env, caller.clone(), id, expected_version, caller)
+    }
+
+    /// `actor` is the party itself or its delegate holding SCOPE_DISPUTE; `caller` names which party disputes.
+    pub fn dispute_as(
+        env: Env,
+        actor: Address,
+        id: BytesN<32>,
+        expected_version: u32,
+        caller: Address,
+    ) -> Result<(), Error> {
         config(&env)?;
         let mut o = load_obligation(&env, &id)?;
         if caller != o.debtor && caller != o.creditor {
             return Err(Error::NotAParty);
         }
-        caller.require_auth();
+        authorize_actor(&env, &caller, &actor, SCOPE_DISPUTE)?;
         check_version(&o, expected_version)?;
         if o.state != State::Accepted {
             return Err(Error::InvalidState);
         }
-        Self::transition(&env, &mut o, State::Disputed);
+        Self::transition(&env, &mut o, State::Disputed)?;
         StateChanged {
             id,
             state: State::Disputed,
@@ -382,7 +475,7 @@ impl ClearingContract {
         if o.state != State::Disputed {
             return Err(Error::InvalidState);
         }
-        Self::transition(&env, &mut o, State::Accepted);
+        Self::transition(&env, &mut o, State::Accepted)?;
         StateChanged {
             id,
             state: State::Accepted,
@@ -407,7 +500,7 @@ impl ClearingContract {
             _ => return Err(Error::InvalidState),
         }
         let residual = o.remaining;
-        Self::transition(&env, &mut o, State::Cancelled);
+        Self::transition(&env, &mut o, State::Cancelled)?;
         Cancelled {
             id,
             cancelled_residual: residual,
@@ -455,6 +548,86 @@ impl ClearingContract {
         Ok(())
     }
 
+    // ------------------------------------------------------------------ delegation
+
+    /// Grant `delegate` a limited, expiring right to act for `owner` in the obligation lifecycle (see SCOPE_*).
+    /// Never confers spending authority: settle, pay_direct, policies, cancel and resolve_dispute stay owner-only.
+    pub fn grant_delegate(
+        env: Env,
+        owner: Address,
+        delegate: Address,
+        scope: u32,
+        expires_ledger: u32,
+    ) -> Result<u32, Error> {
+        config(&env)?;
+        owner.require_auth();
+        let ledger = env.ledger().sequence();
+        if owner == delegate
+            || scope == 0
+            || scope & !SCOPE_ALL != 0
+            || expires_ledger <= ledger
+            || expires_ledger > ledger.saturating_add(MAX_DELEGATION_LEDGERS)
+        {
+            return Err(Error::InvalidDelegation);
+        }
+        let key = DataKey::Delegation(owner.clone(), delegate.clone());
+        let prev: Option<Delegation> = env.storage().persistent().get(&key);
+        let version = prev
+            .map(|d| d.version)
+            .unwrap_or(0)
+            .checked_add(1)
+            .ok_or(Error::Overflow)?;
+        env.storage().persistent().set(
+            &key,
+            &Delegation {
+                owner: owner.clone(),
+                delegate: delegate.clone(),
+                scope,
+                expires_ledger,
+                version,
+            },
+        );
+        bump(&env, &key);
+        DelegateGranted {
+            owner,
+            delegate,
+            scope,
+            expires_ledger,
+            version,
+        }
+        .publish(&env);
+        Ok(version)
+    }
+
+    /// Immediately removes all of the delegate's rights (the record is kept with scope 0 and a higher version).
+    pub fn revoke_delegate(env: Env, owner: Address, delegate: Address) -> Result<(), Error> {
+        config(&env)?;
+        owner.require_auth();
+        let key = DataKey::Delegation(owner.clone(), delegate.clone());
+        let mut d: Delegation = env
+            .storage()
+            .persistent()
+            .get(&key)
+            .ok_or(Error::NotDelegated)?;
+        d.scope = 0;
+        d.version = d.version.checked_add(1).ok_or(Error::Overflow)?;
+        env.storage().persistent().set(&key, &d);
+        bump(&env, &key);
+        DelegateRevoked {
+            owner,
+            delegate,
+            version: d.version,
+        }
+        .publish(&env);
+        Ok(())
+    }
+
+    pub fn get_delegation(env: Env, owner: Address, delegate: Address) -> Option<Delegation> {
+        env.storage()
+            .persistent()
+            .get(&DataKey::Delegation(owner, delegate))
+    }
+
     // ------------------------------------------------------------------ policies
 
     /// `expected_version` must be 0 for a first policy, otherwise the current version.
@@ -467,8 +640,43 @@ impl ClearingContract {
         min_receipt: i128,
         valid_until_ledger: u32,
     ) -> Result<u32, Error> {
+        Self::set_policy_v2(
+            env,
+            owner,
+            expected_version,
+            max_debit,
+            min_balance,
+            min_receipt,
+            valid_until_ledger,
+            0,
+            0,
+        )
+    }
+
+    /// Like `set_policy`, plus a CUMULATIVE budget: at most `period_budget` of net payments (`settle` only) per
+    /// fixed window of `period_ledgers`. `max_debit` stays a per-settlement ceiling. Direct payments (`pay_direct`)
+    /// and wallet transactions outside this contract are NOT counted. Re-setting a policy does not reset spending.
+    #[allow(clippy::too_many_arguments)]
+    pub fn set_policy_v2(
+        env: Env,
+        owner: Address,
+        expected_version: u32,
+        max_debit: i128,
+        min_balance: i128,
+        min_receipt: i128,
+        valid_until_ledger: u32,
+        period_budget: i128,
+        period_ledgers: u32,
+    ) -> Result<u32, Error> {
         config(&env)?;
         owner.require_auth();
+        if period_budget < 0
+            || period_budget > MAX_I128_BOUND
+            || (period_budget == 0) != (period_ledgers == 0)
+            || period_ledgers > MAX_BUDGET_PERIOD_LEDGERS
+        {
+            return Err(Error::InvalidPolicy);
+        }
         if max_debit < 0
             || min_balance < 0
             || min_receipt < 0
@@ -496,6 +704,8 @@ impl ClearingContract {
             min_receipt,
             valid_until_ledger,
             enabled: true,
+            period_budget,
+            period_ledgers,
         };
         env.storage().persistent().set(&key, &p);
         bump(&env, &key);
@@ -506,6 +716,8 @@ impl ClearingContract {
             min_balance,
             min_receipt,
             valid_until_ledger,
+            period_budget,
+            period_ledgers,
         }
         .publish(&env);
         Ok(version)
@@ -673,6 +885,30 @@ impl ClearingContract {
             if v > p.max_debit {
                 return Err(Error::SpendCapExceeded);
             }
+            if p.period_budget > 0 && v > 0 {
+                let skey = DataKey::Spend(part.address.clone());
+                let mut w: SpendWindow =
+                    env.storage()
+                        .persistent()
+                        .get(&skey)
+                        .unwrap_or(SpendWindow {
+                            start: ledger,
+                            spent: 0,
+                        });
+                if ledger >= w.start.saturating_add(p.period_ledgers) {
+                    w = SpendWindow {
+                        start: ledger,
+                        spent: 0,
+                    };
+                }
+                let total = w.spent.checked_add(v).ok_or(Error::Overflow)?;
+                if total > p.period_budget {
+                    return Err(Error::BudgetExceeded);
+                }
+                w.spent = total;
+                env.storage().persistent().set(&skey, &w);
+                bump(&env, &skey);
+            }
             let bal = token.balance(&part.address);
             if bal.checked_sub(v).ok_or(Error::Overflow)? < p.min_balance {
                 return Err(Error::ReserveViolation);
@@ -811,6 +1047,25 @@ impl ClearingContract {
         bump(&env, &key);
         Ok(r)
     }
+    /// Spent so far in the current budget window and what is left (None when the policy has no budget).
+    pub fn get_budget(env: Env, owner: Address) -> Result<Option<BudgetStatus>, Error> {
+        let p = Self::get_policy(env.clone(), owner.clone())?;
+        if p.period_budget == 0 {
+            return Ok(None);
+        }
+        let ledger = env.ledger().sequence();
+        let w: Option<SpendWindow> = env.storage().persistent().get(&DataKey::Spend(owner));
+        let (start, spent) = match w {
+            Some(w) if ledger < w.start.saturating_add(p.period_ledgers) => (w.start, w.spent),
+            _ => (ledger, 0),
+        };
+        Ok(Some(BudgetStatus {
+            window_start: start,
+            window_end: start.saturating_add(p.period_ledgers),
+            spent,
+            remaining: p.period_budget - spent,
+        }))
+    }
     pub fn get_config(env: Env) -> Result<Config, Error> {
         config(&env)
     }
@@ -834,11 +1089,12 @@ impl ClearingContract {
 }
 
 impl ClearingContract {
-    fn transition(env: &Env, o: &mut Obligation, to: State) {
+    fn transition(env: &Env, o: &mut Obligation, to: State) -> Result<(), Error> {
         o.state = to;
-        o.version += 1;
+        o.version = o.version.checked_add(1).ok_or(Error::Overflow)?;
         o.updated_ledger = env.ledger().sequence();
         save_obligation(env, o);
+        Ok(())
     }
     fn index_of(parts: &Vec<Participant>, a: &Address) -> Option<u32> {
         for i in 0..parts.len() {

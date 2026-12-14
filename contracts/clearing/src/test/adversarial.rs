@@ -1088,3 +1088,239 @@ fn unused_participant_cannot_be_dragged_into_a_batch() {
         .derive_transfers_hash(&p.participants, &p.expected_net);
     assert_eq!(err_of(&ctx, &resign(&ctx, p)), Error::UnusedParticipant);
 }
+
+// ---------------- cumulative budgets (policy v2)
+
+#[test]
+fn budget_cumulative_cap_blocks_individually_valid_settlements() {
+    let ctx = setup(8, 8);
+    let (a, b) = (ctx.party(1000), ctx.party(1000));
+    // per-settlement ceiling 100, but only 120 may be paid per 500-ledger window
+    ctx.client
+        .mock_all_auths()
+        .set_policy_v2(&a, &0, &100, &0, &0, &2_000_000, &120, &500);
+    ctx.policy(&b, pol(0, 0, 0));
+    let e = ctx.obligation(&a, &b, 1, 400, true, 1);
+    let ps = sorted(&[&a, &b]);
+    let net = |x: i128| -> Vec<i128> { ps.iter().map(|p| if *p == &a { x } else { -x }).collect() };
+    let parts: Vec<(&Address, u32)> = ps.iter().map(|p| (*p, 1)).collect();
+    let mut ver = 2;
+    for amt in [60, 60] {
+        let p = manual(&ctx, &[(&e, ver, amt)], &parts, &net(amt), 1_100);
+        ctx.client.mock_all_auths().settle(&p);
+        ver += 1;
+    }
+    let st = ctx.client.get_budget(&a).unwrap();
+    assert_eq!((st.spent, st.remaining), (120, 0));
+    // 10 is within max_debit (100) and every other limit, yet the cumulative budget is exhausted
+    let p = manual(&ctx, &[(&e, ver, 10)], &parts, &net(10), 1_100);
+    assert_eq!(err_of(&ctx, &p), Error::BudgetExceeded);
+    // re-setting the policy must NOT reset spending inside the same window
+    ctx.client
+        .mock_all_auths()
+        .set_policy_v2(&a, &1, &100, &0, &0, &2_000_000, &120, &500);
+    let parts2: Vec<(&Address, u32)> = ps
+        .iter()
+        .map(|p| (*p, if *p == &a { 2 } else { 1 }))
+        .collect();
+    let p = manual(&ctx, &[(&e, ver, 10)], &parts2, &net(10), 1_100);
+    assert_eq!(err_of(&ctx, &p), Error::BudgetExceeded);
+    // a failed settlement leaves everything untouched
+    assert_eq!(ctx.client.get_obligation(&e).remaining, 280);
+    // once the window has elapsed the budget is available again
+    ctx.env.ledger().with_mut(|l| l.sequence_number += 600);
+    let p = manual(&ctx, &[(&e, ver, 100)], &parts2, &net(100), 1_700);
+    ctx.client.mock_all_auths().settle(&p);
+    let st = ctx.client.get_budget(&a).unwrap();
+    assert_eq!(st.spent, 100);
+}
+
+#[test]
+fn budget_policy_validation_and_receipts_do_not_restore_budget() {
+    let ctx = setup(8, 8);
+    let a = ctx.party(1000);
+    let bad = |budget: i128, period: u32| {
+        ctx.client
+            .mock_all_auths()
+            .try_set_policy_v2(&a, &0, &10, &0, &0, &2_000_000, &budget, &period)
+    };
+    assert!(matches!(bad(10, 0), Err(Ok(Error::InvalidPolicy))));
+    assert!(matches!(bad(0, 10), Err(Ok(Error::InvalidPolicy))));
+    assert!(matches!(bad(-1, 10), Err(Ok(Error::InvalidPolicy))));
+    assert!(matches!(bad(10, 7_000_000), Err(Ok(Error::InvalidPolicy))));
+    assert!(bad(0, 0).is_ok(), "no budget is valid");
+    assert!(ctx.client.get_budget(&a).is_none());
+}
+
+// ---------------- delegated authorization (accountant without spending authority)
+
+#[test]
+fn delegation_scope_expiry_revocation_and_spending_separation() {
+    let ctx = setup(8, 8);
+    let (owner, other, accountant, stranger) =
+        (ctx.party(1000), ctx.party(1000), ctx.party(0), ctx.party(0));
+    ctx.policy(&owner, pol(500, 0, 0));
+    ctx.policy(&other, pol(500, 0, 0));
+    let c = ctx.client.mock_all_auths();
+    // no delegation yet: the accountant cannot register for the owner
+    let reg = |actor: &Address, n: u8| {
+        ctx.client.mock_all_auths().try_register_as(
+            actor,
+            &owner,
+            &other,
+            &h32(&ctx.env, n),
+            &50,
+            &0u64,
+            &true,
+            &1,
+            &h32(&ctx.env, 0),
+        )
+    };
+    assert!(matches!(reg(&accountant, 1), Err(Ok(Error::NotDelegated))));
+    // narrow grant: register only
+    assert_eq!(
+        c.grant_delegate(&owner, &accountant, &SCOPE_REGISTER, &1_500),
+        1
+    );
+    let id = reg(&accountant, 1).unwrap().unwrap();
+    assert_eq!(ctx.client.get_obligation(&id).creditor, owner);
+    // scope separation: a register-only delegate cannot accept or dispute for the owner
+    ctx.client.mock_all_auths().accept(&id, &1); // `other` (debtor) accepts directly
+    let o2 = ctx.obligation(&other, &owner, 2, 40, true, 1); // other owes owner
+    assert!(matches!(
+        ctx.client
+            .mock_all_auths()
+            .try_dispute_as(&accountant, &o2, &2, &owner),
+        Err(Ok(Error::NotDelegated))
+    ));
+    assert!(matches!(
+        ctx.client
+            .mock_all_auths()
+            .try_accept_as(&accountant, &id, &2),
+        Err(Ok(Error::NotDelegated))
+    ));
+    // a stranger is rejected
+    assert!(matches!(reg(&stranger, 3), Err(Ok(Error::NotDelegated))));
+    // widening to DISPUTE works
+    assert_eq!(
+        c.grant_delegate(
+            &owner,
+            &accountant,
+            &(SCOPE_REGISTER | SCOPE_DISPUTE),
+            &1_500
+        ),
+        2
+    );
+    ctx.client
+        .mock_all_auths()
+        .dispute_as(&accountant, &o2, &2, &owner);
+    // SPENDING AUTHORITY IS NEVER DELEGABLE: the accountant has no way to move owner funds or change the policy
+    assert!(
+        c.try_grant_delegate(&owner, &accountant, &8, &1_500)
+            .is_err(),
+        "unknown scope bits rejected"
+    );
+    let before = ctx.bal(&owner);
+    // pay_direct takes no actor at all: with only the accountant's auth mocked it must fail
+    ctx.env.mock_auths(&[]);
+    assert!(ctx.client.try_pay_direct(&o2, &3, &10).is_err());
+    ctx.env.mock_auths(&[]);
+    assert!(ctx
+        .client
+        .try_set_policy(&owner, &1, &999, &0, &0, &2_000_000)
+        .is_err());
+    assert_eq!(ctx.bal(&owner), before);
+    // expiry
+    ctx.env.ledger().with_mut(|l| l.sequence_number = 1_600);
+    assert!(matches!(
+        reg(&accountant, 4),
+        Err(Ok(Error::DelegationExpired))
+    ));
+    // re-grant then revoke: immediately rejected
+    assert_eq!(
+        ctx.client
+            .mock_all_auths()
+            .grant_delegate(&owner, &accountant, &SCOPE_ALL, &2_500),
+        3
+    );
+    assert!(reg(&accountant, 5).is_ok());
+    ctx.client
+        .mock_all_auths()
+        .revoke_delegate(&owner, &accountant);
+    assert!(matches!(reg(&accountant, 6), Err(Ok(Error::NotDelegated))));
+    assert_eq!(
+        ctx.client
+            .get_delegation(&owner, &accountant)
+            .unwrap()
+            .scope,
+        0
+    );
+    // delegations are per-owner: a grant from `other` does not let the accountant act for `owner`
+    ctx.client
+        .mock_all_auths()
+        .grant_delegate(&other, &accountant, &SCOPE_ALL, &2_500);
+    assert!(matches!(reg(&accountant, 7), Err(Ok(Error::NotDelegated))));
+}
+
+#[test]
+fn delegation_real_auth_only_the_delegate_signs() {
+    // [real-auth] the owner does NOT sign; the delegate's own authorization alone satisfies register_as
+    let ctx = setup(8, 8);
+    let (owner, other, accountant) = (ctx.party(0), ctx.party(0), ctx.party(0));
+    ctx.client
+        .mock_all_auths()
+        .grant_delegate(&owner, &accountant, &SCOPE_REGISTER, &1_500);
+    let refh = h32(&ctx.env, 9);
+    let docs = h32(&ctx.env, 0);
+    let args = (
+        &accountant,
+        &owner,
+        &other,
+        &refh,
+        50_i128,
+        0_u64,
+        true,
+        1_u32,
+        &docs,
+    );
+    let ok = ctx
+        .client
+        .mock_auths(&[MockAuth {
+            address: &accountant,
+            invoke: &MockAuthInvoke {
+                contract: &ctx.contract,
+                fn_name: "register_as",
+                args: args.into_val(&ctx.env),
+                sub_invokes: &[],
+            },
+        }])
+        .try_register_as(
+            &accountant,
+            &owner,
+            &other,
+            &refh,
+            &50,
+            &0u64,
+            &true,
+            &1,
+            &docs,
+        );
+    assert!(ok.is_ok(), "{:?}", ok);
+    // and the same call with NOBODY authorizing fails
+    let refh2 = h32(&ctx.env, 10);
+    ctx.env.mock_auths(&[]);
+    assert!(ctx
+        .client
+        .try_register_as(
+            &accountant,
+            &owner,
+            &other,
+            &refh2,
+            &50,
+            &0u64,
+            &true,
+            &1,
+            &docs
+        )
+        .is_err());
+}

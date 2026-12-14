@@ -37,6 +37,8 @@ pub struct PolicySet {
     pub min_balance: i128,
     pub min_receipt: i128,
     pub valid_until_ledger: u32,
+    pub period_budget: i128,
+    pub period_ledgers: u32,
 }
 #[contractevent]
 pub struct PolicyRevoked {
@@ -65,4 +67,18 @@ pub struct BatchSettled {
     pub cash_moved: i128,
     pub snapshot_hash: BytesN<32>,
     pub cert_hash: BytesN<32>,
+}
+#[contractevent]
+pub struct DelegateGranted {
+    pub owner: Address,
+    pub delegate: Address,
+    pub scope: u32,
+    pub expires_ledger: u32,
+    pub version: u32,
+}
+#[contractevent]
+pub struct DelegateRevoked {
+    pub owner: Address,
+    pub delegate: Address,
+    pub version: u32,
 }
