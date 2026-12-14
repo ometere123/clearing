@@ -29,10 +29,10 @@ Contract tests = `contracts/clearing/src/test/*.rs` (30 tests, run with the Soro
 | I23 | Covered | `non_circular_path_exact_net_payment` |
 | I24 | Covered | `reserve_restoration_allows_below_reserve_receiver` |
 | I25 | Partial | contract rejects shuffled/duplicate entries (I08); Rust/TS canonical-encoding parity on 12 fixtures (`parity.rs`, `contract_matches_typescript_encodings`); solver shuffle invariance (`shuffle_invariance`). Malformed-length fuzzing of the API is limited to the oversize/malformed solve test. |
-| I26 | Covered (bounds) | `i26_oversized_batches_rejected_cleanly`. **Real network resource limits** (instructions, ledger entries) were *not* measured at maximum batch size; the caps (256 clearings, 128 participants) are configured, not derived from a Testnet measurement. |
+| I26 | Covered (bounds + measured) | `i26_oversized_batches_rejected_cleanly`; Testnet resource measurements for 3/6/12-party rings and the budget scenario in `docs/EVIDENCE.md` (R12: 32.1 M instructions, 37 RO / 28 RW footprint entries, 58.9 kB envelope, one transaction). Limits are stated only for measured sizes; larger batches are not claimed. |
 | I27 | **Not implemented** | No archival/restore test. `keep_alive_is_permissionless_bounded_and_value_preserving` covers TTL extension only. Never claim permanent retention. |
 | I28 | Covered | same test as I12 (admin/relayer cannot move user funds: there is no admin; relayer only pays fees) |
-| I29 | **Not implemented** | No delegated/accountant role on-chain; the API has roles (owner/accountant/reviewer) and a test that reviewers cannot execute, but there is no delegated on-chain authorization or smart-account support. |
+| I29 | Covered | contract v2 scoped delegation (`grant_delegate`/`revoke_delegate`, scopes register/accept/dispute; settle/pay_direct/policy/cancel stay owner-only) with `delegation_scope_expiry_revocation_and_spending_separation` and `delegation_real_auth_only_the_delegate_signs`; smart-account participant (`contracts/smart-account`, Testnet S16) and delegated accountant (Testnet S14). No web UI for delegation yet. |
 | I30 | Covered | token conservation asserted in `golden_cycle_with_receipt_floors_settles_exactly` and the I26/I30 block of `adversarial.rs`; per-party net worth in localnet integration post-state check |
 | I31 | Covered | `i31_concurrent_proposals_one_wins` |
 | I32 | Covered (API) | "execute is idempotent and single-flight", "unreachable network after write-ahead leaves SUBMISSION_UNKNOWN, resolved by hash" |
@@ -51,10 +51,10 @@ Contract tests = `contracts/clearing/src/test/*.rs` (30 tests, run with the Soro
 | I45 | Covered | "one of two concurrent transitions wins… rolls back", "rolls back follow-up writes when the guarded write touched zero rows" |
 | I46 | Covered | D1 and API idempotency-protocol tests |
 | I47 | Covered | "raw SQL cannot set CONFIRMED without evidence", "confirmProposal refuses without a matching chain receipt", forged-evidence API test |
-| I48 | Partial | duplicates, gap flag, RPC-down health; cursor older than retention is flagged (`gap`) but not exercised against a real retention boundary |
+| I48 | Covered | duplicates, gap flag, RPC-down health in API tests; cursor paging, checkpoint resume and retention-window refusal verified against **real Testnet events** (`evidence/testnet/event-cursor-check.json`, `scripts/verify-event-cursor.ts`) |
 | I49 | Partial | lease acquisition tested once ("holds a lease"); overlapping invocations racing is not stress-tested |
 | I50 | Partial | 20 parallel executes → one submission is tested at smaller concurrency with a fake chain; Durable Object eviction mid-flight is not simulated (the write-ahead record and hash reconciliation are what make it safe) |
-| I51 | **Not implemented** | No wipe-D1-and-rebuild test. Projections are designed to be rebuilt from chain events, but this has not been demonstrated. |
+| I51 | Covered | `apps/api/test/api.test.ts` wipes every chain projection table and cursor and rebuilds obligations, policies and receipts from the event log plus chain reads (fake chain); the real-chain indexer was exercised by the Testnet API E2E |
 | I52 | **Not implemented** | No bulk-import chunking beyond CSV parsing in the SDK/CLI. |
 
 ## Aggregate counts (from the latest local run; see CI for the authoritative run on the final commit)

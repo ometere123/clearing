@@ -9,18 +9,22 @@ Built for Stellar Hacks: Full Orbit. **Stellar Testnet only. Not audited. No rea
 |---|---|
 | Exact optimizer (integer min-cost circulation, lexicographic priority-weighted discharge → total amount discharged → least cash moved) with a checkable optimality certificate | `crates/optimizer`; 3000-seed differential test against a brute-force oracle; 12 reference fixtures |
 | An independently written TypeScript verifier rejects any tampered certificate | `packages/verifier` (mutation tests on every field; 1000 seeded networks) |
-| Soroban contract enforces feasibility itself: signer-authorised, exact plan, per-party spend cap / reserve / minimum receipt, replay and stale-version protection | `contracts/clearing` (30 tests, invariants I01–I40 mapped in [`docs/SECURITY_MATRIX_STATUS.md`](docs/SECURITY_MATRIX_STATUS.md)) |
+| Soroban contract enforces feasibility itself: signer-authorised, exact plan, per-party spend cap / reserve / minimum receipt, replay and stale-version protection | `contracts/clearing` (34 tests incl. cumulative budgets and scoped delegation; invariants I01–I40 mapped in [`docs/SECURITY_MATRIX_STATUS.md`](docs/SECURITY_MATRIX_STATUS.md)) |
 | A real settlement on **public Stellar Testnet** with three distinct participant signatures: 310 discharged, 10 cash moved | [`deployments/testnet.json`](deployments/testnet.json), [`evidence/testnet`](evidence/testnet), tx `0743cdd7…52c0` at ledger 6236355 — re-check it yourself on `/proof/latest` or with the Soroban RPC |
-| Cloudflare Worker + **D1** API where D1 can never declare a settlement confirmed — only chain evidence read by the reconciler can | `apps/api`, `packages/db` (36 tests incl. forged-evidence, tenant-isolation, concurrency) |
-| Fair baselines, same constraints, honest ties | [`benchmarks/RESULTS.md`](benchmarks/RESULTS.md) (generated; synthetic data only) |
+| Cloudflare Worker + **D1** API where D1 can never declare a settlement confirmed — only chain evidence read by the reconciler can | `apps/api`, `packages/db` (51 API tests incl. forged-evidence, receipt-binding, tenant-isolation, last-owner and relayer-sequence concurrency, D1 wipe-and-rebuild) |
+| Fair baselines (incl. a cash-cap-only, priority-blind one), same constraints, honest ties | [`benchmarks/RESULTS.md`](benchmarks/RESULTS.md) (generated; synthetic data only) |
+| 19 Testnet evidence scenarios (replay, tamper, stale, revoked policy, budgets, delegation, smart-account participant, **real Circle Testnet USDC**, 3/6/12-party resource rings) | [`docs/EVIDENCE.md`](docs/EVIDENCE.md), `evidence/testnet/` |
+| Downloadable settlement proof bundle that anyone can verify offline without trusting our servers | `clearing verify-bundle`, `packages/stellar/src/bundle.ts`, settlement page |
+| Independent browser-side verification of the authorization (network, contract, token, nonce, expiry, nested transfers) before any wallet signature, with malicious-backend tests | `apps/web/lib/trust.ts`, `packages/stellar/src/authcheck.ts` |
 
 The settlement asset in the Testnet run is **CLRUSD, a disposable test asset** issued by a throwaway key. It has no value.
 
 ## What is *not* done (read before trusting anything)
-- Hosting (`deployments/hosting.json`): the D1 database, the API Worker (`clearing-api.delealufejoel.workers.dev`, Testnet) and the Next.js frontend on Vercel are deployed. The frontend is behind Vercel login unless the owner disables deployment protection, and the repository is private.
-- Matrix items I27 (archive/restore), I29 (delegated / smart-account auth), I51 (wipe-and-rebuild), I52 (bulk import) are **not implemented**; several others are partial. See the status file.
-- No market validation and no customer evidence exist. Benchmarks are synthetic. No competitor software was executed.
-- Optimality is guaranteed only with ≤ 8 indivisible obligations; otherwise results are labelled `FEASIBLE_ONLY`/`UNKNOWN`.
+- Full status per requirement, with limits: [`docs/ACCEPTANCE_MATRIX.md`](docs/ACCEPTANCE_MATRIX.md). Hosting state: `deployments/hosting.json` (Worker on Cloudflare with D1, frontend on Vercel, both built from `main`).
+- Ledger-entry archival/restoration is **not demonstrated** (the Soroban test environment cannot expire TTLs). Wallet compatibility was exercised with Freighter only. Contract-account (C…) addresses and delegation grant/revoke have no web UI yet.
+- **No market validation and no customer evidence exist.** The interview instrument is in `docs/market`; no interviews have been conducted. Benchmarks are synthetic and no competitor software was executed (`docs/COMPETITIVE_MATRIX.md` states what is and is not verified).
+- Optimality is guaranteed only with ≤ 8 indivisible obligations; otherwise results are labelled `FEASIBLE_ONLY`/`UNKNOWN` and are never executable. The solver rejects totals above 2^100.
+- Not audited. Testnet only.
 - CI is defined in `.github/workflows/ci.yml`; its status on the final commit is whatever GitHub shows, not something this README asserts.
 
 ## Run it
