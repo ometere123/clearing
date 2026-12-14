@@ -1,34 +1,37 @@
 # Acceptance matrix — final completion mandate
 
-Status words are literal: **Done** = implemented, tested, verified; **Partial** = some of it exists; **Open** = not implemented; **Blocked** = needs an external party. Nothing here is marked Done because a placeholder, disabled control or paragraph exists. Updated with each commit; the commit hash in `STATUS.json` is authoritative.
+Status words are literal: **Done** = implemented, tested and (where applicable) deployed; **Partial** = some of it exists; **Open** = not implemented; **Blocked** = needs an external party or the repository owner. Nothing is marked Done because a placeholder, disabled control or paragraph exists. Evidence for Testnet claims is in [`EVIDENCE.md`](EVIDENCE.md) and `evidence/testnet/`.
 
-| § | Requirement | Status | Where / evidence | Remaining |
+| § | Requirement | Status | Implementation / tests / evidence | Remaining limitation |
 |---|---|---|---|---|
-| 3 | Consolidate on `main`, no history rewrite | Done (see commit log) | `main` created from the working branch, no force-push | PAPITO identity not configured in this environment (not faked); default branch on GitHub unchanged |
-| 3 | README, SECURITY, CONTRIBUTING, CHANGELOG, provenance | Done | root files, `PROVENANCE.md` | **LICENSE absent: owner must choose a license** |
-| 3 | Rules / window / eligibility resolved | Blocked | `PROVENANCE.md` | official rules page not retrievable; organizer confirmation on pre-window work needed |
-| 4 | Web-first obligation lifecycle (create/accept/reject/dispute/cancel/pay, CSV import, exports) | Open | contract supports registration/accept/dispute/pay; UI covers parts | browser flows, CSV import, exports, due dates/priorities in UI |
-| 4 | Wallet tx construction/simulation/signing from browser | Partial | SDK builds locally; server prep endpoints return `NOT_IMPLEMENTED` by design | browser-side SDK path for every action |
-| 5 | Multi-org / network management, roles, invitations, shared rooms | Partial | org + members + last-owner guard + removal (`apps/api`, tests) | org switcher (UI still uses first org), invitations, networks, treasury-approver role, network-wide discovery |
-| 6 | Liquidity module, cumulative budgets | Open | contract has per-settlement `max_debit`, reserve, min receipt (documented as such) | cumulative-period budgets, policy UI, versioning UI |
-| 7 | Smart-account / delegated authorization | Open | — | not started |
-| 8 | Optimizer correctness & exact certificates | Done for the supported classes | `crates/optimizer`, `packages/verifier`, 38 verifier tests incl. shuffled-input determinism | deadline-aware priorities, certificate-commitment widening (format v2), fuzzing/extreme-value suites, B&B for >8 indivisible |
-| 8 | FEASIBLE_ONLY never executable; zero-discharge builds no batch | Done | `packages/stellar` `buildPlan`, API `/proposals`, tests | — |
-| 8 | Objective documentation (amount, not count) | Done | README, draft, spec | — |
-| 9 | ID-based result matching, stale-result invalidation, status honesty | Done for SolveView/WorkedExample | `apps/web/lib/results.ts`, `SolveView` | Web Worker + cancellation for solving; audit of remaining pages |
-| 10 | Clearing Frontier on live snapshots | Open | fixed Judge Lab example only | live-snapshot frontier, alternatives, marginal value |
-| 11 | Browser-side authorization preimage verification | Open | server verifies after signing | independent browser decode/compare, malicious-backend tests |
-| 12 | Wallet matrix (Freighter etc.), session recovery | Open | — | real extension testing, multi-wallet, session edge cases |
-| 13 | Contract adversarial review, archival/restore tests | Partial | 30 contract tests, localnet integration | checked version increments, TTL/archival test, formal review write-up |
-| 14 | Circle USDC deployment + 15 evidence scenarios | Partial | one CLRUSD settlement recorded (`evidence/testnet`); Testnet USDC availability unverified | USDC deployment, 14 further scenarios, resource measurements |
-| 15 | D1 reliability: scoping, cursors, rebuild, relayer sequencing | Partial | actor-scoped bootstrap idempotency (done), cron lease, reconciler | event-cursor pagination, gap handling, wipe/rebuild test, relayer sequence coordination, stronger confirmation binding |
-| 16 | Endpoint hardening & measured limits | Partial | schemas, rate limits, body caps, 36+2 API tests | production CPU measurement, per-endpoint budgets, dependency audit |
-| 17 | Evidence bundles, proof page verifies full chain | Partial | proof page + raw logs | downloadable bundle, in-browser chain verification, NOT_FOUND ≠ verified |
-| 18 | Benchmark correctness | Partial → improved | `packages/baselines` (real payment sequences, bilateral, multilateral, sequential orders), `benchmarks/RESULTS.md` with equal-outcome cash table | cash-cap-only baseline, priority metrics, fees/resources, competitor reproductions, historical Stellar data |
-| 19 | Judge Lab complete incl. live Testnet run | Partial | wallet-free solve/verify, baselines, certificate tamper | live run, authorization inspector, frontier |
-| 20 | Full UI surface | Partial | landing, demo, lab, app (engine, settlements), docs | liquidity, frontier, approval inbox, org/network mgmt, activity/settings |
-| 21 | Testing & CI | Partial | CI green on earlier commit; QA gate now fails on problems | authenticated browser journeys, a11y/contrast, multi-org E2E, clean-checkout Worker deploy test, CI on final commit |
-| 22 | Hosting | Partial | D1, Worker, Vercel live and wired (`deployments/hosting.json`) | **Vercel Authentication still on — judges cannot open the site until the owner turns it off**; unauthenticated verification pending |
-| 23 | Commercial validation | Open | none — no interviews exist | interview instrument + report; revenue model |
-| 24 | Competitive matrix | Open | `docs/spec/01_*` has initial notes | evidence-based matrix |
-| 25 | Demo video, thumbnail, final submission draft | Open / Blocked | draft exists (`docs/SUBMISSION_DRAFT.md`) | video needs owner; **no submission without owner approval** |
+| 3 | Consolidate on `main`, no history rewrite | Done | all work on `main`; no force-push; Claude branch is a strict subset of main | **Owner action:** set GitHub default branch to `main` and delete `claude/elegant-feynman-tlxw6q` (repo settings writes are refused by the session proxy, HTTP 403) |
+| 3 | README, SECURITY, CONTRIBUTING, CHANGELOG, provenance, license | Done | root files, `PROVENANCE.md`, MIT metadata in manifests | verify `LICENSE` text and third-party notices at release |
+| 3 | Repository public after secret scan | Blocked | full-history secret scan found nothing | owner/proxy: visibility change refused (403); do after final scan |
+| 3 | Rules / window / eligibility | Blocked | `PROVENANCE.md` discloses pre-window work | organizer clarification required |
+| 4 | Web obligation lifecycle (register/accept/reject/cancel/dispute/pay, CSV import/export) | Done | `apps/web/lib/tx.ts`, `app/app/obligations`; browser builds Soroban txs and Freighter signs | extensive wallet matrix not exercised (see §12) |
+| 4 | Browser-side tx construction | Done | `lib/tx.ts` (user is source/fee payer); server `prepare` endpoints deliberately point to SDK path | — |
+| 5 | Multi-org: switching, invitations, roles (owner/accountant/treasury approver/reviewer), last-owner guard | Done | migrations 0003; API tests incl. concurrent last-owner test; `AppGate`, `team` page | no email delivery of invitations (in-app inbox only) |
+| 5 | Networks, shared settlement rooms, approval inbox, network-wide discovery | Done | migration 0004; API tests (shared room, discovery); `networks`, `inbox` pages, `?room=` settlement page | notifications are in-app only |
+| 6 | Liquidity module, cumulative budgets, policy versioning/revocation | Done | contract v2 `set_policy_v2`/`get_budget` (34 contract tests); `liquidity` page; Testnet S13 | budget counts net settlement payments only; direct payments are not counted (documented) |
+| 7 | Smart-account / delegated authorization | Done | scoped delegation in contract v2 + tests; `contracts/smart-account`; Testnet S14 (delegate) and S16 (contract-account participant) | web UI for contract-account (C…) addresses and delegation grant/revoke not built; CAP-71 delegates only as supported by SDK |
+| 8 | Optimizer exact certificates; feasible-only / zero-discharge handling | Done | `crates/optimizer`, `packages/verifier`, API/stellar tests | branch-and-bound for indivisible >8 not implemented (not claimed) |
+| 8 | Deadline-aware priorities | Done (v1) | `deadline-v1` weights in `packages/schema`, enforced by `trust.ts`; weights part of snapshot hash; S05 | due dates themselves are not in the snapshot hash (derived from on-chain data and checked by the browser); full v2 certificate format not done |
+| 8 | Fuzz / differential / extreme-value tests | Partial | shuffled-input determinism, oracle comparisons | dedicated extreme-value and long-run fuzz suites open |
+| 9 | ID-based result matching, stale invalidation, cancellable Web Worker solver | Done | `lib/results.ts`, `lib/solver.worker.ts`, `lib/solver.ts` | — |
+| 10 | Clearing Frontier on live snapshots | Done (settlement page) | `components/FrontierPanel.tsx` | not on Engine page |
+| 11 | Independent browser-side authorization verification before signing | Done | `apps/web/lib/trust.ts`, `packages/stellar/src/authcheck.ts`; malicious-backend regression tests | — |
+| 12 | Wallet matrix, session recovery | Partial | Freighter signing path; session tests | other wallets and real-extension automation not tested |
+| 13 | Contract adversarial review | Done for testable classes | 34 contract tests incl. replay, stale, tamper, auth, delegation, budgets | **archival/restoration not demonstrated** (test env cannot expire TTLs) |
+| 14 | Circle USDC deployment + evidence scenarios | Done | U01 uses real Circle Testnet USDC; S01–S16 pass on Testnet | — |
+| 14 | Resource measurements / practical limits | Partial | R03/R06(/R12) rings, S13 | limits stated only for measured sizes |
+| 15 | D1 reliability: scoped idempotency, event cursor, rebuild, relayer sequencing | Done | cursor verified against real Testnet events (`event-cursor-check.json`); wipe-and-rebuild test; relayer lease + sequence hint (migration 0005, concurrency test) | tx↔receipt binding strengthened only by receipt+hash checks; invocation/event binding open |
+| 16 | Endpoint hardening | Partial | schemas, rate limits, body caps, 49 API tests | production Worker CPU measurement and per-endpoint budgets open |
+| 17 | Evidence bundles / proof page | Partial | proof page, raw logs, `EVIDENCE.md` | downloadable verifiable bundle open |
+| 18 | Benchmarks | Partial | equal-outcome table, baselines | cash-cap-only baseline, priority metrics, chain cost integration, competitor reproductions open |
+| 19 | Judge Lab incl. live Testnet run | Done | `app/lab` Testnet tab; real browser run `judge-lab-browser-run-1.json` | — |
+| 20 | Full UI surface | Partial | overview, obligations, liquidity, engine, settlements, inbox, networks, team | activity/settings page, delegation UI |
+| 21 | Testing & CI | Partial | CI green on earlier commits; 49 API, 18 schema, 34+3 contract tests | authenticated browser journeys, a11y/contrast checks; CI on latest commit to verify |
+| 22 | Hosting | Done (verify per release) | Worker `clearing-api` (D1, cron, DO); Vercel `clearing-web`, auth protection disabled; unauthenticated curl 200 | Vercel "production branch" setting still names the Claude branch (deployments are made from main via tool) |
+| 23 | Commercial validation | Blocked on external parties | instrument + supplier scenarios in `docs/market` | **no interviews conducted; none fabricated** |
+| 24 | Competitive matrix | Done (with stated limits) | `docs/COMPETITIVE_MATRIX.md` | competitors not independently verified (no public pages found) |
+| 25 | Demo video, screenshots, thumbnail, submission draft | Partial | `docs/media/*`, `walkthrough.webm`, `docs/SUBMISSION_DRAFT.md` | refresh media after final UI; **no DoraHacks submission without owner approval** |
