@@ -2,7 +2,7 @@ import { Hono, type Context } from "hono";
 import { getCookie, setCookie, deleteCookie } from "hono/cookie";
 import { z } from "zod";
 import { intentRepo, chainReader, randomId, ConflictError, type IntentRepo } from "@clearing/db";
-import { parseSnapshot, snapshotHash, SchemaError, type Snapshot } from "@clearing/schema";
+import { parseSnapshot, snapshotHash, SchemaError, deadlineWeight, referenceDay, type Snapshot } from "@clearing/schema";
 import { verifyResult } from "@clearing/verifier";
 import { buildPlan } from "@clearing/stellar";
 import { ApiError } from "./errors";
@@ -364,8 +364,9 @@ export function createApp() {
         if (!pol || !pol.enabled || pol.valid_until_ledger <= ledger) { noPolicy.add(a); continue; }
         parties.push({ address: a, balance: await chain.tokenBalance(token, a), reserve: pol.min_balance, max_debit: effectiveCap(pol), min_receipt: pol.min_receipt, policy_version: pol.version });
       }
+      const refDay = referenceDay(nowS(c));
       const edges = obls.filter((o) => { const ok = !noPolicy.has(o.debtor) && !noPolicy.has(o.creditor); if (!ok) excluded.push({ id: o.id, reason: "a party has no active policy" }); return ok; })
-        .map((o) => ({ id: o.id, debtor: o.debtor, creditor: o.creditor, amount: o.remaining, version: o.version, weight: o.priority, partial_allowed: o.partial_allowed }));
+        .map((o) => ({ id: o.id, debtor: o.debtor, creditor: o.creditor, amount: o.remaining, version: o.version, weight: deadlineWeight(o.priority, o.due, refDay), partial_allowed: o.partial_allowed }));
       if (!edges.length) throw new ApiError("INFEASIBLE", "no eligible obligations in scope", { excluded });
       const used = new Set(edges.flatMap((e) => [e.debtor, e.creditor]));
       const snapshot: Snapshot = { network: c.env.STELLAR_NETWORK_PASSPHRASE, contract_id: contract, token_id: token, ledger, objective_version: 1, parties: parties.filter((p) => used.has(p.address)), edges };

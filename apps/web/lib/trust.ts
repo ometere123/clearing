@@ -4,7 +4,7 @@
 // chain facts are read straight from a public Soroban RPC. A compromised API can therefore make signing fail, but cannot
 // make the browser sign something it did not independently derive.
 import { Account, Address, Contract, Keypair, TransactionBuilder, rpc, scValToNative, xdr } from "@stellar/stellar-sdk";
-import { parseSnapshot, type Snapshot } from "@clearing/schema";
+import { parseSnapshot, deadlineWeight, referenceDay, type Snapshot } from "@clearing/schema";
 import { AuthRejection, TESTNET_PASSPHRASE, assertPlansEqual, assertSnapshotMatchesDeployment, buildPlan, buildReview, verifyAuthorizationRequest, type AuthRequestInput, type Plan, type PlanReview, type TrustedDeployment } from "@clearing/stellar";
 import manifest from "../../../deployments/testnet.json";
 import { solveAndVerify } from "./solver";
@@ -39,6 +39,10 @@ export async function verifySnapshotAgainstChain(snapshot: Snapshot, plan: Plan)
   for (const e of snapshot.edges) {
     const { value: o, ledger: l } = await sim(PINNED.contractId, "get_obligation", [bytes32(e.id)]); ledger = Math.max(ledger, l);
     if (stateName(o.state) !== "Accepted") throw new AuthRejection("SNAPSHOT_MISMATCH", `obligation ${e.id.slice(0, 8)}… is ${stateName(o.state)} on chain, not Accepted`);
+    // priority weights are derived inputs: on-chain priority × deadline urgency ("deadline-v1"); accept the reference day ±1 for clock skew
+    const nowS = Math.floor(Date.now() / 1000);
+    if (![-86400, 0, 86400].some((dx) => deadlineWeight(Number(o.priority), o.due, referenceDay(nowS + dx)) === e.weight))
+      throw new AuthRejection("SNAPSHOT_MISMATCH", `priority weight of obligation ${e.id.slice(0, 8)}… is not derived from its on-chain priority and due date`);
     if (String(o.remaining) !== String(e.amount) || Number(o.version) !== Number(e.version) || String(o.debtor) !== e.debtor || String(o.creditor) !== e.creditor)
       throw new AuthRejection("SNAPSHOT_MISMATCH", `obligation ${e.id.slice(0, 8)}… on chain differs from the snapshot the server supplied`);
   }

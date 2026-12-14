@@ -44,3 +44,26 @@ describe("snapshot hash", () => {
     expect(snapshotHash(u)).not.toBe(snapshotHash(s));
   });
 });
+
+import { deadlineWeight, urgencyMultiplier, referenceDay, MAX_WEIGHT } from "../src/index";
+describe("deadline-v1 weights", () => {
+  const now = 1_800_000_000;
+  it("tiers by distance to the due date; no due date means no change", () => {
+    expect(urgencyMultiplier(0, now)).toBe(1);
+    expect(urgencyMultiplier(now - 1, now)).toBe(4);
+    expect(urgencyMultiplier(now, now)).toBe(4);
+    expect(urgencyMultiplier(now + 86400 * 7, now)).toBe(3);
+    expect(urgencyMultiplier(now + 86400 * 7 + 1, now)).toBe(2);
+    expect(urgencyMultiplier(now + 86400 * 30, now)).toBe(2);
+    expect(urgencyMultiplier(now + 86400 * 30 + 1, now)).toBe(1);
+  });
+  it("is capped at the schema maximum and never changes a zero priority", () => {
+    expect(deadlineWeight(MAX_WEIGHT, now - 5, now)).toBe(MAX_WEIGHT);
+    expect(deadlineWeight(0, now - 5, now)).toBe(0);
+    expect(deadlineWeight(5, now - 5, now)).toBe(20);
+  });
+  it("reference day is the UTC day start, so same-day computations agree", () => {
+    expect(referenceDay(1_800_000_123)).toBe(referenceDay(1_800_000_000 + 86_399 - (1_800_000_000 % 86400)));
+    expect(referenceDay(1_800_000_000) % 86400).toBe(0);
+  });
+});

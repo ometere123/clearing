@@ -131,3 +131,24 @@ export function transfersHash(t: Transfer[]): string {
 
 export const sha256Hex = (b: Uint8Array) => toHex(sha256(b));
 export { sha256 };
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Deadline-aware priority weights ("deadline-v1"). The OPTIMIZER is unchanged (it maximises priority-weighted discharge);
+// urgency enters only through the weight in each snapshot edge, which is part of the snapshot hash and therefore of the
+// certificate. A verifier can recompute every weight from (on-chain priority, on-chain due date, a reference day).
+export const URGENCY_POLICY = "deadline-v1" as const;
+const DAY = 86400;
+/** Multiplier by how close `due` (unix seconds; 0 = none) is to `now`: overdue ×4, ≤7 days ×3, ≤30 days ×2, else ×1. */
+export function urgencyMultiplier(due: number | bigint, now: number): number {
+  const d = Number(due);
+  if (!d) return 1;
+  if (d <= now) return 4;
+  if (d - now <= 7 * DAY) return 3;
+  if (d - now <= 30 * DAY) return 2;
+  return 1;
+}
+export function deadlineWeight(basePriority: number, due: number | bigint, now: number): number {
+  return Math.min(MAX_WEIGHT, basePriority * urgencyMultiplier(due, now));
+}
+/** Reference time is the start of the UTC day, so every party computing on the same day gets identical weights. */
+export const referenceDay = (nowUnix: number) => Math.floor(nowUnix / DAY) * DAY;
