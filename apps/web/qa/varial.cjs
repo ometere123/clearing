@@ -11,8 +11,11 @@ async function launch(profile, extDir, viewport = { width: 1280, height: 900 }) 
   return { ctx, id, popups, ext: (h) => `chrome-extension://${id}/index.html#${h}` };
 }
 async function onboard(v) {
-  const p = await v.ctx.newPage(); await p.goto(v.ext("/welcome")); await p.waitForTimeout(2500);
-  if (await p.getByText("Create new wallet").count()) {
+  const p = await v.ctx.newPage(); await p.goto(v.ext("/account")); await p.waitForTimeout(2500);
+  // An existing wallet shows the unlock screen or the account view; only a pristine profile is onboarded (never overwrite an account).
+  const existing = (await p.getByRole("button", { name: "Unlock" }).count()) || (await p.getByText(/Account 1|Add at least 2 XLM|Tokens/).count());
+  if (!existing) { await p.goto(v.ext("/welcome")); await p.waitForTimeout(2500); }
+  if (!existing && await p.getByText("Create new wallet").count()) {
     await p.getByText("Create new wallet").click(); await p.waitForTimeout(1200);
     const ins = p.locator("input"); await ins.nth(0).fill(PASS); await ins.nth(1).fill(PASS);
     await p.locator("input[type=checkbox], label:has-text('Terms')").first().click({ force: true }); await p.getByRole("button", { name: "Confirm" }).click(); await p.waitForTimeout(2500);
