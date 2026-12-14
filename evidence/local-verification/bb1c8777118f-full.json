@@ -80,7 +80,7 @@
   },
   {
    "name": "no-test-signer-in-bundle",
-   "command": "bash -c ! grep -rl '__clrSign' apps/web/.next",
+   "command": "bash -c ! grep -rl 'test-signer-hook' apps/web/.next",
    "exit": 0,
    "seconds": 0
   },

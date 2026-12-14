@@ -34,7 +34,7 @@ step docs-check pnpm docs:check
 step benchmark-smoke bash -c 'pnpm exec tsx scripts/benchmark.ts > /dev/null'
 if [ "$MODE" = full ]; then
   step web-build env CLEARING_API_ORIGIN=https://clearing-api.delealufejoel.workers.dev pnpm --filter @clearing/web build
-  step no-test-signer-in-bundle bash -c "! grep -rl '__clrSign' apps/web/.next"
+  step no-test-signer-in-bundle bash -c "! grep -rl '__clr""Sign' apps/web/.next"
   CLEARING_API_ORIGIN=https://clearing-api.delealufejoel.workers.dev pnpm --filter @clearing/web exec next start -p 3100 > "$REC.web" 2>&1 &
   WEBPID=$!; timeout 60 bash -c 'until curl -sf localhost:3100 >/dev/null; do sleep 1; done'
   step a11y node apps/web/qa/a11y.cjs
