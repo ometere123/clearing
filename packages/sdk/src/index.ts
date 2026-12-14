@@ -1,12 +1,12 @@
-// @clearing/sdk: typed client for the Clearing API, a local WASM solver, and the independent verifier — one import for integrators.
-import { loadSolver as loadOptimizer } from "@clearing/optimizer";
+// clearing-sdk: typed client for the Clearing API, a local WASM solver, and the independent verifier — one import for integrators.
+import { loadSolver as loadOptimizer } from "clearing-optimizer";
 import { readFileSync } from "node:fs";
-import { parseSnapshot, snapshotHash, type Snapshot } from "@clearing/schema";
-import { verifyResult, type Verdict } from "@clearing/verifier";
+import { parseSnapshot, snapshotHash, type Snapshot } from "clearing-schema";
+import { verifyResult, type Verdict } from "clearing-verifier";
 
 export { parseSnapshot, snapshotHash, verifyResult };
 export type { Snapshot, Verdict };
-export { buildPlan, obligationId, planId, Chain, TESTNET } from "@clearing/stellar";
+export { buildPlan, obligationId, planId, Chain, TESTNET } from "clearing-stellar";
 
 export class ClearingApiError extends Error {
   constructor(readonly status: number, readonly code: string, message: string, readonly details?: unknown) { super(message); }
@@ -46,10 +46,10 @@ export class ClearingClient {
 }
 
 // ---- local solver: the same Rust optimizer the Worker runs, as WASM, no server needed.
-export { SolverInputError } from "@clearing/optimizer";
-/** Compile the optimizer from WASM bytes or a file path. Use `loadBundledSolver()` for the binary shipped with `@clearing/optimizer`. */
+export { SolverInputError } from "clearing-optimizer";
+/** Compile the optimizer from WASM bytes or a file path. Use `loadBundledSolver()` for the binary shipped with `clearing-optimizer`. */
 export function loadSolver(wasm: Uint8Array | string) { return loadOptimizer(typeof wasm === "string" ? readFileSync(wasm) : wasm); }
-/** The exact optimizer backed by the WASM binary that ships inside `@clearing/optimizer` (Node.js). */
-export { bundledSolver as loadBundledSolver, wasmPath as optimizerWasmPath, wasmSha256 as optimizerWasmSha256 } from "@clearing/optimizer/node";
+/** The exact optimizer backed by the WASM binary that ships inside `clearing-optimizer` (Node.js). */
+export { bundledSolver as loadBundledSolver, wasmPath as optimizerWasmPath, wasmSha256 as optimizerWasmSha256 } from "clearing-optimizer/node";
 
 export * from "./csv";

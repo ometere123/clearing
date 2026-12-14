@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { solveSnapshot, SolverInputError } from "../src/solver/index";
-import { verifyResult } from "@clearing/verifier";
+import { verifyResult } from "clearing-verifier";
 import { fixtureToSnapshot, randomSnapshot } from "@clearing/fixtures";
 import fixtures from "../../../packages/fixtures/data/reference_cases.json";
 

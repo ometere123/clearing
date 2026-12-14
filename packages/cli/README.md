@@ -1,4 +1,4 @@
-# @clearing/cli
+# clearing-cli
 
 clearing command-line tool: solve, verify certificates and proof bundles, inspect XDR, import CSV (Stellar Testnet research release).
 

@@ -32,21 +32,21 @@ importers:
       '@clearing/db':
         specifier: workspace:*
         version: link:../../packages/db
-      '@clearing/schema':
-        specifier: workspace:*
-        version: link:../../packages/schema
-      '@clearing/stellar':
-        specifier: workspace:*
-        version: link:../../packages/stellar
-      '@clearing/verifier':
-        specifier: workspace:*
-        version: link:../../packages/verifier
       '@noble/hashes':
         specifier: ^1.8.0
         version: 1.8.2
       '@stellar/stellar-sdk':
         specifier: 17.5.0
         version: 17.5.0
+      clearing-schema:
+        specifier: workspace:*
+        version: link:../../packages/schema
+      clearing-stellar:
+        specifier: workspace:*
+        version: link:../../packages/stellar
+      clearing-verifier:
+        specifier: workspace:*
+        version: link:../../packages/verifier
       hono:
         specifier: 5.0.2
         version: 5.0.2
@@ -81,18 +81,6 @@ importers:
       '@clearing/fixtures':
         specifier: workspace:*
         version: link:../../packages/fixtures
-      '@clearing/schema':
-        specifier: workspace:*
-        version: link:../../packages/schema
-      '@clearing/sdk':
-        specifier: workspace:*
-        version: link:../../packages/sdk
-      '@clearing/stellar':
-        specifier: workspace:*
-        version: link:../../packages/stellar
-      '@clearing/verifier':
-        specifier: workspace:*
-        version: link:../../packages/verifier
       '@stellar/freighter-api':
         specifier: 6.0.1
         version: 6.0.1
@@ -102,6 +90,18 @@ importers:
       buffer:
         specifier: 6.0.3
         version: 6.0.3
+      clearing-schema:
+        specifier: workspace:*
+        version: link:../../packages/schema
+      clearing-sdk:
+        specifier: workspace:*
+        version: link:../../packages/sdk
+      clearing-stellar:
+        specifier: workspace:*
+        version: link:../../packages/stellar
+      clearing-verifier:
+        specifier: workspace:*
+        version: link:../../packages/verifier
       geist:
         specifier: ^1.5.1
         version: 1.10.0(next@16.5.1(@playwright/test@1.66.0)(@types/node@22.20.8)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
@@ -139,10 +139,10 @@ importers:
 
   packages/baselines:
     dependencies:
-      '@clearing/schema':
+      clearing-schema:
         specifier: workspace:*
         version: link:../schema
-      '@clearing/verifier':
+      clearing-verifier:
         specifier: workspace:*
         version: link:../verifier
     devDependencies:
@@ -158,24 +158,24 @@ importers:
 
   packages/cli:
     dependencies:
-      '@clearing/optimizer':
-        specifier: workspace:*
-        version: link:../optimizer
-      '@clearing/schema':
-        specifier: workspace:*
-        version: link:../schema
-      '@clearing/sdk':
-        specifier: workspace:*
-        version: link:../sdk
-      '@clearing/stellar':
-        specifier: workspace:*
-        version: link:../stellar
-      '@clearing/verifier':
-        specifier: workspace:*
-        version: link:../verifier
       '@stellar/stellar-sdk':
         specifier: 17.5.0
         version: 17.5.0
+      clearing-optimizer:
+        specifier: workspace:*
+        version: link:../optimizer
+      clearing-schema:
+        specifier: workspace:*
+        version: link:../schema
+      clearing-sdk:
+        specifier: workspace:*
+        version: link:../sdk
+      clearing-stellar:
+        specifier: workspace:*
+        version: link:../stellar
+      clearing-verifier:
+        specifier: workspace:*
+        version: link:../verifier
     devDependencies:
       '@clearing/fixtures':
         specifier: workspace:*
@@ -201,20 +201,20 @@ importers:
 
   packages/fixtures:
     dependencies:
-      '@clearing/schema':
+      clearing-schema:
         specifier: workspace:*
         version: link:../schema
 
   packages/optimizer:
     dependencies:
-      '@clearing/schema':
+      clearing-schema:
         specifier: workspace:*
         version: link:../schema
     devDependencies:
       '@clearing/fixtures':
         specifier: workspace:*
         version: link:../fixtures
-      '@clearing/verifier':
+      clearing-verifier:
         specifier: workspace:*
         version: link:../verifier
       typescript:
@@ -245,16 +245,16 @@ importers:
 
   packages/sdk:
     dependencies:
-      '@clearing/optimizer':
+      clearing-optimizer:
         specifier: workspace:*
         version: link:../optimizer
-      '@clearing/schema':
+      clearing-schema:
         specifier: workspace:*
         version: link:../schema
-      '@clearing/stellar':
+      clearing-stellar:
         specifier: workspace:*
         version: link:../stellar
-      '@clearing/verifier':
+      clearing-verifier:
         specifier: workspace:*
         version: link:../verifier
     devDependencies:
@@ -273,18 +273,18 @@ importers:
 
   packages/stellar:
     dependencies:
-      '@clearing/schema':
-        specifier: workspace:*
-        version: link:../schema
-      '@clearing/verifier':
-        specifier: workspace:*
-        version: link:../verifier
       '@noble/hashes':
         specifier: ^1.8.0
         version: 1.8.2
       '@stellar/stellar-sdk':
         specifier: 17.5.0
         version: 17.5.0
+      clearing-schema:
+        specifier: workspace:*
+        version: link:../schema
+      clearing-verifier:
+        specifier: workspace:*
+        version: link:../verifier
     devDependencies:
       '@clearing/fixtures':
         specifier: workspace:*
@@ -301,15 +301,15 @@ importers:
 
   packages/verifier:
     dependencies:
-      '@clearing/schema':
-        specifier: workspace:*
-        version: link:../schema
       '@noble/hashes':
         specifier: ^1.8.2
         version: 1.8.2
       '@stellar/stellar-sdk':
         specifier: 17.5.0
         version: 17.5.0
+      clearing-schema:
+        specifier: workspace:*
+        version: link:../schema
     devDependencies:
       '@clearing/fixtures':
         specifier: workspace:*

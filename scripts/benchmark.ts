@@ -6,8 +6,8 @@ import { writeFileSync, mkdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { Rng, SAMPLE_NETWORK } from "@clearing/fixtures";
 import { runBaselines, exactComparatorSnapshots, evaluateDischarge, type ExactName } from "@clearing/baselines";
-import { verifyResult, parseSnapshot } from "@clearing/verifier";
-import type { Snapshot } from "@clearing/schema";
+import { verifyResult, parseSnapshot } from "clearing-verifier";
+import type { Snapshot } from "clearing-schema";
 
 const ROOT = new URL("../", import.meta.url).pathname;
 const BIN = `${ROOT}target/release/clearing-solve`;

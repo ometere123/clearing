@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll } from "vitest";
 import { spawnSync } from "node:child_process";
 import { Address, Keypair, StrKey, nativeToScVal, xdr } from "@stellar/stellar-sdk";
 import { loadReferenceCases, fixtureToSnapshot } from "@clearing/fixtures";
-import { transferPlan, sha256, toHex } from "@clearing/schema";
+import { transferPlan, sha256, toHex } from "clearing-schema";
 import { buildPlan } from "../src/build-plan";
 import { planToScVal } from "../src/client";
 import { planId, type Plan } from "../src/plan";

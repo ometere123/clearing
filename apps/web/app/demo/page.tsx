@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { fixtureToSnapshot, type FixtureCase } from "@clearing/fixtures/src/core";
 import cases from "../../../../packages/fixtures/data/reference_cases.json";
-import type { Snapshot } from "@clearing/schema";
+import type { Snapshot } from "clearing-schema";
 import { SolveView } from "@/components/SolveView";
 
 const CASES = (cases as any).cases as FixtureCase[];

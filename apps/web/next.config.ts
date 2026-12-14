@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
 // The browser only ever talks to same-origin /v1/*; Vercel rewrites it to the Cloudflare Worker, so no API URL or key is in the bundle.
 const API = process.env.CLEARING_API_ORIGIN ?? "http://localhost:8787";
 const config: NextConfig = {
-  transpilePackages: ["@clearing/sdk", "@clearing/baselines", "@clearing/schema", "@clearing/verifier", "@clearing/fixtures", "@clearing/stellar"],
+  transpilePackages: ["clearing-sdk", "@clearing/baselines", "clearing-schema", "clearing-verifier", "@clearing/fixtures", "clearing-stellar"],
   async rewrites() { return [{ source: "/v1/:path*", destination: `${API}/v1/:path*` }]; },
   async headers() {
     return [{ source: "/(.*)", headers: [

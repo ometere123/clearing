@@ -5,7 +5,7 @@ import {
   Account, Address, Contract, Keypair, Operation, TransactionBuilder, authorizeEntry, nativeToScVal, rpc, scValToNative, xdr, Asset, BASE_FEE, hash,
 } from "@stellar/stellar-sdk";
 import type { Plan } from "./plan";
-import { transferPlan } from "@clearing/schema";
+import { transferPlan } from "clearing-schema";
 
 export interface NetCfg { rpcUrl: string; passphrase: string; friendbot?: string }
 export const TESTNET: NetCfg = { rpcUrl: "https://soroban-testnet.stellar.org", passphrase: "Test SDF Network ; September 2015", friendbot: "https://friendbot.stellar.org" };

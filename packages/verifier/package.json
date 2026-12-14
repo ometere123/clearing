@@ -1,5 +1,5 @@
 {
-  "name": "@clearing/verifier",
+  "name": "clearing-verifier",
   "version": "0.1.0-testnet.0",
   "type": "module",
   "main": "src/index.ts",
@@ -10,7 +10,7 @@
     "prepack": "tsup"
   },
   "dependencies": {
-    "@clearing/schema": "workspace:*",
+    "clearing-schema": "workspace:*",
     "@noble/hashes": "^1.8.2",
     "@stellar/stellar-sdk": "17.5.0"
   },

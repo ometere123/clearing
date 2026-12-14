@@ -1,6 +1,6 @@
 /** Everything the API needs from Stellar, behind one interface so tests can run against a deterministic fake and
  *  production uses the real RPC. Soroban state read through this interface is the ONLY source of financial truth. */
-import type { Plan, AuthRequest } from "@clearing/stellar";
+import type { Plan, AuthRequest } from "clearing-stellar";
 
 export interface ChainObligationRead {
   id: string; version: number; debtor: string; creditor: string; original_amount: string; remaining: string;
@@ -34,5 +34,5 @@ export interface ChainClient {
   txStatus(hash: string): Promise<TxStatus>;
   /** Decode the transaction itself and compare envelope, invocation, authorizations, token transfers and settlement events with the plan.
    *  `unavailable` = the RPC cannot serve the transaction right now (never a pass). */
-  verifyExecution(contractId: string, tokenId: string, txHash: string, plan: Plan, receiptLedger: number): Promise<{ ok: boolean; unavailable?: boolean; checks: { name: string; ok: boolean; detail?: string }[]; evidence?: import("@clearing/stellar").TxEvidence }>;
+  verifyExecution(contractId: string, tokenId: string, txHash: string, plan: Plan, receiptLedger: number): Promise<{ ok: boolean; unavailable?: boolean; checks: { name: string; ok: boolean; detail?: string }[]; evidence?: import("clearing-stellar").TxEvidence }>;
 }

@@ -4,7 +4,7 @@ import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { verifyResult, verifyPlanFeasibility } from "../src/index";
 import { loadReferenceCases, fixtureToSnapshot, randomSnapshot } from "@clearing/fixtures";
-import { snapshotHash, type Snapshot } from "@clearing/schema";
+import { snapshotHash, type Snapshot } from "clearing-schema";
 
 const BIN = fileURLToPath(new URL("../../../target/release/clearing-solve", import.meta.url));
 beforeAll(() => {

@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { spawnSync } from "node:child_process";
 import { runBaselines } from "../src/index";
-import { verifyPlanFeasibility } from "@clearing/verifier";
+import { verifyPlanFeasibility } from "clearing-verifier";
 import { randomSnapshot, fixtureToSnapshot, loadReferenceCases } from "@clearing/fixtures";
 
 const BIN = new URL("../../../target/release/clearing-solve", import.meta.url).pathname;

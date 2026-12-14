@@ -4,7 +4,7 @@
 // "matching receipt" is not accepted as proof of causality by itself; the envelope, the invocation, the authorizations, the token
 // transfers and the settlement events must all agree.
 import { Address, StrKey, TransactionBuilder, scValToNative, xdr } from "@stellar/stellar-sdk";
-import { transferPlan } from "@clearing/schema";
+import { transferPlan } from "clearing-schema";
 import { planToScVal } from "./client";
 import type { Plan } from "./plan";
 

@@ -3,8 +3,8 @@ import { readFileSync, realpathSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { fileURLToPath } from "node:url";
 import { xdr } from "@stellar/stellar-sdk";
-import { verifyBundle, confirmExecutionOnline } from "@clearing/stellar";
-import { ClearingClient, loadSolver, optimizerWasmPath, parseObligationCsv, verifyResult } from "@clearing/sdk";
+import { verifyBundle, confirmExecutionOnline } from "clearing-stellar";
+import { ClearingClient, loadSolver, optimizerWasmPath, parseObligationCsv, verifyResult } from "clearing-sdk";
 import { loadReferenceCases, fixtureToSnapshot } from "@clearing/fixtures";
 
 const DEFAULT_WASM = optimizerWasmPath();

@@ -4,7 +4,7 @@
 // own account is the transaction source and fee payer, and the contract's `require_auth` binds every call to that same wallet.
 import { Account, Keypair, Contract, TransactionBuilder, rpc, scValToNative, xdr, nativeToScVal, Address } from "@stellar/stellar-sdk";
 import { signTransaction } from "@stellar/freighter-api";
-import { sha256Hex } from "@clearing/schema";
+import { sha256Hex } from "clearing-schema";
 import { PINNED } from "./trust";
 import { WalletError, walletPassphrase } from "./wallet";
 

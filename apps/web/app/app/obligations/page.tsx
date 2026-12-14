@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { parseObligationCsv } from "@clearing/sdk/src/csv";
+import { parseObligationCsv } from "clearing-sdk/src/csv";
 import { api } from "@/lib/api";
 import { DelegateActions } from "@/components/DelegateActions";
 import { useSession } from "@/components/Session";

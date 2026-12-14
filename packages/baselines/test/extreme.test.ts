@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { spawnSync } from "node:child_process";
-import { verifyResult } from "@clearing/verifier";
+import { verifyResult } from "clearing-verifier";
 import { SAMPLE_NETWORK } from "@clearing/fixtures";
 
 const BIN = new URL("../../../target/release/clearing-solve", import.meta.url).pathname;

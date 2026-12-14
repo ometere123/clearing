@@ -3,7 +3,7 @@
 // verdict. Nothing here trusts any field of the server's reply except as something to be COMPARED with a value the
 // browser derived itself (pinned deployment manifest + locally solved plan + locally reconstructed preimage).
 import { Address, scValToNative, xdr } from "@stellar/stellar-sdk";
-import { parseSnapshot, sha256, toHex, transferPlan, type Snapshot } from "@clearing/schema";
+import { parseSnapshot, sha256, toHex, transferPlan, type Snapshot } from "clearing-schema";
 import { planId, type Plan } from "./plan";
 import { planToScVal } from "./client";
 

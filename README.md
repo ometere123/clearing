@@ -52,7 +52,7 @@ pnpm exec tsx scripts/e2e-api.ts                  # Worker + D1 + real Soroban c
 node apps/web/qa/qa.cjs                           # browser layout/console checks at 4 widths (needs `next start -p 3100`)
 ```
 
-CLI: `pnpm --filter @clearing/cli clearing demo` verifies all 12 reference fixtures; `solve`, `verify-certificate`, `verify-receipt`, `inspect-xdr`, `import-csv` are also available.
+CLI: `pnpm --filter clearing-cli clearing demo` verifies all 12 reference fixtures; `solve`, `verify-certificate`, `verify-receipt`, `inspect-xdr`, `import-csv` are also available.
 
 ## Architecture
 ```

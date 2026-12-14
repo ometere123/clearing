@@ -2,9 +2,9 @@ import { Hono, type Context } from "hono";
 import { getCookie, setCookie, deleteCookie } from "hono/cookie";
 import { z } from "zod";
 import { intentRepo, chainReader, randomId, ConflictError, type IntentRepo } from "@clearing/db";
-import { parseSnapshot, snapshotHash, SchemaError, deadlineWeight, referenceDay, type Snapshot } from "@clearing/schema";
-import { verifyResult } from "@clearing/verifier";
-import { buildPlan } from "@clearing/stellar";
+import { parseSnapshot, snapshotHash, SchemaError, deadlineWeight, referenceDay, type Snapshot } from "clearing-schema";
+import { verifyResult } from "clearing-verifier";
+import { buildPlan } from "clearing-stellar";
 import { ApiError } from "./errors";
 import type { AppEnv, Env } from "./env";
 import { getChain } from "./hooks";
@@ -326,7 +326,7 @@ export function createApp() {
 
   // wallet-transaction preparation is not implemented server-side: the web app builds these with the SDK. Say so, don't fake it.
   for (const path of ["/v1/obligations/prepare", "/v1/obligations/:id/actions/prepare", "/v1/policies/prepare"]) {
-    app.post(path, () => { throw new ApiError("NOT_IMPLEMENTED", "server-side wallet transaction preparation is not available; use the SDK (@clearing/sdk) to build and sign this call locally"); });
+    app.post(path, () => { throw new ApiError("NOT_IMPLEMENTED", "server-side wallet transaction preparation is not available; use the SDK (clearing-sdk) to build and sign this call locally"); });
   }
 
   // ---------------------------------------------------------------- org: obligations / snapshots / proposals

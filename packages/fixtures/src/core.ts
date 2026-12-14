@@ -1,4 +1,4 @@
-import type { Snapshot } from "@clearing/schema";
+import type { Snapshot } from "clearing-schema";
 
 export interface FixtureCase { name: string; edges: any[]; policies: Record<string, any>; expected: any; notes: string }
 

@@ -20,4 +20,4 @@ The same solver is compiled to WebAssembly for in-browser solving in the Judge L
 
 ## Verifier
 
-`@clearing/verifier` exports `verifyResult` (and certificate helpers) in pure TypeScript with no Rust dependency. See [SDK](/developers/sdk) for the exact exports.
+`clearing-verifier` exports `verifyResult` (and certificate helpers) in pure TypeScript with no Rust dependency. See [SDK](/developers/sdk) for the exact exports.

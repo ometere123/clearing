@@ -4,8 +4,8 @@
 // chain facts are read straight from a public Soroban RPC. A compromised API can therefore make signing fail, but cannot
 // make the browser sign something it did not independently derive.
 import { Account, Address, Contract, Keypair, TransactionBuilder, rpc, scValToNative, xdr } from "@stellar/stellar-sdk";
-import { parseSnapshot, deadlineWeight, referenceDay, type Snapshot } from "@clearing/schema";
-import { AuthRejection, TESTNET_PASSPHRASE, assertObligationMatches, assertSnapshotFresh, assertPlansEqual, assertSnapshotMatchesDeployment, buildPlan, buildReview, verifyAuthorizationRequest, type AuthRequestInput, type Plan, type PlanReview, type TrustedDeployment } from "@clearing/stellar";
+import { parseSnapshot, deadlineWeight, referenceDay, type Snapshot } from "clearing-schema";
+import { AuthRejection, TESTNET_PASSPHRASE, assertObligationMatches, assertSnapshotFresh, assertPlansEqual, assertSnapshotMatchesDeployment, buildPlan, buildReview, verifyAuthorizationRequest, type AuthRequestInput, type Plan, type PlanReview, type TrustedDeployment } from "clearing-stellar";
 import manifest from "../../../deployments/testnet.json";
 import { solveAndVerify } from "./solver";
 

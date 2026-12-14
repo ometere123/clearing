@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import type { Snapshot } from "@clearing/schema";
+import type { Snapshot } from "clearing-schema";
 import { solveAndVerify } from "@/lib/solver";
 import { fmtAmount } from "@/lib/format";
 

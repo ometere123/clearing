@@ -1,4 +1,4 @@
-# @clearing/stellar
+# clearing-stellar
 
 Soroban integration for Clearing: plan building, authorization preimages and checks, proof bundle v2 verification (Stellar Testnet research release).
 

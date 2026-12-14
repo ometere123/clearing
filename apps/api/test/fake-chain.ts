@@ -1,7 +1,7 @@
 import { Keypair } from "@stellar/stellar-sdk";
-import { sha256Hex } from "@clearing/schema";
+import { sha256Hex } from "clearing-schema";
 import type { ChainClient, ChainObligationRead, ChainPolicyRead, ChainReceiptRead, ChainEventRead } from "../src/chain";
-import type { Plan, AuthRequest } from "@clearing/stellar";
+import type { Plan, AuthRequest } from "clearing-stellar";
 
 const enc = (s: string) => new TextEncoder().encode(s);
 /** Deterministic in-memory Soroban stand-in for API tests. Signatures are REAL Ed25519 (so forged approvals fail for real);

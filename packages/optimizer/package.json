@@ -1,5 +1,5 @@
 {
-  "name": "@clearing/optimizer",
+  "name": "clearing-optimizer",
   "version": "0.1.0-testnet.0",
   "description": "Exact integer min-cost-circulation optimizer for multilateral obligation clearing (Rust compiled to WebAssembly) with a typed loader. Stellar Testnet research release.",
   "type": "module",
@@ -11,13 +11,13 @@
     "prepack": "tsup"
   },
   "dependencies": {
-    "@clearing/schema": "workspace:*"
+    "clearing-schema": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.9.0",
     "vitest": "^3.2.0",
     "@clearing/fixtures": "workspace:*",
-    "@clearing/verifier": "workspace:*"
+    "clearing-verifier": "workspace:*"
   },
   "exports": {
     ".": "./src/index.ts",

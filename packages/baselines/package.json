@@ -5,6 +5,6 @@
   "type": "module",
   "main": "src/index.ts",
   "scripts": { "test": "vitest run", "typecheck": "tsc --noEmit" },
-  "dependencies": { "@clearing/schema": "workspace:*", "@clearing/verifier": "workspace:*" },
+  "dependencies": { "clearing-schema": "workspace:*", "clearing-verifier": "workspace:*" },
   "devDependencies": { "@clearing/fixtures": "workspace:*", "typescript": "^5.9.0", "vitest": "^3.2.0" }
 }
