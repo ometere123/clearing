@@ -13,12 +13,21 @@ export default {
     const now = Math.floor(Date.now() / 1000);
     const chain = getChain(env);
     const contract = env.CLEARING_CONTRACT_ID;
+    // One per-minute cron fans out by cadence (Workers Free allows 5 cron triggers per account, so we use a single one).
+    // Legacy per-cadence cron strings are still honoured if a paid plan configures them.
+    const minute = new Date(now * 1000).getUTCMinutes();
+    const every = controller.cron === "* * * * *";
+    const runIndexer = every || controller.cron === "* * * * *";
+    const runReconcile = (every && minute % 5 === 0) || controller.cron === "*/5 * * * *";
+    const runHousekeeping = (every && minute === 17) || controller.cron === "17 * * * *";
     const job = async () => {
-      if (controller.cron === "* * * * *" && contract) {
+      if (runIndexer && contract) {
         await withLease(env, "indexer", 55, now, async () => { await indexOnce(env, chain, contract, now); await resolveInFlight(env, chain, now); });
-      } else if (controller.cron === "*/5 * * * *" && contract) {
+      }
+      if (runReconcile && contract) {
         await withLease(env, "reconcile", 240, now, () => reconcileObligations(env, chain, contract, 20, now));
-      } else if (controller.cron === "17 * * * *") {
+      }
+      if (runHousekeeping) {
         await withLease(env, "housekeeping", 300, now, () => housekeeping(env, now));
       }
     };

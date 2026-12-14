@@ -8,22 +8,14 @@
   },
   "cloudflare_worker": {
     "name": "clearing-api",
-    "deployed": false,
-    "reason": "no Cloudflare API token was provided to this session, and the MCP tools cannot upload a Worker",
-    "to_deploy": "cd apps/api && npx wrangler secret put AUTH_ENC_KEY && npx wrangler secret put RELAYER_SECRET && npx wrangler deploy  (set CLEARING_CONTRACT_ID / SETTLEMENT_TOKEN_ID / APP_ORIGIN vars first; contract + token must be a Testnet deployment, see scripts/e2e-api.ts)",
-    "to_deploy_from_git": {
-      "why": "The Cloudflare MCP cannot upload the 1.4 MB minified bundle plus WASM inline, and no API token is available to wrangler here.",
-      "dashboard_steps": [
-        "Workers & Pages -> Create -> Import a repository -> ometere123/clearing (authorize the Cloudflare GitHub app for that repo)",
-        "Project name: clearing-api; production branch: claude/elegant-feynman-tlxw6q (or main once merged)",
-        "Root directory: apps/api",
-        "Build command: pnpm run prepare:solver",
-        "Deploy command: npx wrangler deploy",
-        "Then add secrets AUTH_ENC_KEY (openssl rand -base64 32) and RELAYER_SECRET (a funded throwaway Testnet secret key) under Settings -> Variables and Secrets",
-        "Set APP_ORIGIN to the frontend origin, then set CLEARING_API_ORIGIN on the Vercel project to the workers.dev URL and redeploy"
-      ]
-    },
-    "vars_in_wrangler_jsonc": "CLEARING_CONTRACT_ID and SETTLEMENT_TOKEN_ID now point at the Testnet deployment in deployments/testnet.json"
+    "deployed": true,
+    "url": "https://clearing-api.delealufejoel.workers.dev",
+    "version_id": "9909034c-0fbc-425c-a1ed-162f006f2f56",
+    "bindings": "D1 clearing; Durable Object ProposalCoordinator (sqlite); vars point at the Testnet contract + SAC in deployments/testnet.json; APP_ORIGIN=https://clearing-web.vercel.app",
+    "secrets": "AUTH_ENC_KEY and RELAYER_SECRET set as Worker secrets (values never recorded). RELAYER_SECRET is a throwaway Testnet key funded by Friendbot; public key GCM2KW5OVIGO3EUSE4BJP5P2HZRHCSTY7UWD556MYS4KCVJAVXFHPYOZ",
+    "cron": "single '* * * * *' trigger fans out by cadence (indexer every minute, reconciler every 5, housekeeping at :17). Workers Free allows 5 cron triggers per account and the account's other Workers already use them, so three separate triggers were refused (error 10072).",
+    "verified": "GET /v1/health -> status ok, Testnet RPC reachable; GET /v1/config returns the Testnet contract and token ids",
+    "deployed_with": "wrangler deploy using an account-scoped API token supplied by the owner (should be deleted after use)"
   },
   "vercel": {
     "project": "clearing-web",
@@ -31,6 +23,6 @@
     "root_directory": "apps/web",
     "git": "ometere123/clearing (private) branch claude/elegant-feynman-tlxw6q",
     "protection": "Vercel Authentication ON (default); the site is not publicly viewable until the owner turns it off",
-    "api_origin": "CLEARING_API_ORIGIN is unset, so /v1 rewrites to http://localhost:8787 and wallet sign-in shows as unavailable; demo, Judge Lab, docs and proof pages work without it"
+    "api_origin": "CLEARING_API_ORIGIN = https://clearing-api.delealufejoel.workers.dev (production + preview)"
   }
 }

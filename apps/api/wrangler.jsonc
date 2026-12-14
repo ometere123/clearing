@@ -16,14 +16,14 @@
     "bindings": [{ "name": "PROPOSAL_COORDINATOR", "class_name": "ProposalCoordinator" }]
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ProposalCoordinator"] }],
-  "triggers": { "crons": ["* * * * *", "*/5 * * * *", "17 * * * *"] },
+  "triggers": { "crons": ["* * * * *"] },
   "vars": {
     "STELLAR_NETWORK": "testnet",
     "STELLAR_NETWORK_PASSPHRASE": "Test SDF Network ; September 2015",
     "STELLAR_RPC_URL": "https://soroban-testnet.stellar.org",
     "CLEARING_CONTRACT_ID": "CA3JVT7FDJ7ESA5RC7EXUZ3GRU2P4UDN65NC2PFPPLGOYWSJJOXJFMFD",
     "SETTLEMENT_TOKEN_ID": "CBQ25UBADXMZP3R6UXAUEM4MHG4GX533RGKPABZAUM2GMBBKPB354DRL",
-    "APP_ORIGIN": "http://localhost:3000",
+    "APP_ORIGIN": "https://clearing-web.vercel.app",
     "DEMO_LIVE_ENABLED": "false"
   }
 }

@@ -41,7 +41,7 @@ Rust optimizer (native + WASM), Soroban contract (soroban-sdk 30), Cloudflare Wo
 ## Links (fill in only what exists)
 - Repository: private (share access with judges if allowed)
 - Live frontend: Vercel project `clearing-web` (deployed; Vercel login protection is on, so judges cannot open it until the owner turns that off in Vercel settings)
-- Cloudflare D1 `clearing` created and migrated; API Worker not yet deployed
+- Cloudflare D1 `clearing` created and migrated; API Worker deployed at https://clearing-api.delealufejoel.workers.dev (Testnet)
 - Proof page: `/proof/latest` on the frontend
 - Demo video: **not recorded**
 
@@ -55,6 +55,6 @@ Rust optimizer (native + WASM), Soroban contract (soroban-sdk 30), Cloudflare Wo
 ## Checklist before submitting
 - [ ] Re-read official rules (window, eligibility, AI policy, repo visibility, video length)
 - [ ] Decide repository visibility and frontend protection
-- [ ] Deploy Worker (needs a Cloudflare API token) and point `CLEARING_API_ORIGIN` at it, or state clearly that only the offline surfaces are live
+- [x] Worker deployed and `CLEARING_API_ORIGIN` points at it
 - [ ] Record the video from the real app
 - [ ] Final CI run on the submitted commit

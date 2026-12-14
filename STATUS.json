@@ -36,7 +36,7 @@
     },
     "G8": {
       "state": "partial",
-      "note": "D1 + Vercel frontend live; Worker not deployed; see deployments/hosting.json"
+      "note": "D1 + Vercel frontend live; Worker live at clearing-api.delealufejoel.workers.dev; see deployments/hosting.json"
     },
     "G9": {
       "state": "not_started",
@@ -53,7 +53,7 @@
   "deployed_hosting": {
     "frontend": "Vercel project clearing-web deployed (protected by Vercel login)",
     "d1": "created and migrated (650cc433-ba03-4e83-ab80-241e31edc7d6)",
-    "worker": "NOT deployed (needs a Cloudflare API token)"
+    "worker": "deployed: https://clearing-api.delealufejoel.workers.dev (Testnet, D1-backed)"
   },
   "testnet_deployment": "deployments/testnet.json",
   "testnet_transactions_recorded": "deploy + full settlement via API e2e (evidence/testnet/api-e2e-1797205435859.json)",

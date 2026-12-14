@@ -17,7 +17,7 @@ Built for Stellar Hacks: Full Orbit. **Stellar Testnet only. Not audited. No rea
 The settlement asset in the Testnet run is **CLRUSD, a disposable test asset** issued by a throwaway key. It has no value.
 
 ## What is *not* done (read before trusting anything)
-- Hosting is partial (`deployments/hosting.json`): the D1 database is created and migrated and the Next.js frontend is on Vercel (behind Vercel login), but the **API Worker is not deployed** (no Cloudflare API token was available), so wallet flows are local-only. Everything else runs locally (Wrangler/Next) or against public Testnet.
+- Hosting (`deployments/hosting.json`): the D1 database, the API Worker (`clearing-api.delealufejoel.workers.dev`, Testnet) and the Next.js frontend on Vercel are deployed. The frontend is behind Vercel login unless the owner disables deployment protection, and the repository is private.
 - Matrix items I27 (archive/restore), I29 (delegated / smart-account auth), I51 (wipe-and-rebuild), I52 (bulk import) are **not implemented**; several others are partial. See the status file.
 - No market validation and no customer evidence exist. Benchmarks are synthetic. No competitor software was executed.
 - Optimality is guaranteed only with ≤ 8 indivisible obligations; otherwise results are labelled `FEASIBLE_ONLY`/`UNKNOWN`.
