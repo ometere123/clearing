@@ -5,6 +5,7 @@
 //! * A **spend-limit policy**: any `transfer` of the settlement token out of this account inside the authorized
 //!   invocation tree may not exceed `limit` per authorization. That is account-level protection enforced even if the
 //!   signer key signs a larger transfer, and it composes with Clearing's own per-settlement cap / cumulative budget.
+//!
 //! Not audited; Testnet demonstration only.
 use soroban_sdk::{
     auth::{Context, CustomAccountInterface},
