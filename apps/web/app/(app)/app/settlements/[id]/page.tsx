@@ -94,13 +94,13 @@ export default function Settlement({ params }: { params: Promise<{ id: string }>
       <div className="card"><h2 className="h3">Net positions</h2><div tabIndex={0} className="table-wrap" style={{ marginTop: 12 }}><table><thead><tr><th>Party</th><th className="num">Net payment (+) / receipt (−)</th><th>Approval</th></tr></thead><tbody>
         {view.addrs.map((a, i) => <tr key={a}><td className="mono">{shortAddr(a)}{a === s.address && " (you)"}</td><td className="num">{fmtAmount(view.net[i]!, 7)}</td><td>{d.approvals.have.includes(a) ? <span className="chip ok">approved</span> : <span className="chip mute">waiting</span>}</td></tr>)}</tbody></table></div>
         {view.transfers.length > 0 && <><h3 className="h3" style={{ marginTop: 16 }}>Net cash payments</h3><ul>{view.transfers.map((t, i) => <li key={i} className="mono" style={{ fontSize: 13 }}>{shortAddr(t.from)} → {shortAddr(t.to)}: {fmtAmount(t.amount, 7)}</li>)}</ul></>}</div>
-      {d.snapshot && mine >= 0 && <FrontierPanel snapshot={d.snapshot} party={s.address!} />}
-      <div className="card"><h2 className="h3">What you would sign</h2><p className="label" style={{ marginTop: 4 }}>Your wallet signs one authorization for exactly this call and these transfers, and nothing else.</p><dl className="kv" style={{ marginTop: 12 }}>
+      {d.snapshot && mine >= 0 && p.status !== "CONFIRMED" && <FrontierPanel snapshot={d.snapshot} party={s.address!} />}
+      {p.status !== "CONFIRMED" && <div className="card"><h2 className="h3">What you would sign</h2><p className="label" style={{ marginTop: 4 }}>Your wallet signs one authorization for exactly this call and these transfers, and nothing else.</p><dl className="kv" style={{ marginTop: 12 }}>
         <dt>Network</dt><dd>{s.config?.network} ({s.config?.passphrase})</dd><dt>Clearing contract</dt><dd className="mono">{s.config?.contract_id}</dd><dt>Settlement token</dt><dd className="mono">{plan.token}</dd>
         <dt>Batch id</dt><dd className="mono">{plan.batch_id}</dd><dt>Certificate hash</dt><dd className="mono">{plan.cert_hash}</dd><dt>Plan expires at ledger</dt><dd>{plan.expires_ledger}</dd>
         <dt>Obligations discharged</dt><dd>{plan.clearings.length}</dd><dt>Fee payer</dt><dd>Clearing relayer (Testnet fee account; holds no obligations)</dd></dl>
-        {mine >= 0 && <p style={{ marginTop: 12 }}>Your position: you <b>{view.net[mine]! >= 0n ? "pay" : "receive"} {fmtAmount(view.net[mine]! < 0n ? -view.net[mine]! : view.net[mine]!, 7)}</b> net.</p>}</div>
-      {!inRoom && ["accountant", "treasury_approver", "owner"].includes(org.role) && <SharePanel orgId={org.id} proposalId={id} />}
+        {mine >= 0 && <p style={{ marginTop: 12 }}>Your position: you <b>{view.net[mine]! >= 0n ? "pay" : "receive"} {fmtAmount(view.net[mine]! < 0n ? -view.net[mine]! : view.net[mine]!, 7)}</b> net.</p>}</div>}
+      {!inRoom && p.status !== "CONFIRMED" && ["accountant", "treasury_approver", "owner"].includes(org.role) && <SharePanel orgId={org.id} proposalId={id} />}
       <div className="card"><h2 className="h3">Approvals and submission</h2>
         <div className="row" style={{ marginTop: 12 }}>
           {p.status === "VERIFIED" && !inRoom && <button className="btn" disabled={!!busy} onClick={() => void prepare()}>{busy === "prepare" ? "Preparing…" : "Prepare approvals"}</button>}

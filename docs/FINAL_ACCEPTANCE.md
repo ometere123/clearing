@@ -23,7 +23,7 @@ Revision this matrix describes: see `git log`. Production at last check: release
 | 15 | Submission package (video, thumbnail, screenshots, copy) | NOT_STARTED (partial) | Draft exists; media must be regenerated after final deploy; no DoraHacks submission without owner approval |
 | 16 | Three adversarial review passes | NOT_STARTED | |
 
-| 17 | External beta (3–10 participants) | NOT_STARTED | Plan and gates in `docs/beta/README.md`; technical readiness gates are not met (no three-wallet browser run, no Freighter E2E, hosted asset is CLRUSD not Circle USDC) |
+| 17 | External beta (3–10 participants) | NOT_STARTED | Technical gates: hosted USDC three-wallet browser journey PASSED (`evidence/testnet/hosted-usdc-journey.json`, settlement tx 88c78f97…cc97a). Still open: real Freighter extension run, onboarding/fictional-scenario pack review, owner-provided participants |
 
 ## Owner actions needed
 

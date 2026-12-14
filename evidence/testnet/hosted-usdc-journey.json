@@ -1,0 +1,160 @@
+{
+ "journey": "hosted USDC business journey, 3 disposable wallets, Freighter-protocol test signer",
+ "contract": "CBYTDWS4P7RJR73UTXCF23FZ5HESZIQ7HG655Z3RWJZ2ODQABTQGBTSW",
+ "proposal": "prop_fdee2880d6db1a053e64d4b3",
+ "settlement_tx": "88c78f972c1a91ddc0042c07d1ec146b1fe456ab81af934996c4e94ace8cc97a",
+ "settlement_ledger": 6247764,
+ "expected": {
+  "outstanding": "240",
+  "discharged": "240",
+  "cash_moved": "40",
+  "outstanding_after": "0",
+  "payer": "A pays 40; B and C each receive 20"
+ },
+ "wallets": {
+  "A (Northwind Logistics Ltd)": {
+   "address": "GD33QDEGPWHZI2HKJXKHHIDJ5SK5NZCRPPEJZKX3DTQHOU23UKXJY3EX",
+   "usdc_balance_after": "160.0000000",
+   "transactions": [
+    {
+     "hash": "61f458ff747bc511c5241009bcc53c691ff8cb16787d3a48f704c06da156cdd0",
+     "ledger": 6247487,
+     "ok": true,
+     "source": "GBU2FS"
+    },
+    {
+     "hash": "a31eefea2da07c5fec8642da614752453311075118b2cbe0e45363dbb2fd0fbf",
+     "ledger": 6247488,
+     "ok": true,
+     "source": "GD33QD"
+    },
+    {
+     "hash": "76353616b357ca794941082bdc29daf0abea1726d5b3ba962bf6915132d99588",
+     "ledger": 6247489,
+     "ok": true,
+     "source": "GD33QD"
+    },
+    {
+     "hash": "265e250925ea997a525ac5950713e94ca9781a6e3f51e15b861f0856b5abf164",
+     "ledger": 6247515,
+     "ok": true,
+     "source": "GD33QD"
+    },
+    {
+     "hash": "cd29dddc1a73efd7f3fe1225df173af1f91c00dcee99444c8a9cd2d02cbd2902",
+     "ledger": 6247597,
+     "ok": true,
+     "source": "GD33QD"
+    },
+    {
+     "hash": "1bf3fe2d5bbc5565b390e3e0a59337f9ea412cda796a1c791b9dee6918700cf3",
+     "ledger": 6247638,
+     "ok": true,
+     "source": "GD33QD"
+    },
+    {
+     "hash": "88c78f972c1a91ddc0042c07d1ec146b1fe456ab81af934996c4e94ace8cc97a",
+     "ledger": 6247764,
+     "ok": true,
+     "source": "GCM2KW"
+    }
+   ]
+  },
+  "B (Harbor Freight Co)": {
+   "address": "GB3E2T5WXGJKFH7ZZN6R4DAPGNCITJ7WATMFNSK5MJ6KVYIUEXLOFNR2",
+   "usdc_balance_after": "220.0000000",
+   "transactions": [
+    {
+     "hash": "1f36db4fb49744c051db7129876b5deeaf6659617482459a7a13e7ed2dd9c555",
+     "ledger": 6247490,
+     "ok": true,
+     "source": "GBQQU7"
+    },
+    {
+     "hash": "ee5e3100c2f98abc5b38d7869008504cbda2a46bb681de6bb86e6515e2421f69",
+     "ledger": 6247491,
+     "ok": true,
+     "source": "GB3E2T"
+    },
+    {
+     "hash": "bc11f082683ffe4b551a9bd0a53e400338a7aadc9e8c69abae413f925be9d746",
+     "ledger": 6247492,
+     "ok": true,
+     "source": "GB3E2T"
+    },
+    {
+     "hash": "eb99053e6dd9310d81cb6558a920b5e658be32945adc014e93ace94ee8cfe828",
+     "ledger": 6247511,
+     "ok": true,
+     "source": "GB3E2T"
+    },
+    {
+     "hash": "6e02ef675099f210d18ee92eac9ac58778bd13cc7190b19be2ea1226448a3efc",
+     "ledger": 6247598,
+     "ok": true,
+     "source": "GB3E2T"
+    },
+    {
+     "hash": "4054254aba74480fa7eb5fe7a43d5e9fb1aa18068bf42be4e5a0026e0aa12a6e",
+     "ledger": 6247639,
+     "ok": true,
+     "source": "GB3E2T"
+    },
+    {
+     "hash": "88c78f972c1a91ddc0042c07d1ec146b1fe456ab81af934996c4e94ace8cc97a",
+     "ledger": 6247764,
+     "ok": true,
+     "source": "GCM2KW"
+    }
+   ]
+  },
+  "C (Summit Supply Inc)": {
+   "address": "GBNXFVM6PLQH4YYEPPJJH44A6XUMBQIHVJFGQESJYUOUKSWCYYYJWU6K",
+   "usdc_balance_after": "220.0000000",
+   "transactions": [
+    {
+     "hash": "8b10c2e102d28a5063942b5906e1426e99817329b04ea56cbfcf30913e829191",
+     "ledger": 6247493,
+     "ok": true,
+     "source": "GD4A4J"
+    },
+    {
+     "hash": "6737d18fa5f593529667080d837b8ff260435296f22a0d96fdf6912ef8ed1925",
+     "ledger": 6247494,
+     "ok": true,
+     "source": "GBNXFV"
+    },
+    {
+     "hash": "cdc7c2fee99f901749de8c670dc02e55f85ac9d7453e9be69df5e78f5204f3d8",
+     "ledger": 6247495,
+     "ok": true,
+     "source": "GBNXFV"
+    },
+    {
+     "hash": "38518b7ccf2e406bfa0cd52e57f3e0e8779ed968b2f9d4ec5846150b0ad1853e",
+     "ledger": 6247513,
+     "ok": true,
+     "source": "GBNXFV"
+    },
+    {
+     "hash": "ef9d7702559bd60c5dc1f372943ddea377c20c4f4270432ac57f03d16b259965",
+     "ledger": 6247599,
+     "ok": true,
+     "source": "GBNXFV"
+    },
+    {
+     "hash": "ae88e7ee6753bc834d22cab38d95bf3171cd62061257aac2b6ef31491c7fb6bd",
+     "ledger": 6247640,
+     "ok": true,
+     "source": "GBNXFV"
+    },
+    {
+     "hash": "88c78f972c1a91ddc0042c07d1ec146b1fe456ab81af934996c4e94ace8cc97a",
+     "ledger": 6247764,
+     "ok": true,
+     "source": "GCM2KW"
+    }
+   ]
+  }
+ }
+}

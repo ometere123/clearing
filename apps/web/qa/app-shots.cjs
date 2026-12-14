@@ -12,10 +12,10 @@ const out = process.env.OUT || "qa/app";
     const errs = []; p.on("pageerror", (e) => errs.push(e.message));
     await p.goto(base + "/app", { waitUntil: "domcontentloaded" }); await p.waitForTimeout(2500);
     await p.screenshot({ path: `${out}-signin-${w}.png` });
-    const btn = p.getByRole("button", { name: /sign in|connect/i }).first();
+    const btn = p.getByRole("button", { name: /connect wallet/i }).first();
     if (await btn.count()) { await btn.click(); await p.waitForTimeout(2500); }
     await p.screenshot({ path: `${out}-after-signin-${w}.png` });
-    await p.getByLabel(/organisation name/i).fill("Northwind Logistics Ltd"); await p.getByRole("button", { name: /create organisation/i }).click(); await p.waitForTimeout(3000);
+    await p.locator("input").first().waitFor({timeout:15000}); await p.locator("input").first().fill("Northwind Logistics Ltd"); await p.getByRole("button", { name: /create organisation/i }).click(); await p.waitForTimeout(3000);
     for (const pg of ["", "/obligations", "/liquidity", "/networks", "/engine", "/settlements", "/inbox", "/reconciliation", "/team", "/wallet"]) {
       await p.goto(base + "/app" + pg, { waitUntil: "domcontentloaded" }); await p.waitForTimeout(2500);
       const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

@@ -1,0 +1,3 @@
+9 participant 1 approved independently
+9 participant 2 approved independently
+10 atomic USDC settlement confirmed: fb6783ea98b9f7154059db5bb82e4665bcabc4e6c877c607760f783157ec2fac

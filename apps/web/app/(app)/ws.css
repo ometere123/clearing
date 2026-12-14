@@ -54,7 +54,7 @@
 .ws-top .crumb small { font-weight: 400; color: var(--ws-text-3); margin-right: 6px; }
 .ws-top .sp { flex: 1; }
 .ws-menu { display: none; }
-.ws-content { width: 100%; max-width: 1280px; margin: 0 auto; padding: 24px; display: grid; gap: 24px; align-content: start; }
+.ws-content { width: 100%; max-width: 1280px; margin: 0 auto; padding: 24px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-content: start; }
 .ws-scrim { display: none; }
 @media (max-width: 899px) {
   .ws-shell, .ws-shell.collapsed { grid-template-columns: minmax(0, 1fr); }
@@ -80,7 +80,7 @@
 .ws .card { background: var(--ws-surface); border: 1px solid var(--ws-line); border-radius: var(--ws-r-lg); box-shadow: none; padding: 16px; }
 .ws .card.dark { background: var(--ws-text); color: #fff; border-color: var(--ws-text); }
 .ws .card.err { border-left: 3px solid var(--ws-err); } .ws .card.ok { border-left: 3px solid var(--ws-ok); }
-.ws .stack { display: grid; gap: 16px; }
+.ws .stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .ws .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; } .ws .row.between { justify-content: space-between; }
 .ws .grid { display: grid; gap: 16px; } .ws .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 899px) { .ws .g3 { grid-template-columns: minmax(0, 1fr); } }
@@ -184,3 +184,5 @@
 .ws-timeline li.done::before { background: var(--ws-ok); } .ws-timeline li.now::before { background: var(--ws-accent); box-shadow: 0 0 0 4px var(--ws-accent-soft); }
 .ws-timeline li:not(:last-child)::after { content: ""; position: absolute; left: 9.5px; top: 22px; bottom: -6px; width: 1px; background: var(--ws-line); }
 .ws-timeline time, .ws-timeline small { color: var(--ws-text-3); font-size: 12px; }
+/* Long verification pills wrap instead of forcing horizontal page scroll on phones. */
+@media (max-width: 600px) { .ws-pill { white-space: normal; max-width: 100%; align-items: flex-start; border-radius: 12px; padding-block: 3px; line-height: 16px; } .ws-pill i { margin-top: 5px; flex: none; } }
