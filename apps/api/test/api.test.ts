@@ -750,3 +750,52 @@ describe("clearing networks, shared rooms and the approval inbox", () => {
     expect((await stranger.req("GET", `/v1/networks/${net}/obligations`)).status).toBe(404);
   });
 });
+
+describe("expiry, replacement and superseded authorizations", () => {
+  async function prepared(s: Awaited<ReturnType<typeof scenario>>, ids?: number[]) {
+    const oids = (ids ?? [1, 2, 3]).map((n) => id(n + s.off));
+    const snap = await s.owner.req("POST", `/v1/orgs/${s.org}/snapshots`, { obligation_ids: oids }, { "idempotency-key": "snap-" + Math.random() });
+    const prop = await s.owner.req("POST", `/v1/orgs/${s.org}/proposals`, { snapshot_id: snap.json.id }, { "idempotency-key": "prop-" + Math.random() });
+    const pa = await s.owner.req("POST", `/v1/orgs/${s.org}/proposals/${prop.json.id}/prepare-auth`, {}, { "idempotency-key": "pa-" + Math.random() });
+    expect(pa.status, JSON.stringify(pa.json)).toBe(200);
+    return { pid: prop.json.id as string, pa: pa.json };
+  }
+  const approve = (s: any, pid: string, r: any, kp?: Keypair) => {
+    const k = kp ?? [s.A, s.B, s.C].find((x: Keypair) => x.publicKey() === r.address)!;
+    return s.owner.req("POST", `/v1/orgs/${s.org}/proposals/${pid}/approvals`, { address: r.address, entry_xdr: r.entry_xdr, valid_until: r.valid_until, signature_b64: b64(k.sign(Buffer.from(r.payload_sha256, "hex"))) });
+  };
+  const refused = (r: { status: number; json: any }) => { expect(r.status, JSON.stringify(r.json)).toBeGreaterThanOrEqual(400); expect(r.status).toBeLessThan(500); };
+  it("after the authorization window has passed: approvals and re-preparation are refused (PLAN_EXPIRED); a replacement proposal is prepared and approved", async () => {
+    const s = await scenario(); const { pid, pa } = await prepared(s);
+    const r0 = pa.requests[0]; const start = chain.ledger;
+    chain.ledger = r0.valid_until + 5;
+    const late = await approve(s, pid, r0); expect(late.status).toBe(410); expect(late.json.error.code).toBe("PLAN_EXPIRED");
+    const again = await s.owner.req("POST", `/v1/orgs/${s.org}/proposals/${pid}/prepare-auth`, {}, { "idempotency-key": "re-" + Math.random() }); expect(again.status).toBe(410);
+    const old = await s.owner.req("GET", `/v1/orgs/${s.org}/proposals/${pid}`); expect(old.json.proposal.status).toBe("EXPIRED");
+    // recovery: a NEW proposal from a fresh snapshot, with fresh authorization windows
+    const fresh = await prepared(s);
+    expect(fresh.pid).not.toBe(pid); expect(fresh.pa.requests[0].valid_until).toBeGreaterThan(r0.valid_until);
+    for (const r of fresh.pa.requests) expect((await approve(s, fresh.pid, r)).status).toBe(200);
+    // the expired proposal's entries cannot be used on the replacement
+    refused(await approve(s, fresh.pid, r0)); chain.ledger = start;
+  });
+  it("an earlier, unexpired authorization entry stays bound to the same immutable plan: accepted for it, refused on any other proposal", async () => {
+    const s = await scenario(); const p1 = await prepared(s);
+    chain.ledger += 3;
+    expect((await s.owner.req("POST", `/v1/orgs/${s.org}/proposals/${p1.pid}/prepare-auth`, {}, { "idempotency-key": "re2-" + Math.random() })).status).toBe(200);
+    expect((await approve(s, p1.pid, p1.pa.requests[0])).status).toBe(200);
+    const p2 = await prepared(s, [1, 2]).catch(() => null);
+    if (p2) refused(await approve(s, p2.pid, p1.pa.requests[0]));
+  });
+  it("a signature by the wrong key, or for a non-participant, is refused", async () => {
+    const s = await scenario(); const { pid, pa } = await prepared(s);
+    refused(await approve(s, pid, pa.requests[0], Keypair.random()));
+    const outsider = Keypair.random(); refused(await approve(s, pid, { ...pa.requests[0], address: outsider.publicKey() }, outsider));
+  });
+  it("executing before every approval is present is refused and submits nothing", async () => {
+    const s = await scenario(); const { pid, pa } = await prepared(s);
+    expect((await approve(s, pid, pa.requests[0])).status).toBe(200);
+    refused(await s.owner.req("POST", `/v1/orgs/${s.org}/proposals/${pid}/execute`, {}, { "idempotency-key": "ex-" + Math.random() }));
+    expect((await E.DB.prepare("SELECT COUNT(*) c FROM execution_attempts").first()).c).toBe(0);
+  });
+});

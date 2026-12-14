@@ -477,6 +477,8 @@ export function createApp() {
     try { signedEntry = await c.var.chain.completeAuthEntry(c.env.CLEARING_CONTRACT_ID, plan, { address: data.address, entry_xdr: data.entry_xdr, valid_until: data.valid_until, signature: b64.dec(data.signature_b64) }); }
     catch (e) { throw new ApiError("CERT_INVALID", `auth entry rejected: ${(e as Error).message}`); }
     const latest = await c.var.chain.latestLedger();
+    // An authorization whose own window has already passed can never be submitted on chain: refuse it now and tell the participant to request a fresh one.
+    if (data.valid_until <= latest) throw new ApiError("PLAN_EXPIRED", "this authorization has expired; request a fresh approval (prepare approvals again) and sign it");
     const expiresAt = nowS(c) + Math.max(0, data.valid_until - latest) * 5;
     await repo.putApproval(p.id, data.address, await seal(c.env.AUTH_ENC_KEY, `${orgId}|${p.id}|${data.address}`, signedEntry), expiresAt);
     await repo.audit(actor, "proposal.approval", { id: p.id, address: data.address });
