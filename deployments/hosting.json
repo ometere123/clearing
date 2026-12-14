@@ -14,7 +14,7 @@
     "bindings": "D1 clearing; Durable Object ProposalCoordinator (sqlite); vars point at the Testnet contract + SAC in deployments/testnet.json; APP_ORIGIN=https://clearing-web.vercel.app",
     "secrets": "AUTH_ENC_KEY and RELAYER_SECRET set as Worker secrets (values never recorded). RELAYER_SECRET is a throwaway Testnet key funded by Friendbot; public key GCM2KW5OVIGO3EUSE4BJP5P2HZRHCSTY7UWD556MYS4KCVJAVXFHPYOZ",
     "cron": "single '* * * * *' trigger fans out by cadence (indexer every minute, reconciler every 5, housekeeping at :17). Workers Free allows 5 cron triggers per account and the account's other Workers already use them, so three separate triggers were refused (error 10072).",
-    "verified": "GET /v1/health -> status ok, Testnet RPC reachable; GET /v1/config returns the Testnet contract and token ids",
+    "verified": "2026-12-14: GET /v1/health -> ok with Testnet RPC reachable; cron indexer advancing (indexer_cursor.last_ledger moving, gap_detected=0); GET https://clearing-web.vercel.app/v1/config (via Vercel rewrite) returns the Worker's Testnet config",
     "deployed_with": "wrangler deploy using an account-scoped API token supplied by the owner (should be deleted after use)"
   },
   "vercel": {
@@ -23,6 +23,7 @@
     "root_directory": "apps/web",
     "git": "ometere123/clearing (private) branch claude/elegant-feynman-tlxw6q",
     "protection": "Vercel Authentication ON (default); the site is not publicly viewable until the owner turns it off",
-    "api_origin": "CLEARING_API_ORIGIN = https://clearing-api.delealufejoel.workers.dev (production + preview)"
+    "api_origin": "CLEARING_API_ORIGIN = https://clearing-api.delealufejoel.workers.dev (production + preview)",
+    "production_domain": "https://clearing-web.vercel.app"
   }
 }
