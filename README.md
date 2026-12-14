@@ -32,7 +32,7 @@ cargo build --release -p clearing-optimizer       # native solver used by tests/
 bash scripts/build-solver-wasm.sh                 # WASM solver for the Worker/browser/CLI
 cp .env.example .env.local        # no secrets needed for the demo
 
-pnpm -r test && cargo test --workspace --release  # full test suite
+pnpm -r test && cargo test --workspace --profile ci  # full test suite
 pnpm exec tsx scripts/benchmark.ts                # regenerate benchmarks/
 pnpm --filter @clearing/web build && pnpm --filter @clearing/web start   # UI on :3000 (no-wallet demo and Judge Lab work offline)
 

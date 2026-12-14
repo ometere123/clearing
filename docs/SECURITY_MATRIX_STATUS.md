@@ -58,4 +58,4 @@ Contract tests = `contracts/clearing/src/test/*.rs` (30 tests, run with the Soro
 | I52 | **Not implemented** | No bulk-import chunking beyond CSV parsing in the SDK/CLI. |
 
 ## Aggregate counts (from the latest local run; see CI for the authoritative run on the final commit)
-Run `pnpm -r test` and `cargo test --workspace --release`. Current numbers are recorded in `STATUS.json`.
+Run `pnpm -r test` and `cargo test --workspace --profile ci`. Current numbers are recorded in `STATUS.json`.

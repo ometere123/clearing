@@ -24,3 +24,11 @@ debug-assertions = false
 panic = "abort"
 codegen-units = 1
 lto = true
+
+# Used for tests and lints. `release` keeps panic = "abort" (required for the contract WASM, whose hash is recorded in
+# deployments/testnet.json) but the test harness needs unwinding, and mixing the two fails on a fresh build.
+[profile.ci]
+inherits = "release"
+panic = "unwind"
+lto = false
+codegen-units = 16
