@@ -25,6 +25,6 @@ check(!receipt.error, `GET /v1/receipts/${String(settled?.payload.batch_id).slic
 step(6, "inspect the transaction evidence"); const bundle = JSON.parse(readFileSync("bundle-flagship-clrusd.json", "utf8"));
 const tx = await client.transaction(settled?.tx_hash ?? bundle.tx_hash).catch((e) => ({ error: String(e) })); check(!tx.error, `GET /v1/transactions/${String(settled?.tx_hash).slice(0, 12)}…`);
 step(7, "CLI: verify the flagship proof bundle (its own evidence deployment) against Stellar Testnet RPC");
-try { const out = execFileSync("npx", ["clearing", "verify-bundle", "bundle-flagship-clrusd.json", "--online"], { encoding: "utf8" }); check(/EXECUTION_VERIFIED/.test(out), "EXECUTION_VERIFIED"); }
+try { const out = execFileSync("npx", ["clearing", "verify-bundle", "bundle-flagship-clrusd.json", "--online"], { encoding: "utf8", shell: process.platform === "win32" }); check(/EXECUTION_VERIFIED/.test(out), "EXECUTION_VERIFIED"); }
 catch (e) { check(false, `CLI exit ${e.status}: ${String(e.stdout).slice(0, 200)}`); }
 console.log(failed ? `\n${failed} check(s) FAILED` : "\nALL CHECKS PASSED"); process.exit(failed ? 1 : 0);

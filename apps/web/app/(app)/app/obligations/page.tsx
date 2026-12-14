@@ -143,7 +143,7 @@ function CsvDialog({ open, onClose, me, onDone }: { open: boolean; onClose: () =
 function DetailDialog({ o, me, v, code, onClose, onChanged }: { o: Row | null; me: string; v: { state: string; version: number; remaining: string } | null; code: string; onClose: () => void; onChanged: (id: string, text: string) => void }) {
   const [hist, setHist] = useState<any[] | null>(null); const [joint, setJoint] = useState<any[] | null>(null); const [busy, setBusy] = useState<string | null>(null); const [err, setErr] = useState<string | null>(null); const [pay, setPay] = useState("");
   const id = o?.id;
-  const reload = useCallback(() => { if (!id) return; api("GET", `/v1/obligations/${id}/history`).then((r) => setHist(r.events), () => setHist([])); jointFor(id).then(setJoint, () => setJoint([])); }, [id]);
+  const reload = useCallback(() => { if (!id) return; api("GET", `/v1/obligations/${id}/history`).then((r) => setHist(r.events), () => { setHist([]); setErr("History could not be loaded. Try again shortly."); }); jointFor(id).then(setJoint, () => setJoint([])); }, [id]);
   useEffect(() => { setHist(null); setJoint(null); setErr(null); setPay(""); reload(); }, [id, reload]);
   useEffect(() => { if (!joint?.some((j) => ["COLLECTING", "SUBMITTED"].includes(j.status))) return; const t = setInterval(reload, 6000); return () => clearInterval(t); }, [joint, reload]);
   if (!o || !v) return <Dialog open={false} onClose={onClose} title=""><span /></Dialog>;

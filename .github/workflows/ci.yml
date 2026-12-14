@@ -49,6 +49,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - name: D1 rejects LIKE patterns over 50 bytes (a 64-hex id fails in production, not in local SQLite)
+        run: if grep -nE '\bLIKE\b' apps/api/src/*.ts; then echo 'use instr() instead of LIKE with variable patterns'; exit 1; fi
       - name: No legacy database (D1 is the only database)
         run: scripts/check-no-legacy-db.sh
       - name: Test signer is confined to apps/web/qa (never importable or bundled by the app)

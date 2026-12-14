@@ -54,6 +54,9 @@ jobs:
         run: |
           bash scripts/build-solver-wasm.sh
           cmp apps/api/src/solver/clearing_optimizer.wasm packages/optimizer/clearing_optimizer.wasm
+          cmp apps/api/src/solver/clearing_optimizer.wasm apps/web/public/solver/clearing_optimizer.wasm
+          # The rebuilt bytes must equal what is committed (package, browser copy, pinned hashes): rebuilding must leave the tree clean.
+          git diff --exit-code -- packages/optimizer apps/web/public/solver apps/api/src/solver/clearing_optimizer.wasm.sha256
       - name: Build the native solver used by the verifier and optimizer tests
         run: cargo build --release -p clearing-optimizer --locked
       - name: Typecheck and test
@@ -76,6 +79,11 @@ jobs:
           ls dist-tgz
       - name: Archive validation (entry points, declarations, CLI bin, WASM, no secrets, no workspace protocol)
         run: node scripts/validate-archives.mjs dist-tgz
+      - name: Packed WASM equals the committed and rebuilt binary
+        run: |
+          want=$(cut -d' ' -f1 packages/optimizer/clearing_optimizer.wasm.sha256)
+          for t in dist-tgz/clearing-stellar-optimizer-*.tgz; do got=$(tar -xzOf "$t" package/clearing_optimizer.wasm | sha256sum | cut -d' ' -f1); test "$got" = "$want" || { echo "packed wasm $got != committed $want"; exit 1; }; done
+          echo "packed, committed and rebuilt WASM: $want"
       - name: Clean-project install smoke test from the packed archives
         env: { V: "${{ steps.v.outputs.version }}" }
         run: node scripts/smoke-install.mjs dist-tgz "$V"

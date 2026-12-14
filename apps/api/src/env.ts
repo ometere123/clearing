@@ -16,6 +16,8 @@ export interface Env {
   APP_ORIGIN: string;
   /** Non-sensitive release identifier (git commit sha) passed at deploy time: `wrangler deploy --var RELEASE_SHA:<sha>`. */
   RELEASE_SHA?: string;
+  /** sha256 of the optimizer WASM bundled in this deployment, declared at deploy time from the committed .sha256 file: `--var SOLVER_WASM_SHA256:<hex>`. */
+  SOLVER_WASM_SHA256?: string;
   /** sha256 of the deployed contract WASM (from deployments/testnet.json), embedded in proof bundles as the contract identity. */
   CONTRACT_WASM_SHA256?: string;
   DEMO_LIVE_ENABLED: string;

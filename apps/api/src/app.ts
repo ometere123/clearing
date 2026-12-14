@@ -126,7 +126,7 @@ export function createApp() {
       indexer: cur ? { last_ledger: cur.last_ledger, lag_ledgers: lag, gap_detected: !!cur.gap_detected, updated_at: cur.updated_at } : null, recorded_discrepancies: open?.n ?? null, time: new Date().toISOString() });
   });
   app.get("/v1/config", (c) => c.json({
-    release: { git_sha: c.env.RELEASE_SHA ?? null },
+    release: { git_sha: c.env.RELEASE_SHA ?? null, solver_wasm_sha256: c.env.SOLVER_WASM_SHA256 ?? null },
     network: c.env.STELLAR_NETWORK, passphrase: c.env.STELLAR_NETWORK_PASSPHRASE,
     contract_id: c.env.CLEARING_CONTRACT_ID || null, settlement_token_id: c.env.SETTLEMENT_TOKEN_ID || null,
     settlement_asset: { code: c.env.SETTLEMENT_ASSET_CODE ?? null, issuer: c.env.SETTLEMENT_ASSET_ISSUER ?? null, class: c.env.ASSET_CLASS ?? null },
@@ -727,7 +727,7 @@ export function createApp() {
   app.get("/v1/obligations/:id/history", async (c) => {
     await rateLimit(c, "events", 120, 60);
     const id = c.req.param("id")!; if (!HEX64.test(id)) throw new ApiError("BAD_REQUEST", "id must be 64 hex characters");
-    const rows = (await c.env.DB.prepare("SELECT event_id, ledger, tx_hash, topic, payload_json FROM chain_events WHERE contract_id = ? AND payload_json LIKE ? ORDER BY ledger, event_id LIMIT 200").bind(c.env.CLEARING_CONTRACT_ID, `%${id}%`).all<any>()).results;
+    const rows = (await c.env.DB.prepare("SELECT event_id, ledger, tx_hash, topic, payload_json FROM chain_events WHERE contract_id = ? AND instr(payload_json, ?) > 0 ORDER BY ledger, event_id LIMIT 200").bind(c.env.CLEARING_CONTRACT_ID, id).all<any>()).results;
     const events = rows.map((r) => ({ event_id: r.event_id, ledger: r.ledger, tx_hash: r.tx_hash, topic: r.topic, payload: JSON.parse(r.payload_json) })).filter((e) => JSON.stringify(e.payload).includes(id));
     return c.json({ obligation_id: id, events, source: "indexed contract events", note: "Ledger numbers and transaction hashes link every entry to public chain data." });
   });
