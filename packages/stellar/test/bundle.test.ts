@@ -48,7 +48,7 @@ describe("proof bundle v2 statuses (never confuse internal consistency with exec
   });
   it("a tampered certificate is UNVERIFIED regardless of any evidence", () => { const b = makeBundle(); b.result.D = String(BigInt(b.result.D) + 1n); expect(verifyBundle(b).status).toBe("UNVERIFIED"); });
   it("a forged transaction (a real tx that is not this plan's execution) is UNVERIFIED, not 'verified because a tx exists'", () => {
-    const b: ProofBundle = { ...makeBundle(), format: "clearing-proof-bundle/2", tx_evidence: real };
+    const m = makeBundle(); const b: ProofBundle = { ...m, format: "clearing-proof-bundle/2", tx_evidence: real, tx_hash: real.tx_hash, receipt: m.receipt && { ...m.receipt, ledger: real.ledger } };
     const v = verifyBundle(b); expect(v.status).toBe("UNVERIFIED"); expect(v.execution.status).toBe("UNVERIFIED"); expect(v.execution.checks.some((c) => !c.ok)).toBe(true);
   });
   it("online confirmation: RPC NOT_FOUND is EVIDENCE_UNAVAILABLE and unreachable RPC never upgrades the status", async () => {
