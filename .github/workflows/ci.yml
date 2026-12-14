@@ -7,6 +7,26 @@ permissions:
 env:
   CARGO_TERM_COLOR: never
 jobs:
+  actionlint:
+    # Malformed workflows must fail CI instead of silently disabling a release.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: actionlint (pinned)
+        run: |
+          bash <(curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.7/scripts/download-actionlint.bash) 1.7.7
+          ./actionlint -color
+      - name: Release workflow declares the required inputs and jobs
+        run: |
+          python3 - <<'PY'
+          import yaml,sys
+          w=yaml.safe_load(open('.github/workflows/release.yml'))
+          on=w.get(True) or w.get('on'); i=on['workflow_dispatch']['inputs']
+          assert i['publish']['default'] is False and i['dry_run']['default'] is True, 'input defaults'
+          for j in ('ci-gate','verify-and-pack','publish'): assert j in w['jobs'], j
+          assert 'permissions' in w
+          print('release.yml structure ok')
+          PY
   guards:
     runs-on: ubuntu-24.04
     steps:

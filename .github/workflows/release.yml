@@ -6,6 +6,83 @@ on:
   workflow_dispatch:
     inputs:
       publish:
+        description: "Publish the validated archives to npm (dist-tag testnet)"
+        type: boolean
+        default: false
+      dry_run:
+        description: "When publishing, run `npm publish --dry-run` only (no registry write)"
+        type: boolean
+        default: true
+permissions:
+  contents: read
+  actions: read
+  id-token: write
+concurrency:
+  group: release-npm
+  cancel-in-progress: false
+jobs:
+  ci-gate:
+    # The six CI jobs must already be green for this exact commit; a release never ships an untested revision.
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require a successful CI run for this exact revision
+        env: { GH_TOKEN: "${{ github.token }}", REPO: "${{ github.repository }}", SHA: "${{ github.sha }}" }
+        run: |
+          set -euo pipefail
+          run_id=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$SHA&per_page=20" --jq '[.workflow_runs[]|select(.status=="completed")][0].id // empty')
+          test -n "$run_id" || { echo "No completed CI run for $SHA"; exit 1; }
+          gh api "repos/$REPO/actions/runs/$run_id/jobs?per_page=50" --jq '.jobs[]|[.name,.conclusion]|@tsv' | tee jobs.tsv
+          for j in actionlint rust contract ts guards browser localnet; do
+            grep -qP "^$j\tsuccess$" jobs.tsv || { echo "CI job '$j' is not green for $SHA"; exit 1; }
+          done
+
+  verify-and-pack:
+    needs: ci-gate
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm, registry-url: "https://registry.npmjs.org" }
+      - uses: dtolnay/rust-toolchain@1.97.0
+        with: { targets: wasm32-unknown-unknown }
+      - uses: Swatinem/rust-cache@v2
+      - run: pnpm install --frozen-lockfile
+      - name: Rebuild the optimizer WASM from this revision and compare with the shipped binary
+        run: |
+          bash scripts/build-solver-wasm.sh
+          cmp apps/api/src/solver/clearing_optimizer.wasm packages/optimizer/clearing_optimizer.wasm
+      - name: Typecheck and test
+        run: |
+          pnpm -r --if-present typecheck
+          pnpm -r --if-present test
+          pnpm docs:check
+      - name: Resolve version (must be identical across all public packages)
+        id: v
+        run: |
+          V=$(node -p 'require("./packages/sdk/package.json").version')
+          for n in schema verifier optimizer stellar sdk cli baselines; do
+            test "$(node -p "require('./packages/$n/package.json').version")" = "$V" || { echo "version mismatch in $n"; exit 1; }
+          done
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+      - name: Pack every public package
+        run: |
+          mkdir -p dist-tgz
+          for n in schema verifier optimizer stellar sdk cli baselines; do (cd packages/$n && pnpm pack --pack-destination ../../dist-tgz); done
+          ls dist-tgz
+      - name: Archive validation (entry points, declarations, CLI bin, WASM, no secrets, no workspace protocol)
+        run: node scripts/validate-archives.mjs dist-tgz
+      - name: Clean-project install smoke test from the packed archives
+        env: { V: "${{ steps.v.outputs.version }}" }
+        run: node scripts/smoke-install.mjs dist-tgz "$V"
+      - name: Checksums of the validated archives
+        run: cd dist-tgz && sha256sum *.tgz > SHA256SUMS && cat SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with: { name: npm-tarballs, path: dist-tgz, if-no-files-found: error }
+
+  publish:
     # Publishes EXACTLY the archives validated above: downloaded, checksum-verified, never rebuilt.
     needs: verify-and-pack
     if: inputs.publish
@@ -18,12 +95,15 @@ on:
         with: { name: npm-tarballs, path: dist-tgz }
       - name: Verify checksums of the downloaded archives
         run: cd dist-tgz && sha256sum -c SHA256SUMS && test "$(ls *.tgz | wc -l)" = 7
-      - name: Publish the exact archives in dependency order (testnet tag; provenance when OIDC trusted publishing is configured)
+      - name: Publish the exact archives in dependency order (testnet tag; provenance via OIDC trusted publishing)
         working-directory: dist-tgz
-        env: { NODE_AUTH_TOKEN: "${{ secrets.NPM_TOKEN }}" }
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          DRY: ${{ inputs.dry_run && '--dry-run' || '' }}
         run: |
-          set -e
+          set -euo pipefail
           for n in schema verifier optimizer soroban sdk cli baselines; do
             f=$(ls clearing-stellar-$n-*.tgz)
-            npm publish "$f" --access public --tag testnet --provenance ${{ inputs.dry_run && '--dry-run' || '' }}
+            if [ -n "$DRY" ]; then npm publish "$f" --access public --tag testnet $DRY
+            else npm publish "$f" --access public --tag testnet --provenance; fi
           done
