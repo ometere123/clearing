@@ -162,6 +162,16 @@ async function main() {
     return { observed: `simulation after expiry: ${rej ?? "ACCEPTED"}`, pass: rej !== null };
   });
 
+  await scenario("U01", "Settlement in Circle-issued Testnet USDC (not a throwaway asset)", "cycle + spur settles in USDC: discharged 31, cash 1; token is the SAC of USDC issued by Circle's Testnet issuer", async (r) => {
+    const USDC = { code: "USDC", issuer: "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5", sac: "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA", xlmBudgetPerParty: "600" };
+    const defs: Def[] = [{ debtor: A, creditor: B, amt: 10, ref: "u-1" }, { debtor: B, creditor: C, amt: 10, ref: "u-2" }, { debtor: C, creditor: A, amt: 10, ref: "u-3" }, { debtor: A, creditor: C, amt: 1, ref: "u-4" }];
+    const d = await deployScenario(chain, { partyCount: 3, startBalance: 20, maxDebit: 50, defs, externalAsset: USDC }); r.contract(d.contractId); r.extra("token", d.token); r.extra("issuer", USDC.issuer);
+    const { built } = await planFor(chain, d, d.ids); const before = await Promise.all(d.parties.map((k) => bal(d, k)));
+    const s = await settle(chain, d, built.plan, d.parties); r.tx("settle in USDC", s.tx.hash, s.ledger); r.res(s.resources);
+    const after = await Promise.all(d.parties.map((k) => bal(d, k)));
+    return { observed: `USDC discharged ${built.grossDischarge}, cash ${built.cashMoved}, balance deltas ${J(after.map((x, i) => x - before[i]!))}`, pass: built.grossDischarge === u(31) && built.cashMoved === u(1) };
+  });
+
   // resource scaling: n-party ring, n obligations of 100 each plus one spur forcing real cash
   for (const n of (process.env.SCALE ?? "3,6,12").split(",").map(Number)) {
     await scenario(`R${String(n).padStart(2, "0")}`, `Resource measurement: ${n}-party ring settles in one transaction`, "settle succeeds; resources recorded", async (r) => {
