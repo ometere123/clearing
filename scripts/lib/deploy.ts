@@ -16,7 +16,7 @@ export interface Deployed {
 export interface Def { debtor: number; creditor: number; amt: number; ref: string; partial?: boolean; priority?: number }
 
 /** Fund accounts, issue a clearly-named TEST asset, deploy its SAC and the Clearing contract, register + accept obligations, set policies. */
-export async function deployScenario(chain: Chain, opts: { partyCount: number; startBalance: number; defs: Def[]; maxDebit: number; assetCode?: string; externalAsset?: { code: string; issuer: string; sac: string; xlmBudgetPerParty: string }; log?: (s: string, d?: object) => void }): Promise<Deployed> {
+export async function deployScenario(chain: Chain, opts: { partyCount: number; startBalance: number; defs: Def[]; maxDebit: number; limits?: { clearings: number; participants: number }; assetCode?: string; externalAsset?: { code: string; issuer: string; sac: string; xlmBudgetPerParty: string }; log?: (s: string, d?: object) => void }): Promise<Deployed> {
   const log = opts.log ?? (() => {});
   const issuer = Keypair.random(), relayer = Keypair.random();
   const parties = Array.from({ length: opts.partyCount }, () => Keypair.random());
@@ -42,7 +42,7 @@ export async function deployScenario(chain: Chain, opts: { partyCount: number; s
   const localHash = sha256Hex(new Uint8Array(wasm));
   const wasmHash = await chain.uploadWasm(relayer, wasm);
   if (wasmHash !== localHash) throw new Error("wasm hash mismatch");
-  const dep = await chain.deploy(relayer, wasmHash, [addr(token), u32(1), u32(16), u32(8)]);
+  const dep = await chain.deploy(relayer, wasmHash, [addr(token), u32(1), u32(opts.limits?.clearings ?? 16), u32(opts.limits?.participants ?? 8)]);
   const cid = dep.contractId;
   log("contracts deployed", { token, contract: cid, wasmSha256: wasmHash, txHash: dep.txHash, ledger: dep.ledger });
   const ids: string[] = [];

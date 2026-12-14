@@ -1,5 +1,6 @@
 /** Reconciler / indexer. The only code that writes chain_* tables and the only path to proposal status CONFIRMED.
  *  Everything it writes is read back from Soroban; D1 never "decides" an outcome. */
+import { planFromJson } from "./plan-json";
 import { chainWriter, chainReader, intentRepo } from "@clearing/db";
 import type { ChainClient } from "./chain";
 import type { Env } from "./env";
@@ -99,7 +100,14 @@ export async function reconcileProposal(env: Env, chain: ChainClient, orgId: str
   const tx = await chain.txStatus(att.tx_hash);
   if (tx.status === "SUCCESS") {
     const r = await chain.getReceipt(contractId, p.batch_id);
-    if (!r || r.ledger !== tx.ledger || r.cert_hash !== p.cert_hash) {
+    // Bind the confirmation to everything the signers approved, not only the certificate hash: the on-chain receipt must carry the
+    // plan's own snapshot hash, transfers hash and gross discharge, and sit in the very ledger this attempt's tx landed in.
+    let plan: ReturnType<typeof planFromJson> | null = null;
+    try { plan = p.plan_json ? planFromJson(JSON.parse(p.plan_json)) : null; } catch { plan = null; }
+    const gross = plan ? plan.clearings.reduce((a, c) => a + c.amount, 0n).toString() : null;
+    const bound = !!r && !!plan && r.ledger === tx.ledger && r.cert_hash === p.cert_hash && r.snapshot_hash === plan.snapshot_hash
+      && r.transfers_hash === plan.expected_transfers_hash && r.gross_discharge === gross && r.batch_id === plan.batch_id;
+    if (!r || !bound) {
       await env.DB.batch([w.recordDiscrepancy(contractId, "TX_SUCCESS_WITHOUT_MATCHING_RECEIPT", att.tx_hash, p, r)]);
       await env.DB.prepare("UPDATE execution_attempts SET status='UNKNOWN' WHERE org_id=? AND id=?").bind(orgId, att.id).run();
       if (p.status === "SUBMITTING") await repo.transition(proposalId, p.version, "SUBMITTING", "UNKNOWN").catch(() => {});

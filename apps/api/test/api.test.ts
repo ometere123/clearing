@@ -146,6 +146,23 @@ describe("full settlement flow against a deterministic chain", () => {
     expect(rc.json.tx_hash).toBe(hash);
   });
 
+  it("a receipt that disagrees with the approved plan (snapshot hash, transfers hash, gross discharge) is never confirmed", async () => {
+    for (const field of ["snapshot_hash", "transfers_hash", "gross_discharge"] as const) {
+      const s = await scenario(); const { pid } = await toReady(s);
+      const ex = await s.owner.req("POST", `/v1/orgs/${s.org}/proposals/${pid}/execute`, {});
+      chain.land(ex.json.tx_hash);
+      const r: any = chain.receipts.get([...chain.receipts.keys()].at(-1)!);
+      // rewind: pretend the chain recorded a different value, then reconcile again from a SUBMITTING state
+      await E.DB.prepare("UPDATE proposals SET status='SUBMITTING' WHERE id=?").bind(pid).run();
+      await E.DB.prepare("UPDATE execution_attempts SET status='PENDING' WHERE proposal_id=?").bind(pid).run();
+      await E.DB.prepare("DELETE FROM chain_receipts").run();
+      r[field] = field === "gross_discharge" ? "299" : "ab".repeat(32);
+      const out = await reconcileProposal(E, chain, s.org, pid);
+      expect(out.status, field).toBe("UNKNOWN");
+      expect((await E.DB.prepare("SELECT COUNT(*) c FROM chain_receipts").first()).c).toBe(0);
+    }
+  });
+
   it("a successful tx WITHOUT a matching on-chain receipt is never confirmed (forged/inconsistent evidence)", async () => {
     const s = await scenario(); const { pid } = await toReady(s);
     const ex = await s.owner.req("POST", `/v1/orgs/${s.org}/proposals/${pid}/execute`, {});

@@ -224,7 +224,7 @@ async function main() {
   for (const n of (process.env.SCALE ?? "3,6,12").split(",").map(Number)) {
     await scenario(`R${String(n).padStart(2, "0")}`, `Resource measurement: ${n}-party ring settles in one transaction`, "settle succeeds; resources recorded", async (r) => {
       const defs: Def[] = Array.from({ length: n }, (_, i) => ({ debtor: i, creditor: (i + 1) % n, amt: 100, ref: `ring-${i}` })); defs.push({ debtor: 0, creditor: n - 1, amt: 10, ref: "spur" });
-      const d = await deployScenario(chain, { partyCount: n, startBalance: 200, maxDebit: 500, defs }); r.contract(d.contractId);
+      const d = await deployScenario(chain, { partyCount: n, startBalance: 200, maxDebit: 500, defs, limits: n > 8 ? { clearings: 32, participants: 32 } : undefined }); r.contract(d.contractId);
       const { built } = await planFor(chain, d, d.ids); const s = await settle(chain, d, built.plan, d.parties); r.tx("settle", s.tx.hash, s.ledger); r.res(s.resources);
       r.extra("participants", built.plan.participants.length); r.extra("clearings", built.plan.clearings.length);
       return { observed: `discharged ${built.grossDischarge}, participants ${built.plan.participants.length}, clearings ${built.plan.clearings.length}, instructions ${s.resources.instructions}`, pass: true };
