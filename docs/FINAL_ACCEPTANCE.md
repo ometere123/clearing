@@ -41,6 +41,18 @@ Classes: NOT_STARTED · IMPLEMENTED (code exists, not yet tested as claimed) · 
 
 | 17 | External beta (3–10 participants) | NOT_STARTED | Technical gates: hosted USDC three-wallet browser journey PASSED (`evidence/testnet/hosted-usdc-journey.json`, settlement tx 88c78f97…cc97a). Still open: genuine Varial (formerly Freighter) extension run, onboarding/fictional-scenario pack review, owner-provided participants |
 
+## Final verification (release candidate code revision `d9cccda`)
+
+| Check | Result |
+|---|---|
+| Local `scripts/verify-local.sh full` on `bb1c877` (code-identical to `d9cccda`; record `evidence/local-verification/bb1c8777118f-full.json`) | 20 steps, all exit 0: fmt, clippy, Rust tests, native solver, WASM rebuild (== committed `43971620…9630`), TS typecheck and tests, docs check, benchmark smoke, web build, no test signer in bundle, a11y, docs-ui, playground mutation, contract build, archive validation, smoke install. Localnet integration is skipped locally (no Docker) and recorded as skipped |
+| GitHub Actions `ci` (manual dispatch, run 49397277921) on `d9cccda` | success, 7 of 7 jobs (actionlint, rust, contract, ts, guards, browser, localnet) |
+| `release` dry run `publish=true dry_run=true` (run 49399138551) on `d9cccda` | success: rebuilt WASM == committed == packed, archives validated, clean install smoke-tested; **nothing was published** |
+| Tests | API 102, stellar 97 (incl. 37 adversarial bundle tests); a11y 17 pages × 2 widths; keyboard 22 steps |
+| Earlier GitHub runs | `e35917d` ci 49383878089 success; `runtimes` 49380825572 6/6 success on the published `0.1.0-testnet.0` |
+
+Commits after `d9cccda` change documentation and evidence records only. The first full-CI attempt on `546f54e` failed the test-signer guard because a committed evidence record contained the hook name; fixed in `d9cccda` (guard unchanged).
+
 ## Owner actions needed
 
 1. npm: configure npm Trusted Publishing (repo `ometere123/clearing`, workflow `release.yml`, environment `npm-release`) and revoke both temporary npm tokens.
