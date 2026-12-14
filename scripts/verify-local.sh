@@ -33,13 +33,21 @@ step ts-test pnpm -r --if-present test
 step docs-check pnpm docs:check
 step benchmark-smoke bash -c 'pnpm exec tsx scripts/benchmark.ts > /dev/null'
 if [ "$MODE" = full ]; then
-  step web-build pnpm --filter @clearing/web build
+  step web-build env CLEARING_API_ORIGIN=https://clearing-api.delealufejoel.workers.dev pnpm --filter @clearing/web build
   step no-test-signer-in-bundle bash -c "! grep -rl '__clrSign' apps/web/.next"
+  CLEARING_API_ORIGIN=https://clearing-api.delealufejoel.workers.dev pnpm --filter @clearing/web exec next start -p 3100 > "$REC.web" 2>&1 &
+  WEBPID=$!; timeout 60 bash -c 'until curl -sf localhost:3100 >/dev/null; do sleep 1; done'
   step a11y node apps/web/qa/a11y.cjs
   step docs-ui node apps/web/qa/docs-ui.cjs
+  step playground-mutation node apps/web/qa/playground-mutation.cjs
+  kill $WEBPID 2>/dev/null
   step contract-build stellar contract build --package clearing
-  step localnet-integration pnpm exec tsx scripts/integration.ts
-  step archive-validation node scripts/validate-archives.mjs
+  if docker info >/dev/null 2>&1; then step localnet-integration pnpm exec tsx scripts/integration.ts
+  else echo "== localnet-integration SKIPPED (no Docker here; the CI localnet job runs it)"; printf '%s\t%s\t%s\t%s\n' "localnet-integration-SKIPPED-no-docker" "-" "0" "0" >> "$REC"; fi
+  PK=$(mktemp -d); for n in schema verifier optimizer stellar sdk cli baselines; do (cd packages/$n && pnpm pack --pack-destination "$PK" >/dev/null 2>&1); done
+  step archive-validation node scripts/validate-archives.mjs "$PK"
+  V=$(node -p 'require("./packages/sdk/package.json").version')
+  step smoke-install node scripts/smoke-install.mjs "$PK" "$V"
 fi
 git checkout -- packages/optimizer apps/api/src/solver benchmarks 2>/dev/null || true
 cp packages/optimizer/clearing_optimizer.wasm apps/api/src/solver/clearing_optimizer.wasm 2>/dev/null || true
