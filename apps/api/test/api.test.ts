@@ -334,6 +334,27 @@ describe("indexer / reconciler", () => {
   });
 });
 
+describe("D1 reconstruction", () => {
+  it("wiping every chain projection and re-indexing from the start of the event stream rebuilds identical state", async () => {
+    const s = await scenario(); const { pid } = await toReady(s);
+    const ex = await s.owner.req("POST", `/v1/orgs/${s.org}/proposals/${pid}/execute`, {});
+    chain.land(ex.json.tx_hash);
+    await indexOnce(E, chain, E.CLEARING_CONTRACT_ID);
+    const snap = async () => ({
+      obl: (await E.DB.prepare("SELECT id, version, remaining, state, debtor, creditor FROM chain_obligations ORDER BY id").all()).results,
+      pol: (await E.DB.prepare("SELECT owner, version, max_debit, min_balance, enabled FROM chain_policies ORDER BY owner").all()).results,
+      rec: (await E.DB.prepare("SELECT batch_id, gross_discharge, cash_moved FROM chain_receipts ORDER BY batch_id").all()).results,
+      ev: (await E.DB.prepare("SELECT event_id FROM chain_events ORDER BY event_id").all()).results,
+    });
+    const before = await snap();
+    expect(before.obl.length).toBeGreaterThan(0);
+    for (const t of ["chain_events", "chain_obligations", "chain_policies", "chain_receipts", "indexer_cursor"]) await E.DB.prepare(`DELETE FROM ${t}`).run();
+    expect((await snap()).obl).toHaveLength(0);
+    await indexOnce(E, chain, E.CLEARING_CONTRACT_ID);
+    expect(await snap()).toEqual(before);
+  });
+});
+
 describe("event indexing cursor semantics", () => {
   const mkEvents = (n: number, ledger: number, from = 0) => Array.from({ length: n }, (_, i) => ({ id: `${String(ledger).padStart(10, "0")}-${String(from + i + 1).padStart(6, "0")}`, ledger, tx_hash: "ab".repeat(32), topic: "noop", payload: {} }));
   const count = async () => (await E.DB.prepare("SELECT COUNT(*) c FROM chain_events").first()).c;

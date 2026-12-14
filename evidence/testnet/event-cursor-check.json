@@ -1,0 +1,42 @@
+{
+  "contractId": "CAVLOS45PYAXMLD4ACFPEQEF47QL5XL3E5BO2JVZZGLUXSMH4SKMGMMA",
+  "captured_at": "2026-12-14T08:35:07.474Z",
+  "oldestLedger": 6121771,
+  "latestLedger": 6242730,
+  "events": 17,
+  "checks": [
+    {
+      "name": "full fetch returns events for the pinned contract",
+      "ok": true,
+      "detail": "17 events from ledger 6242351"
+    },
+    {
+      "name": "ids are unique",
+      "ok": true
+    },
+    {
+      "name": "events are ordered by id",
+      "ok": true
+    },
+    {
+      "name": "cursor paging (limit 3) reproduces the full set exactly, no gap, no duplicate",
+      "ok": true,
+      "detail": "7 pages, 17 events"
+    },
+    {
+      "name": "resuming after a stored checkpoint id yields exactly the later events",
+      "ok": true,
+      "detail": "checkpoint 0026810723459997696-0000000000 → 10 events"
+    },
+    {
+      "name": "RPC reports a retention window",
+      "ok": true,
+      "detail": "oldest 6121771, latest 6242730 (~7 days)"
+    },
+    {
+      "name": "a start ledger older than retention is refused (so the indexer must treat it as a gap)",
+      "ok": true,
+      "detail": "startLedger must be within the ledger range: 6121771 - 6242730"
+    }
+  ]
+}
