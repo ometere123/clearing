@@ -1,0 +1,6 @@
+8 proposal shared with the network
+9 participant 0 approved independently
+9 participant 1 approved independently
+9 participant 2 approved independently
+10 atomic USDC settlement confirmed: undefined
+{"/sign-auth-entry":3}
