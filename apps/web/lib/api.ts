@@ -3,7 +3,7 @@ export class ApiFailure extends Error { constructor(readonly status: number, rea
 let csrf = typeof window !== "undefined" ? sessionStorage.getItem("clearing_csrf") ?? "" : "";
 export const setCsrf = (t: string) => { csrf = t; if (t) sessionStorage.setItem("clearing_csrf", t); else sessionStorage.removeItem("clearing_csrf"); };
 
-export async function api<T = any>(method: "GET" | "POST", path: string, body?: unknown, opts: { idempotencyKey?: string } = {}): Promise<T> {
+export async function api<T = any>(method: "GET" | "POST" | "DELETE", path: string, body?: unknown, opts: { idempotencyKey?: string } = {}): Promise<T> {
   const headers: Record<string, string> = { "content-type": "application/json" };
   if (method !== "GET") { headers["x-csrf-token"] = csrf; headers["idempotency-key"] = opts.idempotencyKey ?? `web-${crypto.randomUUID()}`; }
   let r: Response;

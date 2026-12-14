@@ -11,7 +11,7 @@ import { EXPLORER, fmtAmount, shortAddr, shortHash } from "@/lib/format";
 
 export default function Settlement({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const s = useSession(); const org = s.orgs[0]!;
+  const s = useSession(); const org = s.activeOrg!;
   const [d, setD] = useState<any>(null); const [err, setErr] = useState<string | null>(null); const [busy, setBusy] = useState<string | null>(null);
   const [reqs, setReqs] = useState<any[] | null>(null); const [reviewed, setReviewed] = useState(false); const [dossier, setDossier] = useState<SigningDossier | null>(null); const [rejection, setRejection] = useState<string | null>(null);
   const load = useCallback(async () => { try { setD(await api("GET", `/v1/orgs/${org.id}/proposals/${id}`)); setErr(null); } catch (e: any) { setErr(e.message); } }, [org.id, id]);

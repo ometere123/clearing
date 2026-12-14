@@ -46,7 +46,7 @@ export function intentRepo(db: D1Database, orgId: string, clock: () => number = 
   return {
     orgId,
 
-    async role(address: string): Promise<"owner" | "accountant" | "reviewer" | null> {
+    async role(address: string): Promise<"owner" | "treasury_approver" | "accountant" | "reviewer" | null> {
       const r = await db.prepare("SELECT role FROM members WHERE org_id = ? AND address = ?").bind(orgId, address).first<{ role: any }>();
       return r?.role ?? null;
     },

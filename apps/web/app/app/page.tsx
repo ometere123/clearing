@@ -6,7 +6,7 @@ import { useSession } from "@/components/Session";
 import { StatusChip } from "@/components/StatusChip";
 
 export default function Overview() {
-  const s = useSession(); const org = s.orgs[0]!;
+  const s = useSession(); const org = s.activeOrg!;
   const [props, setProps] = useState<any[] | null>(null); const [err, setErr] = useState<string | null>(null);
   useEffect(() => { api("GET", `/v1/orgs/${org.id}/proposals`).then((r) => setProps(r.proposals), (e) => setErr(e.message)); }, [org.id]);
   return (<div className="stack" style={{ ["--gap" as any]: "20px" }}>

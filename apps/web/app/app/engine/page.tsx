@@ -6,7 +6,7 @@ import { useSession } from "@/components/Session";
 import { fmtAmount, shortAddr, shortHash } from "@/lib/format";
 
 export default function Engine() {
-  const s = useSession(); const org = s.orgs[0]!; const router = useRouter();
+  const s = useSession(); const org = s.activeOrg!; const router = useRouter();
   const [rows, setRows] = useState<any[] | null>(null); const [sel, setSel] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false); const [err, setErr] = useState<string | null>(null); const [note, setNote] = useState<any>(null);
   useEffect(() => { if (s.address) api("GET", `/v1/obligations?party=${s.address}`).then((r) => setRows(r.obligations.filter((o: any) => o.state === "Accepted" && o.remaining !== "0")), (e) => setErr(e.message)); }, [s.address]);

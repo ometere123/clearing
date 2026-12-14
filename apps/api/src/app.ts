@@ -80,8 +80,11 @@ export function createApp() {
   }
   const needSession = (c: Context<AppEnv>) => { const s = c.get("session"); if (!s) throw new ApiError("UNAUTHENTICATED", "sign in with your wallet first"); return s; };
 
-  type Role = "owner" | "accountant" | "reviewer";
-  const RANK: Record<Role, number> = { reviewer: 1, accountant: 2, owner: 3 };
+  type Role = "owner" | "treasury_approver" | "accountant" | "reviewer";
+  // reviewer: read + sign own approval; accountant: manage obligations, snapshots, proposals; treasury_approver: additionally approve on behalf of
+  // participants and release settlements; owner: members and policy of the organisation.
+  const RANK: Record<Role, number> = { reviewer: 1, accountant: 2, treasury_approver: 3, owner: 4 };
+  const ROLES = ["owner", "treasury_approver", "accountant", "reviewer"] as const;
   async function org(c: Context<AppEnv>, min: Role) {
     const s = needSession(c);
     const orgId = c.req.param("org")!;
@@ -186,7 +189,7 @@ export function createApp() {
   });
   app.post("/v1/orgs/:org/members", async (c) => {
     const { repo, address } = await org(c, "owner");
-    const { data, raw } = await body(c, z.object({ address: z.string().regex(GADDR), role: z.enum(["owner", "accountant", "reviewer"]) }), 2048);
+    const { data, raw } = await body(c, z.object({ address: z.string().regex(GADDR), role: z.enum(ROLES) }), 2048);
     return idempotent(c, repo, raw, async () => {
       // upsert; a demotion of an existing owner only applies while another owner remains (checked inside the same statement)
       const r = await c.env.DB.prepare(`INSERT INTO members (org_id,address,role,created_at) VALUES (?1,?2,?3,?4)
@@ -196,6 +199,57 @@ export function createApp() {
       return { status: 200, json: { address: data.address, role: data.role } };
     });
   });
+
+  app.get("/v1/orgs/:org/members", async (c) => {
+    const { repo } = await org(c, "reviewer");
+    const rows = (await c.env.DB.prepare("SELECT address, role, created_at FROM members WHERE org_id = ? ORDER BY created_at, address").bind(repo.orgId).all()).results;
+    return c.json({ members: rows });
+  });
+
+  // Invitations: an owner proposes (address, role); nothing changes until that wallet signs in and accepts.
+  app.post("/v1/orgs/:org/invitations", async (c) => {
+    const { repo, address } = await org(c, "owner");
+    const { data, raw } = await body(c, z.object({ address: z.string().regex(GADDR), role: z.enum(ROLES) }), 2048);
+    return idempotent(c, repo, raw, async () => {
+      const id = randomId("inv"), t = nowS(c);
+      const already = await c.env.DB.prepare("SELECT role FROM members WHERE org_id = ? AND address = ?").bind(repo.orgId, data.address).first<{ role: string }>();
+      if (already) throw new ApiError("CONFLICT", `address is already a member (${already.role})`);
+      try { await c.env.DB.prepare("INSERT INTO invitations (id,org_id,address,role,invited_by,status,created_at) VALUES (?,?,?,?,?,'pending',?)").bind(id, repo.orgId, data.address, data.role, address, t).run(); }
+      catch { throw new ApiError("CONFLICT", "a pending invitation for this address already exists"); }
+      await repo.audit(address, "invitation.create", { id, ...data });
+      return { status: 201, json: { id, address: data.address, role: data.role, status: "pending" } };
+    });
+  });
+  app.get("/v1/orgs/:org/invitations", async (c) => {
+    const { repo } = await org(c, "owner");
+    const rows = (await c.env.DB.prepare("SELECT id, address, role, status, invited_by, created_at, resolved_at FROM invitations WHERE org_id = ? ORDER BY created_at DESC LIMIT 100").bind(repo.orgId).all()).results;
+    return c.json({ invitations: rows });
+  });
+  app.delete("/v1/orgs/:org/invitations/:id", async (c) => {
+    const { repo, address } = await org(c, "owner");
+    const r = await c.env.DB.prepare("UPDATE invitations SET status='revoked', resolved_at=? WHERE id=? AND org_id=? AND status='pending'").bind(nowS(c), c.req.param("id"), repo.orgId).run();
+    if (r.meta.changes !== 1) throw new ApiError("NOT_FOUND", "no such pending invitation");
+    await repo.audit(address, "invitation.revoke", { id: c.req.param("id") });
+    return c.json({ revoked: c.req.param("id") });
+  });
+  app.get("/v1/me/invitations", async (c) => {
+    const s = needSession(c);
+    const rows = (await c.env.DB.prepare("SELECT i.id, i.role, i.created_at, i.invited_by, o.id AS org_id, o.name AS org_name FROM invitations i JOIN orgs o ON o.id = i.org_id WHERE i.address = ? AND i.status = 'pending' ORDER BY i.created_at DESC").bind(s.address).all()).results;
+    return c.json({ invitations: rows });
+  });
+  for (const verb of ["accept", "decline"] as const) {
+    app.post(`/v1/invitations/:id/${verb}`, async (c) => {
+      const s = needSession(c);
+      const inv = await c.env.DB.prepare("SELECT id, org_id, role FROM invitations WHERE id = ? AND address = ? AND status = 'pending'").bind(c.req.param("id"), s.address).first<{ id: string; org_id: string; role: string }>();
+      if (!inv) throw new ApiError("NOT_FOUND", "no such pending invitation for your address");
+      const t = nowS(c);
+      const stmts = [c.env.DB.prepare("UPDATE invitations SET status=?, resolved_at=? WHERE id=? AND status='pending'").bind(verb === "accept" ? "accepted" : "declined", t, inv.id)];
+      if (verb === "accept") stmts.push(c.env.DB.prepare("INSERT INTO members (org_id,address,role,created_at) VALUES (?,?,?,?) ON CONFLICT (org_id,address) DO NOTHING").bind(inv.org_id, s.address, inv.role, t));
+      await c.env.DB.batch(stmts);
+      await intentRepo(c.env.DB, inv.org_id, c.var.now).audit(s.address, `invitation.${verb}`, { id: inv.id });
+      return c.json({ id: inv.id, status: verb === "accept" ? "accepted" : "declined" });
+    });
+  }
 
   // ---------------------------------------------------------------- public stateless: solve / verify / frontier
   const SnapshotZ = z.object({ network: z.string(), contract_id: z.string(), token_id: z.string(), ledger: z.union([z.number(), z.string()]), objective_version: z.number(),
@@ -387,7 +441,7 @@ export function createApp() {
   app.post("/v1/orgs/:org/proposals/:id/approvals", async (c) => {
     const { repo, address: actor, role, orgId } = await org(c, "reviewer");
     const { data, raw } = await body(c, z.object({ address: z.string().regex(GADDR), entry_xdr: z.string().max(16384), valid_until: z.number().int(), signature_b64: z.string().min(80).max(100) }), 32 * 1024);
-    if (data.address !== actor && RANK[role] < RANK.accountant) throw new ApiError("FORBIDDEN", "only the signing address or an accountant may submit this approval");
+    if (data.address !== actor && RANK[role] < RANK.treasury_approver) throw new ApiError("FORBIDDEN", "only the signing address or a treasury approver may submit this approval");
     return idempotent(c, repo, raw, async () => {
       const p = await repo.getProposal(c.req.param("id"));
       if (!p || !p.plan_json) throw new ApiError("NOT_FOUND", "proposal has no plan");
@@ -410,7 +464,7 @@ export function createApp() {
   });
 
   app.post("/v1/orgs/:org/proposals/:id/execute", async (c) => {
-    const { repo, address, orgId } = await org(c, "accountant");
+    const { repo, address, orgId } = await org(c, "treasury_approver");
     const { raw } = await body(c, z.object({}).strict(), 64);
     return idempotent(c, repo, raw, async () => {
       const id = c.req.param("id");

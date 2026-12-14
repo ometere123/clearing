@@ -7,7 +7,7 @@ import { StatusChip } from "@/components/StatusChip";
 import { shortHash } from "@/lib/format";
 
 export default function Settlements() {
-  const s = useSession(); const org = s.orgs[0]!;
+  const s = useSession(); const org = s.activeOrg!;
   const [p, setP] = useState<any[] | null>(null); const [err, setErr] = useState<string | null>(null);
   useEffect(() => { api("GET", `/v1/orgs/${org.id}/proposals`).then((r) => setP(r.proposals), (e) => setErr(e.message)); }, [org.id]);
   return (<div className="stack" style={{ ["--gap" as any]: "20px" }}><h1 className="h2">Settlements</h1>{err && <div className="banner err" role="alert">{err}</div>}

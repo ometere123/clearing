@@ -396,3 +396,34 @@ describe("effective cap with cumulative budget", () => {
     expect(effectiveCap({ max_debit: "100", budget_remaining: "0" })).toBe("0");
   });
 });
+
+describe("invitations and the treasury-approver role", () => {
+  it("an invitation changes nothing until the invitee accepts with their own session; only the invitee can accept", async () => {
+    const o = new Client(Keypair.random()); await o.login();
+    const org = (await o.req("POST", "/v1/orgs", { name: "Invite Co" })).json.id;
+    const guest = new Client(Keypair.random()); await guest.login();
+    const other = new Client(Keypair.random()); await other.login();
+    const inv = await o.req("POST", `/v1/orgs/${org}/invitations`, { address: guest.address, role: "treasury_approver" });
+    expect(inv.status).toBe(201);
+    expect((await o.req("POST", `/v1/orgs/${org}/invitations`, { address: guest.address, role: "reviewer" })).status).toBe(409);
+    expect((await guest.req("GET", `/v1/orgs/${org}/members`)).status).toBe(404);          // not a member yet
+    expect((await other.req("POST", `/v1/invitations/${inv.json.id}/accept`, {})).status).toBe(404); // not addressed to them
+    expect((await guest.req("GET", "/v1/me/invitations")).json.invitations).toHaveLength(1);
+    expect((await guest.req("POST", `/v1/invitations/${inv.json.id}/accept`, {})).status).toBe(200);
+    expect((await guest.req("POST", `/v1/invitations/${inv.json.id}/accept`, {})).status).toBe(404); // single use
+    const members = (await guest.req("GET", `/v1/orgs/${org}/members`)).json.members;
+    expect(members.find((m: any) => m.address === guest.address).role).toBe("treasury_approver");
+    // a treasury approver is not an owner
+    expect((await guest.req("POST", `/v1/orgs/${org}/invitations`, { address: other.address, role: "reviewer" })).status).toBe(403);
+    const inv2 = await o.req("POST", `/v1/orgs/${org}/invitations`, { address: other.address, role: "reviewer" });
+    expect((await o.req("DELETE", `/v1/orgs/${org}/invitations/${inv2.json.id}`)).status).toBe(200);
+    expect((await other.req("POST", `/v1/invitations/${inv2.json.id}/accept`, {})).status).toBe(404);
+  });
+  it("an accountant can prepare but cannot release (execute) a settlement or approve for other addresses", async () => {
+    const s = await scenario();
+    const acc = new Client(Keypair.random()); await acc.login();
+    await s.owner.req("POST", `/v1/orgs/${s.org}/members`, { address: acc.address, role: "accountant" });
+    expect((await acc.req("POST", `/v1/orgs/${s.org}/proposals/prop_x/execute`, {})).status).toBe(403);
+    expect((await acc.req("POST", `/v1/orgs/${s.org}/proposals/prop_x/approvals`, { address: s.parties?.[0] ?? acc.address, entry_xdr: "x", valid_until: 1, signature_b64: "A".repeat(88) })).status).not.toBe(200);
+  });
+});

@@ -4,7 +4,7 @@ import { api, setCsrf } from "@/lib/api";
 import { connectWallet, signChallenge, WalletError } from "@/lib/wallet";
 
 interface OrgRow { id: string; name: string; kind: string; role: string }
-interface S { address: string | null; orgs: OrgRow[]; busy: boolean; error: string | null; apiUp: boolean | null; config: any; signIn(): Promise<void>; signOut(): Promise<void>; refresh(): Promise<void> }
+interface S { address: string | null; orgs: OrgRow[]; activeOrg: OrgRow | null; selectOrg(id: string): void; busy: boolean; error: string | null; apiUp: boolean | null; config: any; signIn(): Promise<void>; signOut(): Promise<void>; refresh(): Promise<void> }
 const Ctx = createContext<S>(null as unknown as S);
 export const useSession = () => useContext(Ctx);
 
@@ -15,6 +15,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const [apiUp, setApiUp] = useState<boolean | null>(null);
   const [config, setConfig] = useState<any>(null);
+  const [activeId, setActiveId] = useState<string | null>(null);
+  useEffect(() => { try { setActiveId(localStorage.getItem("clearing.activeOrg")); } catch {} }, []);
+  const selectOrg = useCallback((id: string) => { setActiveId(id); try { localStorage.setItem("clearing.activeOrg", id); } catch {} }, []);
+  const activeOrg = useMemo(() => orgs.find((o) => o.id === activeId) ?? orgs[0] ?? null, [orgs, activeId]);
 
   const refresh = useCallback(async () => {
     try {
@@ -38,6 +42,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     finally { setBusy(false); }
   }, [config]);
   const signOut = useCallback(async () => { try { await api("POST", "/v1/session/logout", {}); } catch {} setCsrf(""); setAddress(null); setOrgs([]); }, []);
-  const v = useMemo(() => ({ address, orgs, busy, error, apiUp, config, signIn, signOut, refresh }), [address, orgs, busy, error, apiUp, config, signIn, signOut, refresh]);
+  const v = useMemo(() => ({ address, orgs, activeOrg, selectOrg, busy, error, apiUp, config, signIn, signOut, refresh }), [address, orgs, activeOrg, selectOrg, busy, error, apiUp, config, signIn, signOut, refresh]);
   return <Ctx.Provider value={v}>{children}</Ctx.Provider>;
 }
