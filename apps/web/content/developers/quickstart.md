@@ -4,6 +4,23 @@ group: Introduction
 order: 2
 summary: Solve, verify and explore the frontier in five minutes.
 ---
+## Install (Node.js 20+)
+
+```bash
+npm install @clearing-stellar/sdk@testnet @clearing-stellar/cli@testnet
+npx clearing demo
+```
+
+> **Testnet:** These are experimental `0.1.0-testnet.0` releases for Stellar Testnet. They are not audited. `@clearing-stellar/sdk` re-exports the solver loader and verifier; the other packages (`schema`, `verifier`, `optimizer`, `soroban`, `baselines`) can be installed individually.
+
+```javascript
+import { readFileSync } from "node:fs";
+import { loadBundledSolver, verifyResult } from "@clearing-stellar/sdk";
+const snapshot = JSON.parse(readFileSync("flagship-snapshot.json", "utf8")); // see Downloads
+const result = loadBundledSolver()(snapshot);        // 210 discharged, 20 cash (7-decimal units)
+console.log(verifyResult(snapshot, result).verified); // true
+```
+
 ## Public calls (no auth)
 
 ```bash

@@ -2,9 +2,9 @@
 
 > **Naming (final):** all public packages live under the `@clearing-stellar` npm organization (owned by the project owner): `@clearing-stellar/schema`, `verifier`, `optimizer`, `soroban` (the Stellar/Soroban integration; directory `packages/stellar`), `sdk`, `cli` and `baselines`. The CLI executable is `clearing`.
 >
-> **Publication status (2026-12-14):** all seven versions `0.1.0-testnet.0` were submitted with the owner's token and are **staged**, not live: the registry answers `409 Cannot publish over previously staged version`, `npm view` still shows only the placeholder `0.0.0-stage`, and installs of `@testnet` fail. The owner must approve the staged versions on npmjs.com. Until then there is no registry verification and no install command is advertised.
+> **Publication status (2026-12-14): published.** All seven `0.1.0-testnet.0` versions are live under the `testnet` dist-tag (npm also set `latest` to the same prerelease because it was the first version). The first publish loop appeared to leave versions "staged" (`409 Cannot publish over previously staged version` on retry) but they became visible within minutes; the registry run is recorded in `docs/EXTERNAL_ACCEPTANCE.md`.
 
-**Status: prepared, NOT published.** No package exists on the npm registry (`npm view` returns 404 for all names below, checked 2026-12-14). Publishing is blocked on an npm credential: none exists in the build environment, and the session's credential mechanism refuses the registry host (public registries bypass the credential proxy). No npm badge, link or install command appears in the product or docs for this reason.
+**Status: published (experimental, Testnet).** Install: `npm install @clearing-stellar/sdk@testnet`.
 
 ## Decision: seven packages (baselines is independently publishable)
 
