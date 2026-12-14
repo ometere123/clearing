@@ -4,7 +4,8 @@ import { Keypair } from "@stellar/stellar-sdk";
 import { sha256Hex } from "@clearing/schema";
 import { FakeChain } from "./fake-chain";
 import { setChainOverride } from "../src/hooks";
-import { indexOnce, withLease, reconcileProposal } from "../src/reconcile";
+import { indexOnce, withLease, reconcileProposal, resolveInFlight } from "../src/reconcile";
+import { planFromJson } from "../src/plan-json";
 
 const E = env as any;
 const ORIGIN = E.APP_ORIGIN as string;
@@ -166,6 +167,37 @@ describe("full settlement flow against a deterministic chain", () => {
       const out = await reconcileProposal(E, chain, s.org, pid);
       expect(out.status, field).toBe("UNKNOWN");
       expect((await E.DB.prepare("SELECT COUNT(*) c FROM chain_receipts").first()).c).toBe(0);
+    }
+  });
+
+  it("a successful tx with a matching receipt that is NOT the execution of the plan is never confirmed; unavailable evidence stays in flight", async () => {
+    const s = await scenario(); const { pid } = await toReady(s);
+    const ex = await s.owner.req("POST", `/v1/orgs/${s.org}/proposals/${pid}/execute`, {});
+    chain.land(ex.json.tx_hash);
+    await E.DB.prepare("UPDATE proposals SET status='SUBMITTING' WHERE id=?").bind(pid).run();
+    await E.DB.prepare("UPDATE execution_attempts SET status='PENDING' WHERE proposal_id=?").bind(pid).run();
+    chain.execBinding = "unavailable";
+    expect((await reconcileProposal(E, chain, s.org, pid)).status).toBe("SUBMITTING");
+    chain.execBinding = "mismatch";
+    expect((await reconcileProposal(E, chain, s.org, pid)).status).toBe("UNKNOWN");
+    expect((await E.DB.prepare("SELECT COUNT(*) c FROM reconcile_discrepancies WHERE kind='TX_NOT_THE_PLANNED_SETTLEMENT'").first()).c).toBe(1);
+    expect((await E.DB.prepare("SELECT COUNT(*) c FROM chain_receipts").first()).c).toBe(0);
+    chain.execBinding = "ok";
+  });
+
+  it("a batch settled by a transaction we never recorded is adopted only after the same execution binding; a non-bound one stays UNKNOWN", async () => {
+    for (const mode of ["ok", "mismatch"] as const) {
+      const s = await scenario(); const { pid } = await toReady(s);
+      const row = await E.DB.prepare("SELECT plan_json FROM proposals WHERE id=?").bind(pid).first();
+      const ext = "ee".repeat(32);                                        // someone else's submission of the signed plan
+      chain.txs.set(ext, { plan: planFromJson(JSON.parse(row.plan_json)), landed: false, failed: false }); chain.land(ext);
+      await indexOnce(E, chain, E.CLEARING_CONTRACT_ID, 20000);           // the indexer sees batch_settled for that tx
+      chain.execBinding = mode;
+      const out = await resolveInFlight(E, chain, 20001);
+      const g = await s.owner.req("GET", `/v1/orgs/${s.org}/proposals/${pid}`);
+      if (mode === "ok") { expect(out[pid]).toBe("CONFIRMED"); expect(g.json.proposal).toMatchObject({ status: "CONFIRMED", tx_hash: ext }); }
+      else { expect(out[pid]).toBe("UNKNOWN"); expect(g.json.proposal.status).not.toBe("CONFIRMED"); }
+      chain.execBinding = "ok";
     }
   });
 
@@ -362,8 +394,8 @@ describe("indexer / reconciler", () => {
     chain.land(ex.json.tx_hash);
     const r1 = await indexOnce(E, chain, E.CLEARING_CONTRACT_ID);
     const r2 = await indexOnce(E, chain, E.CLEARING_CONTRACT_ID);
-    expect(r1.events).toBe(3); expect(r2.events).toBeGreaterThanOrEqual(0);
-    expect((await E.DB.prepare("SELECT COUNT(*) c FROM chain_events").first()).c).toBe(3);
+    expect(r1.events).toBe(4); expect(r2.events).toBeGreaterThanOrEqual(0);
+    expect((await E.DB.prepare("SELECT COUNT(*) c FROM chain_events").first()).c).toBe(4);
     const o = await E.DB.prepare("SELECT remaining, state, version FROM chain_obligations WHERE id = ?").bind(id(1)).first();
     expect(o).toMatchObject({ remaining: "0", state: "Settled", version: 3 });
     const held = await withLease(E, "x", 60, 1000, async () => withLease(E, "x", 60, 1001, async () => "inner"));

@@ -60,6 +60,12 @@ export class FakeChain implements ChainClient {
     this.seqOf.set(hash, next.toString());
     return { xdr: hash, hash, sequence: next.toString() };
   }
+  /** Models execution-binding: by default the "transaction" is the execution of its plan; tests flip this to model forged/unrelated txs. */
+  execBinding: "ok" | "mismatch" | "unavailable" = "ok";
+  async verifyExecution(_c: string, _t: string, _h: string, _p: Plan, _l: number) {
+    if (this.execBinding === "unavailable") return { ok: false, unavailable: true, checks: [] };
+    return this.execBinding === "ok" ? { ok: true, checks: [] } : { ok: false, checks: [{ name: "settle argument is exactly the expected plan", ok: false }] };
+  }
   seqOf = new Map<string, string>(); seqCollisions = 0;
   async sendTransaction(x: string) {
     const sq = this.seqOf.get(x);
@@ -90,6 +96,7 @@ export class FakeChain implements ChainClient {
     plan.participants.forEach((p, i) => this.balances.set(p.address, (this.balances.get(p.address) ?? 0n) - plan.expected_net[i]!));
     if (!opts.skipReceipt) {
       this.receipts.set(plan.batch_id, { batch_id: plan.batch_id, gross_discharge: plan.clearings.reduce((s, c) => s + c.amount, 0n).toString(), cash_moved: "0", snapshot_hash: plan.snapshot_hash, cert_hash: plan.cert_hash, transfers_hash: plan.expected_transfers_hash, ledger: this.ledger, raw: { fake: true } });
+      this.events.push({ id: `${String(this.ledger).padStart(10, "0")}-${++this.eventSeq}`, ledger: this.ledger, tx_hash: hash, topic: "batch_settled", payload: { batch_id: plan.batch_id } });
     }
   }
   fail(hash: string) { const t = this.txs.get(hash)!; t.failed = true; t.ledger = this.ledger; }

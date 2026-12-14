@@ -208,6 +208,16 @@ export class Chain {
     return { status: r.status as any, ledger: (r as any).ledger };
   }
 
+  /** Authoritative transaction evidence straight from Soroban RPC (raw base64 XDR, no SDK re-encoding). null when the RPC does not hold the transaction
+   *  (never executed, or older than the RPC retention window): that is "evidence unavailable", NOT a verification. */
+  async getTxEvidence(hashHex: string): Promise<import("./execution").TxEvidence | null> {
+    const res = await fetch(this.cfg.rpcUrl, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getTransaction", params: { hash: hashHex } }) });
+    if (!res.ok) throw new Error(`rpc getTransaction http ${res.status}`);
+    const r: any = ((await res.json()) as any).result;
+    if (!r || r.status === "NOT_FOUND") return null;
+    return { tx_hash: r.txHash, ledger: Number(r.ledger), status: r.status, envelope_xdr: r.envelopeXdr, result_xdr: r.resultXdr, result_meta_xdr: r.resultMetaXdr, contract_events_xdr: ((r.events?.contractEventsXdr ?? []) as string[][]).flat() };
+  }
+
   /** Read-only call via simulation (no signing, no fee). */
   async read<T = unknown>(source: string, contractId: string, method: string, args: xdr.ScVal[]): Promise<T> {
     // Read-only simulation does not need a funded source; a contract address (smart account) or unknown key falls back to a throwaway one.

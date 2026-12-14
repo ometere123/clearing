@@ -1,7 +1,7 @@
 /** Reconciler / indexer. The only code that writes chain_* tables and the only path to proposal status CONFIRMED.
  *  Everything it writes is read back from Soroban; D1 never "decides" an outcome. */
 import { planFromJson } from "./plan-json";
-import { chainWriter, chainReader, intentRepo } from "@clearing/db";
+import { chainWriter, chainReader, intentRepo, randomId } from "@clearing/db";
 import type { ChainClient } from "./chain";
 import type { Env } from "./env";
 
@@ -129,6 +129,34 @@ export async function reconcileObligations(env: Env, chain: ChainClient, contrac
   return { checked: rows.length, repaired };
 }
 
+
+/** A batch can be settled by a transaction this system never recorded (another relayer, a participant submitting the signed plan themselves, or an
+ *  attempt whose submission response was lost). Find the settling transaction from the indexed `batch_settled` event, then require the SAME
+ *  execution binding as for our own attempts before the proposal is confirmed with that transaction. */
+export async function adoptExternalSettlement(env: Env, chain: ChainClient, orgId: string, p: any, now = nowS()): Promise<"CONFIRMED" | "UNKNOWN" | "NONE"> {
+  if (!p.batch_id || !p.plan_json) return "NONE";
+  const contractId = env.CLEARING_CONTRACT_ID;
+  const r = await chain.getReceipt(contractId, p.batch_id);
+  if (!r) return "NONE";
+  const rows = (await env.DB.prepare("SELECT tx_hash, payload_json FROM chain_events WHERE contract_id = ? AND topic = 'batch_settled' ORDER BY event_id DESC LIMIT 400").bind(contractId).all<any>()).results;
+  const hit = rows.find((x) => { try { return JSON.parse(x.payload_json).batch_id === p.batch_id; } catch { return false; } });
+  if (!hit) return "NONE";   // event not indexed yet: try again after the next indexer run
+  const plan = planFromJson(JSON.parse(p.plan_json));
+  const w = chainWriter(env.DB, () => now);
+  const gross = plan.clearings.reduce((a, c) => a + c.amount, 0n).toString();
+  const bound = r.cert_hash === p.cert_hash && r.snapshot_hash === plan.snapshot_hash && r.transfers_hash === plan.expected_transfers_hash && r.gross_discharge === gross && r.batch_id === plan.batch_id;
+  const exec = bound ? await chain.verifyExecution(contractId, env.SETTLEMENT_TOKEN_ID, hit.tx_hash, plan, r.ledger).catch(() => ({ ok: false, unavailable: true, checks: [] as any[] })) : { ok: false, unavailable: false, checks: [] as any[] };
+  if (bound && !exec.ok && exec.unavailable) return "NONE";
+  if (!bound || !exec.ok) { await env.DB.batch([w.recordDiscrepancy(contractId, "EXTERNAL_SETTLEMENT_NOT_BOUND", p.batch_id, { tx: hit.tx_hash }, { receipt: r, failed: exec.checks.filter((c: any) => !c.ok) })]); return "UNKNOWN"; }
+  const attId = randomId("att");
+  const repo = intentRepo(env.DB, orgId, () => now);
+  await env.DB.prepare(`INSERT OR IGNORE INTO execution_attempts (org_id,id,proposal_id,idempotency_key,tx_hash,status,submitted_at,resolved_at) VALUES (?,?,?,?,?,'CONFIRMED',?,?)`).bind(orgId, attId, p.id, `external:${hit.tx_hash}`, hit.tx_hash, now, now).run();
+  await env.DB.batch([w.upsertReceipt(contractId, { batch_id: r.batch_id, tx_hash: hit.tx_hash, ledger: r.ledger, gross_discharge: r.gross_discharge, cash_moved: r.cash_moved, snapshot_hash: r.snapshot_hash, cert_hash: r.cert_hash, transfers_hash: r.transfers_hash, receipt_json: JSON.stringify(r.raw) })]);
+  const cur = await repo.getProposal(p.id);
+  await w.confirmProposal(orgId, p.id, cur!.version, contractId, hit.tx_hash);
+  return "CONFIRMED";
+}
+
 /** Resolve one in-flight proposal against chain truth. Only here can a proposal become CONFIRMED. */
 export async function reconcileProposal(env: Env, chain: ChainClient, orgId: string, proposalId: string, now = nowS()) {
   const repo = intentRepo(env.DB, orgId, () => now);
@@ -149,8 +177,13 @@ export async function reconcileProposal(env: Env, chain: ChainClient, orgId: str
     const gross = plan ? plan.clearings.reduce((a, c) => a + c.amount, 0n).toString() : null;
     const bound = !!r && !!plan && r.ledger === tx.ledger && r.cert_hash === p.cert_hash && r.snapshot_hash === plan.snapshot_hash
       && r.transfers_hash === plan.expected_transfers_hash && r.gross_discharge === gross && r.batch_id === plan.batch_id;
-    if (!r || !bound) {
-      await env.DB.batch([w.recordDiscrepancy(contractId, "TX_SUCCESS_WITHOUT_MATCHING_RECEIPT", att.tx_hash, p, r)]);
+    // Causality: the receipt and the tx being in the same ledger is not enough. Decode the transaction itself and require that IT is the settle of
+    // THIS plan (envelope, invocation, authorizations, token transfers and settlement events).
+    let exec: { ok: boolean; unavailable?: boolean; checks: any[] } = { ok: false, checks: [] };
+    if (bound && plan) exec = await chain.verifyExecution(contractId, env.SETTLEMENT_TOKEN_ID, att.tx_hash, plan, r!.ledger).catch(() => ({ ok: false, unavailable: true, checks: [] }));
+    if (bound && !exec.ok && exec.unavailable) return { status: p.status };   // evidence temporarily unavailable: stay in flight, never confirm, never fail
+    if (!r || !bound || !exec.ok) {
+      await env.DB.batch([w.recordDiscrepancy(contractId, bound ? "TX_NOT_THE_PLANNED_SETTLEMENT" : "TX_SUCCESS_WITHOUT_MATCHING_RECEIPT", att.tx_hash, p, bound ? { failed: exec.checks.filter((c: any) => !c.ok) } : r)]);
       await env.DB.prepare("UPDATE execution_attempts SET status='UNKNOWN' WHERE org_id=? AND id=?").bind(orgId, att.id).run();
       if (p.status === "SUBMITTING") await repo.transition(proposalId, p.version, "SUBMITTING", "UNKNOWN").catch(() => {});
       return { status: "UNKNOWN" as const };
@@ -169,6 +202,8 @@ export async function reconcileProposal(env: Env, chain: ChainClient, orgId: str
   if (att.submitted_at && now - att.submitted_at > 300) {
     const landed = await chain.getReceipt(contractId, p.batch_id);
     if (landed) {
+      const adopted = await adoptExternalSettlement(env, chain, orgId, p, now);
+      if (adopted === "CONFIRMED") { await env.DB.prepare("UPDATE execution_attempts SET status='FAILED', error='superseded: batch settled by another transaction', resolved_at=? WHERE org_id=? AND id=?").bind(now, orgId, att.id).run(); return { status: "CONFIRMED" as const }; }
       await env.DB.batch([w.recordDiscrepancy(contractId, "BATCH_SETTLED_BY_UNKNOWN_TX", p.batch_id, att, landed)]);
       await env.DB.prepare("UPDATE execution_attempts SET status='UNKNOWN' WHERE org_id=? AND id=?").bind(orgId, att.id).run();
       return { status: "UNKNOWN" as const };
@@ -183,6 +218,12 @@ export async function reconcileProposal(env: Env, chain: ChainClient, orgId: str
 export async function resolveInFlight(env: Env, chain: ChainClient, now = nowS(), limit = 20) {
   const rows = (await env.DB.prepare(`SELECT DISTINCT org_id, proposal_id FROM execution_attempts WHERE status IN ('SUBMITTING','PENDING','UNKNOWN') LIMIT ?`).bind(limit).all<any>()).results;
   const out: Record<string, string> = {};
+  // proposals still READY whose batch may already have been settled by someone else's submission
+  const ready = (await env.DB.prepare(`SELECT org_id, id FROM proposals WHERE status = 'READY' AND batch_id IS NOT NULL ORDER BY updated_at DESC LIMIT ?`).bind(limit).all<any>()).results;
+  for (const rp of ready) {
+    const p = await intentRepo(env.DB, rp.org_id, () => now).getProposal(rp.id);
+    if (p) { const a = await adoptExternalSettlement(env, chain, rp.org_id, p, now).catch(() => "NONE" as const); if (a !== "NONE") out[rp.id] = a; }
+  }
   for (const r of rows) out[r.proposal_id] = String((await reconcileProposal(env, chain, r.org_id, r.proposal_id, now)).status);
   return out;
 }

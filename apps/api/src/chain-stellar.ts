@@ -1,6 +1,7 @@
 import { Keypair, scValToNative } from "@stellar/stellar-sdk";
 import { Chain, addr, bytes32, Chain as C } from "@clearing/stellar";
 import type { Plan } from "@clearing/stellar";
+import { verifySettlementExecution } from "@clearing/stellar";
 import type { ChainClient, ChainObligationRead, ChainPolicyRead, ChainReceiptRead } from "./chain";
 import type { Env } from "./env";
 
@@ -63,5 +64,10 @@ export function stellarChain(env: Env): ChainClient {
     buildSettleTx: (contractId, plan, entries, min) => chain.buildSettleTx(relayer(), contractId, entries, plan, min),
     sendTransaction: (x) => chain.sendRaw(x),
     txStatus: (h) => chain.txStatus(h),
+    async verifyExecution(contractId, tokenId, txHash, plan, receiptLedger) {
+      const ev = await chain.getTxEvidence(txHash);
+      if (!ev) return { ok: false, unavailable: true, checks: [] };
+      return verifySettlementExecution(ev, { passphrase: env.STELLAR_NETWORK_PASSPHRASE, contractId, tokenId, plan, receiptLedger });
+    },
   };
 }
