@@ -28,7 +28,8 @@ export interface ChainClient {
   prepareSettleAuth(contractId: string, plan: Plan): Promise<AuthRequest[]>;
   /** Throws unless the entry authorises exactly this plan (and this party's own transfers) and the signature verifies. */
   completeAuthEntry(contractId: string, plan: Plan, req: { address: string; entry_xdr: string; valid_until: number; signature: Uint8Array }): Promise<string>;
-  buildSettleTx(contractId: string, plan: Plan, signedEntries: string[]): Promise<{ xdr: string; hash: string }>;
+  /** `minNextSequence`: lowest relayer sequence known to be free (a pending tx has not advanced the on-chain value yet). */
+  buildSettleTx(contractId: string, plan: Plan, signedEntries: string[], minNextSequence?: string): Promise<{ xdr: string; hash: string; sequence: string }>;
   sendTransaction(envelopeXdr: string): Promise<{ status: "PENDING" | "DUPLICATE" | "TRY_AGAIN_LATER" | "ERROR"; hash: string; error?: string }>;
   txStatus(hash: string): Promise<TxStatus>;
 }

@@ -36,20 +36,20 @@ class Client {
 let chain: FakeChain;
 const id = (n: number) => n.toString(16).padStart(64, "0");
 
-async function scenario() {
+async function scenario(off = 0) {
   const [A, B, C] = [Keypair.random(), Keypair.random(), Keypair.random()];
   chain.addParty(A.publicKey(), 20n); chain.addParty(B.publicKey(), 20n); chain.addParty(C.publicKey(), 20n);
-  chain.addObligation({ id: id(1), debtor: A.publicKey(), creditor: B.publicKey(), amount: "100" });
-  chain.addObligation({ id: id(2), debtor: B.publicKey(), creditor: C.publicKey(), amount: "100" });
-  chain.addObligation({ id: id(3), debtor: C.publicKey(), creditor: A.publicKey(), amount: "100" });
+  chain.addObligation({ id: id(1 + off), debtor: A.publicKey(), creditor: B.publicKey(), amount: "100" });
+  chain.addObligation({ id: id(2 + off), debtor: B.publicKey(), creditor: C.publicKey(), amount: "100" });
+  chain.addObligation({ id: id(3 + off), debtor: C.publicKey(), creditor: A.publicKey(), amount: "100" });
   const owner = new Client(A);
   await owner.login();
   const o = await owner.req("POST", "/v1/orgs", { name: "Acme AP" });
   expect(o.status).toBe(201);
-  return { A, B, C, owner, org: o.json.id as string };
+  return { A, B, C, owner, off, org: o.json.id as string };
 }
 async function toReady(s: Awaited<ReturnType<typeof scenario>>) {
-  const snap = await s.owner.req("POST", `/v1/orgs/${s.org}/snapshots`, { obligation_ids: [id(1), id(2), id(3)] });
+  const snap = await s.owner.req("POST", `/v1/orgs/${s.org}/snapshots`, { obligation_ids: [id(1 + s.off), id(2 + s.off), id(3 + s.off)] });
   expect(snap.status, JSON.stringify(snap.json)).toBe(201);
   const prop = await s.owner.req("POST", `/v1/orgs/${s.org}/proposals`, { snapshot_id: snap.json.id });
   expect(prop.status, JSON.stringify(prop.json)).toBe(201);
@@ -68,7 +68,7 @@ async function toReady(s: Awaited<ReturnType<typeof scenario>>) {
 
 beforeEach(async () => {
   chain = new FakeChain(); setChainOverride(chain);
-  for (const t of ["approvals", "execution_attempts", "proposals", "snapshots", "obligation_meta", "idempotency_keys", "audit_log", "proposal_shares", "network_orgs", "networks", "invitations", "members", "orgs", "sessions", "challenges", "chain_receipts", "chain_obligations", "chain_events", "indexer_cursor", "reconcile_discrepancies", "job_leases", "rate_limits"]) await E.DB.prepare(`DELETE FROM ${t}`).run();
+  for (const t of ["approvals", "execution_attempts", "proposals", "snapshots", "obligation_meta", "idempotency_keys", "audit_log", "proposal_shares", "network_orgs", "networks", "invitations", "members", "orgs", "sessions", "challenges", "chain_receipts", "chain_obligations", "chain_events", "indexer_cursor", "reconcile_discrepancies", "job_leases", "rate_limits", "relayer_state"]) await E.DB.prepare(`DELETE FROM ${t}`).run();
 });
 
 describe("wallet session", () => {
@@ -175,6 +175,20 @@ describe("full settlement flow against a deterministic chain", () => {
     expect(chain.sent).toHaveLength(1);
     expect(rs.every((r) => r.status === 202)).toBe(true);
     expect((await E.DB.prepare("SELECT COUNT(*) c FROM execution_attempts").first()).c).toBe(1);
+  });
+
+  it("relayer sequence coordination: concurrent executes of different proposals never reuse a sequence number", async () => {
+    const s1 = await scenario(), s2 = await scenario(10);
+    const p1 = await toReady(s1), p2 = await toReady(s2);
+    chain.seqCollisions = 0;
+    const rs = await Promise.all([
+      s1.owner.req("POST", `/v1/orgs/${s1.org}/proposals/${p1.pid}/execute`, {}, { "idempotency-key": "k-seq-0001" }),
+      s2.owner.req("POST", `/v1/orgs/${s2.org}/proposals/${p2.pid}/execute`, {}, { "idempotency-key": "k-seq-0002" }),
+    ]);
+    expect(rs.map((r) => r.status), JSON.stringify(rs.map((r) => r.json))).toEqual([202, 202]);
+    expect(chain.seqCollisions).toBe(0);
+    const seqs = [...chain.seqOf.values()].slice(-2);
+    expect(new Set(seqs).size).toBe(2);
   });
 
   it("an unreachable network after write-ahead leaves SUBMISSION_UNKNOWN, resolved by hash once the tx lands", async () => {

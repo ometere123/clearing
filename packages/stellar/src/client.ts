@@ -180,9 +180,12 @@ export class Chain {
   }
 
   /** Build the final settle transaction with signed entries, sourced from the relayer; returns the signed envelope and its hash (known BEFORE submission). */
-  async buildSettleTx(relayer: Keypair, contractId: string, signedEntriesB64: string[]  , plan: Plan): Promise<{ xdr: string; hash: string }> {
+  async buildSettleTx(relayer: Keypair, contractId: string, signedEntriesB64: string[]  , plan: Plan, minNextSequence?: string): Promise<{ xdr: string; hash: string; sequence: string }> {
     const acct = await this.server.getAccount(relayer.publicKey());
-    const seq = acct.sequenceNumber();
+    // the account sequence is the LAST USED one; the tx will use seq+1. A pending (not yet included) tx does not advance it,
+    // so the caller may pass the next sequence it knows to be free and we take the larger.
+    let seq = acct.sequenceNumber();
+    if (minNextSequence && BigInt(minNextSequence) - 1n > BigInt(seq)) seq = (BigInt(minNextSequence) - 1n).toString();
     const auth = signedEntriesB64.map((e) => xdr.SorobanAuthorizationEntry.fromXDR(e, "base64"));
     const inv = new Contract(contractId).call("settle", planToScVal(plan));
     const op = Operation.invokeHostFunction({ func: (inv.body as any).invokeHostFunctionOp.hostFunction, auth });
@@ -191,7 +194,7 @@ export class Chain {
     if (rpc.Api.isSimulationError(sim)) throw new ContractCallError(sim.error);
     const tx = rpc.assembleTransaction(build(), sim).build();
     tx.sign(relayer);
-    return { xdr: tx.toXDR(), hash: Buffer.from(tx.hash()).toString("hex") };
+    return { xdr: tx.toXDR(), hash: Buffer.from(tx.hash()).toString("hex"), sequence: tx.sequence };
   }
 
   async sendRaw(envelopeXdr: string) {

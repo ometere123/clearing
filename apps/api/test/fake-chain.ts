@@ -49,13 +49,21 @@ export class FakeChain implements ChainClient {
     if (!ok) throw new Error("signature does not verify");
     return "signed:" + req.entry_xdr;
   }
-  async buildSettleTx(_c: string, plan: Plan, entries: string[]) {
+  /** Models Stellar: a tx must use exactly (last INCLUDED sequence)+1 or a later one that is not yet used; reuse is tx_bad_seq. */
+  chainSeq = 100n; usedSeqs = new Set<string>(); landedSeq = 100n;
+  async buildSettleTx(_c: string, plan: Plan, entries: string[], minNext?: string) {
     if (entries.length !== plan.participants.length) throw new Error("missing signed entries");
+    await new Promise((r) => setTimeout(r, 5));   // widen the race window
+    let next = this.landedSeq + 1n; if (minNext && BigInt(minNext) > next) next = BigInt(minNext);
     const hash = sha256Hex(enc(plan.batch_id + entries.join("|") + this.sent.length));
     this.txs.set(hash, { plan, landed: false, failed: false });
-    return { xdr: hash, hash };
+    this.seqOf.set(hash, next.toString());
+    return { xdr: hash, hash, sequence: next.toString() };
   }
+  seqOf = new Map<string, string>(); seqCollisions = 0;
   async sendTransaction(x: string) {
+    const sq = this.seqOf.get(x);
+    if (sq) { if (this.usedSeqs.has(sq)) { this.seqCollisions++; return { status: "ERROR" as const, hash: x, error: "tx_bad_seq" }; } this.usedSeqs.add(sq); }
     if (this.sendBehaviour === "throw") throw new Error("network blip");
     this.sent.push(x);
     if (this.sendBehaviour === "error") return { status: "ERROR" as const, hash: x, error: "bad" };
@@ -71,7 +79,7 @@ export class FakeChain implements ChainClient {
   // ---- test controls
   /** Apply the plan to chain state exactly as the real contract would (conservation included) and emit events. */
   land(hash: string, opts: { skipReceipt?: boolean } = {}) {
-    const t = this.txs.get(hash)!; this.ledger += 3; t.landed = true; t.ledger = this.ledger;
+    const t = this.txs.get(hash)!; this.ledger += 3; t.landed = true; t.ledger = this.ledger; { const q = BigInt(this.seqOf.get(hash) ?? "0"); if (q > this.landedSeq) this.landedSeq = q; }
     const plan = t.plan;
     for (const c of plan.clearings) {
       const o = this.obligations.get(c.id)!;

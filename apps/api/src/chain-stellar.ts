@@ -60,7 +60,7 @@ export function stellarChain(env: Env): ChainClient {
       C.assertEntryMatchesPlan(req.entry_xdr, req.address, contractId, plan);
       return chain.completeAuthEntry(req.entry_xdr, req.address, req.signature, req.valid_until);
     },
-    buildSettleTx: (contractId, plan, entries) => chain.buildSettleTx(relayer(), contractId, entries, plan),
+    buildSettleTx: (contractId, plan, entries, min) => chain.buildSettleTx(relayer(), contractId, entries, plan, min),
     sendTransaction: (x) => chain.sendRaw(x),
     txStatus: (h) => chain.txStatus(h),
   };
