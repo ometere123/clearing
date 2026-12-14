@@ -46,4 +46,4 @@ Mutating SDK methods take an idempotency key. Create a new one per logical opera
 
 ## Runtime support
 
-Developed and tested locally on Node 22. Node 20, Node 24 and Windows are not yet recorded as tested; a manual `runtimes` workflow (registry install on Node 20/22/24, Linux and Windows) is configured and its results will be recorded once hosted runners are available. Treat other runtimes as untested. The packages are ESM and the optimizer ships its WASM.
+Verified by the manual `runtimes` workflow: a clean registry install of the published `0.1.0-testnet.0` packages, the external acceptance script, `npx clearing demo` and a CommonJS `require` check all passed on Node 20, 22 and 24 on both Ubuntu and Windows (6 of 6 jobs). The `0.1.0-testnet.1` packages are prepared in the repository and have been validated and smoke-installed locally from packed archives; the same workflow is re-run against them after they are published. Other runtimes are untested. The packages ship ESM and CommonJS entry points with type declarations, and the optimizer ships its WASM.

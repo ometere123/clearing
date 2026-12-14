@@ -1,6 +1,6 @@
 # DoraHacks submission draft — Stellar Hacks: Full Orbit
 
-**Status: draft for the team to review. Nothing has been submitted.** Check the official rules page for exact fields, deadline, eligibility, AI-assistance policy and whether a public repository is required (the team has chosen to keep the repository private for now; if the rules require public source, that must be resolved before submitting).
+**Superseded by `docs/submission/SUBMISSION_PACKAGE.md` (current, reconciled). Nothing has been submitted.** The repository is public; older wording below about a private repository and an undeployed Worker is historical.
 
 ## Name
 Clearing

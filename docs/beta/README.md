@@ -80,4 +80,6 @@ Participant counts by type, completion rate per scenario, time-to-complete, fail
 
 - **Five-to-six participants (scenario B).** Design a network with two cycles and one chain, each participant a creditor and a debtor, one participant with a spend cap and one with a minimum receipt. Keep every plan within the verified limits in `docs/PERFORMANCE.md`.
 - **Ten participants (scenario C).** One ring of ten with a chord. The executed Testnet maximum is a 12-party ring (`docs/PERFORMANCE.md`); stay at or below it.
+Exact assignments and expected results: `docs/beta/ASSIGNMENTS.md`.
+
 Invitations: send each participant their onboarding kit, their fictional business name, their role in the scenario and the network invitation. Collect feedback with the questionnaire in section 6 and the results template; report only anonymized results.
