@@ -18,36 +18,56 @@ export async function withLease<T>(env: Env, name: string, ttl: number, now: num
 const HEX64 = /^[0-9a-f]{64}$/;
 
 /** Pull new contract events, store them idempotently, and re-read every touched obligation/policy from chain state. */
-export async function indexOnce(env: Env, chain: ChainClient, contractId: string, now = nowS()) {
+export async function indexOnce(env: Env, chain: ChainClient, contractId: string, now = nowS(), pageSize = 200, maxPages = 5) {
   const w = chainWriter(env.DB, () => now);
   const cur = await chainReader(env.DB).cursor(contractId);
   const latest = await chain.latestLedger();
-  const start = cur ? cur.last_ledger : Math.max(1, latest - 1000);
-  const page = await chain.getEvents(contractId, start, 200);
-  let gap = false;
-  if (cur && page.oldestLedger && start < page.oldestLedger) {
-    gap = true; // retention window passed us by: events were lost; flag it and resume from the oldest available
-    await env.DB.batch([w.recordDiscrepancy(contractId, "EVENT_GAP", `cursor ${start} < oldest ${page.oldestLedger}`, cur, { oldest: page.oldestLedger })]);
+  // a previously detected gap stays flagged until an operator resolves it: it is never cleared automatically
+  let gap = !!cur?.gap_detected, newGap = false;
+  let from: { ledger: number } | { cursor: string } = cur?.last_event_id ? { cursor: cur.last_event_id } : { ledger: cur ? cur.last_ledger : Math.max(1, latest - 1000) };
+  const touchedObl = new Set<string>(), touchedPol = new Set<string>();
+  let lastLedger = cur?.last_ledger ?? 0, lastId: string | null = cur?.last_event_id ?? null, total = 0, ledgerNow = latest;
+  for (let pageNo = 0; pageNo < maxPages; pageNo++) {
+    let page;
+    try { page = await chain.getEvents(contractId, from, pageSize); }
+    catch (e) {
+      if (!("cursor" in from)) throw e;
+      // the stored cursor has fallen out of the RPC retention window: events were lost. Record it, then resume from the oldest ledger still served.
+      const h = await chain.health().catch(() => null as any);
+      const oldest = Number(h?.oldestLedger ?? 0);
+      if (!oldest) throw e;
+      newGap = true; gap = true;
+      await env.DB.batch([w.recordDiscrepancy(contractId, "EVENT_GAP", `cursor ${from.cursor} not servable; resuming at ledger ${oldest}`, cur, { oldest })]);
+      from = { ledger: oldest };
+      page = await chain.getEvents(contractId, from, pageSize);
+    }
+    if (!newGap && !("cursor" in from) && cur && page.oldestLedger && cur.last_ledger < page.oldestLedger) {
+      newGap = true; gap = true;
+      await env.DB.batch([w.recordDiscrepancy(contractId, "EVENT_GAP", `last indexed ledger ${cur.last_ledger} < oldest ${page.oldestLedger}`, cur, { oldest: page.oldestLedger })]);
+    }
+    ledgerNow = page.latestLedger;
+    const stmts: D1PreparedStatement[] = [];
+    for (const e of page.events) {
+      stmts.push(w.insertEvent({ event_id: e.id, contract_id: contractId, ledger: e.ledger, tx_hash: e.tx_hash, topic: e.topic, payload_json: JSON.stringify(e.payload) })); // idempotent on event_id
+      const p = e.payload as any;
+      if (p && typeof p === "object") {
+        if (typeof p.id === "string" && HEX64.test(p.id)) touchedObl.add(p.id);
+        if (e.topic.startsWith("policy") && typeof p.owner === "string") touchedPol.add(p.owner);
+      }
+      lastLedger = Math.max(lastLedger, e.ledger); lastId = e.id;
+    }
+    total += page.events.length;
+    // events and the cursor advance together so an interrupted run never skips events
+    if (page.events.length) { stmts.push(w.setCursor(contractId, lastLedger, lastId, gap)); for (let i = 0; i < stmts.length; i += 80) await env.DB.batch(stmts.slice(i, i + 80)); from = { cursor: lastId! }; }
+    if (page.events.length < pageSize) break;
   }
   const stmts: D1PreparedStatement[] = [];
-  const touchedObl = new Set<string>(), touchedPol = new Set<string>();
-  let lastLedger = start, lastId: string | null = cur?.last_event_id ?? null;
-  for (const e of page.events) {
-    stmts.push(w.insertEvent({ event_id: e.id, contract_id: contractId, ledger: e.ledger, tx_hash: e.tx_hash, topic: e.topic, payload_json: JSON.stringify(e.payload) }));
-    const p = e.payload as any;
-    if (p && typeof p === "object") {
-      if (typeof p.id === "string" && HEX64.test(p.id)) touchedObl.add(p.id);
-      if (e.topic.startsWith("policy") && typeof p.owner === "string") touchedPol.add(p.owner);
-    }
-    lastLedger = Math.max(lastLedger, e.ledger); lastId = e.id;
-  }
-  const ledgerNow = page.latestLedger;
   for (const id of touchedObl) { const o = await chain.getObligation(contractId, id); if (o) stmts.push(w.upsertObligation(contractId, o, ledgerNow)); }
-  for (const owner of touchedPol) { const p = await chain.getPolicy(contractId, owner); if (p) stmts.push(w.upsertPolicy(contractId, p, ledgerNow)); }
-  stmts.push(w.setCursor(contractId, page.events.length ? lastLedger : Math.max(start, Math.min(latest, ledgerNow)), lastId, gap));
-  // chunk: D1 batches are atomic per call; keep statement counts well inside limits
+  for (const owner of touchedPol) { const pol = await chain.getPolicy(contractId, owner); if (pol) stmts.push(w.upsertPolicy(contractId, pol, ledgerNow)); }
+  // no events: only refresh the cursor's heartbeat; the event cursor itself is untouched
+  stmts.push(w.setCursor(contractId, Math.max(lastLedger, total ? lastLedger : Math.min(latest, ledgerNow)), lastId, gap));
   for (let i = 0; i < stmts.length; i += 80) await env.DB.batch(stmts.slice(i, i + 80));
-  return { events: page.events.length, obligations: touchedObl.size, policies: touchedPol.size, gap };
+  return { events: total, obligations: touchedObl.size, policies: touchedPol.size, gap };
 }
 
 /** Re-verify a sample of projected obligations directly against chain state; repair and record any divergence. */

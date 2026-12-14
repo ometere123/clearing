@@ -25,7 +25,15 @@ export class FakeChain implements ChainClient {
   async getPolicy(_c: string, o: string) { return this.policies.get(o) ?? null; }
   async tokenBalance(_t: string, h: string) { return (this.balances.get(h) ?? 0n).toString(); }
   async getReceipt(_c: string, b: string) { return this.receipts.get(b) ?? null; }
-  async getEvents(_c: string, start: number, limit: number) { return { events: this.events.filter((e) => e.ledger >= start).slice(0, limit), latestLedger: this.ledger, oldestLedger: 1 }; }
+  oldest = 1;
+  eventsFailing = false;
+  async getEvents(_c: string, from: { ledger: number } | { cursor: string }, limit: number) {
+    if (this.eventsFailing) throw new Error("rpc events unavailable");
+    let list = this.events;
+    if ("cursor" in from) { const at = list.findIndex((e) => e.id === from.cursor); if (at < 0) throw new Error("cursor outside retention window"); list = list.slice(at + 1); }
+    else list = list.filter((e) => e.ledger >= from.ledger);
+    return { events: list.slice(0, limit), latestLedger: this.ledger, oldestLedger: this.oldest };
+  }
 
   async prepareSettleAuth(_c: string, plan: Plan): Promise<AuthRequest[]> {
     return plan.participants.map((p, i) => {

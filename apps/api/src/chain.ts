@@ -19,7 +19,8 @@ export interface ChainClient {
   getPolicy(contractId: string, owner: string): Promise<ChainPolicyRead | null>;
   tokenBalance(token: string, holder: string): Promise<string>;
   getReceipt(contractId: string, batchId: string): Promise<ChainReceiptRead | null>;
-  getEvents(contractId: string, startLedger: number, limit: number): Promise<{ events: ChainEventRead[]; latestLedger: number; oldestLedger: number }>;
+  /** `from` is either a ledger (first run) or the exact Stellar event cursor (id) of the last stored event, so several pages inside one ledger are never skipped or re-read forever. */
+  getEvents(contractId: string, from: { ledger: number } | { cursor: string }, limit: number): Promise<{ events: ChainEventRead[]; latestLedger: number; oldestLedger: number }>;
   prepareSettleAuth(contractId: string, plan: Plan): Promise<AuthRequest[]>;
   /** Throws unless the entry authorises exactly this plan (and this party's own transfers) and the signature verifies. */
   completeAuthEntry(contractId: string, plan: Plan, req: { address: string; entry_xdr: string; valid_until: number; signature: Uint8Array }): Promise<string>;

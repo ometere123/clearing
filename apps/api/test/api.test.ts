@@ -317,6 +317,45 @@ describe("indexer / reconciler", () => {
   });
 });
 
+describe("event indexing cursor semantics", () => {
+  const mkEvents = (n: number, ledger: number, from = 0) => Array.from({ length: n }, (_, i) => ({ id: `${String(ledger).padStart(10, "0")}-${String(from + i + 1).padStart(6, "0")}`, ledger, tx_hash: "ab".repeat(32), topic: "noop", payload: {} }));
+  const count = async () => (await E.DB.prepare("SELECT COUNT(*) c FROM chain_events").first()).c;
+  const wipe = async () => { for (const t of ["chain_events", "indexer_cursor", "reconcile_discrepancies"]) await E.DB.prepare(`DELETE FROM ${t}`).run(); chain.events = []; chain.oldest = 1; chain.eventsFailing = false; };
+  it("more events than one page inside a single ledger are all indexed (no stuck ledger cursor)", async () => {
+    await wipe(); chain.events = mkEvents(7, 2000); chain.ledger = 2001;
+    const r = await indexOnce(E, chain, E.CLEARING_CONTRACT_ID, 5000, 3, 10);
+    expect(r.events).toBe(7); expect(await count()).toBe(7);
+    // new events in the same ledger, later in the stream, are picked up from the exact cursor
+    chain.events = [...chain.events, ...mkEvents(2, 2000, 7)];
+    expect((await indexOnce(E, chain, E.CLEARING_CONTRACT_ID, 5001, 3, 10)).events).toBe(2);
+    expect(await count()).toBe(9);
+  });
+  it("an interrupted run resumes without skipping or duplicating events", async () => {
+    await wipe(); chain.events = mkEvents(6, 3000); chain.ledger = 3001;
+    await indexOnce(E, chain, E.CLEARING_CONTRACT_ID, 6000, 2, 1); // only one page of two events, then stop
+    expect(await count()).toBe(2);
+    await indexOnce(E, chain, E.CLEARING_CONTRACT_ID, 6001, 2, 10);
+    expect(await count()).toBe(6);
+    await indexOnce(E, chain, E.CLEARING_CONTRACT_ID, 6002, 2, 10);
+    expect(await count()).toBe(6);
+  });
+  it("RPC outage leaves the cursor untouched; a lost cursor raises a gap that is never cleared automatically", async () => {
+    await wipe(); chain.events = mkEvents(3, 4000); chain.ledger = 4001;
+    await indexOnce(E, chain, E.CLEARING_CONTRACT_ID, 7000);
+    const before = await E.DB.prepare("SELECT last_event_id FROM indexer_cursor").first();
+    chain.eventsFailing = true; await expect(indexOnce(E, chain, E.CLEARING_CONTRACT_ID, 7001)).rejects.toThrow(); chain.eventsFailing = false;
+    expect((await E.DB.prepare("SELECT last_event_id FROM indexer_cursor").first()).last_event_id).toBe(before.last_event_id);
+    // retention window passes the stored cursor: events before the new oldest are unrecoverable
+    chain.events = mkEvents(2, 9000); chain.oldest = 8000; chain.ledger = 9001;
+    const g = await indexOnce(E, chain, E.CLEARING_CONTRACT_ID, 7002);
+    expect(g.gap).toBe(true);
+    expect((await E.DB.prepare("SELECT COUNT(*) c FROM reconcile_discrepancies WHERE kind = 'EVENT_GAP'").first()).c).toBeGreaterThan(0);
+    const again = await indexOnce(E, chain, E.CLEARING_CONTRACT_ID, 7003);
+    expect(again.gap).toBe(true); // sticky
+    expect((await E.DB.prepare("SELECT gap_detected g FROM indexer_cursor").first()).g).toBe(1);
+  });
+});
+
 describe("misc surface", () => {
   it("health reports degraded when the RPC is down; unimplemented prepare endpoints say so explicitly", async () => {
     const c = new Client(Keypair.random());
