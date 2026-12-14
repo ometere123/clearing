@@ -20,6 +20,6 @@ export default function Overview() {
     </div>
     <div className="card"><div className="row between"><h2 className="h3">Settlement proposals</h2><Link className="btn btn-primary" href="/app/engine">New proposal</Link></div>
       {!props ? <p className="label" style={{ marginTop: 12 }} aria-busy="true">Loading…</p> : props.length === 0 ? <p className="label" style={{ marginTop: 12, fontSize: 15 }}>No proposals yet. Build a snapshot from your accepted obligations in the Engine.</p> :
-        <div className="table-wrap" style={{ marginTop: 12 }}><table><thead><tr><th>Proposal</th><th>Status</th><th>Solver</th><th>Created</th></tr></thead><tbody>{props.map((p) => <tr key={p.id}><td><Link href={`/app/settlements/${p.id}`}>{p.id}</Link></td><td><StatusChip s={p.status} /></td><td>{p.solve_status}</td><td>{new Date(p.created_at * 1000).toLocaleString()}</td></tr>)}</tbody></table></div>}
+        <div tabIndex={0} className="table-wrap" style={{ marginTop: 12 }}><table><thead><tr><th>Proposal</th><th>Status</th><th>Solver</th><th>Created</th></tr></thead><tbody>{props.map((p) => <tr key={p.id}><td><Link href={`/app/settlements/${p.id}`}>{p.id}</Link></td><td><StatusChip s={p.status} /></td><td>{p.solve_status}</td><td>{new Date(p.created_at * 1000).toLocaleString()}</td></tr>)}</tbody></table></div>}
     </div></div>);
 }

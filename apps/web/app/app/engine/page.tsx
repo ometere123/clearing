@@ -28,7 +28,7 @@ export default function Engine() {
     {note && <div className="banner warn"><b>Left out of the snapshot:</b><ul>{note.map((x: any) => <li key={x.id}>{shortHash(x.id)}: {x.reason}</li>)}</ul></div>}
     <div className="card">
       {!rows ? <p aria-busy="true">Loading…</p> : rows.length === 0 ? <p className="label" style={{ fontSize: 15 }}>No accepted, unsettled obligations involve your address.</p> :
-        <div className="table-wrap"><table><thead><tr><th><span className="sr-only">Select</span></th><th>Id</th><th>Debtor</th><th>Creditor</th><th className="num">Remaining</th></tr></thead><tbody>
+        <div tabIndex={0} className="table-wrap"><table><thead><tr><th><span className="sr-only">Select</span></th><th>Id</th><th>Debtor</th><th>Creditor</th><th className="num">Remaining</th></tr></thead><tbody>
           {rows.map((o) => <tr key={o.id}><td><input type="checkbox" style={{ minHeight: 24, width: 24 }} aria-label={`Include obligation ${shortHash(o.id)}`} checked={sel.has(o.id)} onChange={() => toggle(o.id)} /></td><td className="mono">{shortHash(o.id)}</td><td className="mono">{shortAddr(o.debtor)}</td><td className="mono">{shortAddr(o.creditor)}</td><td className="num">{fmtAmount(o.remaining, 7)}</td></tr>)}</tbody></table></div>}
       <div className="row" style={{ marginTop: 16 }}><button className="btn btn-primary" disabled={!sel.size || busy} onClick={() => void run()}>{busy ? "Solving and verifying…" : `Build plan from ${sel.size} obligation${sel.size === 1 ? "" : "s"}`}</button>{!sel.size && <span className="label">Select at least one.</span>}</div>
     </div></div>);

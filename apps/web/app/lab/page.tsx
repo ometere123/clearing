@@ -58,7 +58,7 @@ function Frontier() {
           {p.D ? <rect x={x - 14} y={y} width="28" height={200 - y} fill="#283c78" opacity=".85" /> : <text x={x} y={190} textAnchor="middle" fontSize="11" fill="#a3231b">infeasible</text>}
           <text x={x} y={218} textAnchor="middle" fontSize="11" fill="#536176">{p.cap}</text>{p.D && <text x={x} y={y - 6} textAnchor="middle" fontSize="11" fill="#142039">{p.D}</text>}</g>); })}
         <text x="295" y="236" textAnchor="middle" fontSize="11" fill="#536176">A's spend cap (sample units)</text></svg></div>
-      <div className="table-wrap"><table><thead><tr><th className="num">A's cap</th><th>Status</th><th className="num">Discharged</th><th className="num">Cash moved</th><th>Checker</th></tr></thead><tbody>
+      <div tabIndex={0} className="table-wrap"><table><thead><tr><th className="num">A's cap</th><th>Status</th><th className="num">Discharged</th><th className="num">Cash moved</th><th>Checker</th></tr></thead><tbody>
         {pts.map((p) => <tr key={p.cap}><td className="num">{p.cap}</td><td>{p.status === "OPTIMAL" ? <span className="chip ok">optimal</span> : <span className="chip err">{p.status.toLowerCase()}</span>}</td><td className="num">{p.D ?? "—"}</td><td className="num">{p.cash ?? "—"}</td><td>{p.ok ? <span className="chip ok">verified</span> : <span className="chip err">failed</span>}</td></tr>)}
       </tbody></table></div></>)}
   </div>);
@@ -77,7 +77,7 @@ function Checker() {
     <div className="grid g2"><label className="field">Snapshot JSON<textarea value={snapT} onChange={(e) => setSnapT(e.target.value)} spellCheck={false} /></label><label className="field">Result JSON<textarea value={resT} onChange={(e) => setResT(e.target.value)} spellCheck={false} /></label></div>
     <div><button className="btn btn-primary" onClick={check} disabled={!snapT || !resT}>Verify certificate</button></div>
     {out && ("parse" in out ? <div className="banner err" role="alert">Could not read the input: {out.parse}</div> : (<div className="card" aria-live="polite"><div className="row">{out.verified ? <span className="chip ok"><span className="dot" />verified</span> : <span className="chip err">rejected</span>}</div>
-      <div className="table-wrap" style={{ marginTop: 12 }}><table><thead><tr><th>Check</th><th>Result</th><th>Detail</th></tr></thead><tbody>{out.checks.map((c, i) => <tr key={i}><td>{c.name}</td><td>{c.ok ? <span className="chip ok">pass</span> : <span className="chip err">fail</span>}</td><td className="mono" style={{ fontSize: 12 }}>{c.detail}</td></tr>)}</tbody></table></div>
+      <div tabIndex={0} className="table-wrap" style={{ marginTop: 12 }}><table><thead><tr><th>Check</th><th>Result</th><th>Detail</th></tr></thead><tbody>{out.checks.map((c, i) => <tr key={i}><td>{c.name}</td><td>{c.ok ? <span className="chip ok">pass</span> : <span className="chip err">fail</span>}</td><td className="mono" style={{ fontSize: 12 }}>{c.detail}</td></tr>)}</tbody></table></div>
       {out.errors.length > 0 && <ul>{out.errors.map((e, i) => <li key={i}>{e}</li>)}</ul>}</div>))}
   </div>);
 }

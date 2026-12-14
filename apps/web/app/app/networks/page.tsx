@@ -26,7 +26,7 @@ export default function Networks() {
               <label className="field" style={{ minWidth: 280 }}>Invite an organisation by id<input value={invite[n.id] ?? ""} onChange={(e) => setInvite({ ...invite, [n.id]: e.target.value })} placeholder="org_…" required /></label><button className="btn" type="submit" style={{ alignSelf: "end" }}>Invite</button></form>}
             <button className="btn" onClick={() => void run(async () => { setDisc({ ...disc, [n.id]: (await api("GET", `/v1/networks/${n.id}/obligations`)).obligations }); }, "Network obligations loaded.")}>Discover obligations across the network</button>
             {disc[n.id] && (disc[n.id]!.length === 0 ? <p className="label" style={{ marginTop: 8 }}>No open accepted obligations between network participants were found.</p> : (
-              <div className="table-wrap" style={{ marginTop: 12 }}><table><thead><tr><th>Id</th><th>Debtor</th><th>Creditor</th><th className="num">Remaining</th><th className="num">Verified ledger</th></tr></thead><tbody>
+              <div tabIndex={0} className="table-wrap" style={{ marginTop: 12 }}><table><thead><tr><th>Id</th><th>Debtor</th><th>Creditor</th><th className="num">Remaining</th><th className="num">Verified ledger</th></tr></thead><tbody>
                 {disc[n.id]!.map((o) => <tr key={o.id}><td className="mono">{shortHash(o.id)}</td><td className="mono">{shortAddr(o.debtor)}</td><td className="mono">{shortAddr(o.creditor)}</td><td className="num">{fmtAmount(o.remaining, 7)}</td><td className="num">{o.verified_ledger}</td></tr>)}</tbody></table></div>))}
           </>)}
         </section>

@@ -58,7 +58,7 @@ export default function Proof({ params }: { params: Promise<{ batchId: string }>
           <div className="card"><h2 className="h3">Check it yourself</h2>
             <div className="row" style={{ margin: "12px 0" }}><button className="btn btn-primary" disabled={chk.state === "busy"} onClick={() => void recheck(ev.settle_tx)}>{chk.state === "busy" ? "Asking the network…" : "Re-check on the public Testnet RPC"}</button>{chk.text && <span className={`chip ${chk.state === "done" ? "ok" : "err"}`}>{chk.text}</span>}</div>
             <p className="label">Or from a terminal, with no trust in this website:</p>
-            <pre className="code">{`curl -s https://soroban-testnet.stellar.org -H 'content-type: application/json' \\\n  -d '{"jsonrpc":"2.0","id":1,"method":"getTransaction","params":{"hash":"${ev.settle_tx}"}}'\n\ncurl -s https://horizon-testnet.stellar.org/transactions/${ev.settle_tx} | jq '{successful, ledger}'`}</pre>
+            <pre tabIndex={0} className="code">{`curl -s https://soroban-testnet.stellar.org -H 'content-type: application/json' \\\n  -d '{"jsonrpc":"2.0","id":1,"method":"getTransaction","params":{"hash":"${ev.settle_tx}"}}'\n\ncurl -s https://horizon-testnet.stellar.org/transactions/${ev.settle_tx} | jq '{successful, ledger}'`}</pre>
             <p className="label" style={{ margin: "10px 0 6px" }}>Re-verify the optimality certificate offline with the open-source CLI (<Code>clearing verify-certificate snapshot.json result.json</Code>) after downloading the canonical inputs from the API when it is deployed.</p>
           </div>
         </div>

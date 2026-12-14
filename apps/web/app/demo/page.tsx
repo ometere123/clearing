@@ -31,14 +31,14 @@ export default function Demo() {
           <div className="stack" style={{ ["--gap" as any]: "16px" }}>
             <label className="field">Scenario<select value={idx} onChange={(e) => pick(Number(e.target.value))}>{CASES.map((c, i) => <option key={c.name} value={i}>{LABEL[c.name] ?? c.name}</option>)}</select></label>
             <div className="card"><h2 className="h3">Invoices</h2>
-              <div className="table-wrap" style={{ marginTop: 12 }}><table><thead><tr><th>Debtor → creditor</th><th>Owed</th><th>Priority</th><th>Part-pay</th></tr></thead><tbody>
+              <div tabIndex={0} className="table-wrap" style={{ marginTop: 12 }}><table><thead><tr><th>Debtor → creditor</th><th>Owed</th><th>Priority</th><th>Part-pay</th></tr></thead><tbody>
                 {snap.edges.map((e) => <tr key={e.id}><td>{e.debtor} → {e.creditor}</td>
                   <td><input aria-label={`Amount of invoice ${e.id}`} inputMode="numeric" value={String(e.amount)} onChange={(ev) => setEdge(e.id, "amount", ev.target.value)} style={{ minWidth: 80 }} /></td>
                   <td><input aria-label={`Priority of invoice ${e.id}`} inputMode="numeric" value={String(e.weight)} onChange={(ev) => setEdge(e.id, "weight", ev.target.value)} style={{ minWidth: 60 }} /></td>
                   <td><input type="checkbox" aria-label={`Invoice ${e.id} may be part-paid`} checked={e.partial_allowed} onChange={() => togglePartial(e.id)} style={{ minHeight: 24, width: 24 }} /></td></tr>)}
               </tbody></table></div></div>
             <div className="card"><h2 className="h3">Each party's limits</h2>
-              <div className="table-wrap" style={{ marginTop: 12 }}><table><thead><tr><th>Party</th><th>Cash</th><th>Protected reserve</th><th>Spend cap</th><th>Min receipt</th></tr></thead><tbody>
+              <div tabIndex={0} className="table-wrap" style={{ marginTop: 12 }}><table><thead><tr><th>Party</th><th>Cash</th><th>Protected reserve</th><th>Spend cap</th><th>Min receipt</th></tr></thead><tbody>
                 {snap.parties.map((p) => <tr key={p.address}><td><b>{p.address}</b></td>{(["balance", "reserve", "max_debit", "min_receipt"] as const).map((k) => <td key={k}><input aria-label={`${p.address} ${k.replace("_", " ")}`} inputMode="numeric" value={String(p[k])} onChange={(ev) => setParty(p.address, k, ev.target.value)} style={{ minWidth: 76 }} /></td>)}</tr>)}
               </tbody></table></div>
               <p className="label" style={{ marginTop: 8 }}>Cash and limits are sample units. “Spend cap” is the most a party may pay out net; “Min receipt” is the least it must net-receive to take part.</p>

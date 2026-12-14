@@ -99,6 +99,8 @@ jobs:
           pnpm --filter @clearing/web exec next start -p 3100 &
           sleep 6
           node apps/web/qa/qa.cjs
+      - name: Accessibility audit (axe-core WCAG A/AA incl. contrast) on every public page
+        run: node apps/web/qa/a11y.cjs
 
   localnet:
     runs-on: ubuntu-24.04

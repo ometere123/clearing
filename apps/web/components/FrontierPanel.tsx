@@ -51,7 +51,7 @@ export function FrontierPanel({ snapshot, party, decimals = 7 }: { snapshot: Sna
           </div>
         ))}
       </div>
-      <div className="table-wrap"><table><thead><tr><th className="num">Your cap</th><th>Status</th><th className="num">Discharged</th><th className="num">Cash moved</th><th>Checker</th></tr></thead><tbody>
+      <div tabIndex={0} className="table-wrap"><table><thead><tr><th className="num">Your cap</th><th>Status</th><th className="num">Discharged</th><th className="num">Cash moved</th><th>Checker</th></tr></thead><tbody>
         {pts.map((p) => <tr key={p.cap.toString()}><td className="num">{f(p.cap.toString())}{p.cap === cur ? " (current)" : ""}</td><td>{p.status === "OPTIMAL" ? <span className="chip ok">optimal</span> : <span className="chip err">{p.status.toLowerCase()}</span>}</td><td className="num">{p.D ? f(p.D) : "—"}</td><td className="num">{p.cash ? f(p.cash) : "—"}</td><td>{p.ok ? <span className="chip ok">verified</span> : <span className="chip err">failed</span>}</td></tr>)}
       </tbody></table></div>
     </section>

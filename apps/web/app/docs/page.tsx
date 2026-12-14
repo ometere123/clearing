@@ -19,7 +19,7 @@ export default function Docs() {
           <li>Public in-browser Testnet execution is not enabled; a real confirmed settlement and a reproducible local run are provided instead.</li>
           <li>No external users or market validation are claimed. Competitor comparisons are limited to what is reproducible in this repository.</li>
         </ul></div>
-        <div className="card"><h2 className="h3">Reproducibility</h2><pre className="code">{`cargo test --workspace --profile ci         # optimizer, brute-force oracle, contract
+        <div className="card"><h2 className="h3">Reproducibility</h2><pre tabIndex={0} className="code">{`cargo test --workspace --profile ci         # optimizer, brute-force oracle, contract
 pnpm -r test                              # verifier, baselines, SDK, CLI, API on D1
 stellar contract build                    # WASM, hash recorded in evidence
 NETWORK=localnet … scripts/integration.ts  # real multi-signer settle on Quickstart`}</pre></div>

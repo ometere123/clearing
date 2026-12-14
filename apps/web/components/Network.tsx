@@ -48,7 +48,7 @@ export function Network({ parties, edges, transfers = [], decimals = 0, unit = "
       <p className="label" style={{ marginTop: 6 }}>Solid arrow: invoice (amount discharged / amount owed). Dashed bronze: net cash payment. {unit && <>Amounts in {unit}.</>}</p>
       <details style={{ marginTop: 8 }}>
         <summary className="link-btn">Show as table</summary>
-        <div className="table-wrap" style={{ marginTop: 8 }}>
+        <div tabIndex={0} className="table-wrap" style={{ marginTop: 8 }}>
           <table><caption className="sr-only">Obligations and net payments</caption>
             <thead><tr><th>Kind</th><th>From</th><th>To</th><th className="num">Owed</th><th className="num">Discharged</th></tr></thead>
             <tbody>

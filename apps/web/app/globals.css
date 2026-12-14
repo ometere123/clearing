@@ -24,6 +24,8 @@ a { color: var(--indigo); text-underline-offset: 3px; }
 .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); display: inline-flex; gap: 10px; align-items: center; }
 .eyebrow::before { content: ""; width: 22px; height: 6px; background: repeating-linear-gradient(90deg, var(--bronze) 0 3px, transparent 3px 6px); }
 .dark .eyebrow { color: #c7d0e8; }
+.dark .card:not(.dark) .eyebrow { color: var(--muted); }
+.card:focus-visible, pre:focus-visible, .table-wrap:focus-visible { outline: 2px solid var(--focus, #1d4ed8); outline-offset: 2px; }
 
 /* header */
 .site-header { position: sticky; top: 0; z-index: 30; background: rgba(255,255,255,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--divider); }
