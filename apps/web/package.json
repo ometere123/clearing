@@ -20,7 +20,8 @@
     "react-dom": "^19.2.0",
     "@clearing/baselines": "workspace:*",
     "@clearing/fixtures": "workspace:*",
-    "@clearing/sdk": "workspace:*"
+    "@clearing/sdk": "workspace:*",
+    "@clearing/stellar": "workspace:*"
   },
   "devDependencies": {
     "@playwright/test": "^1.55.0",

@@ -356,7 +356,8 @@ export function createApp() {
     const approvals = (await repo.listApprovals(p.id)).map((a: any) => a.address);
     const attempts = (await c.env.DB.prepare("SELECT id, tx_hash, status, error, submitted_at, resolved_at FROM execution_attempts WHERE org_id = ? AND proposal_id = ? ORDER BY submitted_at DESC").bind(orgId, p.id).all()).results;
     const required = p.plan_json ? (JSON.parse(p.plan_json) as PlanJson).participants.map((x) => x.address) : [];
-    return c.json({ proposal: publicProposal(p), result: JSON.parse(p.result_json), plan: p.plan_json ? JSON.parse(p.plan_json) : null, approvals: { required, have: approvals }, attempts });
+    const snapRow = await repo.getSnapshot(p.snapshot_id);
+    return c.json({ proposal: publicProposal(p), result: JSON.parse(p.result_json), plan: p.plan_json ? JSON.parse(p.plan_json) : null, snapshot: snapRow ? JSON.parse(snapRow.snapshot_json) : null, approvals: { required, have: approvals }, attempts });
   });
 
   app.post("/v1/orgs/:org/proposals/:id/prepare-auth", async (c) => {

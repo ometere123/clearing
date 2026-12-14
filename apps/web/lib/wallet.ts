@@ -25,3 +25,8 @@ export async function signAuth(preimageXdr: string, address: string, passphrase:
   if (r.error || !r.signedAuthEntry) throw new WalletError("REFUSED", "The approval was declined in your wallet.");
   return b64(r.signedAuthEntry);
 }
+
+/** The network the wallet is actually on, or null when it cannot be determined (callers must then fail closed). */
+export async function walletPassphrase(): Promise<string | null> {
+  try { const n = await getNetworkDetails(); return n.error ? null : n.networkPassphrase ?? null; } catch { return null; }
+}

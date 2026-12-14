@@ -81,6 +81,9 @@ importers:
       '@clearing/sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
+      '@clearing/stellar':
+        specifier: workspace:*
+        version: link:../../packages/stellar
       '@clearing/verifier':
         specifier: workspace:*
         version: link:../../packages/verifier

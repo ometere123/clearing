@@ -5,7 +5,7 @@
 import { Asset, Keypair, Operation } from "@stellar/stellar-sdk";
 import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
-import { Chain, LOCALNET, TESTNET, addr, bool, bytes32, buildPlan, i128, obligationId, planToScVal, u32, u64 } from "../packages/stellar/src/index";
+import { Chain, LOCALNET, TESTNET, verifyAuthorizationRequest, addr, bool, bytes32, buildPlan, i128, obligationId, planToScVal, u32, u64 } from "../packages/stellar/src/index";
 import { verifyResult } from "../packages/verifier/src/index";
 import type { Snapshot } from "../packages/schema/src/index";
 import { sha256Hex } from "../packages/schema/src/index";
@@ -91,6 +91,8 @@ async function main() {
   for (const rq of reqs) {
     const kp = signers.find((k) => k.publicKey() === rq.address)!;
     Chain.assertEntryMatchesPlan(rq.entry_xdr, rq.address, cid, built.plan);
+    // the browser-side verifier must accept every REAL entry produced by Soroban simulation (and nothing it should reject)
+    verifyAuthorizationRequest({ req: rq, plan: built.plan, trusted: { passphrase: chain.cfg.passphrase, contractId: cid, tokenId: token }, latestLedger: await chain.latestLedger(), signer: rq.address, allowNetworks: [chain.cfg.passphrase] });
     const sig = kp.sign(Buffer.from(rq.payload_sha256, "hex"));
     signedEntries.push(await chain.completeAuthEntry(rq.entry_xdr, rq.address, new Uint8Array(sig), rq.valid_until));
   }

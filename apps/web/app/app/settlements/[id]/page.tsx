@@ -5,14 +5,15 @@ import { transferPlan } from "@clearing/schema";
 import { api } from "@/lib/api";
 import { useSession } from "@/components/Session";
 import { StatusChip } from "@/components/StatusChip";
-import { signAuth, WalletError } from "@/lib/wallet";
+import { signAuth, walletPassphrase, WalletError } from "@/lib/wallet";
+import { prepareForSigning, PINNED, AuthRejection, type SigningDossier } from "@/lib/trust";
 import { EXPLORER, fmtAmount, shortAddr, shortHash } from "@/lib/format";
 
 export default function Settlement({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const s = useSession(); const org = s.orgs[0]!;
   const [d, setD] = useState<any>(null); const [err, setErr] = useState<string | null>(null); const [busy, setBusy] = useState<string | null>(null);
-  const [reqs, setReqs] = useState<any[] | null>(null); const [reviewed, setReviewed] = useState(false);
+  const [reqs, setReqs] = useState<any[] | null>(null); const [reviewed, setReviewed] = useState(false); const [dossier, setDossier] = useState<SigningDossier | null>(null); const [rejection, setRejection] = useState<string | null>(null);
   const load = useCallback(async () => { try { setD(await api("GET", `/v1/orgs/${org.id}/proposals/${id}`)); setErr(null); } catch (e: any) { setErr(e.message); } }, [org.id, id]);
   useEffect(() => { void load(); }, [load]);
   useEffect(() => { if (d && ["SUBMITTING", "UNKNOWN"].includes(d.proposal.status)) { const t = setTimeout(() => void load(), 4000); return () => clearTimeout(t); } }, [d, load]);
@@ -29,9 +30,19 @@ export default function Settlement({ params }: { params: Promise<{ id: string }>
   const act = async (name: string, f: () => Promise<void>) => { setBusy(name); setErr(null); try { await f(); await load(); } catch (e: any) { setErr(e instanceof WalletError ? e.message : `${e.code ?? ""} ${e.message}`.trim()); } finally { setBusy(null); } };
 
   const prepare = () => act("prepare", async () => { const r = await api("POST", `/v1/orgs/${org.id}/proposals/${id}/prepare-auth`, {}); setReqs(r.requests); });
+  /** Independent verification: nothing is shown to the wallet until the browser has re-derived everything itself. */
+  const verifyLocally = () => act("verify", async () => {
+    const r = reqs?.find((x) => x.address === s.address); if (!r) throw new Error("Load your approval request first.");
+    setDossier(null); setRejection(null);
+    try {
+      const sp = d.plan;
+      const serverPlan = { ...sp, clearings: sp.clearings.map((c: any) => ({ ...c, amount: BigInt(c.amount) })), expected_net: sp.expected_net.map((n: string) => BigInt(n)) };
+      setDossier(await prepareForSigning({ apiConfig: { passphrase: s.config.passphrase, contract_id: s.config.contract_id, settlement_token_id: s.config.settlement_token_id }, snapshot: d.snapshot, serverPlan, req: r, signer: s.address!, walletPassphrase: await walletPassphrase() }));
+    } catch (e: any) { setRejection(e instanceof AuthRejection ? `${e.code}: ${e.message}` : `VERIFICATION_FAILED: ${e.message}`); }
+  });
   const approve = () => act("approve", async () => {
-    const r = reqs?.find((x) => x.address === s.address); if (!r) throw new Error("Prepare approvals first.");
-    const sig = await signAuth(r.preimage_xdr, s.address!, s.config.passphrase);
+    const r = reqs?.find((x) => x.address === s.address); if (!r || !dossier) throw new Error("Verify the request first.");
+    const sig = await signAuth(dossier.verifiedAuth.preimageXdr, s.address!, PINNED.passphrase);
     await api("POST", `/v1/orgs/${org.id}/proposals/${id}/approvals`, { address: s.address, entry_xdr: r.entry_xdr, valid_until: r.valid_until, signature_b64: sig });
   });
   const execute = () => act("execute", async () => { await api("POST", `/v1/orgs/${org.id}/proposals/${id}/execute`, {}); });
@@ -65,8 +76,16 @@ export default function Settlement({ params }: { params: Promise<{ id: string }>
           {["COLLECTING_APPROVALS", "READY"].includes(p.status) && !reqs && mine >= 0 && !haveMine && <button className="btn" disabled={!!busy} onClick={() => void prepare()}>{busy === "prepare" ? "Preparing…" : "Load my approval request"}</button>}
         </div>
         {reqs && mine >= 0 && !haveMine && (<div className="stack" style={{ ["--gap" as any]: "12px", marginTop: 12 }}>
-          <label className="row" style={{ alignItems: "flex-start" }}><input type="checkbox" style={{ minHeight: 24, width: 24 }} checked={reviewed} onChange={(e) => setReviewed(e.target.checked)} /><span>I reviewed the amounts, the contract, the token and the expiry above. My wallet will show the exact authorisation it signs.</span></label>
-          <button className="btn btn-primary" disabled={!reviewed || !!busy} onClick={() => void approve()}>{busy === "approve" ? "Waiting for wallet…" : "Review and approve in wallet"}</button></div>)}
+          {!dossier && <button className="btn" disabled={!!busy} onClick={() => void verifyLocally()}>{busy === "verify" ? "Verifying in your browser…" : "Verify independently in this browser"}</button>}
+          {rejection && <div className="banner err" role="alert"><b>Signing blocked.</b> This browser refused the request before any wallet prompt: <span className="mono">{rejection}</span>. Do not approve; the server or the plan it sent is inconsistent with the pinned Testnet deployment.</div>}
+          {dossier && (<>
+            <div className="banner ok" role="status"><b>Independently verified in this browser</b> against the pinned deployment (not against the API): network Stellar Testnet, contract <span className="mono">{shortAddr(PINNED.contractId)}</span>, token <span className="mono">{shortAddr(PINNED.tokenId)}</span>; plan re-solved and certified locally ({dossier.localSolveMs.toFixed(0)} ms); obligations, policies and balances re-read from Soroban at ledger {dossier.chainLedger}; authorization entry, nested token transfers, nonce {dossier.verifiedAuth.nonce}, expiry ledger {dossier.verifiedAuth.validUntil} and the signing preimage rebuilt locally and matched byte for byte.</div>
+            <div className="card"><h3 className="h3">Invoices in this settlement</h3><div className="table-wrap" style={{ marginTop: 12 }}><table><thead><tr><th>Invoice</th><th>From → to</th><th className="num">Original</th><th className="num">Discharged</th><th className="num">Stays open</th></tr></thead><tbody>
+              {dossier.review.invoices.map((v) => <tr key={v.id}><td className="mono">{v.id.slice(0, 10)}…</td><td className="mono">{shortAddr(v.debtor)} → {shortAddr(v.creditor)}</td><td className="num">{fmtAmount(BigInt(v.original), 7)}</td><td className="num">{fmtAmount(BigInt(v.discharged), 7)}</td><td className="num">{fmtAmount(BigInt(v.residual), 7)}</td></tr>)}</tbody></table></div>
+              <h3 className="h3" style={{ marginTop: 16 }}>Positions after settlement</h3><div className="table-wrap" style={{ marginTop: 12 }}><table><thead><tr><th>Party</th><th className="num">Pays (+) / receives (−)</th><th className="num">Balance now</th><th className="num">Balance after</th><th className="num">Protected reserve</th><th>Limits</th></tr></thead><tbody>
+              {dossier.review.parties.map((v) => <tr key={v.address}><td className="mono">{shortAddr(v.address)}{v.address === s.address && " (you)"}</td><td className="num">{fmtAmount(BigInt(v.net), 7)}</td><td className="num">{fmtAmount(BigInt(v.balanceBefore), 7)}</td><td className="num">{fmtAmount(BigInt(v.balanceAfter), 7)}</td><td className="num">{fmtAmount(BigInt(v.reserve), 7)}</td><td>{v.meetsPolicy ? <span className="chip ok">within limits</span> : <span className="chip err">violates limits</span>}</td></tr>)}</tbody></table></div></div>
+            <label className="row" style={{ alignItems: "flex-start" }}><input type="checkbox" style={{ minHeight: 24, width: 24 }} checked={reviewed} onChange={(e) => setReviewed(e.target.checked)} /><span>I reviewed the invoices, my net position and the limits above. My wallet will sign the exact authorization this browser verified.</span></label>
+            <button className="btn btn-primary" disabled={!reviewed || !!busy} onClick={() => void approve()}>{busy === "approve" ? "Waiting for wallet…" : "Approve in wallet"}</button></>)}</div>)}
         {mine < 0 && p.status !== "CONFIRMED" && <p className="label" style={{ marginTop: 12 }}>Your address is not a participant in this plan; participants approve with their own wallets.</p>}
         {haveMine && <p className="chip ok" style={{ marginTop: 12 }}>You approved</p>}
         {p.status === "READY" && <div style={{ marginTop: 16 }}><button className="btn btn-bronze" disabled={!!busy} onClick={() => void execute()}>{busy === "execute" ? "Submitting…" : "Submit settlement to Stellar Testnet"}</button><p className="label" style={{ marginTop: 8 }}>All parties have approved. Submission is idempotent; if the network is unreachable the outcome is resolved by transaction hash.</p></div>}
