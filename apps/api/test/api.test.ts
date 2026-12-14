@@ -353,6 +353,109 @@ describe("tenant isolation over HTTP", () => {
     expect((await rev.req("GET", `/v1/orgs/${s.org}/proposals`)).status).toBe(200);
     expect((await rev.req("POST", `/v1/orgs/${s.org}/snapshots`, { obligation_ids: [id(1)] })).status).toBe(403);
   });
+  it("financial entities: only owners add or revoke; only the entity's own wallet can consent; non-members learn nothing", async () => {
+    const s = await scenario();
+    const rev = new Client(Keypair.random()); await rev.login();
+    expect((await s.owner.req("POST", `/v1/orgs/${s.org}/members`, { address: rev.address, role: "reviewer" })).status).toBe(200);
+    const outsider = new Client(Keypair.random()); await outsider.login();
+    const entity = new Client(Keypair.random()); await entity.login();
+    const bystander = new Client(Keypair.random()); await bystander.login();
+    // a non-member cannot list, add or revoke, and gets 404 (existence is not revealed)
+    expect((await outsider.req("GET", `/v1/orgs/${s.org}/entities`)).status).toBe(404);
+    expect((await outsider.req("POST", `/v1/orgs/${s.org}/entities`, { address: entity.address, label: "Treasury" })).status).toBe(404);
+    // a reviewer can read but never add
+    expect((await rev.req("GET", `/v1/orgs/${s.org}/entities`)).status).toBe(200);
+    expect((await rev.req("POST", `/v1/orgs/${s.org}/entities`, { address: entity.address, label: "Treasury" })).status).toBe(403);
+    // an owner requests; the entity stays pending and is not active
+    const add = await s.owner.req("POST", `/v1/orgs/${s.org}/entities`, { address: entity.address, label: "Treasury" });
+    expect(add.status, JSON.stringify(add.json)).toBe(201);
+    expect(add.json.status).toBe("pending");
+    // nobody but the entity's own session can consent: the owner, a bystander and a reviewer have no pending request
+    for (const who of [s.owner, bystander, rev]) expect((await who.req("POST", `/v1/orgs/${s.org}/entities/me/accept`, {})).status).toBe(404);
+    const listed = (await s.owner.req("GET", `/v1/orgs/${s.org}/entities`)).json.entities.find((e: any) => e.address === entity.address);
+    expect(listed.status).toBe("pending");
+    expect((await entity.req("GET", "/v1/me/entity-requests")).json.requests.length).toBe(1);
+    expect((await bystander.req("GET", "/v1/me/entity-requests")).json.requests.length).toBe(0);
+    // consent is single-use
+    expect((await entity.req("POST", `/v1/orgs/${s.org}/entities/me/accept`, {})).status).toBe(200);
+    expect((await entity.req("POST", `/v1/orgs/${s.org}/entities/me/accept`, {})).status).toBe(404);
+    expect((await s.owner.req("GET", `/v1/orgs/${s.org}/entities`)).json.entities.find((e: any) => e.address === entity.address).status).toBe("active");
+    // being an entity grants no membership: the wallet still cannot read the org's data
+    expect((await entity.req("GET", `/v1/orgs/${s.org}/proposals`)).status).toBe(404);
+    // revoking needs an owner
+    expect((await rev.req("DELETE", `/v1/orgs/${s.org}/entities/${entity.address}`)).status).toBe(403);
+    expect((await outsider.req("DELETE", `/v1/orgs/${s.org}/entities/${entity.address}`)).status).toBe(404);
+    expect((await s.owner.req("DELETE", `/v1/orgs/${s.org}/entities/${entity.address}`)).status).toBe(200);
+    expect((await s.owner.req("GET", `/v1/orgs/${s.org}/entities`)).json.entities.find((e: any) => e.address === entity.address).status).toBe("revoked");
+  });
+});
+
+describe("mutual (joint) actions: access control", () => {
+  it("only the two parties can start, list or sign; a signature is accepted only for your own address, with a valid authorisation", async () => {
+    const A = new Client(Keypair.random()), B = new Client(Keypair.random()), X = new Client(Keypair.random());
+    for (const c of [A, B, X]) await c.login();
+    chain.addObligation({ id: id(61), debtor: A.address, creditor: B.address, amount: "100" });
+    // a non-party cannot start an action, and sees nothing
+    expect((await X.req("POST", "/v1/joint-actions", { kind: "cancel", obligation_id: id(61) })).status).toBe(403);
+    // a party can; the other party starting the same action is routed to the same open action
+    const a = await A.req("POST", "/v1/joint-actions", { kind: "cancel", obligation_id: id(61) });
+    expect(a.status, JSON.stringify(a.json)).toBe(201);
+    const b = await B.req("POST", "/v1/joint-actions", { kind: "cancel", obligation_id: id(61) });
+    expect(b.json.id).toBe(a.json.id);
+    // a party receives only their own authorisation request
+    expect(a.json.my_request.address).toBe(A.address);
+    expect(b.json.my_request.address).toBe(B.address);
+    // non-parties cannot enumerate or sign
+    expect((await X.req("GET", "/v1/me/joint-actions")).json.actions).toEqual([]);
+    expect((await X.req("GET", `/v1/obligations/${id(61)}/joint-actions`)).json.actions).toEqual([]);
+    const sigBody = (c: Client, req: any, kp: Keypair) => ({ address: c.address, entry_xdr: req.entry_xdr, valid_until: req.valid_until, signature_b64: b64(kp.sign(Buffer.from(req.payload_sha256, "hex"))) });
+    expect((await X.req("POST", `/v1/joint-actions/${a.json.id}/signatures`, sigBody(X, a.json.my_request, X.kp))).status).toBe(404);
+    // B cannot submit A's authorisation, nor sign for A's address
+    expect((await B.req("POST", `/v1/joint-actions/${a.json.id}/signatures`, { ...sigBody(A, a.json.my_request, A.kp) })).status).toBe(403);
+    // a signature by the wrong key is rejected and records nothing
+    const bad = await A.req("POST", `/v1/joint-actions/${a.json.id}/signatures`, sigBody(A, a.json.my_request, X.kp));
+    expect(bad.status).toBeGreaterThanOrEqual(400);
+    expect((await A.req("GET", `/v1/obligations/${id(61)}/joint-actions`)).json.actions[0].status).toBe("COLLECTING");
+    // an obligation that is not in a state that allows the action cannot start one
+    chain.addObligation({ id: id(62), debtor: A.address, creditor: B.address, amount: "10", state: "Settled" as any });
+    expect((await A.req("POST", "/v1/joint-actions", { kind: "cancel", obligation_id: id(62) })).status).toBe(409);
+    // unknown obligations are not found on chain
+    expect((await A.req("POST", "/v1/joint-actions", { kind: "cancel", obligation_id: id(63) })).status).toBe(404);
+  });
+});
+
+describe("network membership: who may invite, remove and leave", () => {
+  it("only the creating organisation's owner invites or removes; members can leave; outsiders and reviewers cannot; removal is immediate", async () => {
+    const s = await scenario();
+    const b = new Client(Keypair.random()); await b.login(); const org2 = (await b.req("POST", "/v1/orgs", { name: "Member org" })).json.id as string;
+    const c3 = new Client(Keypair.random()); await c3.login(); const org3 = (await c3.req("POST", "/v1/orgs", { name: "Third org" })).json.id as string;
+    const rev = new Client(Keypair.random()); await rev.login();
+    expect((await s.owner.req("POST", `/v1/orgs/${s.org}/members`, { address: rev.address, role: "reviewer" })).status).toBe(200);
+    const net = (await s.owner.req("POST", `/v1/orgs/${s.org}/networks`, { name: "Access test" })).json.id as string;
+    // a reviewer of the creating org cannot invite; an outsider cannot invite using someone else's org id
+    expect((await rev.req("POST", `/v1/orgs/${s.org}/networks/${net}/invite`, { org_id: org2 })).status).toBe(403);
+    expect((await c3.req("POST", `/v1/orgs/${s.org}/networks/${net}/invite`, { org_id: org2 })).status).toBe(404);
+    // an organisation outside the network cannot invite into it
+    expect((await c3.req("POST", `/v1/orgs/${org3}/networks/${net}/invite`, { org_id: org2 })).status).toBe(404);
+    for (const [cl, o] of [[b, org2]] as const) { expect((await s.owner.req("POST", `/v1/orgs/${s.org}/networks/${net}/invite`, { org_id: o })).status).toBe(201); expect((await cl.req("POST", `/v1/orgs/${o}/networks/${net}/join`, {})).status).toBe(200); }
+    // a plain member cannot remove another member or the creator; a stranger cannot remove anyone
+    expect((await b.req("POST", `/v1/orgs/${org2}/networks/${net}/remove`, { org_id: s.org })).status).toBe(403);
+    expect((await c3.req("POST", `/v1/orgs/${org3}/networks/${net}/remove`, { org_id: org2 })).status).toBe(403);
+    // the creating org cannot remove itself
+    expect((await s.owner.req("POST", `/v1/orgs/${s.org}/networks/${net}/remove`, { org_id: s.org })).status).toBe(400);
+    // the creator removes the member; the member is out immediately and its view of the network is gone
+    expect((await s.owner.req("POST", `/v1/orgs/${s.org}/networks/${net}/remove`, { org_id: org2 })).status).toBe(200);
+    expect((await b.req("GET", `/v1/orgs/${org2}/networks`)).json.networks).toEqual([]);
+    expect((await b.req("GET", `/v1/networks/${net}/obligations`)).status).toBeGreaterThanOrEqual(400);
+    // a removed org cannot re-join without a new invitation, and cannot leave what it is not in
+    expect((await b.req("POST", `/v1/orgs/${org2}/networks/${net}/join`, {})).status).toBe(404);
+    expect((await b.req("POST", `/v1/orgs/${org2}/networks/${net}/leave`, {})).status).toBe(404);
+    // re-invited, the member may leave on its own
+    expect((await s.owner.req("POST", `/v1/orgs/${s.org}/networks/${net}/invite`, { org_id: org2 })).status).toBe(201);
+    expect((await b.req("POST", `/v1/orgs/${org2}/networks/${net}/join`, {})).status).toBe(200);
+    expect((await b.req("POST", `/v1/orgs/${org2}/networks/${net}/leave`, {})).status).toBe(200);
+    expect((await b.req("GET", `/v1/orgs/${org2}/networks`)).json.networks).toEqual([]);
+  });
 });
 
 describe("idempotency-key protocol", () => {

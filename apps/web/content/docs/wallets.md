@@ -17,9 +17,11 @@ Clearing needs a wallet to perform **three** distinct signing operations. A wall
 | Wallet | Message | Transaction | Auth entry | Status |
 |---|---|---|---|---|
 | Varial (formerly Freighter) | `signMessage` | `signTransaction` | `signAuthEntry` | **Supported.** Verified with the real browser extension on Testnet. See *What was verified* |
-| Albedo | Not evaluated against Clearing | Not evaluated | Not evaluated | **Not supported** |
-| xBull | Not evaluated against Clearing | Not evaluated | Not evaluated | **Not supported** |
-| LOBSTR | Not evaluated against Clearing | Not evaluated | Not evaluated | **Not supported** |
+| Albedo | Not documented | Popup-based; per-method support not documented in sources read | Not documented | **Not supported.** Evaluated from public documentation only (Stellar Wallets Kit matrix lists it as a popup-based hot wallet); no auth-entry signing is documented, and it has not been run against Clearing |
+| xBull | Not documented | Listed as a hot wallet in the Stellar Wallets Kit matrix; per-method support not documented in sources read | Not documented | **Not supported.** Same limits as Albedo; the xBull documentation host was not reachable from the evaluation environment |
+| LOBSTR (browser extension) | `signMessage` documented (SEP-53 not named) | `signTransaction` documented (base64 XDR) | **No auth-entry method in the documented API** | **Not supported.** Cannot sign the per-participant Soroban authorization entries Clearing's settlement needs; every request also requires approval in the LOBSTR phone app, so it cannot be driven by the automated browser tests |
+
+Sources for the three rows above: the Stellar Wallets Kit supported-wallets matrix and signing-actions pages (stellarwalletskit.dev) and the LOBSTR signer-extension API README (github.com/Lobstrco/signer-extension-api). They state only what the documentation says; where it is silent the table says "not documented" rather than assuming support or lack of it.
 
 A wallet moves to *Supported* only after it has signed Clearing's real transactions **and** authorization entries on Testnet and the contract accepted them. Connection alone is never treated as compatibility.
 
