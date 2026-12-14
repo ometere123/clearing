@@ -72,3 +72,15 @@ export const obligationIdFor = async (creditor: string, ref: string): Promise<st
   const v = scValToNative(r.result.retval);
   return v ? Buffer.from(v).toString("hex") : null;
 };
+
+// ---- scoped delegation (contract v2). Scopes: register=1, accept=2, dispute=4. A delegate never gains spending authority.
+export const SCOPES = { register: 1, accept: 2, dispute: 4 } as const;
+export const grantDelegate = (owner: string, delegate: string, scope: number, expiresLedger: number) => invokeAs(owner, "grant_delegate", [addr(owner), addr(delegate), u32(scope), u32(expiresLedger)]);
+export const revokeDelegate = (owner: string, delegate: string) => invokeAs(owner, "revoke_delegate", [addr(owner), addr(delegate)]);
+export async function readDelegation(owner: string, delegate: string): Promise<{ scope: number; expires_ledger: number; version: number } | null> {
+  const tx = new TransactionBuilder(reader(), { fee: "100", networkPassphrase: PINNED.passphrase }).addOperation(new Contract(PINNED.contractId).call("get_delegation", addr(owner), addr(delegate))).setTimeout(30).build();
+  const r: any = await server().simulateTransaction(tx);
+  if (rpc.Api.isSimulationError(r)) throw new Error(r.error);
+  const v: any = r.result?.retval ? scValToNative(r.result.retval) : null;
+  return v ? { scope: Number(v.scope), expires_ledger: Number(v.expires_ledger), version: Number(v.version) } : null;
+}

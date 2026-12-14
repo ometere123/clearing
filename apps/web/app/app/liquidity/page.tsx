@@ -5,6 +5,7 @@ import { api } from "@/lib/api";
 import { fmtAmount } from "@/lib/format";
 import { parseUnits, revokePolicy, setPolicyV2 } from "@/lib/tx";
 import { trustedLatestLedger } from "@/lib/trust";
+import { DelegationPanel } from "@/components/DelegationPanel";
 
 const BLANK = { maxDebit: "", minBalance: "0", minReceipt: "0", validDays: "30", budget: "", budgetDays: "1" };
 const LEDGERS_PER_DAY = 17280; // ~5 s per ledger
@@ -71,6 +72,7 @@ export default function Liquidity() {
           <button className="btn btn-primary" type="submit" disabled={busy}>{busy ? "Waiting for wallet…" : "Sign & publish policy"}</button>
         </form>
       </section>
+      <DelegationPanel />
     </div>
   );
 }
