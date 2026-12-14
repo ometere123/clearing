@@ -9,6 +9,7 @@ const fill = (e: E, cap: any) => {
   if (!cap) for (const k of Object.keys(e.pathParams ?? {})) p = p.replace(`:${k}`, `<${k}>`);
   return p as string;
 };
+import sdkClient from "../../content/generated/sdk-client.json";
 const compact = (v: unknown) => JSON.stringify(v);
 const pretty = (v: unknown, pad: string) => JSON.stringify(v, null, 2).split("\n").join("\n" + pad);
 
@@ -17,6 +18,7 @@ export function examples(e: E, cap: any | null): Record<Lang, string> {
   const session = e.auth !== "none"; const mut = e.method !== "GET";
   const idem = e.idempotency === "required" ? (cap?.idempotency_key ?? "docs-example-0001") : null;
   const body = hasBody ? cap.request : undefined;
+  const bodyKind = (body as any)?.kind as string | undefined;
   // curl
   const c: string[] = [`curl -sS -X ${e.method} '${API_BASE}${path}'`];
   if (session) c.push(`  -b cookies.txt`);
@@ -33,9 +35,22 @@ export function examples(e: E, cap: any | null): Record<Lang, string> {
   const fetchBlock = (ts: boolean) => `${session && mut ? `// csrfToken comes from POST /v1/session/verify\n${ts ? "declare const csrfToken: string;\n" : ""}` : ""}const res = await fetch("${API_BASE}${path}", {\n  ${init.join(",\n  ")},\n});\nconst data${ts ? ": unknown" : ""} = await res.json();\nif (!res.ok) throw new Error(\`\${res.status} \${JSON.stringify(data)}\`);\nconsole.log(data);`;
   let typescript = fetchBlock(true);
   if (e.sdk && !session) {
-    const m = e.sdk.split(" / ")[0]!.replace("ClearingClient.", "");
-    const args = m === "solve" || m === "verifyCertificate" ? "snapshot" : m === "verifyReceipt" ? "batchId" : m === "frontier" ? "snapshot, party, caps" : m === "receipt" ? "batchId" : m === "events" ? '"", 50' : m === "obligations" ? "party" : "";
-    typescript = `import { ClearingClient } from "@clearing-stellar/sdk";\n\nconst client = new ClearingClient({ baseUrl: "${API_BASE}" });\n${args.includes("snapshot") ? "// snapshot: see the flagship fixture in /developers/downloads\n" : ""}const out = await client.${m}(${args});\nconsole.log(out);`;
+    const names = e.sdk.split(" / ").map((x) => x.trim().replace("ClearingClient.", ""));
+    // /v1/verify maps to two SDK methods: pick the one that matches the example body's `kind`
+    const m = names.find((n) => n === (bodyKind === "receipt" ? "verifyReceipt" : "verifyCertificate")) ?? names[0]!;
+    const spec = (sdkClient as Record<string, { params: string[]; optional: string[] }>)[m];
+    const params = (spec?.params ?? []).filter((x) => !(spec?.optional ?? []).includes(x) || m === "events");
+    const setup: string[] = [];
+    if (params.includes("snapshot")) setup.push(`import { readFileSync } from "node:fs";`);
+    const decl: string[] = [];
+    if (params.includes("snapshot")) decl.push(`const snapshot = JSON.parse(readFileSync("flagship-snapshot.json", "utf8")); // download: /developers/downloads`);
+    if (params.includes("result")) decl.push(`const result = JSON.parse(readFileSync("flagship-result.json", "utf8")); // output of client.solve(snapshot).result`);
+    if (params.includes("party")) decl.push(params.includes("snapshot") ? `const party = snapshot.parties[0].address;` : `const party = "G…"; // a Stellar public key (G…)`);
+    if (params.includes("caps")) decl.push(`const caps = ["0", "200000000", "400000000"]; // party's outbound cash caps, 7-decimal units`);
+    if (params.includes("batchId")) decl.push(`const batchId = "<64-hex batch id from a batch_settled event>";`);
+    if (params.includes("hash")) decl.push(`const hash = "<64-hex transaction hash>";`);
+    const callArgs = m === "events" ? "" : params.join(", ");
+    typescript = `${[...setup, `import { ClearingClient } from "@clearing-stellar/sdk";`].join("\n")}\n\nconst client = new ClearingClient({ baseUrl: "${API_BASE}" });\n${decl.join("\n")}${decl.length ? "\n" : ""}const out = await client.${m}(${callArgs});\nconsole.log(out);`;
   }
   const javascript = fetchBlock(false);
   // python

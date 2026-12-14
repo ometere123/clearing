@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { fixtureToSnapshot, type FixtureCase } from "@clearing/fixtures/src/core";
-import cases from "../../../../packages/fixtures/data/reference_cases.json";
+import cases from "../../../../../packages/fixtures/data/reference_cases.json";
 import type { Snapshot } from "@clearing-stellar/schema";
 import { verifyResult } from "@clearing-stellar/verifier";
 import { SolveView } from "@/components/SolveView";

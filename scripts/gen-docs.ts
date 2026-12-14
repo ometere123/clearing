@@ -127,6 +127,17 @@ wr(`${SPEC}/openapi.json`, openapi);
     return { package: pkg, entry, source: `${REPO}/${entry}`, exports };
   });
   wr(`${GEN}/sdk.json`, { packages });
+  // parameter names of every ClearingClient method, so generated SDK examples can never drift from the real signatures
+  const clientDecl = packages.flatMap((p: any) => p.exports).find((x: any) => x.name === "ClearingClient");
+  const clientMethods: Record<string, { params: string[]; optional: string[] }> = {};
+  for (const m of clientDecl?.methods ?? []) {
+    const inside = /^\((.*)\):/s.exec(m.signature)?.[1] ?? "";
+    const parts: string[] = []; let depth = 0, cur = "";
+    for (const ch of inside) { if ("{(<[".includes(ch)) depth++; if ("})>]".includes(ch)) depth--; if (ch === "," && depth === 0) { parts.push(cur); cur = ""; } else cur += ch; }
+    if (cur.trim()) parts.push(cur);
+    clientMethods[m.name] = { params: parts.map((x) => x.trim().split(/[?:]/)[0]!.trim()), optional: parts.filter((x) => /^\s*\w+\?/.test(x)).map((x) => x.trim().split("?")[0]!) };
+  }
+  wr(`${GEN}/sdk-client.json`, clientMethods);
 
   // ---------------------------------------------------------------- CLI commands from USAGE
   const cliSrc = rd("packages/cli/src/main.ts");

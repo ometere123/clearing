@@ -83,6 +83,24 @@ const documented = new Set((cli.commands ?? []).map((c: any) => c.name));
 for (const c of implemented) if (!documented.has(c) && !["--help", "help"].includes(c)) bad(`CLI command not documented: ${c}`);
 
 const oaErr = await oaValid; if (oaErr) bad(oaErr);
+// ---- generated TypeScript examples must compile against the real SDK sources
+{
+  const { examples } = await import("../apps/web/lib/docs/examples");
+  const caps = rd("content/generated/captures.json");
+  const dir = path.join(W, ".docs-compile"); fs.mkdirSync(dir, { recursive: true });
+  let n = 0;
+  for (const e of api.endpoints) {
+    const ts = examples(e, caps[e.id] ?? null).typescript;
+    if (!ts.includes("@clearing-stellar/sdk")) continue;
+    fs.writeFileSync(path.join(dir, `${e.id}.ts`), `export {};\n${ts}\n`); n++;
+  }
+  fs.writeFileSync(path.join(dir, "tsconfig.json"), JSON.stringify({ extends: "../../../tsconfig.base.json", compilerOptions: { noEmit: true, module: "ESNext", moduleResolution: "Bundler", types: ["node"], resolveJsonModule: true, baseUrl: ".", paths: { "@clearing-stellar/sdk": ["../../../packages/sdk/src/index.ts"], "@clearing-stellar/schema": ["../../../packages/schema/src/index.ts"], "@clearing-stellar/verifier": ["../../../packages/verifier/src/index.ts"], "@clearing-stellar/optimizer": ["../../../packages/optimizer/src/index.ts"], "@clearing-stellar/optimizer/node": ["../../../packages/optimizer/src/node.ts"], "@clearing-stellar/soroban": ["../../../packages/stellar/src/index.ts"] } }, include: ["*.ts"] }));
+  const { spawnSync } = await import("node:child_process");
+  const r = spawnSync("pnpm", ["exec", "tsc", "-p", dir], { cwd: path.resolve(W, "../.."), encoding: "utf8" });
+  if (r.status !== 0) bad(`generated SDK examples do not compile:\n${(r.stdout + r.stderr).split("\n").slice(0, 12).join("\n")}`);
+  else console.log(`compiled ${n} generated SDK examples against the real SDK`);
+  fs.rmSync(dir, { recursive: true, force: true });
+}
 if (fails.length) { console.error("DOCS CHECK FAILED:\n- " + fails.join("\n- ")); process.exit(1); }
 console.log(`docs check OK: ${docs.length + devs.length} articles, ${api.endpoints.length} endpoints, ${oaOps.size} OpenAPI operations, ${contract.functions.length} contract functions, ${documented.size} CLI commands`);
 }

@@ -17,9 +17,9 @@
 | `@clearing-stellar/sdk` | Convenience facade: API client, local solver, verifier, CSV import | Node (uses `fs` for `loadSolver(path)`) | yes |
 | `@clearing-stellar/cli` | `clearing` binary (ESM) | no | ESM only |
 
-The original plan listed separate benchmark and "native optimizer" packages. They are **not** published: `@clearing-stellar/baselines` is benchmark tooling tied to this repository's scripts (it stays private), and the native Rust optimizer is distributed as source (`cargo build -p @clearing-stellar/optimizer`) and as the WASM binary above. Publishing them would add maintenance surface without helping an integrator.
+Seven packages are published. `@clearing-stellar/baselines` (exact comparators and baseline strategies) is publishable because it depends only on `schema` and `verifier`; the benchmark *scripts* and datasets stay in the repository. The native Rust optimizer is distributed as source (`cargo build -p clearing-optimizer`, a Cargo crate name that must never carry the npm scope) and as the WASM binary inside `@clearing-stellar/optimizer`.
 
-Namespace: the `@clearing` scope's availability could not be determined without credentials (404 on public lookup does not distinguish "free" from "owned by someone else"). The owner must confirm they control the scope or choose another; names are changed in each `package.json` and in `docs`.
+Namespace: the npm organization `clearing-stellar` is owned by the project owner. Rust crate names (`clearing-optimizer`) and npm names (`@clearing-stellar/optimizer`) are independent namespaces.
 
 Versioning: `0.1.0-testnet.N`, dist-tag `testnet` (never `latest`). Every package README states: experimental, Stellar Testnet only, not audited.
 
@@ -29,4 +29,4 @@ Versioning: `0.1.0-testnet.N`, dist-tag `testnet` (never `latest`). Every packag
 
 ## Release automation
 
-`.github/workflows/release.yml` (manual dispatch) builds, packs, runs the install smoke test and, only when the `publish` input is true, runs `npm publish --provenance --tag testnet` using npm Trusted Publishing (OIDC) or, if not configured, a repository secret `NPM_TOKEN`. The token is never written to the repository or logs.
+`.github/workflows/release.yml` (manual dispatch) rebuilds the WASM from the revision, runs typecheck/tests/docs gates, packs all seven packages, validates every archive (`scripts/validate-archives.mjs`: manifests, entry files, bin shebang, WASM hash, no `workspace:` ranges, no secrets) and smoke-installs them (`scripts/smoke-install.mjs`, versions derived from the manifests). The `publish` job runs only on request, behind the `npm-release` environment, with `--provenance` (requires npm Trusted Publishing / OIDC to be configured per package by the owner; the 0.1.0-testnet.0 packages were published from a local session and carry **no provenance**). Tokens are never written to the repository.

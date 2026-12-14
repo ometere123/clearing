@@ -6,8 +6,8 @@ import { Endpoint, ContractRef, SdkRef, CliRef, ErrorsRef, TypesRef } from "@/co
 import { Playground } from "@/components/docs/Playground";
 import { VerifyPlayground } from "@/components/docs/VerifyPlayground";
 import { article, articles, developersNav, readGenerated } from "@/lib/docs/content";
-import snapshot from "../../../content/fixtures/flagship-snapshot.json";
-import result from "../../../content/fixtures/flagship-result.json";
+import snapshot from "../../../../content/fixtures/flagship-snapshot.json";
+import result from "../../../../content/fixtures/flagship-result.json";
 
 export const dynamicParams = false;
 const SPECIAL = ["contract", "sdk", "cli", "errors", "types", "downloads", "playground", "verify", "deployment"];

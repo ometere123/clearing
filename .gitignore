@@ -22,3 +22,4 @@ apps/web/qa/*.png
 dist/
 packages/*/dist/
 packages/cli/data/
+apps/web/.docs-compile/

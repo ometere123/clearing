@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { Wordmark } from "@/components/Wordmark";
 import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useMemo, useRef, useState, useCallback } from "react";
 import type { NavGroup } from "@/lib/docs/content";
@@ -42,11 +43,10 @@ function Search({ section, onClose }: { section: string; onClose: () => void }) 
 
 export function DocsShell({ section, nav, children }: { section: "docs" | "developers"; nav: NavGroup[]; children: React.ReactNode }) {
   const path = usePathname() ?? "/"; const [drawer, setDrawer] = useState(false); const [search, setSearch] = useState(false);
-  const [theme, setTheme] = useState<"light" | "dark">("light"); const [lang, setLangState] = useState<Lang>("curl");
+  const [lang, setLangState] = useState<Lang>("curl");
   const [open, setOpen] = useState<Record<string, boolean>>({});
-  useEffect(() => { try { const t = localStorage.getItem("clearing-docs-theme"); setTheme(t === "dark" || t === "light" ? t : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); const l = localStorage.getItem("clearing-docs-lang") as Lang | null; if (l && LANGS.some((x) => x.id === l)) setLangState(l); } catch { /* storage unavailable */ } }, []);
   const setLang = useCallback((l: Lang) => { setLangState(l); try { localStorage.setItem("clearing-docs-lang", l); } catch { /* ignore */ } }, []);
-  const toggleTheme = () => { const t = theme === "dark" ? "light" : "dark"; setTheme(t); try { localStorage.setItem("clearing-docs-theme", t); } catch { /* ignore */ } };
+  useEffect(() => { try { const l = localStorage.getItem("clearing-docs-lang") as Lang | null; if (l && LANGS.some((x) => x.id === l)) setLangState(l); } catch { /* storage unavailable */ } }, []);
   useEffect(() => { setDrawer(false); }, [path]);
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement).tagName))) { e.preventDefault(); setSearch(true); } };
@@ -60,23 +60,25 @@ export function DocsShell({ section, nav, children }: { section: "docs" | "devel
   const isOpen = (g: NavGroup) => open[g.title] ?? g.items.some((i) => path === i.href || path.startsWith(i.href + "/"));
   return (
     <LangCtx.Provider value={{ lang, setLang }}>
-      <div className="dx" data-theme={theme}>
-        <div className="dx-bar">
-          <div className="wrap dx-barin">
-            <button className="btn dx-menu" aria-expanded={drawer} aria-controls="dx-nav" onClick={() => setDrawer(!drawer)}>{drawer ? "Close" : "Contents"}</button>
+      <div className="dx">
+        <header className="dx-bar">
+          <div className="dx-barin">
+            <Link href="/" className="dx-brand" aria-label="Clearing home"><Wordmark /></Link>
             <nav className="dx-sections" aria-label="Documentation portals">
               <Link href="/docs" aria-current={section === "docs" ? "page" : undefined}>Documentation</Link>
-              <Link href="/developers" aria-current={section === "developers" ? "page" : undefined}>Developers</Link>
-              <Link href="/developers/api/system" >API reference</Link>
+              <Link href="/developers" aria-current={section === "developers" && !path.startsWith("/developers/api") ? "page" : undefined}>Developers</Link>
+              <Link href="/developers/api/system" aria-current={path.startsWith("/developers/api") ? "page" : undefined}>API reference</Link>
+              <Link href="/developers/playground" aria-current={path.startsWith("/developers/playground") ? "page" : undefined}>Playground</Link>
             </nav>
             <span className="spacer" />
-            <span className="chip info" title="Documented API version">API v1</span>
-            <span className="chip warn" title="Every example runs against Stellar Testnet; test assets have no value">Stellar Testnet</span>
+            <span className="chip info dx-hide-s" title="Documented API version">API v1</span>
+            <span className="chip warn" title="Every example runs against Stellar Testnet; test assets have no value">Testnet</span>
             <button className="btn dx-searchbtn" onClick={() => setSearch(true)} aria-label="Search (press slash or Ctrl K)">Search <kbd>/</kbd></button>
-            <button className="btn" onClick={toggleTheme} aria-pressed={theme === "dark"} aria-label="Dark theme">{theme === "dark" ? "Light" : "Dark"}</button>
+            <Link className="btn btn-primary dx-hide-s" href="/app">Open app</Link>
           </div>
-        </div>
-        <div className="wrap dx-grid">
+          <div className="dx-subbar"><button className="btn dx-menu" aria-expanded={drawer} aria-controls="dx-nav" onClick={() => setDrawer(!drawer)}>{drawer ? "Close" : "Contents"}</button></div>
+        </header>
+        <div className="dx-grid">
           <nav id="dx-nav" className={`dx-nav ${drawer ? "open" : ""}`} aria-label={`${section === "docs" ? "Documentation" : "Developer"} navigation`}>
             {nav.map((g) => (
               <div key={g.title} className="dx-group">

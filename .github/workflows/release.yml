@@ -1,36 +1,66 @@
 name: release-npm
+# Manual release of the @clearing-stellar/* packages. Publication is gated on every step below succeeding on THIS revision.
+# Auth: npm Trusted Publishing (OIDC) when configured for the packages; otherwise the NPM_TOKEN repository secret.
+# Provenance is generated only when publishing from this workflow (OIDC); local publishes have none.
 on:
   workflow_dispatch:
     inputs:
       publish: { description: "Publish to npm (dist-tag testnet)", type: boolean, default: false }
 permissions: { contents: read, id-token: write }
 jobs:
-  packages:
+  verify-and-pack:
     runs-on: ubuntu-24.04
+    outputs: { version: "${{ steps.v.outputs.version }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm, registry-url: "https://registry.npmjs.org" }
+      - uses: dtolnay/rust-toolchain@1.97.0
+        with: { targets: wasm32-unknown-unknown }
+      - uses: Swatinem/rust-cache@v2
+      - run: pnpm install --frozen-lockfile
+      - name: Rebuild the optimizer WASM from this revision and compare with the shipped binary
+        run: |
+          bash scripts/build-solver-wasm.sh
+          git diff --stat -- apps/api/src/solver packages/optimizer
+          # The build is not guaranteed byte-identical across toolchains; the shipped package must equal what THIS build produced.
+          cmp apps/api/src/solver/clearing_optimizer.wasm packages/optimizer/clearing_optimizer.wasm
+      - name: Typecheck and test
+        run: |
+          pnpm -r --if-present typecheck
+          pnpm -r --if-present test
+          pnpm docs:check
+      - name: Resolve version (must be identical across all public packages)
+        id: v
+        run: |
+          V=$(node -p 'require("./packages/sdk/package.json").version')
+          for n in schema verifier optimizer stellar sdk cli baselines; do test "$(node -p "require('./packages/$n/package.json').version")" = "$V" || { echo "version mismatch in $n"; exit 1; }; done
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+      - name: Pack every public package
+        run: |
+          mkdir -p dist-tgz
+          for n in schema verifier optimizer stellar sdk cli baselines; do (cd packages/$n && pnpm pack --pack-destination ../../dist-tgz); done
+          ls dist-tgz
+      - name: Archive validation (entry points, declarations, CLI bin, WASM, no secrets, no workspace protocol)
+        run: node scripts/validate-archives.mjs dist-tgz
+      - name: Clean-project install smoke test from the packed archives
+        env: { V: "${{ steps.v.outputs.version }}" }
+        run: node scripts/smoke-install.mjs dist-tgz "$V"
+      - uses: actions/upload-artifact@v4
+        with: { name: npm-tarballs, path: dist-tgz }
+
+  publish:
+    needs: verify-and-pack
+    if: inputs.publish
+    runs-on: ubuntu-24.04
+    environment: npm-release
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: pnpm, registry-url: "https://registry.npmjs.org" }
       - run: pnpm install --frozen-lockfile
-      - name: Build and pack every public package
-        run: |
-          mkdir -p dist-tgz
-          for n in schema verifier optimizer stellar sdk cli baselines; do (cd packages/$n && pnpm pack --pack-destination ../../dist-tgz); done
-      - name: Clean-project install smoke test (tarballs; registry check happens after publishing)
-        run: |
-          mkdir /tmp/smoke && cd /tmp/smoke && V=0.1.0-testnet.0 T=$GITHUB_WORKSPACE/dist-tgz
-          cat > package.json <<EOF
-          { "name":"smoke","private":true,"type":"module",
-            "dependencies":{"@clearing-stellar/sdk":"file:$T/clearing-stellar-sdk-$V.tgz","@clearing-stellar/cli":"file:$T/clearing-stellar-cli-$V.tgz"},
-            "overrides":{"@clearing-stellar/schema":"file:$T/clearing-stellar-schema-$V.tgz","@clearing-stellar/verifier":"file:$T/clearing-stellar-verifier-$V.tgz","@clearing-stellar/optimizer":"file:$T/clearing-stellar-optimizer-$V.tgz","@clearing-stellar/soroban":"file:$T/clearing-stellar-soroban-$V.tgz","@clearing-stellar/sdk":"file:$T/clearing-stellar-sdk-$V.tgz"} }
-          EOF
-          npm install
-          cp $GITHUB_WORKSPACE/external-acceptance/{acceptance.mjs,flagship-snapshot.json,bundle-flagship-clrusd.json} .
-          node acceptance.mjs
-      - name: No secrets in archives
-        run: for f in dist-tgz/*.tgz; do tar -xzOf "$f" | (! grep -aIEi "npm_[A-Za-z0-9]{30,}|_authToken|BEGIN (RSA|PRIVATE)|S[A-Z2-7]{55}") ; done
-      - name: Publish (testnet dist-tag, provenance)
-        if: inputs.publish
+      - name: Publish in dependency order (testnet tag; provenance via OIDC)
         run: for n in schema verifier optimizer stellar sdk cli baselines; do (cd packages/$n && pnpm publish --no-git-checks --access public --tag testnet --provenance); done
         env: { NODE_AUTH_TOKEN: "${{ secrets.NPM_TOKEN }}" }

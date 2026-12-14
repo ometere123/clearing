@@ -1,4 +1,4 @@
-// Functional UI checks for /docs and /developers: search, deep links, theme, mobile nav, no horizontal overflow, copy, live playground call.
+// Functional UI checks for /docs and /developers: search, deep links, single header, mobile nav, no horizontal overflow, copy, live playground call.
 let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require("@playwright/test")); }
 const base = process.env.BASE || "http://localhost:3100";
 const fail = []; const ok = (c, m) => { if (!c) fail.push(m); };
@@ -18,10 +18,9 @@ const fail = []; const ok = (c, m) => { if (!c) fail.push(m); };
   await p.goto(base + "/developers/api/mathematics", { waitUntil: "networkidle" });
   await p.keyboard.press("Control+k"); await p.fill("[role=dialog] input", "BatchReceipt"); await p.waitForSelector("[role=option]"); await p.keyboard.press("Escape");
   ok(await p.locator("[role=dialog]").count() === 0, "Escape did not close search");
-  const before = await p.evaluate(() => getComputedStyle(document.querySelector(".dx")).backgroundColor);
-  await p.getByRole("button", { name: /dark theme/i }).click();
-  const after = await p.evaluate(() => getComputedStyle(document.querySelector(".dx")).backgroundColor);
-  ok(before !== after, "theme toggle did not change background");
+  ok((await p.locator("header").count()) === 1 && (await p.locator(".site-header").count()) === 0, "docs must render exactly one header and no global site header");
+  ok((await p.locator("footer.footer").count()) === 0, "docs must not render the marketing footer");
+  ok((await p.getByRole("button", { name: /dark|light/i }).count()) === 0, "docs must not carry a separate theme toggle");
   ok(await p.locator(".dx-crumbs").count() > 0, "breadcrumbs missing");
   // playground: real public call
   await p.goto(base + "/developers/playground", { waitUntil: "networkidle" });
