@@ -39,6 +39,10 @@ const fail = []; const ok = (c, m) => { if (!c) fail.push(m); };
   await p.goto(base + "/docs/optimization", { waitUntil: "networkidle" });
   ok(!(await p.locator("#dx-nav").isVisible()), "mobile nav should be collapsed");
   await p.getByRole("button", { name: /^contents$/i }).first().click(); ok(await p.locator("#dx-nav").isVisible(), "mobile nav drawer did not open");
+  // overflow sweep at the seven review widths plus 1010 (1024 minus a classic 14px scrollbar, which CI exposed)
+  for (const w of [360, 390, 768, 1010, 1024, 1280, 1440, 1920]) { const c = await b.newContext({ viewport: { width: w, height: 900 } }); const q = await c.newPage();
+    for (const path of ["/docs", "/docs/introduction", "/developers", "/developers/api/mathematics", "/developers/sdk", "/developers/playground"]) { await q.goto(base + path, { waitUntil: "networkidle" }); const over = await q.evaluate(() => document.documentElement.scrollWidth - window.innerWidth); ok(over <= 0, `${w} ${path}: horizontal overflow ${over}px`); }
+    await c.close(); }
   await b.close();
   if (fail.length) { console.error("DOCS UI FAILURES:\n- " + fail.join("\n- ")); process.exit(1); }
   console.log("DOCS UI OK");

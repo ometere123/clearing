@@ -262,3 +262,8 @@ pre.diagram { font-family: var(--mono); font-size: 12.5px; line-height: 1.35; ba
 .prose h2, .prose h3, .prose h4, .ep h3 { position: relative; }
 .ep h3 { max-width: 28ch; }
 @media (max-width: 880px) { .dx .dx-hide-s { display: none; } .dx .dx-searchbtn { padding: 8px 14px; } }
+/* header must never force horizontal scroll: shrink the section tabs, then drop secondary chips */
+.dx-sections { flex: 0 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.dx-sections::-webkit-scrollbar { display: none; }
+.dx-barin > * { flex-shrink: 0; } .dx-barin > .dx-sections { flex-shrink: 1; }
+@media (max-width: 1240px) { .dx .dx-hide-m { display: none; } .dx-searchbtn { min-width: 0; } .dx-searchbtn kbd { display: none; } }

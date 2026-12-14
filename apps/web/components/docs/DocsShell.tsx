@@ -71,7 +71,7 @@ export function DocsShell({ section, nav, children }: { section: "docs" | "devel
               <Link href="/developers/playground" aria-current={path.startsWith("/developers/playground") ? "page" : undefined}>Playground</Link>
             </nav>
             <span className="spacer" />
-            <span className="chip info dx-hide-s" title="Documented API version">API v1</span>
+            <span className="chip info dx-hide-s dx-hide-m" title="Documented API version">API v1</span>
             <span className="chip warn" title="Every example runs against Stellar Testnet; test assets have no value">Testnet</span>
             <button className="btn dx-searchbtn" onClick={() => setSearch(true)} aria-label="Search (press slash or Ctrl K)">Search <kbd>/</kbd></button>
             <Link className="btn btn-primary dx-hide-s" href="/app">Open app</Link>
