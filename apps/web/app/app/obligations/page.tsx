@@ -2,9 +2,10 @@
 import { useEffect, useState } from "react";
 import { parseObligationCsv } from "@clearing/sdk/src/csv";
 import { api } from "@/lib/api";
+import { DelegateActions } from "@/components/DelegateActions";
 import { useSession } from "@/components/Session";
 import { fmtAmount, shortAddr, shortHash } from "@/lib/format";
-import { acceptObligation, cancelObligation, disputeObligation, obligationIdFor, parseUnits, payDirect, registerObligation, rejectObligation, readObligation } from "@/lib/tx";
+import { acceptObligation, cancelObligation, disputeObligation, obligationIdFor, parseUnits, payDirect, registerObligation, rejectObligation, readObligation, hashFile } from "@/lib/tx";
 
 export default function Obligations() {
   const s = useSession();
@@ -14,7 +15,7 @@ export default function Obligations() {
   useEffect(load, [s.address]); // eslint-disable-line react-hooks/exhaustive-deps
   const [busy, setBusy] = useState<string | null>(null); const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const [live, setLive] = useState<Record<string, any>>({});
-  const [f, setF] = useState({ debtor: "", ref: "", amount: "", priority: "1", partial: true });
+  const [f, setF] = useState({ debtor: "", ref: "", amount: "", priority: "1", partial: true, due: "", doc: "" });
   const [progress, setProgress] = useState("");
   const importRows = async () => {
     if (!parsed || !s.address) return;
@@ -51,11 +52,13 @@ export default function Obligations() {
     {note && <div className={`banner ${note.ok ? "ok" : "err"}`} role={note.ok ? "status" : "alert"}>{note.text}</div>}
     <div className="card"><h2 className="h3">Register an obligation you are owed</h2>
       <p className="label" style={{ margin: "6px 0 12px", fontSize: 15 }}>You are the creditor and sign this call with your wallet; the debtor must then accept it before it can be cleared. Only a hash of the reference is stored on-chain. Your wallet pays the Testnet network fee.</p>
-      <form style={{ display: "grid", gap: 12, maxWidth: 560 }} onSubmit={(e) => { e.preventDefault(); void act("register", null, async () => { const amount = parseUnits(f.amount); const r = await registerObligation(s.address!, { debtor: f.debtor.trim(), ref: f.ref.trim(), amount, partial: f.partial, priority: Number(f.priority) }); const oid = await obligationIdFor(s.address!, f.ref.trim()); if (oid) readObligation(oid).then((o) => setLive((l) => ({ ...l, [oid]: o })), () => {}); return r; }, "Registered; the debtor can now accept it."); }}>
+      <form style={{ display: "grid", gap: 12, maxWidth: 560 }} onSubmit={(e) => { e.preventDefault(); void act("register", null, async () => { const amount = parseUnits(f.amount); const r = await registerObligation(s.address!, { debtor: f.debtor.trim(), ref: f.ref.trim(), amount, partial: f.partial, priority: Number(f.priority), dueUnix: f.due ? BigInt(Math.floor(Date.parse(f.due + "T00:00:00Z") / 1000)) : 0n, docCommitment: f.doc || undefined }); const oid = await obligationIdFor(s.address!, f.ref.trim()); if (oid) readObligation(oid).then((o) => setLive((l) => ({ ...l, [oid]: o })), () => {}); return r; }, "Registered; the debtor can now accept it."); }}>
         <label className="field">Debtor address (G…)<input value={f.debtor} onChange={(e) => setF({ ...f, debtor: e.target.value })} pattern="G[A-Z2-7]{55}" required /></label>
         <label className="field">Reference (for example an invoice number; must be unique per creditor)<input value={f.ref} onChange={(e) => setF({ ...f, ref: e.target.value })} maxLength={200} required /></label>
         <label className="field">Amount (settlement token, up to 7 decimals)<input inputMode="decimal" value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} required /></label>
         <label className="field">Priority weight (0–1,000,000; higher is discharged first when liquidity is short)<input type="number" min={0} max={1000000} value={f.priority} onChange={(e) => setF({ ...f, priority: e.target.value })} required /></label>
+        <label className="field">Due date (optional; sets how urgent the invoice becomes as it nears or passes)<input type="date" value={f.due} onChange={(e) => setF({ ...f, due: e.target.value })} /></label>
+        <label className="field">Invoice document (optional; hashed in this browser, only the SHA-256 goes on-chain{f.doc ? ` · ${f.doc.slice(0, 16)}…` : ""})<input type="file" onChange={(e) => { const file = e.target.files?.[0]; if (!file) { setF({ ...f, doc: "" }); return; } hashFile(file).then((h) => setF((x) => ({ ...x, doc: h })), () => setF((x) => ({ ...x, doc: "" }))); }} /></label>
         <label style={{ display: "flex", gap: 8, alignItems: "center" }}><input type="checkbox" style={{ width: 20, minHeight: 20 }} checked={f.partial} onChange={(e) => setF({ ...f, partial: e.target.checked })} /> Allow partial discharge</label>
         <button className="btn btn-primary" type="submit" disabled={busy === "register"}>{busy === "register" ? "Waiting for wallet…" : "Sign & register"}</button>
       </form>
@@ -78,5 +81,6 @@ export default function Obligations() {
       <button className="btn" style={{ marginTop: 12 }} disabled={!csv.trim()} onClick={() => setParsed(parseObligationCsv(csv))}>Validate</button>
       {parsed && parsed.errors.length === 0 && <div style={{ marginTop: 12 }}><button className="btn btn-primary" disabled={!!busy} onClick={() => void importRows()}>{busy === "csv" ? `Registering… ${progress}` : `Register the ${parsed.rows.filter((r) => r.creditor === s.address).length} row(s) where I am the creditor`}</button></div>}
       {parsed && <div style={{ marginTop: 12 }} aria-live="polite">{parsed.errors.length === 0 ? <div className="banner ok">All {parsed.rows.length} rows are valid.</div> : <div className="banner err" role="alert"><b>{parsed.errors.length} problem(s):</b><ul>{parsed.errors.map((e, i) => <li key={i}>Line {e.line}: {e.message}</li>)}</ul></div>}</div>}
-    </div></div>);
+    </div>
+    <DelegateActions /></div>);
 }

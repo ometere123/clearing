@@ -20,7 +20,7 @@ Open a private security advisory on the GitHub repository (Security → Report a
 - **Not audited.** Test counts are in `docs/SECURITY_MATRIX_STATUS.md`; passing tests are not a proof of absence of bugs.
 - **Fixed-token trust:** the settlement token's issuer can freeze or claw back; Clearing cannot protect against that. A token trustline/issuer restriction causes an atomic failure, not partial settlement.
 - **Wallet trust:** signing safety depends on the wallet showing what is being signed. Clearing shows a plain-language plan and verifies the call tree, but cannot control wallet UI.
-- **Unmet matrix items:** I27 (archival/restore of expired ledger entries) and I29 (delegated / smart-account authorization) are **not implemented**; see the status file.
+- **Unmet matrix items:** I27 (archival/restore of expired ledger entries) is not demonstrated on a TTL-expiring network, and I29 is only partly covered (scoped delegation exists; the smart-account demo enforces a per-transfer limit only); see the status file.
 - **Optimality limits:** exact optimization is guaranteed only for ≤ 8 indivisible obligations per snapshot; beyond that the result is labelled `FEASIBLE_ONLY` (feasible, no optimality claim) or `UNKNOWN`.
 - **Atomicity scope:** a batch is atomic; separate batches are not. Large networks must be split and are never described as one atomic settlement.
 - **Hosted demo keys:** only throwaway Testnet keys are used; no sponsor key is deployed by default (`DEMO_LIVE_ENABLED=false`).

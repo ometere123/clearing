@@ -47,8 +47,10 @@ export async function invokeAs(signer: string, method: string, args: xdr.ScVal[]
   return { hash: sent.hash, ledger: done.ledger, returnValue: done.returnValue ? scValToNative(done.returnValue) : undefined };
 }
 
-export const registerObligation = (creditor: string, p: { debtor: string; ref: string; amount: bigint; dueUnix?: bigint; partial: boolean; priority: number; documentText?: string }) =>
-  invokeAs(creditor, "register", [addr(creditor), addr(p.debtor), bytes32(sha(p.ref)), i128(p.amount), u64(p.dueUnix ?? 0n), xdr.ScVal.scvBool(p.partial), u32(p.priority), bytes32(p.documentText ? sha(p.documentText) : "00".repeat(32))]);
+export const registerObligation = (creditor: string, p: { debtor: string; ref: string; amount: bigint; dueUnix?: bigint; partial: boolean; priority: number; documentText?: string; docCommitment?: string }) =>
+  invokeAs(creditor, "register", [addr(creditor), addr(p.debtor), bytes32(sha(p.ref)), i128(p.amount), u64(p.dueUnix ?? 0n), xdr.ScVal.scvBool(p.partial), u32(p.priority), bytes32(p.docCommitment ?? (p.documentText ? sha(p.documentText) : "00".repeat(32)))]);
+/** SHA-256 of a file chosen in the browser; the file never leaves the device, only this 32-byte commitment goes on-chain. */
+export async function hashFile(file: File): Promise<string> { return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", await file.arrayBuffer()))).map((b) => b.toString(16).padStart(2, "0")).join(""); }
 export const acceptObligation = (debtor: string, id: string, version: number) => invokeAs(debtor, "accept", [bytes32(id), u32(version)]);
 export const rejectObligation = (debtor: string, id: string, version: number) => invokeAs(debtor, "reject", [bytes32(id), u32(version)]);
 export const cancelObligation = (creditor: string, id: string, version: number) => invokeAs(creditor, "cancel", [bytes32(id), u32(version)]);
@@ -84,3 +86,9 @@ export async function readDelegation(owner: string, delegate: string): Promise<{
   const v: any = r.result?.retval ? scValToNative(r.result.retval) : null;
   return v ? { scope: Number(v.scope), expires_ledger: Number(v.expires_ledger), version: Number(v.version) } : null;
 }
+
+// ---- acting as a delegate: the SIGNER is the delegate's wallet, the contract checks the owner's on-chain grant, scope and expiry.
+export const registerAs = (actor: string, creditor: string, p: { debtor: string; ref: string; amount: bigint; dueUnix?: bigint; partial: boolean; priority: number; documentText?: string }) =>
+  invokeAs(actor, "register_as", [addr(actor), addr(creditor), addr(p.debtor), bytes32(sha(p.ref)), i128(p.amount), u64(p.dueUnix ?? 0n), xdr.ScVal.scvBool(p.partial), u32(p.priority), bytes32(p.documentText ? sha(p.documentText) : "00".repeat(32))]);
+export const acceptAs = (actor: string, id: string, version: number) => invokeAs(actor, "accept_as", [addr(actor), bytes32(id), u32(version)]);
+export const disputeAs = (actor: string, owner: string, id: string, version: number) => invokeAs(actor, "dispute_as", [addr(actor), bytes32(id), u32(version), addr(owner)]);

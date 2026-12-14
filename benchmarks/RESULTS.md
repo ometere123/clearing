@@ -1,6 +1,6 @@
 # Benchmark results (generated — do not edit)
 
-Commit `ee32c7193944937f98d3d6f900fbe20458df0621` · 2026-12-14T09:58:54.558Z · node v22.23.5
+Commit `73139329a4544c5066bc13c1359b33f2c6091d9d` · 2026-12-14T10:50:33.773Z · node v22.23.5
 
 **Scope.** SYNTHETIC seeded networks; solver runs natively (same Rust crate as the WASM build); times are single-machine wall clock including process spawn and JSON I/O. 800 instances = 5 sizes × 4 profiles × 40 seeds. These are synthetic networks, not real invoices, and prove nothing about market demand.
 
@@ -18,11 +18,14 @@ Commit `ee32c7193944937f98d3d6f900fbe20458df0621` · 2026-12-14T09:58:54.558Z ·
 | Baseline | Instances | Clearing strictly better | Tie (no benefit) | Baseline better | Baseline had no executable plan | Pooled baseline W / Clearing W | Pooled cash transferred (baseline vs Clearing) | Pooled min. initial funding (baseline; Clearing = its cash) | Raw violations before trimming |
 |---|---|---|---|---|---|---|---|---|---|
 | gross_prefund | 718 | 517 | 201 | 0 | 77 | 0.5632 | 7169000 vs 4846585 | 7169000 | 201 |
-| sequential_reuse | 718 | 272 | 446 | 0 | 58 | 0.8775 | 12166256 vs 4846585 | 5868561 | 205 |
+| sequential_reuse | 718 | 271 | 447 | 0 | 62 | 0.8745 | 12132032 vs 4846585 | 5204223 | 204 |
 | bilateral_netting | 718 | 307 | 411 | 0 | 76 | 0.7121 | 8433891 vs 4846585 | 8433891 | 4464 |
 | multilateral_net | 718 | 307 | 411 | 0 | 76 | 0.7121 | 3936428 vs 4846585 | 3936428 | 4464 |
 | zero_cash_cycles | 718 | 717 | 1 | 0 | 86 | 0.2403 | 3343 vs 4846585 | 3343 | 388 |
 | cap_only_blind | 718 | 316 | 402 | 0 | 85 | 0.6671 | 3823344 vs 4846585 | 3823344 | 4464 |
+| exact_full_multilateral | 718 | 316 | 402 | 0 | 85 | 0.6671 | 3823344 vs 4846585 | 3823344 | 4464 |
+| exact_cap_only | 718 | 294 | 424 | 0 | 74 | 0.8835 | 4496766 vs 4846585 | 4496766 | 208 |
+| exact_unweighted | 718 | 291 | 427 | 0 | 0 | 0.9684 | 4850243 vs 4846585 | 4850243 | 0 |
 
 ## Cash at equal outcome (the only fair cash comparison)
 
@@ -31,21 +34,24 @@ Pooled cash above mixes instances where strategies discharge different amounts: 
 | Baseline | Equal-outcome instances | Clearing moves less cash | Equal cash | Clearing moves more cash |
 |---|---|---|---|---|
 | gross_prefund | 200 | 200 | 0 | 0 |
-| sequential_reuse | 440 | 440 | 0 | 0 |
+| sequential_reuse | 441 | 441 | 0 | 0 |
 | bilateral_netting | 400 | 393 | 7 | 0 |
 | multilateral_net | 400 | 0 | 400 | 0 |
 | zero_cash_cycles | 0 | 0 | 0 | 0 |
 | cap_only_blind | 400 | 0 | 400 | 0 |
+| exact_full_multilateral | 400 | 0 | 400 | 0 |
+| exact_cap_only | 423 | 0 | 423 | 0 |
+| exact_unweighted | 427 | 0 | 427 | 0 |
 
 ## Solver and verifier time by size
 
 | Parties | Instances | Optimal | Infeasible | Other | Solve median ms | Solve p95 ms | Verify median ms | All certificates verified |
 |---|---|---|---|---|---|---|---|---|
-| 3 | 160 | 147 | 13 | 0 | 3.63 | 5 | 0.42 | true |
-| 5 | 160 | 148 | 12 | 0 | 3.29 | 5.89 | 0.56 | true |
-| 10 | 160 | 149 | 11 | 0 | 4.03 | 8.58 | 1.39 | true |
-| 20 | 160 | 144 | 16 | 0 | 11.23 | 39.02 | 8.34 | true |
-| 50 | 160 | 130 | 30 | 0 | 118.25 | 195.05 | 163.04 | true |
+| 3 | 160 | 147 | 13 | 0 | 3.6 | 4.82 | 0.49 | true |
+| 5 | 160 | 148 | 12 | 0 | 3.82 | 5.08 | 0.77 | true |
+| 10 | 160 | 149 | 11 | 0 | 4.37 | 7.92 | 2.01 | true |
+| 20 | 160 | 144 | 16 | 0 | 8.93 | 39.48 | 7.46 | true |
+| 50 | 160 | 130 | 30 | 0 | 118.02 | 208.53 | 188.11 | true |
 
 Raw rows: `results.json`, `results.csv`. Reproduce: `cargo build --release -p clearing-optimizer && pnpm exec tsx scripts/benchmark.ts`.
 

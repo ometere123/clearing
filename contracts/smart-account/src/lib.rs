@@ -6,7 +6,13 @@
 //!   invocation tree may not exceed `limit` per authorization. That is account-level protection enforced even if the
 //!   signer key signs a larger transfer, and it composes with Clearing's own per-settlement cap / cumulative budget.
 //!
-//! Not audited; Testnet demonstration only.
+//!
+//! **Scope of the claim (deliberately narrow).** The limit is *per `transfer` call*, not an aggregate budget: two
+//! transfers of `limit` in one authorization tree each pass. `transfer_from`, allowances, other token functions and
+//! other contracts are not inspected beyond what `__check_auth` is handed. This is a minimal single-signer Testnet
+//! demonstration that Clearing settles with a contract-account participant. It is NOT a production financial
+//! firewall and must not be described as one. Aggregate limits, signer rotation, multi-signer policy and
+//! storage-lifetime management are not implemented. Not audited.
 use soroban_sdk::{
     auth::{Context, CustomAccountInterface},
     contract, contracterror, contractimpl, contracttype,

@@ -5,7 +5,7 @@
 // make the browser sign something it did not independently derive.
 import { Account, Address, Contract, Keypair, TransactionBuilder, rpc, scValToNative, xdr } from "@stellar/stellar-sdk";
 import { parseSnapshot, deadlineWeight, referenceDay, type Snapshot } from "@clearing/schema";
-import { AuthRejection, TESTNET_PASSPHRASE, assertPlansEqual, assertSnapshotMatchesDeployment, buildPlan, buildReview, verifyAuthorizationRequest, type AuthRequestInput, type Plan, type PlanReview, type TrustedDeployment } from "@clearing/stellar";
+import { AuthRejection, TESTNET_PASSPHRASE, assertObligationMatches, assertSnapshotFresh, assertPlansEqual, assertSnapshotMatchesDeployment, buildPlan, buildReview, verifyAuthorizationRequest, type AuthRequestInput, type Plan, type PlanReview, type TrustedDeployment } from "@clearing/stellar";
 import manifest from "../../../deployments/testnet.json";
 import { solveAndVerify } from "./solver";
 
@@ -29,6 +29,13 @@ async function sim(contractId: string, method: string, args: xdr.ScVal[]): Promi
 }
 export const trustedLatestLedger = async (): Promise<number> => (await server().getLatestLedger()).sequence;
 
+/** The code actually deployed at the pinned contract id must be the code this application was built for. */
+export async function assertDeployedCodeIsPinned(): Promise<void> {
+  const wasm = await server().getContractWasmByContractId(PINNED.contractId);
+  const h = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new Uint8Array(wasm)))).map((b) => b.toString(16).padStart(2, "0")).join("");
+  if (h !== PINNED.wasmSha256) throw new AuthRejection("DEPLOYMENT_MISMATCH", "the contract code deployed at the pinned address is not the audited build this application pins");
+}
+
 const STATE = ["Proposed", "Accepted", "Disputed", "Rejected", "Cancelled", "Settled"];
 const stateName = (s: unknown) => (Array.isArray(s) ? String(s[0]) : typeof s === "number" ? STATE[s] : String(s));
 
@@ -38,13 +45,11 @@ export async function verifySnapshotAgainstChain(snapshot: Snapshot, plan: Plan)
   let ledger = 0;
   for (const e of snapshot.edges) {
     const { value: o, ledger: l } = await sim(PINNED.contractId, "get_obligation", [bytes32(e.id)]); ledger = Math.max(ledger, l);
-    if (stateName(o.state) !== "Accepted") throw new AuthRejection("SNAPSHOT_MISMATCH", `obligation ${e.id.slice(0, 8)}… is ${stateName(o.state)} on chain, not Accepted`);
+    assertObligationMatches(e, { state: stateName(o.state) ?? "", debtor: String(o.debtor), creditor: String(o.creditor), original_amount: o.original_amount, remaining: o.remaining, version: o.version, partial_allowed: o.partial_allowed });
     // priority weights are derived inputs: on-chain priority × deadline urgency ("deadline-v1"); accept the reference day ±1 for clock skew
     const nowS = Math.floor(Date.now() / 1000);
     if (![-86400, 0, 86400].some((dx) => deadlineWeight(Number(o.priority), o.due, referenceDay(nowS + dx)) === e.weight))
       throw new AuthRejection("SNAPSHOT_MISMATCH", `priority weight of obligation ${e.id.slice(0, 8)}… is not derived from its on-chain priority and due date`);
-    if (String(o.remaining) !== String(e.amount) || Number(o.version) !== Number(e.version) || String(o.debtor) !== e.debtor || String(o.creditor) !== e.creditor)
-      throw new AuthRejection("SNAPSHOT_MISMATCH", `obligation ${e.id.slice(0, 8)}… on chain differs from the snapshot the server supplied`);
   }
   for (const [i, party] of snapshot.parties.entries()) {
     const { value: pol } = await sim(PINNED.contractId, "get_policy", [new Address(party.address).toScVal()]);
@@ -83,8 +88,10 @@ export async function prepareForSigning(i: { apiConfig: { passphrase: string; co
   if (solved.result.status !== "OPTIMAL" || !solved.verdict.verified) throw new AuthRejection("PLAN_MISMATCH", `local solve is ${solved.result.status}: the browser will not sign a plan it cannot certify`);
   const local = buildPlan({ snapshot: i.snapshot, result: solved.result, contractId: PINNED.contractId, token: PINNED.tokenId, expiresLedger: i.serverPlan.expires_ledger }).plan;
   assertPlansEqual(local, i.serverPlan, PINNED.contractId);
-  const chain = await verifySnapshotAgainstChain(i.snapshot, local);
   const latest = await trustedLatestLedger();
+  assertSnapshotFresh(i.snapshot, PINNED.passphrase, latest);
+  await assertDeployedCodeIsPinned();
+  const chain = await verifySnapshotAgainstChain(i.snapshot, local);
   // 3. the exact authorization entry and preimage
   const verifiedAuth = verifyAuthorizationRequest({ req: i.req, plan: local, trusted: PINNED, latestLedger: latest, signer: i.signer });
   return { review: buildReview(i.snapshot, local), plan: local, chainLedger: chain.ledger, localSolveMs: performance.now() - t0, verifiedAuth };

@@ -12,7 +12,7 @@ export const TESTNET_PASSPHRASE = "Test SDF Network ; September 2015";
 export const MAX_AUTH_HORIZON_LEDGERS = 17_280;
 
 export type AuthRejectionCode =
-  | "MALFORMED" | "NETWORK_MISMATCH" | "DEPLOYMENT_MISMATCH" | "TOKEN_MISMATCH" | "SNAPSHOT_MISMATCH" | "PLAN_MISMATCH" | "BATCH_ID_MISMATCH"
+  | "SNAPSHOT_STALE" | "MALFORMED" | "NETWORK_MISMATCH" | "DEPLOYMENT_MISMATCH" | "TOKEN_MISMATCH" | "SNAPSHOT_MISMATCH" | "PLAN_MISMATCH" | "BATCH_ID_MISMATCH"
   | "SIGNER_MISMATCH" | "FUNCTION_MISMATCH" | "EXTRA_INVOCATION" | "TRANSFER_MISMATCH" | "PREIMAGE_MISMATCH" | "NONCE_MISMATCH" | "EXPIRY_INVALID" | "ALREADY_SIGNED";
 export class AuthRejection extends Error { constructor(readonly code: AuthRejectionCode, message: string) { super(message); this.name = "AuthRejection"; } }
 const reject = (c: AuthRejectionCode, m: string): never => { throw new AuthRejection(c, m); };
@@ -29,6 +29,28 @@ export function assertTrustedNetwork(t: TrustedDeployment, allow: string[] = [TE
 export function assertSnapshotMatchesDeployment(s: Snapshot, t: TrustedDeployment) {
   if (s.contract_id !== t.contractId) reject("DEPLOYMENT_MISMATCH", "snapshot names a different Clearing contract");
   if (s.token_id !== t.tokenId) reject("TOKEN_MISMATCH", "snapshot names a different settlement token");
+}
+
+/** A snapshot is a HISTORICAL observation. Before anything is signed it must name the pinned network and be recent enough that
+ *  the browser's live re-reads (which are what is actually trusted) are about the same state. */
+export const MAX_SNAPSHOT_AGE_LEDGERS = 720; // about one hour at 5 s/ledger
+export function assertSnapshotFresh(s: Snapshot, passphrase: string, latestLedger: number) {
+  if (s.network !== passphrase) reject("NETWORK_MISMATCH", "the snapshot is for a different Stellar network than the one pinned in this application");
+  const l = Number(s.ledger);
+  if (!Number.isInteger(l) || l <= 0) reject("SNAPSHOT_MISMATCH", "the snapshot has no valid observation ledger");
+  if (l > latestLedger + 2) reject("SNAPSHOT_MISMATCH", "the snapshot claims an observation ledger in the future");
+  if (latestLedger - l > MAX_SNAPSHOT_AGE_LEDGERS) reject("SNAPSHOT_STALE", `the snapshot was observed ${latestLedger - l} ledgers ago; request a fresh one (balances shown in it are historical, not current)`);
+}
+
+/** Compare one snapshot edge with the obligation the chain itself reports. Every field the optimizer or the contract relies on must agree. */
+export function assertObligationMatches(e: Snapshot["edges"][number], o: { state: string; debtor: string; creditor: string; original_amount: bigint | string; remaining: bigint | string; version: number | bigint; partial_allowed: boolean }) {
+  const tag = e.id.slice(0, 8);
+  if (o.state !== "Accepted") reject("SNAPSHOT_MISMATCH", `obligation ${tag}… is ${o.state} on chain, not Accepted`);
+  if (String(o.debtor) !== e.debtor || String(o.creditor) !== e.creditor) reject("SNAPSHOT_MISMATCH", `obligation ${tag}… has different parties on chain`);
+  if (Number(o.version) !== Number(e.version)) reject("SNAPSHOT_MISMATCH", `obligation ${tag}… is at a different version on chain`);
+  if (String(o.remaining) !== String(e.amount)) reject("SNAPSHOT_MISMATCH", `obligation ${tag}… outstanding amount differs on chain (the snapshot amount is the OUTSTANDING balance, not the original face value)`);
+  if (BigInt(o.original_amount) < BigInt(o.remaining)) reject("SNAPSHOT_MISMATCH", `obligation ${tag}… reports an outstanding amount above its face value`);
+  if (Boolean(o.partial_allowed) !== Boolean(e.partial_allowed)) reject("SNAPSHOT_MISMATCH", `obligation ${tag}… partial-settlement permission differs from the chain`);
 }
 
 const planB64 = (p: Plan) => planToScVal(p).toXDR("base64");

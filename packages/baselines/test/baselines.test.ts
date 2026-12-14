@@ -54,3 +54,40 @@ describe("baselines report actual payments, not net-position artefacts", () => {
     expect(both).toBeGreaterThan(10); expect(reuseChecked).toBeGreaterThan(10);
   });
 });
+
+import { exactComparatorSnapshots, evaluateDischarge } from "../src/index";
+describe("exact comparators", () => {
+  it("relax limits as documented and never alter obligations", () => {
+    const snap = fixtureToSnapshot(loadReferenceCases()[0]!);
+    const r = exactComparatorSnapshots(snap);
+    expect(r.exact_unweighted.parties).toEqual(snap.parties);
+    expect(r.exact_unweighted.edges.every((e) => e.weight === 1)).toBe(true);
+    expect(r.exact_cap_only.parties.every((q, i) => q.max_debit === snap.parties[i]!.max_debit && q.min_receipt === "0" && q.reserve === "0")).toBe(true);
+    expect(r.exact_full_multilateral.edges.map((e) => e.amount)).toEqual(snap.edges.map((e) => e.amount));
+  });
+  it("an unconstrained discharge that breaks a real limit is reported non-executable or repaired, never passed through", () => {
+    const snap = fixtureToSnapshot(loadReferenceCases()[0]!);
+    const full = evaluateDischarge("exact_full_multilateral", snap, snap.edges.map((e) => ({ id: e.id, amount: e.amount })));
+    expect(full.executable || full.repaired).toBe(true);
+  });
+});
+
+import { replaySequential } from "../src/index";
+describe("sequential strategy persists and replays every installment chronologically", () => {
+  const mk = (bA: string, bB: string): any => ({ network: "SAMPLE", contract_id: "S", token_id: "S", ledger: 1, objective_version: 1,
+    parties: [{ address: "A", balance: bA, reserve: "0", max_debit: "1000", min_receipt: "0", policy_version: 1 }, { address: "B", balance: bB, reserve: "0", max_debit: "1000", min_receipt: "0", policy_version: 1 }],
+    edges: [{ id: "ab", debtor: "A", creditor: "B", amount: "100", version: 1, weight: 1, partial_allowed: true }, { id: "ba", debtor: "B", creditor: "A", amount: "100", version: 1, weight: 1, partial_allowed: true }] });
+  it("two mutually indebted low-balance parties reuse incoming funds: many installments, tiny funding, valid replay", () => {
+    const snap = mk("10", "0");
+    const seqr = runBaselines(snap).find((b) => b.name === "sequential_reuse")!;
+    expect(seqr.executable).toBe(true);
+    expect(seqr.discharged).toBe(200n);
+    expect(seqr.payments.length).toBeGreaterThan(2);               // installments, not one aggregate payment per invoice
+    expect(seqr.minInitialFunding).toBe(10n);                      // chronological peak, not 100
+    expect(replaySequential(snap, seqr.payments).ok).toBe(true);
+  });
+  it("replay rejects a timeline that overdraws before the money arrives", () => {
+    const snap = mk("10", "0");
+    expect(replaySequential(snap, [{ from: "A", to: "B", amount: 100n }]).ok).toBe(false);
+  });
+});

@@ -5,7 +5,7 @@ import { spawnSync, execSync } from "node:child_process";
 import { writeFileSync, mkdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { Rng, SAMPLE_NETWORK } from "@clearing/fixtures";
-import { runBaselines } from "@clearing/baselines";
+import { runBaselines, exactComparatorSnapshots, evaluateDischarge, type ExactName } from "@clearing/baselines";
 import { verifyResult, parseSnapshot } from "@clearing/verifier";
 import type { Snapshot } from "@clearing/schema";
 
@@ -57,7 +57,12 @@ for (const n of SIZES) for (const profile of PROFILES) for (let k = 0; k < SEEDS
   const row: any = { seed, parties: n, edges: snap.edges.length, profile, gross_owed: gross.toString(), status: res.status, certificate_verified: verdict.verified, solve_ms: +solveMs.toFixed(2), verify_ms: +verifyMs.toFixed(2) };
   if (res.status === "OPTIMAL") {
     row.clearing = { W: res.W, D: res.D, cash: res.cash_moved };
-    row.baselines = runBaselines(snap).map((b) => ({ name: b.name, executable: b.executable, W: b.weighted.toString(), D: b.discharged.toString(), cash: b.cashTransferred.toString(), transfers: b.transfers, min_funding: b.minInitialFunding.toString(), raw_violations: b.rawViolations, repaired: b.repaired }));
+    const base = [...runBaselines(snap), ...(Object.entries(exactComparatorSnapshots(snap)) as [ExactName, Snapshot][]).map(([nm, rs]) => {
+      const q = spawnSync(BIN, { input: JSON.stringify(rs), encoding: "utf8", maxBuffer: 1 << 28 });
+      const r = q.status === 0 ? JSON.parse(q.stdout) : null;
+      return evaluateDischarge(nm, snap, r && r.status === "OPTIMAL" ? r.discharge : []);
+    })];
+    row.baselines = base.map((b) => ({ name: b.name, executable: b.executable, W: b.weighted.toString(), D: b.discharged.toString(), cash: b.cashTransferred.toString(), transfers: b.transfers, min_funding: b.minInitialFunding.toString(), raw_violations: b.rawViolations, repaired: b.repaired }));
   }
   rows.push(row);
 }
@@ -68,7 +73,7 @@ const median = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b); retu
 const p95 = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.min(s.length - 1, Math.floor(s.length * 0.95))]! : 0; };
 const statusCounts: Record<string, number> = {};
 for (const r of rows) statusCounts[r.status] = (statusCounts[r.status] ?? 0) + 1;
-const names = ["gross_prefund", "sequential_reuse", "bilateral_netting", "multilateral_net", "zero_cash_cycles", "cap_only_blind"] as const;
+const names = ["gross_prefund", "sequential_reuse", "bilateral_netting", "multilateral_net", "zero_cash_cycles", "cap_only_blind", "exact_full_multilateral", "exact_cap_only", "exact_unweighted"] as const;
 const opt = rows.filter((r) => r.status === "OPTIMAL");
 const perBaseline = names.map((nm) => {
   let better = 0, tie = 0, worse = 0, nonExec = 0, vsW = 0n, optW = 0n, cashBase = 0n, cashOpt = 0n, fundBase = 0n, xfers = 0, viol = 0, eq = 0, cashLower = 0, cashEqual = 0, cashHigher = 0;

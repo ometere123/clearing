@@ -155,3 +155,22 @@ describe("human-readable review", () => {
     expect(BigInt(r.cashMoved)).toBe(r.transfers.reduce((s, t) => s + BigInt(t.amount), 0n));
   });
 });
+
+import { assertObligationMatches, assertSnapshotFresh, MAX_SNAPSHOT_AGE_LEDGERS } from "../src/authcheck";
+describe("snapshot ↔ chain trust (adversarial)", () => {
+  const edge: any = { id: "ab".repeat(32), debtor: "GD", creditor: "GC", amount: "80", version: 3, weight: 5, partial_allowed: true };
+  const chain = (o: any = {}) => ({ state: "Accepted", debtor: "GD", creditor: "GC", original_amount: 100n, remaining: 80n, version: 3, partial_allowed: true, ...o });
+  it("accepts an exact match", () => expect(() => assertObligationMatches(edge, chain())).not.toThrow());
+  for (const [name, o] of Object.entries({
+    state: { state: "Disputed" }, debtor: { debtor: "GX" }, creditor: { creditor: "GX" }, version: { version: 4 }, outstanding: { remaining: 79n },
+    "partial permission flipped": { partial_allowed: false }, "outstanding above face value": { original_amount: 50n },
+  })) it(`rejects: ${name}`, () => expect(() => assertObligationMatches(edge, chain(o))).toThrow());
+  const snap: any = { network: TESTNET_PASSPHRASE, ledger: 1000 };
+  it("rejects a different network id, a future ledger, and a stale observation", () => {
+    expect(() => assertSnapshotFresh(snap, TESTNET_PASSPHRASE, 1010)).not.toThrow();
+    expect(() => assertSnapshotFresh({ ...snap, network: "Public Global Stellar Network ; September 2015" }, TESTNET_PASSPHRASE, 1010)).toThrow();
+    expect(() => assertSnapshotFresh({ ...snap, ledger: 2000 }, TESTNET_PASSPHRASE, 1010)).toThrow();
+    expect(() => assertSnapshotFresh(snap, TESTNET_PASSPHRASE, 1000 + MAX_SNAPSHOT_AGE_LEDGERS + 1)).toThrow();
+    expect(() => assertSnapshotFresh({ ...snap, ledger: 0 }, TESTNET_PASSPHRASE, 1010)).toThrow();
+  });
+});

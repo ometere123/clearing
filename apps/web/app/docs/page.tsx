@@ -13,7 +13,7 @@ export default function Docs() {
           <li>The contract enforces <b>feasibility</b>, not optimality. Optimality is proven off-chain by the certificate and re-checkable by anyone.</li>
           <li>Testnet only. The settlement asset in demos is a disposable test asset. Nothing here has monetary value or has been audited.</li>
           <li>The Testnet relayer that pays fees holds no obligations and no user funds, but it is a hot key on the server; do not reuse the pattern for real value without a custody review.</li>
-          <li>Delegated or smart-account approvals (an accountant signing for a treasury) are not implemented; every party signs for itself.</li>
+          <li>Delegation is scoped to register, accept and dispute only; settlement, direct payment, policy changes and cancellation always need the owner. The contract-account demo enforces a per-transfer limit only (not an aggregate budget) and is not a production financial firewall.</li>
           <li>Archival and restoration of expired Soroban state is not handled by an automated flow yet.</li>
           <li>Server-side wallet transaction preparation is not implemented; obligations are registered with the SDK or CLI.</li>
           <li>Public in-browser Testnet execution is not enabled; a real confirmed settlement and a reproducible local run are provided instead.</li>

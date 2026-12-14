@@ -5,7 +5,8 @@
 import { parseSnapshot, transferPlan, type Snapshot } from "@clearing/schema";
 import { verifyPlanFeasibility } from "@clearing/verifier";
 
-export type BaselineName = "gross_prefund" | "sequential_reuse" | "bilateral_netting" | "multilateral_net" | "zero_cash_cycles" | "cap_only_blind";
+export type BaselineName = "gross_prefund" | "sequential_reuse" | "bilateral_netting" | "multilateral_net" | "zero_cash_cycles" | "cap_only_blind"
+  | "exact_full_multilateral" | "exact_cap_only" | "exact_unweighted";
 export type SettlementModel = "sequential" | "bilateral" | "atomic_net";
 export interface Payment { from: string; to: string; amount: bigint }
 export interface BaselineResult {
@@ -33,10 +34,13 @@ export const LABELS: Record<BaselineName, string> = {
   multilateral_net: "Complete multilateral net settlement (no optimization)",
   zero_cash_cycles: "Cancel only cycles that need no cash",
   cap_only_blind: "Cash-cap-only: net everything, shed obligations when a cap binds, blind to priority/deadlines",
+  exact_full_multilateral: "EXACT full multilateral settlement: the solver with every participant limit removed (what unconstrained netting would discharge)",
+  exact_cap_only: "EXACT cash-cap-only clearing: the solver knowing only each party's spend cap, all priorities equal",
+  exact_unweighted: "EXACT unweighted constrained clearing: the solver with every limit, all priorities equal",
 };
 
 type P = ReturnType<typeof parseSnapshot>;
-type Seq = number[]; // edge indices in execution order
+interface Installment { i: number; amount: bigint } // one payment against edge i, in the order it was made
 
 function trim(snap: Snapshot, p: P, amounts: bigint[], priorityBlind = false) {
   let repaired = false, rawViolations = -1;
@@ -61,22 +65,28 @@ function trim(snap: Snapshot, p: P, amounts: bigint[], priorityBlind = false) {
 }
 
 /** Build the strategy's ACTUAL payments from its final discharge and model; cash is the sum of those payments. */
-function finish(name: BaselineName, snap: Snapshot, p: P, amounts: bigint[], model: SettlementModel, seq?: Seq, orderingsTried = 1, blind = false): BaselineResult {
-  const { amt, repaired, executable, net, rawViolations } = trim(snap, p, amounts, blind);
+function finish(name: BaselineName, snap: Snapshot, p: P, amounts: bigint[], model: SettlementModel, inst?: Installment[], orderingsTried = 1, blind = false): BaselineResult {
+  const { amt, repaired, executable: feasible, net, rawViolations } = trim(snap, p, amounts, blind);
+  let executable = feasible;
   const names = p.parties.map((q) => q.address);
   let payments: Payment[] = [];
   let funding = 0n;
   if (model === "sequential") {
-    const order = seq ?? p.edges.map((_, i) => i);
+    // every installment is persisted in the order it happened; if the shared-limit repair trimmed an invoice, later installments of it are
+    // clipped so the cumulative amount never exceeds what survived. Funding is the peak cumulative net outflow along that exact timeline.
+    const left = amt.map((x) => x);
     const run = names.map(() => 0n), peak = names.map(() => 0n);
-    for (const i of order) {
-      const x = amt[i]!; if (x <= 0n) continue;
-      const e = p.edges[i]!;
+    for (const it of inst ?? p.edges.map((_, i) => ({ i, amount: amt[i]! }))) {
+      const x = it.amount < left[it.i]! ? it.amount : left[it.i]!; if (x <= 0n) continue;
+      left[it.i]! -= x;
+      const e = p.edges[it.i]!;
       payments.push({ from: names[e.debtor]!, to: names[e.creditor]!, amount: x });
       run[e.debtor]! += x; run[e.creditor]! -= x;
       if (run[e.debtor]! > peak[e.debtor]!) peak[e.debtor] = run[e.debtor]!;
     }
     funding = peak.reduce((s, v) => s + v, 0n);
+    // the persisted timeline itself must replay under the limits; a plan whose timeline does not is not executable
+    if (!replaySequential(snap, payments).ok) { executable = false; amt.fill(0n); payments = []; funding = 0n; }
   } else if (model === "bilateral") {
     const res = new Map<string, bigint>();
     p.edges.forEach((e, i) => { if (amt[i]! > 0n) { const k = e.debtor < e.creditor ? `${e.debtor}|${e.creditor}` : `${e.creditor}|${e.debtor}`; res.set(k, (res.get(k) ?? 0n) + (e.debtor < e.creditor ? amt[i]! : -amt[i]!)); } });
@@ -108,11 +118,11 @@ const order = byWeight;
 
 function grossPrefund(snap: Snapshot, p: P): BaselineResult {
   const free = p.parties.map((q) => { const f = q.balance - q.reserve; const c = f < q.maxDebit ? f : q.maxDebit; return c < 0n ? 0n : c; });
-  const amt = p.edges.map(() => 0n), seq: number[] = [];
+  const amt = p.edges.map(() => 0n), seq: Installment[] = [];
   for (const { e, i } of order(p)) {
     let pay = e.amount < free[e.debtor]! ? e.amount : free[e.debtor]!;
     if (!e.partial && pay !== e.amount) pay = 0n;
-    if (pay > 0n) { amt[i] = pay; free[e.debtor]! -= pay; seq.push(i); }
+    if (pay > 0n) { amt[i] = pay; free[e.debtor]! -= pay; seq.push({ i, amount: pay }); }
   }
   const r = finish("gross_prefund", snap, p, amt, "sequential", seq);
   r.minInitialFunding = r.cashTransferred; // every payment is funded by its payer up front; nothing is reused
@@ -123,8 +133,8 @@ function grossPrefund(snap: Snapshot, p: P): BaselineResult {
  *  The spend cap is on the NET position (paid minus received), exactly as the contract enforces it. */
 function sequentialRun(p: P, ord: Ord) {
   const bal = p.parties.map((q) => q.balance), spent = p.parties.map(() => 0n);
-  const amt = p.edges.map(() => 0n), seq: number[] = [];
-  for (let round = 0; round < p.edges.length + 2; round++) {
+  const amt = p.edges.map(() => 0n), seq: Installment[] = [];
+  for (let round = 0; round < 20000; round++) {
     let progress = false;
     for (const { e, i } of ord(p)) {
       const rem = e.amount - amt[i]!;
@@ -133,7 +143,7 @@ function sequentialRun(p: P, ord: Ord) {
       const room = [bal[e.debtor]! - d.reserve, d.maxDebit - spent[e.debtor]!, rem].reduce((m, x) => (x < m ? x : m));
       let pay = room > 0n ? room : 0n;
       if (!e.partial && pay !== rem) pay = 0n;
-      if (pay > 0n) { if (!seq.includes(i)) seq.push(i); amt[i]! += pay; bal[e.debtor]! -= pay; bal[e.creditor]! += pay; spent[e.debtor]! += pay; spent[e.creditor]! -= pay; progress = true; }
+      if (pay > 0n) { seq.push({ i, amount: pay }); amt[i]! += pay; bal[e.debtor]! -= pay; bal[e.creditor]! += pay; spent[e.debtor]! += pay; spent[e.creditor]! -= pay; progress = true; }
     }
     if (!progress) break;
   }
@@ -206,4 +216,41 @@ function capOnlyBlind(snap: Snapshot, p: P): BaselineResult {
 export function runBaselines(snap: Snapshot): BaselineResult[] {
   const p = parseSnapshot(snap);
   return [grossPrefund(snap, p), sequentialReuse(snap, p), bilateral(snap, p), multilateral(snap, p), zeroCashCycles(snap, p), capOnlyBlind(snap, p)];
+}
+
+/** Exact comparators. Each is the SAME exact solver run on a relaxed copy of the snapshot (an optimum, not a heuristic), and its
+ *  discharge is then held to the real snapshot's limits by the independent feasibility checker exactly like every other strategy.
+ *  `executable === false` with `repaired === true` means the relaxed optimum would have broken a real limit and was trimmed. */
+export type ExactName = "exact_full_multilateral" | "exact_cap_only" | "exact_unweighted";
+export function exactComparatorSnapshots(snap: Snapshot): Record<ExactName, Snapshot> {
+  const total = snap.edges.reduce((a, e) => a + BigInt(e.amount), 0n);
+  const huge = String(total * 4n + 1n);
+  const flat = (e: Snapshot["edges"][number]) => ({ ...e, weight: 1 });
+  return {
+    exact_full_multilateral: { ...snap, edges: snap.edges.map(flat), parties: snap.parties.map((q) => ({ ...q, balance: huge, reserve: "0", max_debit: huge, min_receipt: "0" })) },
+    exact_cap_only: { ...snap, edges: snap.edges.map(flat), parties: snap.parties.map((q) => ({ ...q, balance: huge, reserve: "0", min_receipt: "0" })) },
+    exact_unweighted: { ...snap, edges: snap.edges.map(flat) },
+  };
+}
+export function evaluateDischarge(name: ExactName, snap: Snapshot, discharge: { id: string; amount: string }[]): BaselineResult {
+  const p = parseSnapshot(snap);
+  const by = new Map(discharge.map((d) => [d.id, BigInt(d.amount)]));
+  return finish(name, snap, p, p.edges.map((e) => by.get(e.id) ?? 0n), "atomic_net", undefined, 1, true);
+}
+
+/** Replay a sequential payment timeline against the snapshot's limits, one installment at a time, and report the first violation.
+ *  Balances may be reused as funds arrive, but must never fall below the reserve, and a party's net spend may never exceed its cap. */
+export function replaySequential(snap: Snapshot, payments: Payment[]): { ok: boolean; step?: number; why?: string } {
+  const bal = new Map(snap.parties.map((q) => [q.address, BigInt(q.balance)]));
+  const spent = new Map(snap.parties.map((q) => [q.address, 0n]));
+  const q = new Map(snap.parties.map((x) => [x.address, x]));
+  for (let k = 0; k < payments.length; k++) {
+    const t = payments[k]!;
+    bal.set(t.from, (bal.get(t.from) ?? 0n) - t.amount); bal.set(t.to, (bal.get(t.to) ?? 0n) + t.amount);
+    spent.set(t.from, (spent.get(t.from) ?? 0n) + t.amount); spent.set(t.to, (spent.get(t.to) ?? 0n) - t.amount);
+    const f = q.get(t.from)!;
+    if (bal.get(t.from)! < BigInt(f.reserve)) return { ok: false, step: k, why: "balance below reserve" };
+    if (spent.get(t.from)! > BigInt(f.max_debit)) return { ok: false, step: k, why: "spend cap exceeded" };
+  }
+  return { ok: true };
 }
