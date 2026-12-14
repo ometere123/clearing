@@ -13,7 +13,7 @@ The defining advantage is **constraint-aware multilateral discharge**, not ordin
 
 ## Verified flagship
 Alder owes Birch 100, Birch owes Cypress 80, Cypress owes Alder 60 (total 240). Alder will spend at most 20 net; Birch and Cypress each insist on receiving at least 10.
-Result: **210 discharged, 20 cash moved, 30 stays outstanding**; balance deltas A −20, B +10, C +10. Unconstrained full netting would move 0 cash for the cycle but violates the receipt floors, which is exactly what the limits are for.
+Result: **210 discharged, 20 cash moved, 30 stays outstanding**; balance deltas A −20, B +10, C +10.
 - Circle-issued Testnet USDC, genuine Varial extension (hosted app): settlement tx `bab30992ae4af68edec3a3af05cd08f0f5c1b7b843911e365dbd5576259a7ce5`, ledger 6249781 (`evidence/testnet/varial-extension-e2e.json`).
 - Test-signer flagship tx `77cccf8d…3b13` (test infrastructure, not the wallet claim).
 - Reference scenarios S17 (CLRUSD) and U02 (USDC) in `docs/EVIDENCE.md` with every transaction hash.
@@ -34,7 +34,7 @@ Each party with a non-zero position signs its own Soroban authorization entry fo
 D1 never declares a settlement confirmed; confirmation comes from the chain, and the proof-bundle verifier re-checks it against Testnet RPC.
 
 ## Math model (integers only, no floating point)
-Parties i have balance b_i, reserve r_i, spend cap m_i, receipt floor f_i. Obligations e=(d→c) have amount a_e, optional priority weight w_e and divisibility. Choose discharge x_e ∈ [0, a_e] (integral, or all-or-nothing when indivisible) to optimise **lexicographically**: (1) maximise priority-weighted discharge W, (2) maximise total discharged D, (3) minimise cash moved. Cash moved is the sum of positive net positions after discharge; a party's net outflow must respect m_i and the reserve, and its net inflow must be ≥ f_i or zero. The solver is an exact min-cost circulation with integral flows; the certificate carries x, the objective triple and dual/infeasibility witnesses, and the verifier recomputes feasibility and optimality conditions independently. Optimality is only claimed up to 8 indivisible obligations per snapshot; beyond that results are labelled FEASIBLE_ONLY/UNKNOWN. Specification: `docs/spec/02_OPTIMIZER_AND_CERTIFICATES.md`, `docs/spec/CERTIFICATE_FORMAT.md`.
+Parties i have balance b_i, reserve r_i, spend cap m_i, receipt floor f_i. Obligations e=(d→c) have amount a_e, optional priority weight w_e and divisibility. Choose discharge x_e ∈ [0, a_e] (integral, or all-or-nothing when indivisible) to optimise **lexicographically**: (1) maximise priority-weighted discharge W, (2) maximise total discharged D, (3) minimise cash moved. Cash moved is the sum of positive net positions after discharge; a party's net outflow must respect m_i and the reserve, and its net inflow must be ≥ f_i or zero. The solver is an exact min-cost circulation with integral flows; the certificate carries the discharge vector and the objective values (or an infeasibility witness), and the verifier recomputes feasibility and the claimed objective independently; exact field definitions are in `docs/spec/CERTIFICATE_FORMAT.md`. Optimality is only claimed up to 8 indivisible obligations per snapshot; beyond that results are labelled FEASIBLE_ONLY/UNKNOWN. Specification: `docs/spec/02_OPTIMIZER_AND_CERTIFICATES.md`, `docs/spec/CERTIFICATE_FORMAT.md`.
 
 ## Soroban evidence and addresses (Testnet only)
 | Item | Value |
