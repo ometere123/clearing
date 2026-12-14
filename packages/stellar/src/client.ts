@@ -36,6 +36,7 @@ export function planToScVal(p: Plan): xdr.ScVal {
   });
 }
 
+export type CustomSigners = Record<string, (payload: Uint8Array) => xdr.ScVal>;
 export class Chain {
   readonly server: rpc.Server;
   constructor(readonly cfg: NetCfg) { this.server = new rpc.Server(cfg.rpcUrl, { allowHttp: cfg.rpcUrl.startsWith("http://") }); }
@@ -75,12 +76,12 @@ export class Chain {
   }
 
   /** Invoke a contract. Every required auth entry must be signable by an entry of `signers`. Returns the decoded return value and the tx hash. */
-  async invoke(source: Keypair, contractId: string, method: string, args: xdr.ScVal[], signers: Keypair[] = []) {
+  async invoke(source: Keypair, contractId: string, method: string, args: xdr.ScVal[], signers: Keypair[] = [], custom: CustomSigners = {}) {
     const op = new Contract(contractId).call(method, ...args);
-    return this.invokeOp(source, op, signers);
+    return this.invokeOp(source, op, signers, custom);
   }
 
-  async invokeOp(source: Keypair, op: xdr.Operation, signers: Keypair[] = []) {
+  async invokeOp(source: Keypair, op: xdr.Operation, signers: Keypair[] = [], custom: CustomSigners = {}) {
     const acct = await this.server.getAccount(source.publicKey());
     const seq = acct.sequenceNumber();
     // TransactionBuilder mutates the Account it is given (sequence + 1), so every build gets a fresh copy.
@@ -94,6 +95,7 @@ export class Chain {
       const pending = pendingSigners(entry.credentials);
       if (pending.length === 0) { signed.push(entry); continue; }
       const who = pending[0]!;
+      if (custom[who]) { signed.push(await Chain.signCustomEntry(entry, latest + 100, this.cfg.passphrase, custom[who]!)); continue; }
       const kp = signers.find((s) => s.publicKey() === who);
       if (!kp) throw new Error(`no signer available for required auth of ${who}`);
       signed.push(await authorizeEntry(entry, kp, latest + 100, this.cfg.passphrase));
@@ -158,6 +160,18 @@ export class Chain {
     return entry;
   }
 
+  /** Sign an entry for a CONTRACT account (smart account): the signature value is whatever that account's `__check_auth` expects.
+   *  The payload is taken from the SDK's own preimage construction (works for legacy and address-bound credential types). */
+  static async signCustomEntry(entry: xdr.SorobanAuthorizationEntry, validUntil: number, passphrase: string, sign: (payload: Uint8Array) => xdr.ScVal): Promise<xdr.SorobanAuthorizationEntry> {
+    let payload: Uint8Array | undefined;
+    try { await authorizeEntry(entry, async (_pre, pl) => { payload = pl; throw new CapturedPreimage(); }, validUntil, passphrase); } catch (e) { if (!(e instanceof CapturedPreimage)) throw e; }
+    const clone = xdr.SorobanAuthorizationEntry.fromXDR(entry.toXDR());
+    const addr: any = (clone.credentials as any).value;
+    addr.signatureExpirationLedger = validUntil;
+    addr.signature = sign(payload!);
+    return clone;
+  }
+
   /** Attach a wallet-produced Ed25519 signature; the SDK verifies it against the address before returning. */
   async completeAuthEntry(entryB64: string, address: string, signature: Uint8Array, validUntil: number): Promise<string> {
     const entry = xdr.SorobanAuthorizationEntry.fromXDR(entryB64, "base64");
@@ -193,7 +207,8 @@ export class Chain {
 
   /** Read-only call via simulation (no signing, no fee). */
   async read<T = unknown>(source: string, contractId: string, method: string, args: xdr.ScVal[]): Promise<T> {
-    const acct = await this.server.getAccount(source);
+    // Read-only simulation does not need a funded source; a contract address (smart account) or unknown key falls back to a throwaway one.
+    const acct = source.startsWith("G") ? await this.server.getAccount(source).catch(() => new Account(Keypair.random().publicKey(), "0")) : new Account(Keypair.random().publicKey(), "0");
     const tx = new TransactionBuilder(acct, { fee: BASE_FEE, networkPassphrase: this.cfg.passphrase })
       .addOperation(new Contract(contractId).call(method, ...args)).setTimeout(30).build();
     const sim = await this.server.simulateTransaction(tx);

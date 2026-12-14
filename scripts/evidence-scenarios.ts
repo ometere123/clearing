@@ -1,8 +1,8 @@
 // Real-network evidence scenarios. Every scenario deploys its own throwaway contract (+ disposable CLRUSD), drives the real contract
 // with real signatures and records exactly what the network did. Rejections marked "simulation" are Soroban simulation refusals: no
 // transaction was submitted. NETWORK=testnet (default localnet). ONLY=S01,S04 limits the run. Writes evidence/<network>/scenarios-*.json
-import { Keypair } from "@stellar/stellar-sdk";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { Keypair, xdr } from "@stellar/stellar-sdk";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { Chain, LOCALNET, TESTNET, addr, bool, bytes32, i128, u32, u64 } from "../packages/stellar/src/index";
 import { sha256Hex } from "../packages/schema/src/index";
 import { obligationId } from "../packages/stellar/src/index";
@@ -23,7 +23,7 @@ async function scenario(id: string, title: string, expected: string, fn: (r: { t
   try {
     const r = await fn({ tx: (label, hash, ledger) => rec.txs.push({ label, hash, ledger }), res: (x) => (rec.resources = x), extra: (k, v) => ((rec.extra ??= {})[k] = v), contract: (c) => (rec.contract = c) });
     rec.observed = r.observed; rec.pass = r.pass;
-  } catch (e: any) { rec.observed = "SCRIPT ERROR: " + String(e?.message ?? e).slice(0, 400); rec.pass = false; }
+  } catch (e: any) { rec.observed = "SCRIPT ERROR: " + String(e?.message ?? e).slice(0, 400); if (process.env.TRACE) console.log(e?.stack); rec.pass = false; }
   console.log(`${rec.pass ? "✓" : "✗"} ${rec.observed}`); out.push(rec);
   mkdirSync(`${ROOT}evidence/${network}`, { recursive: true }); writeFileSync(`${ROOT}evidence/${network}/scenarios-partial.json`, J(out));
 }
@@ -170,6 +170,54 @@ async function main() {
     const s = await settle(chain, d, built.plan, d.parties); r.tx("settle in USDC", s.tx.hash, s.ledger); r.res(s.resources);
     const after = await Promise.all(d.parties.map((k) => bal(d, k)));
     return { observed: `USDC discharged ${built.grossDischarge}, cash ${built.cashMoved}, balance deltas ${J(after.map((x, i) => x - before[i]!))}`, pass: built.grossDischarge === u(31) && built.cashMoved === u(1) };
+  });
+
+  await scenario("S16", "A smart-account (contract) participant settles with custom authorization", "cycle where B is a C… contract account: its own __check_auth authorizes; an over-limit transfer is refused by the account", async (r) => {
+    const KP = Keypair; const Ch = Chain;
+    const d = await deployScenario(chain, { partyCount: 3, startBalance: 100, maxDebit: 500, defs: [] }); r.contract(d.contractId);
+    const [pa, pb, pc] = d.parties as [Keypair, Keypair, Keypair];
+    const sk = KP.random();
+    const wasm = readFileSync(ROOT + "target/wasm32v1-none/release/smart_account.wasm");
+    const wh = await chain.uploadWasm(d.relayer, wasm);
+    const acct = await chain.deploy(d.relayer, wh, [xdr.ScVal.scvBytes(sk.rawPublicKey()), i128(u(150))]); r.tx("deploy smart account", acct.txHash, acct.ledger);
+    const B = acct.contractId; r.extra("smartAccount", B); r.extra("smartAccountWasmSha256", wh);
+    const custom = { [B]: (payload: Uint8Array) => xdr.ScVal.scvBytes(sk.sign(Buffer.from(payload))) };
+    // move B's funds into the contract account (classic B authorises the SAC transfer)
+    const mv = await chain.invoke(d.relayer, d.token, "transfer", [addr(pb.publicKey()), addr(B), i128(u(100))], [pb]); r.tx("fund smart account with 100 CLRUSD", mv.txHash);
+    const refs = { ab: sha256Hex(new TextEncoder().encode("sa-ab")), bc: sha256Hex(new TextEncoder().encode("sa-bc")), ca: sha256Hex(new TextEncoder().encode("sa-ca")) };
+    const idAB = obligationId(d.contractId, B, refs.ab), idBC = obligationId(d.contractId, pc.publicKey(), refs.bc), idCA = obligationId(d.contractId, pa.publicKey(), refs.ca);
+    const z = bytes32("00".repeat(32));
+    const t1 = await chain.invoke(d.relayer, d.contractId, "register", [addr(B), addr(pa.publicKey()), bytes32(refs.ab), i128(u(100)), u64(0), bool(true), u32(1), z], [], custom); r.tx("smart account registers A→B (as creditor)", t1.txHash);
+    await chain.invoke(d.relayer, d.contractId, "accept", [bytes32(idAB), u32(1)], [pa]);
+    const t2 = await chain.invoke(d.relayer, d.contractId, "register", [addr(pc.publicKey()), addr(B), bytes32(refs.bc), i128(u(100)), u64(0), bool(true), u32(1), z], [pc]);
+    const t3 = await chain.invoke(d.relayer, d.contractId, "accept", [bytes32(idBC), u32(1)], [], custom); r.tx("smart account accepts B→C (as debtor)", t3.txHash);
+    await chain.invoke(d.relayer, d.contractId, "register", [addr(pa.publicKey()), addr(pc.publicKey()), bytes32(refs.ca), i128(u(110)), u64(0), bool(true), u32(1), z], [pa]);
+    await chain.invoke(d.relayer, d.contractId, "accept", [bytes32(idCA), u32(1)], [pc]);
+    const lat = await chain.latestLedger();
+    const t4 = await chain.invoke(d.relayer, d.contractId, "set_policy", [addr(B), u32(0), i128(u(500)), i128(0n), i128(0n), u32(lat + 50000)], [], custom); r.tx("smart account publishes its policy", t4.txHash);
+    void t2;
+    const ids = [idAB, idBC, idCA];
+    const { built } = await planFor(chain, d, ids);
+    const reqs = await chain.prepareSettleAuth(d.relayer.publicKey(), d.contractId, built.plan);
+    const signed: string[] = [];
+    for (const rq of reqs) {
+      if (rq.address === B) {
+        const e = await Ch.signCustomEntry(xdr.SorobanAuthorizationEntry.fromXDR(rq.entry_xdr, "base64"), rq.valid_until, chain.cfg.passphrase, custom[B]!);
+        signed.push(e.toXDR("base64"));
+      } else {
+        const kp = d.parties.find((k) => k.publicKey() === rq.address)!;
+        signed.push(await chain.completeAuthEntry(rq.entry_xdr, rq.address, new Uint8Array(kp.sign(Buffer.from(rq.payload_sha256, "hex"))), rq.valid_until));
+      }
+    }
+    const tx = await chain.buildSettleTx(d.relayer, d.contractId, signed, built.plan);
+    const sent = await chain.sendRaw(tx.xdr); let landed: any = { status: "NOT_FOUND" };
+    for (let i = 0; i < 60 && landed.status === "NOT_FOUND"; i++) { await new Promise((x) => setTimeout(x, 1000)); landed = await chain.server.getTransaction(tx.hash); }
+    r.tx("settle with a contract-account participant", tx.hash, landed.ledger);
+    const { measure } = await import("./lib/scenario"); r.res(measure(tx.xdr));
+    const ok = sent.status === "PENDING" && landed.status === "SUCCESS";
+    // over-limit: the account's own policy (limit 150) refuses a transfer of 200 even though its key signs it
+    const over = await expectReject(() => chain.invoke(d.relayer, d.token, "transfer", [addr(B), addr(pa.publicKey()), i128(u(200))], [], custom));
+    return { observed: `settlement ${landed.status}, discharged ${built.grossDischarge}, signers ${reqs.length} (one is a contract account); transfer of 200 above the account limit 150: ${over ? "refused" : "ACCEPTED"}`, pass: ok && over !== null };
   });
 
   // resource scaling: n-party ring, n obligations of 100 each plus one spur forcing real cash
