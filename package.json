@@ -21,6 +21,10 @@
     "tsup": "^9.0.0",
     "tsx": "^4.23.16",
     "typescript": "^5.9.0",
-    "vitest": "^3.2.0"
+    "vitest": "^3.2.0",
+    "@clearing/fixtures": "workspace:*",
+    "@clearing-stellar/baselines": "workspace:*",
+    "@clearing-stellar/verifier": "workspace:*",
+    "@clearing-stellar/schema": "workspace:*"
   }
 }

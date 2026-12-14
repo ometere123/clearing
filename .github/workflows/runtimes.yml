@@ -1,0 +1,40 @@
+name: runtimes
+# Installs the PUBLISHED @clearing-stellar packages from the npm registry into an empty project and runs the
+# external acceptance script on each supported Node.js version, on Linux and Windows. Manual only.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Published version to test
+        default: 0.1.0-testnet.0
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: runtimes
+  cancel-in-progress: true
+jobs:
+  registry-install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+        node: [20, 22, 24]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "${{ matrix.node }}" }
+      - name: Install from the registry and run the acceptance script
+        shell: bash
+        env: { V: "${{ inputs.version }}" }
+        run: |
+          set -euo pipefail
+          d=$(mktemp -d); cp external-acceptance/acceptance.mjs external-acceptance/flagship-snapshot.json external-acceptance/bundle-flagship-clrusd.json "$d"/
+          cd "$d"
+          npm init -y >/dev/null; npm pkg set type=module
+          npm install --no-audit --no-fund "@clearing-stellar/sdk@$V" "@clearing-stellar/cli@$V" "@clearing-stellar/baselines@$V"
+          node acceptance.mjs
+          npx clearing demo
+          node -e "const s=require('@clearing-stellar/sdk');if(typeof s.loadBundledSolver!=='function')process.exit(1)"

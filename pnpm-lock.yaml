@@ -11,6 +11,18 @@ importers:
       '@apidevtools/swagger-parser':
         specifier: ^13.1.0
         version: 13.1.0(openapi-types@12.1.3)
+      '@clearing-stellar/baselines':
+        specifier: workspace:*
+        version: link:packages/baselines
+      '@clearing-stellar/schema':
+        specifier: workspace:*
+        version: link:packages/schema
+      '@clearing-stellar/verifier':
+        specifier: workspace:*
+        version: link:packages/verifier
+      '@clearing/fixtures':
+        specifier: workspace:*
+        version: link:packages/fixtures
       '@types/node':
         specifier: ^22.0.0
         version: 22.20.8
