@@ -37,7 +37,10 @@ const START = Number(process.env.START || 1); const log = []; const L = (s) => {
   // 4 acceptance
   if (START <= 4) for (const [cred, deb, ref] of defs) {
     const p = P[deb]; await go(p, "/obligations"); for (let k = 0; k < 8 && !(await p.getByRole("row", { name: new RegExp(keys[cred].publicKey().slice(0,5) + ".*Needs your acceptance") }).count()); k++) { await p.waitForTimeout(10000); await go(p, "/obligations"); }
-    await p.getByRole("row", { name: new RegExp(keys[cred].publicKey().slice(0,5) + ".*Needs your acceptance") }).getByRole("button", { name: "Open", exact: true }).click(); await p.getByRole("button", { name: "Accept", exact: true }).click();
+    { const opens = p.getByRole("row", { name: new RegExp(keys[cred].publicKey().slice(0,5) + ".*Needs your acceptance") }).getByRole("button", { name: "Open", exact: true }); const n = await opens.count(); let hit = false;
+      for (let k = 0; k < n && !hit; k++) { await opens.nth(k).click(); await p.waitForTimeout(1500); if ((await p.locator("body").innerText()).includes(ref)) hit = true; else { await p.keyboard.press("Escape"); await p.waitForTimeout(800); } }
+      if (!hit) throw new Error("no acceptance row matched " + ref); }
+    await p.getByRole("button", { name: "Accept", exact: true }).click();
     await p.getByText(/Accepted|accepted/).first().waitFor({ timeout: 90000 }); await p.waitForTimeout(1500); L(`4 accepted ${ref} by debtor org ${deb}`);
   }
   await shot(P[0], "04-obligations-accepted");
