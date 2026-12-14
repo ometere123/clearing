@@ -1,0 +1,22 @@
+# Competitive matrix
+
+**Evidence status.** The "documented" column restates the competitor teardown in `docs/spec/01_PRODUCT_AND_COMPETITORS.md` (documentation reviewed 13 Dec 2026 by the project's handoff). We did **not** execute, audit or independently verify any competitor, a web search for the named projects found no public pages we could cite, and we make no claim about their final scores or participation. "Clearing" cells only cite artifacts that exist in this repository. We do not rank by feature count.
+
+| Project | What they document (not independently verified) | Where Clearing is *different* | What Clearing does **not** claim |
+|---|---|---|---|
+| LEASH | Soroban smart accounts, ZK policy proofs, oracle + x402 agent payments | Network-wide financial optimization with an independently checked certificate, then atomic multi-party settlement; every participant's policy is enforced in the contract | No ZK privacy, no agent payments, no oracle integration. Smart-account support is limited to scoped delegation (`grant_delegate`) |
+| OrbitProp | Prop-trader payouts, attestations, spend wallet | A complete obligation → settlement flow with no external outcome attestor; reproducible inputs and outputs | No trading product |
+| OrbitGuard V3 | Policy vault, token bucket, allowlist, replay guard | Multi-party constraints (reserves, receipt floors, cumulative period budgets), persistent obligation state with versioned compare-and-set, rejection of tampered plans (scenarios S07–S13) | Our cumulative budget is a fixed window per policy, not a rolling token bucket |
+| Starflow | Username pay, claim links, payroll, escrow, subscriptions | Narrow B2B clearing, no-wallet judge exploration (`/demo`, `/lab`), live signed in-browser Testnet run | Not a consumer payments app; no fee sponsorship beyond a disposable Testnet relayer |
+| Soroban Auth Sentinel | Pre-sign inspection of invocations | The browser decodes the actual authorization XDR/preimage and verifies network, contract, token, signer, nonce, expiry and nested transfers **before** a wallet signature (`packages/stellar/src/authcheck.ts`, 16 tests incl. malicious-backend regressions; also run on real simulated entries in the localnet CI job); the contract then enforces independently | Not a generic contract-security scanner |
+| Orbit Invoice | Path payments, muxed ids, refunds, CLI | Partial discharge across many obligations, exact residuals, machine-checkable receipts, atomic multi-party settlement | No cross-asset conversion |
+| Nodus | Partial-discharge contract, zero-cash mode, ≤20 participants in a script, passkeys, no pooled deposit | Exact integer min-cost circulation (non-circular paths, overlapping obligations, per-party policies) with a verifiable certificate; priority-weighted lexicographic objective; partial clearing is **not** presented as new | No passkeys. Largest batch we measured on Testnet is listed in `docs/EVIDENCE.md`; we do not claim more |
+| SetOff | Netting + collateral-backed windows, deterministic engine, mainnet data study | Settles from participants' *existing balances* with exact partial discharge and no collateral pool | We never guarantee settlement without funds; no real-data study (our benchmarks are synthetic and labelled so) |
+| Tobin | Institutional clearing, reviewed net plans | Full hosted flow (Worker + D1 + Vercel) plus reproducible benchmarks and evidence bundles | No institutional review process |
+| Benzo / SettleZK | Privacy-oriented invoice netting | — | **No confidentiality claim**: obligations are public on-chain except the document text, of which only a hash is stored |
+| Cycles (research) | Established liquidity-constrained clearing mathematics | Implemented workflow and reproducible evidence | The mathematics is not ours; at **equal outcome** a plain multilateral net moves the same cash as Clearing (benchmarks: 400/400 ties). Clearing's advantage is feasible discharge under constraints (caps, reserves, floors, indivisibility), verifiability and atomic settlement |
+
+## How to check Clearing's side
+- Optimality is machine-checked: `packages/verifier` (independent TypeScript implementation, shares no code with the Rust solver) and the Judge Lab certificate checker.
+- Benchmarks: `benchmarks/` + `scripts/benchmark.ts` (800 seeded synthetic instances; baselines are held to the same constraints).
+- On-chain behaviour: `docs/EVIDENCE.md` (real Testnet transactions) and `docs/SECURITY_MATRIX_STATUS.md`.
