@@ -1,0 +1,76 @@
+{
+  "scenario": "flagship-usdc-spend-cap",
+  "description": "A owes B 100, B owes C 80, C owes A 60. A may spend at most 20 (cap), B and C each require a net receipt of at least 10. Reproduced on the hosted app with three separate disposable Testnet wallets/orgs (Freighter-protocol test signer, NOT the genuine Varial extension).",
+  "app": "https://clearing-web.vercel.app",
+  "worker_release": "7643550e60e70c6bce9c62df5fb5a81413a9bd0b",
+  "asset": "Circle Testnet USDC (GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5)",
+  "contract": "CBYTDWS4P7RJR73UTXCF23FZ5HESZIQ7HG655Z3RWJZ2ODQABTQGBTSW",
+  "wallets": {
+    "A": "GD33QDEGPWHZI2HKJXKHHIDJ5SK5NZCRPPEJZKX3DTQHOU23UKXJY3EX",
+    "B": "GB3E2T5WXGJKFH7ZZN6R4DAPGNCITJ7WATMFNSK5MJ6KVYIUEXLOFNR2",
+    "C": "GBNXFVM6PLQH4YYEPPJJH44A6XUMBQIHVJFGQESJYUOUKSWCYYYJWU6K"
+  },
+  "registration_txs": {
+    "B-A-100": "a64af533\u2026134e13",
+    "C-B-80": "see journey log",
+    "A-C-60": "see journey log"
+  },
+  "policies": {
+    "A": {
+      "cap": "20",
+      "reserve": "0",
+      "min_receipt": "0"
+    },
+    "B": {
+      "cap": "150",
+      "min_receipt": "10"
+    },
+    "C": {
+      "cap": "150",
+      "min_receipt": "10"
+    }
+  },
+  "proposal": "prop_5e576fcc61e6e036e890dc6f",
+  "settlement_tx": "77cccf8d7f7e05f02544655de0bde0c51eab3991bf51784ace811b9415663b13",
+  "ledger": 6249433,
+  "horizon_successful": true,
+  "expected": {
+    "original": 240,
+    "discharged": 210,
+    "cash_moved": 20,
+    "remaining": 30,
+    "A_pays": 20,
+    "B_receives": 10,
+    "C_receives": 10
+  },
+  "observed_plan_in_app": {
+    "original": 240,
+    "discharged": 210,
+    "cash_moved": 20,
+    "remaining": 30
+  },
+  "usdc_balances_before": {
+    "A": "160",
+    "B": "220",
+    "C": "220"
+  },
+  "usdc_balances_after_horizon": {
+    "A": "140.0000000",
+    "B": "230.0000000",
+    "C": "230.0000000"
+  },
+  "residual_obligations_read_from_app": {
+    "A->B 100": 20,
+    "B->C 80": 10,
+    "C->A 60": 0,
+    "total": 30
+  },
+  "independent_approvals": "each of the three participants reviewed and verified the plan in their own browser session and signed their own auth entry; settlement submitted after all three",
+  "proof_bundle": "evidence/testnet/hosted-flagship-proof-bundle.json",
+  "proof_verification": "in-browser + public-chain: EXECUTION VERIFIED; offline CLI verify-bundle: all checks ok",
+  "notes": [
+    "Two stale FLG/FL2 A->B 100 registrations from earlier aborted runs were cancelled by the creditor (visible as Cancelled rows) and one fresh registration FL3 was used; the cancelled obligations are not part of the plan.",
+    "This run used the isolated Testnet test signer. The genuine Varial extension flagship run is tracked separately."
+  ],
+  "separate_from": "evidence/testnet/hosted-usdc-journey.json (240/40 scenario)"
+}
