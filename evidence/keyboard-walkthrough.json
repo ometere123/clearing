@@ -1,0 +1,108 @@
+{
+ "steps": [
+  {
+   "step": "first Tab stop is a skip link",
+   "ok": true,
+   "detail": "Skip to content"
+  },
+  {
+   "step": "Connect wallet reachable by Tab",
+   "ok": true,
+   "detail": "after 3 tabs"
+  },
+  {
+   "step": "signed in with keyboard only",
+   "ok": true
+  },
+  {
+   "step": "sidebar 'Obligations' reachable by Tab",
+   "ok": true,
+   "detail": "after 5 tabs"
+  },
+  {
+   "step": "Enter navigates to Obligations",
+   "ok": true
+  },
+  {
+   "step": "'Register obligation' reachable by Tab",
+   "ok": true,
+   "detail": "after 13 tabs"
+  },
+  {
+   "step": "Enter opens the register dialog",
+   "ok": true
+  },
+  {
+   "step": "focus moves into the dialog",
+   "ok": true,
+   "detail": "Close dialog"
+  },
+  {
+   "step": "focus stays inside the dialog across 30 Tabs (trap)",
+   "ok": false,
+   "detail": "2 escapes"
+  },
+  {
+   "step": "every dialog control shows a visible focus indicator",
+   "ok": false,
+   "detail": "INPUT; INPUT"
+  },
+  {
+   "step": "Shift+Tab stays inside the dialog",
+   "ok": true
+  },
+  {
+   "step": "Escape closes the dialog",
+   "ok": true
+  },
+  {
+   "step": "focus returns to the control that opened the dialog",
+   "ok": true,
+   "detail": "Register obligation"
+  },
+  {
+   "step": "/overview: 35 Tab stops, all with a visible focus indicator",
+   "ok": true
+  },
+  {
+   "step": "/liquidity: 68 Tab stops, all with a visible focus indicator",
+   "ok": true
+  },
+  {
+   "step": "/engine: 67 Tab stops, all with a visible focus indicator",
+   "ok": true
+  },
+  {
+   "step": "/settlements: 68 Tab stops, all with a visible focus indicator",
+   "ok": true
+  },
+  {
+   "step": "/inbox: 67 Tab stops, all with a visible focus indicator",
+   "ok": true
+  },
+  {
+   "step": "/reconciliation: 68 Tab stops, all with a visible focus indicator",
+   "ok": true
+  },
+  {
+   "step": "/networks: 68 Tab stops, all with a visible focus indicator",
+   "ok": true
+  },
+  {
+   "step": "/team: 68 Tab stops, all with a visible focus indicator",
+   "ok": true
+  },
+  {
+   "step": "/wallet: 67 Tab stops, all with a visible focus indicator",
+   "ok": true
+  }
+ ],
+ "problems": [
+  "focus stays inside the dialog across 30 Tabs (trap)",
+  "every dialog control shows a visible focus indicator"
+ ],
+ "trigger": "Register obligation",
+ "base": "https://clearing-web.vercel.app",
+ "at": "2026-12-14T20:36:35.221Z",
+ "note": "Automated keyboard-only run (Playwright keyboard events) with a test-signer wallet against the deployed app. Not a screen-reader test."
+}
