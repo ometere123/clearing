@@ -27,8 +27,8 @@ Revision this matrix describes: see `git log`. Production at last check: release
 
 ## Owner actions needed
 
-1. npm: provide a publish credential reachable inside the sandbox, or enable Trusted Publishing for the six packages; confirm scope ownership. Revoke it after release.
-2. Set default branch `main`; delete the session branch; make the repository public after a final secret scan.
+1. npm: configure npm Trusted Publishing (repo `ometere123/clearing`, workflow `release.yml`, environment `npm-release`) and revoke both temporary npm tokens.
+2. Make the repository public after a final secret scan.
 3. Provide interview/usability participants (or accept the disclosed gap).
 4. Confirm competition eligibility for pre-window work; authorize any submission.
 5. Revoke the temporary Cloudflare token after the final deployment.

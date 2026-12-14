@@ -7,7 +7,7 @@
     "sandbox_database": {
       "name": "clearing",
       "database_id": "650cc433-ba03-4e83-ab80-241e31edc7d6",
-      "note": "historical CLRUSD data preserved unchanged; migration 0008 also applied; bound only to the (not yet deployed) clearing-api-sandbox environment"
+      "note": "historical CLRUSD data preserved unchanged; migration 0008 applied; bound to the deployed clearing-api-sandbox Worker"
     }
   },
   "cloudflare_worker": {
@@ -26,7 +26,7 @@
     "project": "clearing-web",
     "project_id": "prj_L8d3Zd0mTIRQOnnY6AMpwsOYdsFb",
     "root_directory": "apps/web",
-    "git": "ometere123/clearing branch main (deployments created from main at an explicit commit sha; the project's configured production branch still names the Claude branch \u2014 owner setting)",
+    "git": "ometere123/clearing branch main (main is the default and only branch; deployments are created at an explicit commit sha)",
     "protection": "Vercel Authentication disabled for this project only (authorised); unauthenticated requests return 200",
     "api_origin": "CLEARING_API_ORIGIN = https://clearing-api.delealufejoel.workers.dev (production + preview)",
     "production_domain": "https://clearing-web.vercel.app",
@@ -40,5 +40,18 @@
       "commit": "f7feca36bfdf69f4c53bf581a1cc34bcfcb7066d"
     },
     "verified": "GET https://clearing-web.vercel.app/release returns git_sha f7feca36bfdf69f4c53bf581a1cc34bcfcb7066d; unauthenticated HTTP 200"
+  },
+  "cloudflare_worker_sandbox": {
+    "name": "clearing-api-sandbox",
+    "deployed": true,
+    "url": "https://clearing-api-sandbox.delealufejoel.workers.dev",
+    "asset": "CLRUSD (disposable sandbox asset, not USDC)",
+    "contract": "CAVLOS45PYAXMLD4ACFPEQEF47QL5XL3E5BO2JVZZGLUXSMH4SKMGMMA",
+    "sac": "CDKZBYEH5Z6MYPUEORZC6WQIPYODL5HPNQL2TVBMLL4EYKHZYWXGPRBN",
+    "relayer_public_key": "GCTGFJPT433WMSEDUSINFXW74WJK44PGTTKHPPRYF4XFDXT5DFVD34UH",
+    "relayer_note": "fresh disposable Testnet key funded by Friendbot; secret held only as a Worker secret and in a gitignored local file",
+    "cron": "*/5 * * * *",
+    "deployed_from": "b640cd5 (wrangler deploy --env sandbox)",
+    "isolation": "separate D1 database, separate relayer, separate contract; does not touch the USDC environment"
   }
 }

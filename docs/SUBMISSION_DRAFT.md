@@ -61,7 +61,7 @@ Rust optimizer (native + WASM), Soroban contract (soroban-sdk 30), Cloudflare Wo
 
 ## Checklist before submitting
 - [ ] Re-read official rules (window, eligibility, AI policy, repo visibility, video length)
-- [ ] Owner: make repository public (after final secret scan), set default branch to main, delete the Claude branch
+- [ ] Owner: make repository public (after final secret scan)
 - [ ] Owner: organizer clarification on pre-window work (PROVENANCE.md)
 - [x] Worker deployed and `CLEARING_API_ORIGIN` points at it
 - [ ] Refresh media from the final deployment
