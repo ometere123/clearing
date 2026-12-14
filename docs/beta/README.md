@@ -1,18 +1,21 @@
-# External beta test plan (3–10 participants) — DRAFT, NOT YET OPEN
+# External beta test plan (3–10 participants): ready except one release gate
 
-**Do not invite participants yet.** The readiness gates in section 1 are not all met. This plan records what must be true first and what the exercise will collect. No participant, result, quote or transaction below exists yet.
+No participant has been invited. No participant, result, quote or transaction below exists yet; this file is a plan. Participants are **usability testers**, not prospective customers, and must be recorded as such.
 
-## 1. Technical readiness gates (all must be YES before inviting anyone)
+## 1. Technical readiness gates
 
 | Gate | Status 2026-12-14 |
 |---|---|
-| Hosted app signs and settles the flagship scenario with three independent Testnet wallets, recorded once by the team | NO — not yet performed end to end in the browser |
-| Real wallet-extension test (Varial, formerly Freighter) of sign-in, auth-entry signing and rejection paths | NO — wallet code exists; no extension-driven E2E has been run |
-| Hosted deployment uses the asset participants will actually hold (Circle Testnet USDC) | NO — the hosted Worker and contract still use the CLRUSD sandbox asset (`deployments/`); migrating requires a new contract deployment and data separation |
-| Bilateral dispute resolution and mutual cancellation available in the browser | NO |
-| Participant-specific approval access and financial-entity vs workspace-membership separation | NO |
-| Recovery paths (expired plan, rejected signature, stale snapshot, interrupted CSV) documented and tested | PARTIAL — errors exist; recovery scenarios not yet scripted |
-| Bug-report intake, results template, consent text | DRAFTED below |
+| Hosted app signs and settles the flagship scenario with three independent wallets | YES: test-signer run (tx `77cccf8d…3b13`) and genuine Varial extension run (tx `bab30992…7ce5`), `evidence/testnet/` |
+| Real wallet-extension test (Varial): sign-in, classic and auth-entry signing, declined signatures, account change, session recovery, expiry | YES: `evidence/testnet/varial-extension-e2e.json` (automated, headless Chromium, disposable accounts; not human usability testing) |
+| Hosted deployment uses Circle Testnet USDC | YES: primary Worker, D1 `clearing-usdc` and contract `CBYTDWS4…TGSW` |
+| Bilateral dispute resolution, mutual cancellation, financial entities, participant-specific approvals | YES (API tests; hosted journeys recorded in `docs/ACCEPTANCE_MATRIX.md`) |
+| Recovery paths (expired plan, declined signature, interrupted CSV, CSRF/session recovery, account switch) | YES, exercised with the genuine extension |
+| Invoice history on the hosted app | PENDING: a production bug (D1 LIKE limit) was fixed in the Worker on 2026-12-14; the frontend change that surfaces history errors waits for the Vercel allowance to reset |
+| Final production acceptance run on the consolidated release candidate | PENDING |
+| Bug-report intake, results template, consent text | Below and `RESULTS_TEMPLATE.md` |
+
+Invite participants only after the two PENDING rows are YES.
 
 ## 2. Supported wallet
 
@@ -60,3 +63,21 @@ Participant counts by type, completion rate per scenario, time-to-complete, fail
 ## 9. Consent text
 
 "This is an experimental Stellar Testnet research project. You will use a new Testnet wallet with no real value. Your feedback may be summarized anonymously. You may stop at any time. We will never ask for your secret key."
+
+
+## 10. Participant onboarding kit (copy to each participant)
+
+1. **Wallet.** Install Varial from the links on docs.varialwallet.com. Create a brand-new wallet used only for this test. Never import a wallet that holds real funds. Switch it to Testnet.
+2. **Funds.** Follow section 3: Friendbot XLM, USDC trustline, Circle faucet USDC. If the faucet is rate limited, wait or ask the organizer; do not work around it.
+3. **Sign in** at https://clearing-web.vercel.app/app with "Connect wallet" and approve the connection and the sign-in message.
+4. **Organization.** Create an organization named for your fictional business, then accept the network invitation sent by the organizer (the organizer sends your public key; you send yours).
+5. **Run the scenario** you were assigned from section 4. Register only the invoices your role is the creditor of; accept those you are the debtor of; set the limits stated in the scenario.
+6. **Settlement.** Open the proposed settlement, check the plan and the certificate verification, and approve only your own authorization. Check the proof page and download the bundle.
+7. **Recovery.** If a step fails, reload the page; sign-in survives a reload. A declined signature changes nothing and can be retried. An expired plan needs a new proposal from the Engine. An interrupted CSV import resumes from the banner without re-signing registered rows. If your wallet's active account differs from the signed-in account the app refuses to sign: switch back or sign out and in.
+8. **Never share** a secret key, recovery phrase or screenshot of either. Public keys and transaction hashes are fine.
+
+## 11. Larger exercises (within verified limits)
+
+- **Five-to-six participants (scenario B).** Design a network with two cycles and one chain, each participant a creditor and a debtor, one participant with a spend cap and one with a minimum receipt. Keep every plan within the verified limits in `docs/PERFORMANCE.md`.
+- **Ten participants (scenario C).** One ring of ten with a chord. The executed Testnet maximum is a 12-party ring (`docs/PERFORMANCE.md`); stay at or below it.
+Invitations: send each participant their onboarding kit, their fictional business name, their role in the scenario and the network invitation. Collect feedback with the questionnaire in section 6 and the results template; report only anonymized results.

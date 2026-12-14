@@ -1,120 +1,105 @@
 {
-  "updated_utc": "2026-12-14T11:10:00Z",
-  "network": "stellar-testnet",
-  "gates": {
-    "G0": {
-      "state": "partial",
-      "note": "toolchain pinned; official rules page unverified (PROVENANCE.md eligibility question open)"
-    },
-    "G1": {
-      "state": "tested",
-      "note": "Rust<->TS canonical encoding parity on 12 fixtures"
-    },
-    "G2": {
-      "state": "tested",
-      "note": "exact solver + brute-force oracle (3000 seeds) + independent TS verifier (mutation tests)"
-    },
-    "G3": {
-      "state": "tested",
-      "note": "Soroban contract, 30 tests (I01-I40 mapped in docs/SECURITY_MATRIX_STATUS.md)"
-    },
-    "G4": {
-      "state": "tested",
-      "note": "localnet integration with real auth entries and 3 signers; replay rejected"
-    },
-    "G5": {
-      "state": "tested",
-      "note": "Hono Worker + D1 + DO + cron; 36 API/D1/solver tests; e2e on localnet and public Testnet"
-    },
-    "G6": {
-      "state": "built",
-      "note": "Next.js UI + Judge Lab; layout/console QA at 4 widths; no automated keyboard/contrast/wallet tests yet; /app/network, /app/liquidity not built"
-    },
-    "G7": {
-      "state": "partial",
-      "note": "CI green on the commit above; benchmarks generated; matrix has unmet items I27, I29, I51, I52"
-    },
-    "G8": {
-      "state": "partial",
-      "note": "D1 + Vercel frontend live; Worker live at clearing-api.delealufejoel.workers.dev; see deployments/hosting.json"
-    },
-    "G9": {
-      "state": "not_started",
-      "note": "no demo video, no customer evidence, no market validation"
-    },
-    "G10": {
-      "state": "drafted",
-      "note": "docs/SUBMISSION_DRAFT.md prepared; nothing submitted"
-    },
-    "G11": {
-      "state": "not_started"
-    }
+ "updated_utc": "2026-12-14T20:45:00Z",
+ "scope": "Stellar Testnet only. Not audited. Not production-ready for real funds.",
+ "legend": [
+  "implemented",
+  "tested_locally",
+  "tested_github_actions",
+  "deployed",
+  "verified_on_testnet",
+  "independently_verified",
+  "blocked_external",
+  "out_of_scope"
+ ],
+ "repository": {
+  "visibility": "public",
+  "default_branch": "main",
+  "only_branch": true,
+  "license": "MIT"
+ },
+ "primary_asset": "Circle Testnet USDC (CLRUSD is a separate sandbox)",
+ "deployed": {
+  "worker_primary": {
+   "url": "https://clearing-api.delealufejoel.workers.dev",
+   "git_sha": "e35917d62dc6ea64a2c9a44caf49b326d4b4492d",
+   "version_id": "21b05b2d-af42-4211-bb0c-579dff253bef",
+   "solver_wasm_sha256": "439716207d7a4cf6f217c8d540137e8515ffde30d4c8ed9f6982d45de2739630"
   },
-  "deployed_hosting": {
-    "frontend": "Vercel project clearing-web deployed (protected by Vercel login)",
-    "d1": "created and migrated (650cc433-ba03-4e83-ab80-241e31edc7d6)",
-    "worker": "deployed: https://clearing-api.delealufejoel.workers.dev (Testnet, D1-backed)"
+  "worker_sandbox": {
+   "url": "https://clearing-api-sandbox.delealufejoel.workers.dev",
+   "git_sha": "e35917d62dc6ea64a2c9a44caf49b326d4b4492d",
+   "version_id": "d9bda0ab-15fc-4a5c-b00c-944418cf28c3"
   },
-  "testnet_deployment": "deployments/testnet.json",
-  "testnet_transactions_recorded": "deploy + full settlement via API e2e (evidence/testnet/api-e2e-1797205435859.json)",
-  "test_counts_local": {
-    "typescript_vitest": 93,
-    "rust_contract": 30,
-    "rust_optimizer": 7,
-    "note": "counts from the last local full run; CI is authoritative"
-  },
-  "known_unmet": [
-    "I27",
-    "I29",
-    "I51",
-    "I52"
-  ],
-  "ci": {
-    "run": "https://github.com/ometere123/clearing/actions/runs/49196489498",
-    "commit": "aa2ad4ef5a690c45af1efeaefe3f4380a5a77d95",
-    "result": "guards, rust (fmt, tests, clippy -D warnings, solver WASM), contract (WASM hash reproduces deployments/testnet.json), ts (typecheck, all vitest, web build, benchmarks run), browser (layout QA), localnet (real Soroban integration) all passed",
-    "note": "later commits (docs/status only) are not covered by this run"
-  },
-  "release": {
-    "commit": "f7feca36bfdf69f4c53bf581a1cc34bcfcb7066d",
-    "note": "Worker and frontend serve this commit (see /v1/health and /release); CI result for this commit recorded in the repository's Actions tab."
-  },
-  "audit3": {
-    "done": [
-      "execution binding to receipt",
-      "proof bundle v2 with four statuses + online confirmation",
-      "indexer crash-recovery queue",
-      "relayer lease/sequence hint",
-      "flagship 210/20/30 Testnet scenario in CLRUSD and Circle USDC with EXECUTION_VERIFIED bundles",
-      "exact benchmark comparators + chronological sequential replay",
-      "browser trust: network id, snapshot freshness, partial permission, face vs outstanding, wasm identity",
-      "delegate actions UI (register/accept/dispute as delegate)",
-      "due date + document hash entry",
-      "competitive matrix with direct repository links",
-      "release id exposed by frontend and API"
-    ],
-    "partial": [
-      "smart account: per-transfer limit only (claim narrowed)",
-      "lifecycle UI: bilateral dispute resolution and mutual cancellation need two signatures on one transaction and are not in the browser",
-      "network access control (app membership vs financial entity) not redesigned",
-      "commitment versioning for due date/reference day in the snapshot hash not implemented (weights are hashed, due dates are not)"
-    ],
-    "not_done": [
-      "authenticated three-organization browser end-to-end",
-      "archival/restore demonstrated on a TTL-expiring network",
-      "capacity measurement beyond 12 participants on Testnet beyond the recorded S-series",
-      "per-endpoint Worker performance limits",
-      "Judge Lab flagship live option and cancellation",
-      "commercial interviews (none conducted; none fabricated)",
-      "refreshed demo video/screenshots"
-    ],
-    "owner_actions": [
-      "set default and production branch to main",
-      "delete branch claude/elegant-feynman-tlxw6q after confirming nothing unique",
-      "make repository public (secret scan clean)",
-      "organizer clarification on pre-window work",
-      "explicit approval before any DoraHacks submission",
-      "Cloudflare temporary token revocation"
-    ]
+  "frontend": {
+   "url": "https://clearing-web.vercel.app",
+   "git_sha": "b640cd5ec46f023b78b07bfb7c9dc7faae434a9f",
+   "note": "Older than the Worker. The Worker changes since then are additive (config field, history query fix); the frontend works against it. The final frontend deploy is waiting for the Vercel Hobby deployment allowance to reset."
   }
+ },
+ "verification": {
+  "github_actions_ci": {
+   "run": "https://github.com/ometere123/clearing/actions/runs/49383878089",
+   "commit": "e35917d62dc6ea64a2c9a44caf49b326d4b4492d",
+   "jobs": [
+    "actionlint",
+    "rust",
+    "contract",
+    "ts",
+    "guards",
+    "browser",
+    "localnet"
+   ],
+   "result": "success"
+  },
+  "github_actions_runtimes": {
+   "run": "https://github.com/ometere123/clearing/actions/runs/49380825572",
+   "result": "registry install of the published packages succeeded on Node 20, 22, 24 on ubuntu-24.04 and windows-2022",
+   "commit": "6580d23"
+  },
+  "release_dry_run": {
+   "run": "https://github.com/ometere123/clearing/actions/runs/49368253493",
+   "result": "success; nothing published"
+  },
+  "local": "scripts/verify-local.sh writes evidence/local-verification/*.json; these are local results, never Actions results"
+ },
+ "testnet_evidence": {
+  "hosted_flagship_usdc_test_signer": "evidence/testnet/hosted-flagship-usdc.json (tx 77cccf8d\u20263b13)",
+  "genuine_varial_flagship": "evidence/testnet/varial-extension-e2e.json (tx bab30992\u20267ce5, ledger 6249781)",
+  "proof_bundles": [
+   "evidence/testnet/bundle-flagship-usdc.json",
+   "evidence/testnet/bundle-flagship-clrusd.json",
+   "evidence/testnet/hosted-flagship-proof-bundle.json"
+  ]
+ },
+ "packages": {
+  "count": 7,
+  "scope": "@clearing-stellar",
+  "version": "0.1.0-testnet.0",
+  "published": true,
+  "unpublished_source_changes": "EXECUTION_VERIFIED trust anchors (soroban) and reproducible WASM are in the repository, not in the published version"
+ },
+ "wallets": {
+  "supported": [
+   "Varial (formerly Freighter) 5.54.0, genuine extension verified"
+  ],
+  "not_supported": [
+   "Albedo",
+   "xBull",
+   "LOBSTR"
+  ]
+ },
+ "beta": {
+  "participants_invited": 0,
+  "note": "none invited; no external feedback exists"
+ },
+ "submission": {
+  "submitted": false,
+  "note": "requires owner authorisation"
+ },
+ "open": [
+  "invoice-history screenshot against the fixed endpoint (needs frontend deploy)",
+  "keyboard-only walkthrough record",
+  "contract storage archival/restoration (I27) not implemented",
+  "see docs/SECURITY_MATRIX_STATUS.md partial rows I25, I33, I34, I38, I42, I49, I50, I52"
+ ]
 }
