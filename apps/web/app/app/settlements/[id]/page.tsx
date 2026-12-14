@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { FrontierPanel } from "@/components/FrontierPanel";
+import { useSearchParams } from "next/navigation";
 import { use, useCallback, useEffect, useMemo, useState } from "react";
 import { transferPlan } from "@clearing/schema";
 import { api } from "@/lib/api";
@@ -10,12 +11,29 @@ import { signAuth, walletPassphrase, WalletError } from "@/lib/wallet";
 import { prepareForSigning, PINNED, AuthRejection, type SigningDossier } from "@/lib/trust";
 import { EXPLORER, fmtAmount, shortAddr, shortHash } from "@/lib/format";
 
+function SharePanel({ orgId, proposalId }: { orgId: string; proposalId: string }) {
+  const [nets, setNets] = useState<any[]>([]); const [sel, setSel] = useState(""); const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
+  useEffect(() => { api("GET", `/v1/orgs/${orgId}/networks`).then((r) => { const a = r.networks.filter((n: any) => n.status === "active"); setNets(a); setSel(a[0]?.id ?? ""); }, () => {}); }, [orgId]);
+  if (!nets.length) return null;
+  return (
+    <div className="card"><h2 className="h3">Share with a clearing network</h2>
+      <p className="label" style={{ margin: "6px 0 12px" }}>Participants in organisations of that network will see this proposal in their approval inbox, verify it in their own browser, and approve only for their own address. They cannot release it.</p>
+      <div className="row"><select aria-label="Network" value={sel} onChange={(e) => setSel(e.target.value)} style={{ width: "auto" }}>{nets.map((n) => <option key={n.id} value={n.id}>{n.name}</option>)}</select>
+        <button className="btn" onClick={async () => { setMsg(null); try { await api("POST", `/v1/orgs/${orgId}/proposals/${proposalId}/share`, { network_id: sel }); setMsg({ ok: true, t: "Shared." }); } catch (e: any) { setMsg({ ok: false, t: e.message }); } }}>Share</button></div>
+      {msg && <div className={`banner ${msg.ok ? "ok" : "err"}`} role="status" style={{ marginTop: 8 }}>{msg.t}</div>}
+    </div>);
+}
+
 export default function Settlement({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const s = useSession(); const org = s.activeOrg!;
+  const sp = useSearchParams(); const roomNet = sp.get("room"), roomOrg = sp.get("org");
+  // In a shared room the proposal belongs to the coordinating organisation; participants only read it and approve for their own address.
+  const base = roomNet && roomOrg ? `/v1/rooms/${roomNet}/${roomOrg}/proposals/${id}` : `/v1/orgs/${org.id}/proposals/${id}`;
+  const inRoom = !!(roomNet && roomOrg);
   const [d, setD] = useState<any>(null); const [err, setErr] = useState<string | null>(null); const [busy, setBusy] = useState<string | null>(null);
   const [reqs, setReqs] = useState<any[] | null>(null); const [reviewed, setReviewed] = useState(false); const [dossier, setDossier] = useState<SigningDossier | null>(null); const [rejection, setRejection] = useState<string | null>(null);
-  const load = useCallback(async () => { try { setD(await api("GET", `/v1/orgs/${org.id}/proposals/${id}`)); setErr(null); } catch (e: any) { setErr(e.message); } }, [org.id, id]);
+  const load = useCallback(async () => { try { setD(await api("GET", base)); setErr(null); } catch (e: any) { setErr(e.message); } }, [base]);
   useEffect(() => { void load(); }, [load]);
   useEffect(() => { if (d && ["SUBMITTING", "UNKNOWN"].includes(d.proposal.status)) { const t = setTimeout(() => void load(), 4000); return () => clearTimeout(t); } }, [d, load]);
 
@@ -30,7 +48,7 @@ export default function Settlement({ params }: { params: Promise<{ id: string }>
   const haveMine = d && s.address ? d.approvals.have.includes(s.address) : false;
   const act = async (name: string, f: () => Promise<void>) => { setBusy(name); setErr(null); try { await f(); await load(); } catch (e: any) { setErr(e instanceof WalletError ? e.message : `${e.code ?? ""} ${e.message}`.trim()); } finally { setBusy(null); } };
 
-  const prepare = () => act("prepare", async () => { const r = await api("POST", `/v1/orgs/${org.id}/proposals/${id}/prepare-auth`, {}); setReqs(r.requests); });
+  const prepare = () => act("prepare", async () => { const r = await api("POST", `${base}/prepare-auth`, {}); setReqs(r.requests); });
   /** Independent verification: nothing is shown to the wallet until the browser has re-derived everything itself. */
   const verifyLocally = () => act("verify", async () => {
     const r = reqs?.find((x) => x.address === s.address); if (!r) throw new Error("Load your approval request first.");
@@ -44,9 +62,9 @@ export default function Settlement({ params }: { params: Promise<{ id: string }>
   const approve = () => act("approve", async () => {
     const r = reqs?.find((x) => x.address === s.address); if (!r || !dossier) throw new Error("Verify the request first.");
     const sig = await signAuth(dossier.verifiedAuth.preimageXdr, s.address!, PINNED.passphrase);
-    await api("POST", `/v1/orgs/${org.id}/proposals/${id}/approvals`, { address: s.address, entry_xdr: r.entry_xdr, valid_until: r.valid_until, signature_b64: sig });
+    await api("POST", `${base}/approvals`, { address: s.address, entry_xdr: r.entry_xdr, valid_until: r.valid_until, signature_b64: sig });
   });
-  const execute = () => act("execute", async () => { await api("POST", `/v1/orgs/${org.id}/proposals/${id}/execute`, {}); });
+  const execute = () => act("execute", async () => { await api("POST", `${base}/execute`, {}); });
 
   if (!d) return err ? <div className="banner err" role="alert">{err}</div> : <div className="card" aria-busy="true">Loading…</div>;
   const p = d.proposal; const verified = d.result?.verdict?.verified;
@@ -72,9 +90,10 @@ export default function Settlement({ params }: { params: Promise<{ id: string }>
         <dt>Batch id</dt><dd className="mono">{plan.batch_id}</dd><dt>Certificate hash</dt><dd className="mono">{plan.cert_hash}</dd><dt>Plan expires at ledger</dt><dd>{plan.expires_ledger}</dd>
         <dt>Obligations discharged</dt><dd>{plan.clearings.length}</dd><dt>Fee payer</dt><dd>Clearing relayer (Testnet fee account; holds no obligations)</dd></dl>
         {mine >= 0 && <p style={{ marginTop: 12 }}>Your position: you <b>{view.net[mine]! >= 0n ? "pay" : "receive"} {fmtAmount(view.net[mine]! < 0n ? -view.net[mine]! : view.net[mine]!, 7)}</b> net.</p>}</div>
+      {!inRoom && ["accountant", "treasury_approver", "owner"].includes(org.role) && <SharePanel orgId={org.id} proposalId={id} />}
       <div className="card"><h2 className="h3">Approvals and submission</h2>
         <div className="row" style={{ marginTop: 12 }}>
-          {p.status === "VERIFIED" && <button className="btn" disabled={!!busy} onClick={() => void prepare()}>{busy === "prepare" ? "Preparing…" : "Prepare approvals"}</button>}
+          {p.status === "VERIFIED" && !inRoom && <button className="btn" disabled={!!busy} onClick={() => void prepare()}>{busy === "prepare" ? "Preparing…" : "Prepare approvals"}</button>}
           {["COLLECTING_APPROVALS", "READY"].includes(p.status) && !reqs && mine >= 0 && !haveMine && <button className="btn" disabled={!!busy} onClick={() => void prepare()}>{busy === "prepare" ? "Preparing…" : "Load my approval request"}</button>}
         </div>
         {reqs && mine >= 0 && !haveMine && (<div className="stack" style={{ ["--gap" as any]: "12px", marginTop: 12 }}>
@@ -89,8 +108,10 @@ export default function Settlement({ params }: { params: Promise<{ id: string }>
             <label className="row" style={{ alignItems: "flex-start" }}><input type="checkbox" style={{ minHeight: 24, width: 24 }} checked={reviewed} onChange={(e) => setReviewed(e.target.checked)} /><span>I reviewed the invoices, my net position and the limits above. My wallet will sign the exact authorization this browser verified.</span></label>
             <button className="btn btn-primary" disabled={!reviewed || !!busy} onClick={() => void approve()}>{busy === "approve" ? "Waiting for wallet…" : "Approve in wallet"}</button></>)}</div>)}
         {mine < 0 && p.status !== "CONFIRMED" && <p className="label" style={{ marginTop: 12 }}>Your address is not a participant in this plan; participants approve with their own wallets.</p>}
+        {p.status === "READY" && !inRoom && !["owner", "treasury_approver"].includes(org.role) && <p className="label" style={{ marginTop: 12 }}>All parties approved. Releasing a settlement needs a treasury approver or owner of this organisation.</p>}
+        {inRoom && <p className="label" style={{ marginTop: 12 }}>Shared room: you can approve for your own address. The coordinating organisation releases the settlement.</p>}
         {haveMine && <p className="chip ok" style={{ marginTop: 12 }}>You approved</p>}
-        {p.status === "READY" && <div style={{ marginTop: 16 }}><button className="btn btn-bronze" disabled={!!busy} onClick={() => void execute()}>{busy === "execute" ? "Submitting…" : "Submit settlement to Stellar Testnet"}</button><p className="label" style={{ marginTop: 8 }}>All parties have approved. Submission is idempotent; if the network is unreachable the outcome is resolved by transaction hash.</p></div>}
+        {p.status === "READY" && !inRoom && ["owner", "treasury_approver"].includes(org.role) && <div style={{ marginTop: 16 }}><button className="btn btn-bronze" disabled={!!busy} onClick={() => void execute()}>{busy === "execute" ? "Submitting…" : "Submit settlement to Stellar Testnet"}</button><p className="label" style={{ marginTop: 8 }}>All parties have approved. Submission is idempotent; if the network is unreachable the outcome is resolved by transaction hash.</p></div>}
         {p.status === "COLLECTING_APPROVALS" && <p className="label" style={{ marginTop: 12 }}>{d.approvals.have.length} of {d.approvals.required.length} approvals collected.</p>}
       </div>
       {d.attempts?.length > 0 && <div className="card"><h2 className="h3">Attempts</h2><div className="table-wrap" style={{ marginTop: 12 }}><table><thead><tr><th>Transaction</th><th>Status</th><th>Note</th></tr></thead><tbody>{d.attempts.map((a: any) => <tr key={a.id}><td className="mono"><a href={`${EXPLORER}/tx/${a.tx_hash}`}>{shortHash(a.tx_hash)}</a></td><td>{a.status}</td><td>{a.error ?? ""}</td></tr>)}</tbody></table></div></div>}

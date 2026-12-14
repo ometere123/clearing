@@ -68,7 +68,7 @@ async function toReady(s: Awaited<ReturnType<typeof scenario>>) {
 
 beforeEach(async () => {
   chain = new FakeChain(); setChainOverride(chain);
-  for (const t of ["approvals", "execution_attempts", "proposals", "snapshots", "obligation_meta", "idempotency_keys", "audit_log", "members", "orgs", "sessions", "challenges", "chain_receipts", "chain_obligations", "chain_events", "indexer_cursor", "reconcile_discrepancies", "job_leases", "rate_limits"]) await E.DB.prepare(`DELETE FROM ${t}`).run();
+  for (const t of ["approvals", "execution_attempts", "proposals", "snapshots", "obligation_meta", "idempotency_keys", "audit_log", "proposal_shares", "network_orgs", "networks", "invitations", "members", "orgs", "sessions", "challenges", "chain_receipts", "chain_obligations", "chain_events", "indexer_cursor", "reconcile_discrepancies", "job_leases", "rate_limits"]) await E.DB.prepare(`DELETE FROM ${t}`).run();
 });
 
 describe("wallet session", () => {
@@ -446,5 +446,68 @@ describe("invitations and the treasury-approver role", () => {
     await s.owner.req("POST", `/v1/orgs/${s.org}/members`, { address: acc.address, role: "accountant" });
     expect((await acc.req("POST", `/v1/orgs/${s.org}/proposals/prop_x/execute`, {})).status).toBe(403);
     expect((await acc.req("POST", `/v1/orgs/${s.org}/proposals/prop_x/approvals`, { address: s.A.publicKey(), entry_xdr: "x", valid_until: 1, signature_b64: "A".repeat(88) })).status).not.toBe(200);
+  });
+});
+
+describe("clearing networks, shared rooms and the approval inbox", () => {
+  it("participants in another organisation see a shared proposal, get only their own auth request and approve only for themselves", async () => {
+    const s = await scenario();
+    const snap = await s.owner.req("POST", `/v1/orgs/${s.org}/snapshots`, { obligation_ids: [id(1), id(2), id(3)] });
+    const prop = await s.owner.req("POST", `/v1/orgs/${s.org}/proposals`, { snapshot_id: snap.json.id });
+    const pid = prop.json.id as string;
+    expect((await s.owner.req("POST", `/v1/orgs/${s.org}/proposals/${pid}/prepare-auth`, {})).status).toBe(200);
+
+    const b = new Client(s.B); await b.login();
+    const org2 = (await b.req("POST", "/v1/orgs", { name: "Beta Supplies" })).json.id as string;
+    const outsider = new Client(Keypair.random()); await outsider.login();
+    await outsider.req("POST", "/v1/orgs", { name: "Elsewhere" });
+
+    const net = (await s.owner.req("POST", `/v1/orgs/${s.org}/networks`, { name: "Regional suppliers" })).json.id as string;
+    // before invitation: B has no access, inbox is empty
+    expect((await b.req("GET", `/v1/rooms/${net}/${s.org}/proposals/${pid}`)).status).toBe(404);
+    expect((await b.req("POST", `/v1/orgs/${org2}/networks/${net}/join`, {})).status).toBe(404);
+    expect((await s.owner.req("POST", `/v1/orgs/${s.org}/networks/${net}/invite`, { org_id: org2 })).status).toBe(201);
+    // invited but not active yet: still no access
+    expect((await b.req("GET", `/v1/rooms/${net}/${s.org}/proposals/${pid}`)).status).toBe(404);
+    expect((await b.req("POST", `/v1/orgs/${org2}/networks/${net}/join`, {})).status).toBe(200);
+    // not shared yet
+    expect((await b.req("GET", `/v1/rooms/${net}/${s.org}/proposals/${pid}`)).status).toBe(404);
+    expect((await s.owner.req("POST", `/v1/orgs/${s.org}/proposals/${pid}/share`, { network_id: net })).status).toBe(200);
+
+    const ib = await b.req("GET", "/v1/me/inbox"); expect(ib.status, JSON.stringify(ib.json)).toBe(200); expect(ib.json.inbox.map((x: any) => x.proposal_id)).toContain(pid);
+    expect((await outsider.req("GET", `/v1/rooms/${net}/${s.org}/proposals/${pid}`)).status).toBe(404);
+    expect((await outsider.req("GET", "/v1/me/inbox")).json.inbox).toHaveLength(0);
+    const detail = await b.req("GET", `/v1/rooms/${net}/${s.org}/proposals/${pid}`);
+    expect(detail.status).toBe(200); expect(detail.json.plan).toBeTruthy();
+
+    const pa = await b.req("POST", `/v1/rooms/${net}/${s.org}/proposals/${pid}/prepare-auth`, {});
+    expect(pa.status, JSON.stringify(pa.json)).toBe(200);
+    expect(pa.json.requests).toHaveLength(1); expect(pa.json.requests[0].address).toBe(s.B.publicKey());
+    const r = pa.json.requests[0];
+    const sig = b64(s.B.sign(Buffer.from(r.payload_sha256, "hex")));
+    // cannot approve for someone else
+    const other = (await s.owner.req("POST", `/v1/orgs/${s.org}/proposals/${pid}/prepare-auth`, {})).json.requests.find((x: any) => x.address === s.A.publicKey());
+    expect((await b.req("POST", `/v1/rooms/${net}/${s.org}/proposals/${pid}/approvals`, { address: s.A.publicKey(), entry_xdr: other.entry_xdr, valid_until: other.valid_until, signature_b64: sig })).status).toBe(403);
+    const ok = await b.req("POST", `/v1/rooms/${net}/${s.org}/proposals/${pid}/approvals`, { address: s.B.publicKey(), entry_xdr: r.entry_xdr, valid_until: r.valid_until, signature_b64: sig });
+    expect(ok.status, JSON.stringify(ok.json)).toBe(200);
+    expect((await b.req("GET", "/v1/me/inbox")).json.inbox).toHaveLength(0); // B has signed
+    // B (member of org2 only) still cannot execute in the coordinator's organisation
+    expect((await b.req("POST", `/v1/orgs/${s.org}/proposals/${pid}/execute`, {})).status).toBe(404);
+  });
+
+  it("network-wide discovery lists only obligations whose two parties both belong to the network's organisations", async () => {
+    const s = await scenario();
+    const b = new Client(s.B); await b.login();
+    const org2 = (await b.req("POST", "/v1/orgs", { name: "Beta" })).json.id as string;
+    const net = (await s.owner.req("POST", `/v1/orgs/${s.org}/networks`, { name: "N" })).json.id as string;
+    await s.owner.req("POST", `/v1/orgs/${s.org}/networks/${net}/invite`, { org_id: org2 }); await b.req("POST", `/v1/orgs/${org2}/networks/${net}/join`, {});
+    const ins = (oid: string, d: string, c: string) => E.DB.prepare("INSERT INTO chain_obligations (contract_id,id,version,debtor,creditor,original_amount,remaining,state,due,partial_allowed,priority,doc_commitment,created_ledger,updated_ledger,verified_ledger) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
+      .bind(E.CLEARING_CONTRACT_ID, oid, 2, d, c, "100", "100", "Accepted", 0, 1, 1, "0".repeat(64), 1, 1, 1).run();
+    await ins(id(1), s.A.publicKey(), s.B.publicKey());          // both in network (A in org1, B in org2)
+    await ins(id(2), s.B.publicKey(), s.C.publicKey());          // C is in no member org
+    const r = await b.req("GET", `/v1/networks/${net}/obligations`);
+    expect(r.json.obligations.map((o: any) => o.id)).toEqual([id(1)]);
+    const stranger = new Client(Keypair.random()); await stranger.login();
+    expect((await stranger.req("GET", `/v1/networks/${net}/obligations`)).status).toBe(404);
   });
 });

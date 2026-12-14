@@ -409,16 +409,19 @@ export function createApp() {
     const { repo } = await org(c, "reviewer");
     return c.json({ proposals: (await repo.listProposals(50)).map(publicProposal) });
   });
-  app.get("/v1/orgs/:org/proposals/:id", async (c) => {
-    const { repo, orgId } = await org(c, "reviewer");
-    let p = await repo.getProposal(c.req.param("id"));
+  async function proposalDetail(c: Context<AppEnv>, repo: IntentRepo, orgId: string, id: string) {
+    let p = await repo.getProposal(id);
     if (!p) throw new ApiError("NOT_FOUND", "proposal not found");
     if (["SUBMITTING", "UNKNOWN"].includes(p.status)) { await reconcileProposal(c.env, c.var.chain, orgId, p.id, nowS(c)).catch(() => {}); p = (await repo.getProposal(p.id))!; }
     const approvals = (await repo.listApprovals(p.id)).map((a: any) => a.address);
     const attempts = (await c.env.DB.prepare("SELECT id, tx_hash, status, error, submitted_at, resolved_at FROM execution_attempts WHERE org_id = ? AND proposal_id = ? ORDER BY submitted_at DESC").bind(orgId, p.id).all()).results;
     const required = p.plan_json ? (JSON.parse(p.plan_json) as PlanJson).participants.map((x) => x.address) : [];
     const snapRow = await repo.getSnapshot(p.snapshot_id);
-    return c.json({ proposal: publicProposal(p), result: JSON.parse(p.result_json), plan: p.plan_json ? JSON.parse(p.plan_json) : null, snapshot: snapRow ? JSON.parse(snapRow.snapshot_json) : null, approvals: { required, have: approvals }, attempts });
+    return { proposal: publicProposal(p), result: JSON.parse(p.result_json), plan: p.plan_json ? JSON.parse(p.plan_json) : null, snapshot: snapRow ? JSON.parse(snapRow.snapshot_json) : null, approvals: { required, have: approvals }, attempts };
+  }
+  app.get("/v1/orgs/:org/proposals/:id", async (c) => {
+    const { repo, orgId } = await org(c, "reviewer");
+    return c.json(await proposalDetail(c, repo, orgId, c.req.param("id")));
   });
 
   app.post("/v1/orgs/:org/proposals/:id/prepare-auth", async (c) => {
@@ -439,29 +442,154 @@ export function createApp() {
     });
   });
 
+  const ApprovalBody = z.object({ address: z.string().regex(GADDR), entry_xdr: z.string().max(16384), valid_until: z.number().int(), signature_b64: z.string().min(80).max(100) });
+  async function submitApproval(c: Context<AppEnv>, repo: IntentRepo, orgId: string, actor: string, id: string, data: z.infer<typeof ApprovalBody>) {
+    const p = await repo.getProposal(id);
+    if (!p || !p.plan_json) throw new ApiError("NOT_FOUND", "proposal has no plan");
+    if (!["COLLECTING_APPROVALS", "READY"].includes(p.status)) throw new ApiError("CONFLICT", `proposal is ${p.status}`);
+    const plan = planFromJson(JSON.parse(p.plan_json));
+    if (!plan.participants.some((x) => x.address === data.address)) throw new ApiError("BAD_REQUEST", "address is not a participant of this plan");
+    let signedEntry: string;
+    try { signedEntry = await c.var.chain.completeAuthEntry(c.env.CLEARING_CONTRACT_ID, plan, { address: data.address, entry_xdr: data.entry_xdr, valid_until: data.valid_until, signature: b64.dec(data.signature_b64) }); }
+    catch (e) { throw new ApiError("CERT_INVALID", `auth entry rejected: ${(e as Error).message}`); }
+    const latest = await c.var.chain.latestLedger();
+    const expiresAt = nowS(c) + Math.max(0, data.valid_until - latest) * 5;
+    await repo.putApproval(p.id, data.address, await seal(c.env.AUTH_ENC_KEY, `${orgId}|${p.id}|${data.address}`, signedEntry), expiresAt);
+    await repo.audit(actor, "proposal.approval", { id: p.id, address: data.address });
+    const have = new Set((await repo.listApprovals(p.id)).map((a: any) => a.address));
+    const complete = plan.participants.every((x) => have.has(x.address));
+    let status = p.status;
+    if (complete && p.status === "COLLECTING_APPROVALS") { await repo.transition(p.id, p.version, "COLLECTING_APPROVALS", "READY"); status = "READY"; }
+    return { status: 200, json: { proposal_id: p.id, status, approvals: have.size, required: plan.participants.length } };
+  }
   app.post("/v1/orgs/:org/proposals/:id/approvals", async (c) => {
     const { repo, address: actor, role, orgId } = await org(c, "reviewer");
-    const { data, raw } = await body(c, z.object({ address: z.string().regex(GADDR), entry_xdr: z.string().max(16384), valid_until: z.number().int(), signature_b64: z.string().min(80).max(100) }), 32 * 1024);
+    const { data, raw } = await body(c, ApprovalBody, 32 * 1024);
     if (data.address !== actor && RANK[role] < RANK.treasury_approver) throw new ApiError("FORBIDDEN", "only the signing address or a treasury approver may submit this approval");
+    return idempotent(c, repo, raw, () => submitApproval(c, repo, orgId, actor, c.req.param("id")!, data));
+  });
+
+  // ---------------------------------------------------------------- clearing networks, shared settlement rooms, approval inbox
+  const activeNetworkOrgs = "SELECT no.org_id FROM network_orgs no JOIN members m ON m.org_id = no.org_id WHERE no.network_id = ?1 AND no.status = 'active' AND m.address = ?2";
+  async function needNetworkMember(c: Context<AppEnv>, net: string) {
+    const s = needSession(c);
+    const r = await c.env.DB.prepare(activeNetworkOrgs).bind(net, s.address).first();
+    if (!r) throw new ApiError("NOT_FOUND", "network not found");
+    return s;
+  }
+  app.post("/v1/orgs/:org/networks", async (c) => {
+    const { repo, address } = await org(c, "owner");
+    const { data, raw } = await body(c, z.object({ name: z.string().min(1).max(120) }), 2048);
     return idempotent(c, repo, raw, async () => {
-      const p = await repo.getProposal(c.req.param("id"));
-      if (!p || !p.plan_json) throw new ApiError("NOT_FOUND", "proposal has no plan");
-      if (!["COLLECTING_APPROVALS", "READY"].includes(p.status)) throw new ApiError("CONFLICT", `proposal is ${p.status}`);
-      const plan = planFromJson(JSON.parse(p.plan_json));
-      if (!plan.participants.some((x) => x.address === data.address)) throw new ApiError("BAD_REQUEST", "address is not a participant of this plan");
-      let signedEntry: string;
-      try { signedEntry = await c.var.chain.completeAuthEntry(c.env.CLEARING_CONTRACT_ID, plan, { address: data.address, entry_xdr: data.entry_xdr, valid_until: data.valid_until, signature: b64.dec(data.signature_b64) }); }
-      catch (e) { throw new ApiError("CERT_INVALID", `auth entry rejected: ${(e as Error).message}`); }
-      const latest = await c.var.chain.latestLedger();
-      const expiresAt = nowS(c) + Math.max(0, data.valid_until - latest) * 5;
-      await repo.putApproval(p.id, data.address, await seal(c.env.AUTH_ENC_KEY, `${orgId}|${p.id}|${data.address}`, signedEntry), expiresAt);
-      await repo.audit(actor, "proposal.approval", { id: p.id, address: data.address });
-      const have = new Set((await repo.listApprovals(p.id)).map((a: any) => a.address));
-      const complete = plan.participants.every((x) => have.has(x.address));
-      let status = p.status;
-      if (complete && p.status === "COLLECTING_APPROVALS") { await repo.transition(p.id, p.version, "COLLECTING_APPROVALS", "READY"); status = "READY"; }
-      return { status: 200, json: { proposal_id: p.id, status, approvals: have.size, required: plan.participants.length } };
+      const id = randomId("net"), t = nowS(c);
+      await c.env.DB.batch([
+        c.env.DB.prepare("INSERT INTO networks (id,name,created_by_org,created_at) VALUES (?,?,?,?)").bind(id, data.name, repo.orgId, t),
+        c.env.DB.prepare("INSERT INTO network_orgs (network_id,org_id,status,invited_by,created_at) VALUES (?,?,'active',?,?)").bind(id, repo.orgId, address, t),
+      ]);
+      await repo.audit(address, "network.create", { id });
+      return { status: 201, json: { id, name: data.name } };
     });
+  });
+  app.get("/v1/orgs/:org/networks", async (c) => {
+    const { repo } = await org(c, "reviewer");
+    const nets = (await c.env.DB.prepare("SELECT n.id, n.name, no.status FROM network_orgs no JOIN networks n ON n.id = no.network_id WHERE no.org_id = ? ORDER BY n.created_at").bind(repo.orgId).all()).results as any[];
+    for (const n of nets) n.orgs = (await c.env.DB.prepare("SELECT o.id, o.name, no.status FROM network_orgs no JOIN orgs o ON o.id = no.org_id WHERE no.network_id = ? ORDER BY no.created_at").bind(n.id).all()).results;
+    return c.json({ networks: nets });
+  });
+  app.post("/v1/orgs/:org/networks/:net/invite", async (c) => {
+    const { repo, address } = await org(c, "owner");
+    const { data, raw } = await body(c, z.object({ org_id: z.string().min(3).max(64) }), 1024);
+    return idempotent(c, repo, raw, async () => {
+      const mine = await c.env.DB.prepare("SELECT status FROM network_orgs WHERE network_id = ? AND org_id = ?").bind(c.req.param("net"), repo.orgId).first<{ status: string }>();
+      if (mine?.status !== "active") throw new ApiError("NOT_FOUND", "network not found");
+      const target = await c.env.DB.prepare("SELECT id FROM orgs WHERE id = ?").bind(data.org_id).first();
+      if (!target) throw new ApiError("NOT_FOUND", "organization not found");
+      const r = await c.env.DB.prepare("INSERT INTO network_orgs (network_id,org_id,status,invited_by,created_at) VALUES (?,?,'invited',?,?) ON CONFLICT (network_id,org_id) DO NOTHING").bind(c.req.param("net"), data.org_id, address, nowS(c)).run();
+      if (r.meta.changes !== 1) throw new ApiError("CONFLICT", "organization is already invited or a member");
+      await repo.audit(address, "network.invite_org", { network: c.req.param("net"), org_id: data.org_id });
+      return { status: 201, json: { network_id: c.req.param("net"), org_id: data.org_id, status: "invited" } };
+    });
+  });
+  app.post("/v1/orgs/:org/networks/:net/join", async (c) => {
+    const { repo, address } = await org(c, "owner");
+    const r = await c.env.DB.prepare("UPDATE network_orgs SET status='active' WHERE network_id = ? AND org_id = ? AND status = 'invited'").bind(c.req.param("net"), repo.orgId).run();
+    if (r.meta.changes !== 1) throw new ApiError("NOT_FOUND", "no pending network invitation for this organization");
+    await repo.audit(address, "network.join", { network: c.req.param("net") });
+    return c.json({ network_id: c.req.param("net"), status: "active" });
+  });
+  /** Network-wide discovery: accepted, open obligations whose BOTH parties belong to the network's member organisations. Indexed data; re-verified at snapshot time. */
+  app.get("/v1/networks/:net/obligations", async (c) => {
+    await needNetworkMember(c, c.req.param("net")!);
+    const rows = (await c.env.DB.prepare(`
+      WITH addrs AS (SELECT DISTINCT m.address FROM members m JOIN network_orgs no ON no.org_id = m.org_id WHERE no.network_id = ?1 AND no.status = 'active')
+      SELECT o.id, o.debtor, o.creditor, o.original_amount, o.remaining, o.state, o.version, o.due, o.priority, o.verified_ledger FROM chain_obligations o
+      WHERE o.contract_id = ?2 AND o.state = 'Accepted' AND o.remaining <> '0' AND o.debtor IN (SELECT address FROM addrs) AND o.creditor IN (SELECT address FROM addrs)
+      ORDER BY o.updated_ledger DESC, o.id LIMIT 500`).bind(c.req.param("net"), c.env.CLEARING_CONTRACT_ID).all()).results;
+    return c.json({ obligations: rows, scope: "both counterparties are members of organisations in this network", source: "indexed from contract events" });
+  });
+  app.post("/v1/orgs/:org/proposals/:id/share", async (c) => {
+    const { repo, address } = await org(c, "accountant");
+    const { data, raw } = await body(c, z.object({ network_id: z.string().min(3).max(64) }), 1024);
+    return idempotent(c, repo, raw, async () => {
+      const m = await c.env.DB.prepare("SELECT status FROM network_orgs WHERE network_id = ? AND org_id = ?").bind(data.network_id, repo.orgId).first<{ status: string }>();
+      if (m?.status !== "active") throw new ApiError("NOT_FOUND", "network not found");
+      if (!(await repo.getProposal(c.req.param("id")!))) throw new ApiError("NOT_FOUND", "proposal not found");
+      await c.env.DB.prepare("INSERT INTO proposal_shares (org_id,proposal_id,network_id,shared_by,created_at) VALUES (?,?,?,?,?) ON CONFLICT DO NOTHING").bind(repo.orgId, c.req.param("id"), data.network_id, address, nowS(c)).run();
+      await repo.audit(address, "proposal.share", { id: c.req.param("id"), network: data.network_id });
+      return { status: 200, json: { proposal_id: c.req.param("id"), network_id: data.network_id, shared: true } };
+    });
+  });
+  async function room(c: Context<AppEnv>) {
+    const net = c.req.param("net")!, orgId = c.req.param("org")!, id = c.req.param("id")!;
+    const s = await needNetworkMember(c, net);
+    const shared = await c.env.DB.prepare("SELECT 1 FROM proposal_shares WHERE org_id = ? AND proposal_id = ? AND network_id = ?").bind(orgId, id, net).first();
+    if (!shared) throw new ApiError("NOT_FOUND", "proposal not found in this room");
+    return { repo: intentRepo(c.env.DB, orgId, c.var.now), orgId, id, address: s.address };
+  }
+  app.get("/v1/rooms/:net/:org/proposals/:id", async (c) => {
+    const { repo, orgId, id } = await room(c);
+    return c.json(await proposalDetail(c, repo, orgId, id));
+  });
+  /** Room participants only ever get the request for THEIR OWN address. */
+  app.post("/v1/rooms/:net/:org/proposals/:id/prepare-auth", async (c) => {
+    const { repo, id, address } = await room(c);
+    const p = await repo.getProposal(id);
+    if (!p || !p.plan_json) throw new ApiError("NOT_FOUND", "proposal has no plan");
+    if (!["COLLECTING_APPROVALS", "READY"].includes(p.status)) throw new ApiError("CONFLICT", `proposal is ${p.status}; the coordinating organisation must prepare approvals first`);
+    const plan = planFromJson(JSON.parse(p.plan_json));
+    if (!plan.participants.some((x) => x.address === address)) throw new ApiError("FORBIDDEN", "your address is not a participant of this plan");
+    if (plan.expires_ledger < (await c.var.chain.latestLedger())) throw new ApiError("PLAN_EXPIRED", "plan expired");
+    let requests;
+    try { requests = await c.var.chain.prepareSettleAuth(c.env.CLEARING_CONTRACT_ID, plan); } catch (e) { throw new ApiError("INFEASIBLE", `contract simulation rejected this plan: ${(e as Error).message}`); }
+    return c.json({ proposal_id: p.id, requests: requests.filter((r) => r.address === address) });
+  });
+  app.post("/v1/rooms/:net/:org/proposals/:id/approvals", async (c) => {
+    const { repo, orgId, id, address } = await room(c);
+    const { data, raw } = await body(c, ApprovalBody, 32 * 1024);
+    if (data.address !== address) throw new ApiError("FORBIDDEN", "in a shared room you can only approve for your own address");
+    return idempotent(c, repo, raw, () => submitApproval(c, repo, orgId, address, id, data), address);
+  });
+  /** Approval inbox: proposals waiting for MY signature, from my own organisations and from rooms of networks they belong to. */
+  app.get("/v1/me/inbox", async (c) => {
+    const s = needSession(c);
+    const rows = (await c.env.DB.prepare(`
+      SELECT p.org_id, p.id, p.status, p.expires_ledger, p.created_at, o.name AS org_name,
+             (SELECT ps.network_id FROM proposal_shares ps WHERE ps.org_id = p.org_id AND ps.proposal_id = p.id AND ps.network_id IN (SELECT network_id FROM network_orgs WHERE status='active' AND org_id IN (SELECT org_id FROM members WHERE address = ?1)) LIMIT 1) AS network_id,
+             p.plan_json
+      FROM proposals p JOIN orgs o ON o.id = p.org_id
+      WHERE p.status = 'COLLECTING_APPROVALS'
+        AND (p.org_id IN (SELECT org_id FROM members WHERE address = ?1)
+          OR EXISTS (SELECT 1 FROM proposal_shares ps JOIN network_orgs no ON no.network_id = ps.network_id AND no.status = 'active' JOIN members m ON m.org_id = no.org_id AND m.address = ?1 WHERE ps.org_id = p.org_id AND ps.proposal_id = p.id))
+      ORDER BY p.created_at DESC LIMIT 100`).bind(s.address).all()).results as any[];
+    const out = [];
+    for (const r of rows) {
+      const plan = JSON.parse(r.plan_json) as PlanJson;
+      if (!plan.participants.some((x) => x.address === s.address)) continue;
+      const have = await c.env.DB.prepare("SELECT 1 FROM approvals WHERE org_id = ? AND proposal_id = ? AND address = ?").bind(r.org_id, r.id, s.address).first();
+      if (have) continue;
+      out.push({ org_id: r.org_id, org_name: r.org_name, proposal_id: r.id, network_id: r.network_id, expires_ledger: r.expires_ledger, created_at: r.created_at, participants: plan.participants.length });
+    }
+    return c.json({ inbox: out });
   });
 
   app.post("/v1/orgs/:org/proposals/:id/execute", async (c) => {
