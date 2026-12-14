@@ -9,7 +9,7 @@ const pages = ["/", "/demo", "/lab", "/proof/latest", "/developers", "/docs", "/
   for (const w of [390, 1280]) {
     const ctx = await b.newContext({ viewport: { width: w, height: 900 } });
     for (const path of pages) {
-      const p = await ctx.newPage(); await p.goto(base + path, { waitUntil: "networkidle" }); await p.waitForTimeout(600);
+      const p = await ctx.newPage(); await p.goto(base + path, { waitUntil: path === "/app" ? "domcontentloaded" : "networkidle" }); if (path === "/app") await p.waitForTimeout(2500); await p.waitForTimeout(600);
       await p.evaluate(axeSrc);
       const r = await p.evaluate(() => axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] } }));
       for (const v of r.violations) out.push(`${w} ${path}: [${v.impact}] ${v.id} — ${v.help} (${v.nodes.length} nodes) e.g. ${v.nodes[0].target.join(" ")} ${v.nodes[0].failureSummary?.split("\n")[1] ?? ""}`);

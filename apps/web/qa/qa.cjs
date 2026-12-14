@@ -12,7 +12,7 @@ const pages = ["/", "/demo", "/lab", "/proof/latest", "/developers", "/docs", "/
       const errs = [];
       p.on("console", (m) => { if (m.type() === "error") errs.push(m.text()); });
       p.on("pageerror", (e) => errs.push("pageerror: " + e.message));
-      await p.goto(base + path, { waitUntil: "networkidle" });
+      await p.goto(base + path, { waitUntil: path === "/app" ? "domcontentloaded" : "networkidle" }); if (path === "/app") await p.waitForTimeout(2500);
       if (path === "/" || path === "/demo") await p.waitForSelector("text=independently verified", { timeout: 15000 }).catch(() => problems.push(`${w} ${path}: verified chip missing`));
       await p.waitForTimeout(400);
       const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
