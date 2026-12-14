@@ -1,0 +1,77 @@
+{
+ "schema": "clearing.evidence.varial-extension-e2e/1",
+ "network": "Stellar Testnet",
+ "asset": "Circle Testnet USDC",
+ "extension": {
+  "name": "Varial (formerly Freighter)",
+  "version": "5.54.0",
+  "crx_sha256": "a35f8c7a908ad0d54ee2165b8a19a6682d167c5007f484ab6021dd3689300b33",
+  "loaded": "unpacked in a dedicated Chromium profile per participant; disposable Testnet identities only"
+ },
+ "accounts": [
+  "GBIEKELX4IRFBJJ3WQZCCV465AQY3TOXIFQGBWHXXH2ZRJBQW53IWTBI",
+  "GDDSMAIDKWTOAW6JVINC3QRJ7G3J6APGZWF3YTAMCODHWCOQGQWMFZBV",
+  "GDB5ICHCEGBJKE7H5HVNO2UP4QUYZGKTKK7GPAQLGPPIRFHHIXLHGMTW"
+ ],
+ "flagship": {
+  "proposal": "prop_1171305a47d562e261ba22d2",
+  "tx": "bab30992ae4af68edec3a3af05cd08f0f5c1b7b843911e365dbd5576259a7ce5",
+  "ledger": 6249781,
+  "auth_entry_signatures": 3,
+  "plan": "240 original / 210 discharged / 20 transferred / 30 remaining"
+ },
+ "declined_signatures": {
+  "declined_classic": {
+   "ui_message": "The transaction was declined in your wallet.",
+   "popup_rejects": 1,
+   "row_created": false
+  },
+  "declined_auth_entry": {
+   "ui_message": "The approval was declined in your wallet.",
+   "popup_rejects": 1,
+   "approvals_after_decline": "0 of 3 approvals collected"
+  }
+ },
+ "session_recovery_and_account_change": {
+  "csrf_recovery": {
+   "ok": true,
+   "note": "mutation succeeded after the CSRF token was dropped; the client refreshed it via POST /v1/session/csrf"
+  },
+  "reload_keeps_session": true,
+  "extension_active_after_create": "Account 2",
+  "account_change": {
+   "ui_message": "Varial has not given this site access to GBIEK\u2026WTBI. Reconnect your wallet (sign out and sign in again) before signing.",
+   "wallet_popup_opened": false
+  },
+  "back_to_first_account": "Account 1"
+ },
+ "csv_recovery": {
+  "tag": "CSVG0RM",
+  "stopped_after_decline": {
+   "row1": "CSVG0RM-1 10000000 registered",
+   "row2": "CSVG0RM-2 20000000 failed \u2014 The transaction was declined in your wallet.",
+   "row3": "CSVG0RM-3 30000000 pending",
+   "popup_approved": 1,
+   "popup_rejected": 1
+  },
+  "draft_restored": true,
+  "resume": {
+   "row1": "CSVG0RM-1 10000000 registered",
+   "row2": "CSVG0RM-2 20000000 registered",
+   "row3": "CSVG0RM-3 30000000 registered",
+   "additional_signatures": 2
+  },
+  "export": {
+   "file": "clearing-obligations-USDC.csv",
+   "header": "obligation_id,direction,counterparty,asset,original_amount,discharged_amount,outstanding_amount,state,version,due_unix,created_ledger,verified_ledger",
+   "rows": 3,
+   "includes_csv_rows": null
+  },
+  "history_dialog": "History No indexed events yet. Close"
+ },
+ "expired_authorization": {
+  "status": "pending",
+  "proposal": "prop_c1ebda780d5e91f113815a40"
+ },
+ "limits": "Automated with the genuine extension in headless Chromium. Hardware wallets, mobile wallets and other browsers were not tested. Not an independent audit."
+}
