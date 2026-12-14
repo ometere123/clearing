@@ -39,7 +39,7 @@ async function approvePopup(v, labels, { timeout = 30000 } = {}) {
         await pg.waitForTimeout(800);
         if (labels === "reject") { const b = pg.getByRole("button", { name: /^(cancel|reject)/i }); if (await b.count()) { await b.first().click(); return { route, action: "reject", page: pg }; } }
         const re = Array.isArray(labels) ? new RegExp("^(" + labels.join("|") + ")", "i") : /^(connect|confirm|approve|sign)/i;
-        const b = pg.getByRole("button", { name: re }); if (await b.count()) { const txt = await b.first().innerText(); await b.first().click(); return { route, action: txt, page: pg }; }
+        const b = pg.getByRole("button", { name: re }); if (await b.count()) { const txt = await b.first().innerText(); const w0 = Date.now(); while (!(await b.first().isEnabled()) && Date.now() - w0 < 60000) await pg.waitForTimeout(500); if (!(await b.first().isEnabled())) { await pg.screenshot({ path: "qa/varial-popup-disabled.png" }); console.log("POPUP TEXT", (await pg.locator("body").innerText()).replace(/\s+/g, " ").slice(0, 700)); } await b.first().click({ timeout: 5000 }); return { route, action: txt, page: pg }; }
         return { route, action: null, page: pg };
       }
     }
