@@ -9,7 +9,7 @@ For each of `schema`, `verifier`, `optimizer`, `soroban`, `sdk`, `cli`, `baselin
 
 Create the GitHub environment `npm-release` (Settings → Environments), optionally with a required reviewer. Then revoke **both** temporary npm tokens (the first one was pasted into a chat and must be treated as exposed).
 
-## 2. Publish `0.1.0-testnet.1`
+## 2. Publish (done for `0.1.0-testnet.1`; use for later versions)
 1. Confirm CI is green on the head commit of `main`.
 2. Actions → `release` → Run workflow with `publish=true`, `dry_run=true` first; it rebuilds the WASM, requires rebuilt == committed == browser copy == packed tarball, validates all seven archives and smoke-installs them.
 3. Re-run with `dry_run=false`. Published versions are immutable; never republish an existing version.

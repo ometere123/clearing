@@ -10,7 +10,7 @@ summary: Install the SDK, solve and verify locally, call the API, and run the CL
 npm install @clearing-stellar/sdk
 ```
 
-The seven published packages are `schema`, `verifier`, `optimizer`, `soroban`, `sdk`, `cli` and `baselines`, all under `@clearing-stellar`, version `0.1.0-testnet.0`. Testnet only; not audited.
+The seven published packages are `schema`, `verifier`, `optimizer`, `soroban`, `sdk`, `cli` and `baselines`, all under `@clearing-stellar`, version `0.1.0-testnet.1` (dist-tag `testnet`; install with `@testnet` or the explicit version, because `latest` still points at `0.1.0-testnet.0`). Testnet only; not audited.
 
 ## Solve and verify without an account
 
@@ -46,4 +46,4 @@ Mutating SDK methods take an idempotency key. Create a new one per logical opera
 
 ## Runtime support
 
-Verified by the manual `runtimes` workflow: a clean registry install of the published `0.1.0-testnet.0` packages, the external acceptance script, `npx clearing demo` and a CommonJS `require` check all passed on Node 20, 22 and 24 on both Ubuntu and Windows (6 of 6 jobs). The `0.1.0-testnet.1` packages are prepared in the repository and have been validated and smoke-installed locally from packed archives; the same workflow is re-run against them after they are published. Other runtimes are untested. The packages ship ESM and CommonJS entry points with type declarations, and the optimizer ships its WASM.
+Verified by the manual `runtimes` workflow against the published `0.1.0-testnet.1` packages: a clean registry install, the external acceptance script, `npx clearing demo` and a CommonJS `require` check passed on Node 20, 22 and 24 on both Ubuntu and Windows (6 of 6 jobs). The packages were published with npm provenance. Other runtimes are untested. The packages ship ESM and CommonJS entry points with type declarations, and the optimizer ships its WASM.

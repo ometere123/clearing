@@ -2,7 +2,9 @@
 
 > **Naming (final):** all public packages live under the `@clearing-stellar` npm organization (owned by the project owner): `@clearing-stellar/schema`, `verifier`, `optimizer`, `soroban` (the Stellar/Soroban integration; directory `packages/stellar`), `sdk`, `cli` and `baselines`. The CLI executable is `clearing`.
 >
-> **Publication status (2026-12-14): published.** All seven `0.1.0-testnet.0` versions are live under the `testnet` dist-tag (npm also set `latest` to the same prerelease because it was the first version). The first publish loop appeared to leave versions "staged" (`409 Cannot publish over previously staged version` on retry) but they became visible within minutes; the registry run is recorded in `docs/EXTERNAL_ACCEPTANCE.md`.
+> **Current release (2026-12-14): `0.1.0-testnet.1`**, published by `release.yml` with npm Trusted Publishing and provenance (`testnet` tag), containing the proof-verification hardening and the reproducible optimizer WASM `43971620…9630`; `latest` still points at `0.1.0-testnet.0`. Details of the first release follow.
+>
+> **First publication status (2026-12-14): published.** All seven `0.1.0-testnet.0` versions are live under the `testnet` dist-tag (npm also set `latest` to the same prerelease because it was the first version). The first publish loop appeared to leave versions "staged" (`409 Cannot publish over previously staged version` on retry) but they became visible within minutes; the registry run is recorded in `docs/EXTERNAL_ACCEPTANCE.md`.
 
 **Status: published (experimental, Testnet).** Install: `npm install @clearing-stellar/sdk@testnet`.
 

@@ -50,7 +50,7 @@ Parties i have balance b_i, reserve r_i, spend cap m_i, receipt floor f_i. Oblig
 ## Repository, documentation, packages
 - Repository (public, default branch `main`): https://github.com/ometere123/clearing — scan record `docs/PUBLIC_RELEASE_SCAN.md`.
 - Documentation and developer portal: `/docs` and `/developers` in the frontend (source `apps/web/content`).
-- Packages: `@clearing-stellar/{schema,verifier,optimizer,soroban,sdk,cli,baselines}`; `0.1.0-testnet.0` published, `0.1.0-testnet.1` prepared (`docs/PACKAGES.md`).
+- Packages: `@clearing-stellar/{schema,verifier,optimizer,soroban,sdk,cli,baselines}`; `0.1.0-testnet.1` published with npm provenance (`docs/PACKAGES.md`).
 
 ## Benchmarks
 800 seeded synthetic instances against five constraint-fair baselines (`benchmarks/RESULTS.md`); 3000-seed differential test against a brute-force oracle; 12-party atomic settlement measured at 32.1 M Soroban instructions (`docs/PERFORMANCE.md`). Synthetic data; no competitor software was run; no capital-saved claim.
@@ -85,7 +85,7 @@ CI: GitHub Actions `ci` (actionlint, rust, contract, ts, guards, browser, localn
 | Contract TTLs | `evidence/testnet/ttl-report.json` |
 | Keyboard walkthrough (22 steps, 0 problems) | `evidence/keyboard-walkthrough.json` |
 | Local verification records | `evidence/local-verification/` |
-| Runtimes matrix (6/6 green) | GitHub Actions run 49380825572 |
+| Runtimes matrix on the published `0.1.0-testnet.1` (6/6 green) | GitHub Actions run 49415813069 |
 | CI green on `e35917d` | GitHub Actions run 49383878089 |
 | Proof-bundle hardening | `packages/stellar/test/bundle-adversarial.test.ts` |
 | Security-matrix regressions | `apps/api/test/hardening.test.ts` |

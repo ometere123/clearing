@@ -39,8 +39,8 @@
   },
   "verification": {
     "github_actions_ci": {
-      "run": "https://github.com/ometere123/clearing/actions/runs/49383878089",
-      "commit": "e35917d62dc6ea64a2c9a44caf49b326d4b4492d",
+      "run": "https://github.com/ometere123/clearing/actions/runs/49408102474",
+      "commit": "ccc3be1e19b78f5aab3ae295b01be36ab93fa206",
       "jobs": [
         "actionlint",
         "rust",
@@ -50,18 +50,29 @@
         "browser",
         "localnet"
       ],
-      "result": "success"
+      "result": "success",
+      "earlier": "run 49397277921 on d9cccda (code-identical release candidate)"
     },
     "github_actions_runtimes": {
-      "run": "https://github.com/ometere123/clearing/actions/runs/49380825572",
-      "result": "registry install of the published packages succeeded on Node 20, 22, 24 on ubuntu-24.04 and windows-2022",
-      "commit": "6580d23"
+      "run": "https://github.com/ometere123/clearing/actions/runs/49415813069",
+      "version": "0.1.0-testnet.1",
+      "result": "registry install on Node 20, 22, 24 x ubuntu-24.04 and windows-2022: 6/6 success",
+      "earlier": "run 49380825572 for 0.1.0-testnet.0"
     },
     "release_dry_run": {
-      "run": "https://github.com/ometere123/clearing/actions/runs/49368253493",
+      "run": "https://github.com/ometere123/clearing/actions/runs/49409679281",
       "result": "success; nothing published"
     },
-    "local": "scripts/verify-local.sh writes evidence/local-verification/*.json; these are local results, never Actions results"
+    "local": "scripts/verify-local.sh writes evidence/local-verification/*.json; these are local results, never Actions results",
+    "release_publish": {
+      "workflow": "release.yml (Trusted Publishing only)",
+      "runs": [
+        "49410268329 (schema, verifier, optimizer; soroban failed ENEEDAUTH until its trusted publisher was corrected)",
+        "49414465499 (soroban, sdk, cli, baselines; first three skipped as already published)"
+      ],
+      "source_commit": "ccc3be1e19b78f5aab3ae295b01be36ab93fa206"
+    },
+    "registry_checks": "clean install of all seven: npm audit signatures verified 16 attestations; optimizer WASM 43971620…9630; historical bundles (clrusd, usdc, hosted flagship, external-acceptance copy) EXECUTION_VERIFIED online with the published CLI"
   },
   "testnet_evidence": {
     "hosted_flagship_usdc_test_signer": "evidence/testnet/hosted-flagship-usdc.json (tx 77cccf8d…3b13)",
@@ -75,12 +86,14 @@
   "packages": {
     "count": 7,
     "scope": "@clearing-stellar",
-    "version": "0.1.0-testnet.0",
+    "version": "0.1.0-testnet.1",
     "published": true,
-    "unpublished_source_changes": "0.1.0-testnet.1 (verifier trust anchors/coverage/result-XDR hardening, reproducible WASM) is in source only",
-    "prepared_version": "0.1.0-testnet.1",
-    "prepared_published": false,
-    "prepared_note": "verifier hardening and reproducible WASM 43971620…9630; archives validated and smoke-installed locally; publishing needs the owner's npm Trusted Publishing"
+    "published_utc": "2026-12-14",
+    "provenance": "SLSA provenance v1 via npm Trusted Publishing (release.yml run 49414465499 for soroban/sdk/cli/baselines; run 49410268329 for schema/verifier/optimizer)",
+    "dist_tag": "testnet=0.1.0-testnet.1; latest still points at 0.1.0-testnet.0 (npm set it on the first publish; moving it needs an owner dist-tag command)",
+    "wasm_sha256": "439716207d7a4cf6f217c8d540137e8515ffde30d4c8ed9f6982d45de2739630",
+    "runtimes": "Node 20/22/24 x ubuntu-24.04/windows-2022, 6/6 success (runtimes run 49415813069)",
+    "previous_version": "0.1.0-testnet.0 (no provenance; WASM 6bdc4bc6…84b6)"
   },
   "wallets": {
     "supported": [
@@ -109,5 +122,9 @@
     "competition eligibility clarification and authorization to submit",
     "contract storage restoration (I27) not demonstrated",
     "see docs/SECURITY_MATRIX_STATUS.md partial rows I27, I50, I52"
-  ]
+  ],
+  "source": {
+    "release_commit": "ccc3be1e19b78f5aab3ae295b01be36ab93fa206",
+    "note": "later commits change records/workflow defaults only"
+  }
 }

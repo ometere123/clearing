@@ -87,6 +87,6 @@ Verification tiers: **L** tested locally, **A** tested in GitHub Actions, **D** 
 | 73 | CSV export and invoice history vs chain | Done | I | `evidence/testnet/export-history-verification.json`: 7 rows, 0 mismatches, 21 history events confirmed on Horizon |
 | 74 | Expired and superseded authorizations | Done (Worker undeployed) | T | Expired approvals refused with `PLAN_EXPIRED`; replacement plan approvable; old entries refused on other plans (`apps/api/test/api.test.ts`) |
 | 75 | Runtimes matrix | Done | I | Node 20/22/24 × Ubuntu/Windows on registry packages, 6/6 |
-| 76 | npm `0.1.0-testnet.1` | Prepared, not published | L | Archives validated and smoke-installed locally; packed WASM == committed; publish needs the owner's Trusted Publishing |
+| 76 | npm `0.1.0-testnet.1` | Done | I | Published by `release.yml` through Trusted Publishing with provenance; registry clean install, signatures, WASM `43971620…9630`, historical bundles EXECUTION_VERIFIED with the published CLI, runtimes 6/6 (run 49415813069) |
 | 77 | Beta assignments and submission package | Done (drafts) | L | `docs/beta/ASSIGNMENTS.md`, `docs/submission/`; no participants, no submission |
 

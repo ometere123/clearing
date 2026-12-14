@@ -10,7 +10,7 @@ Classes: NOT_STARTED · IMPLEMENTED (code exists, not yet tested as claimed) · 
 | Source-complete revision | the commit CI-verified last on `main` (see "Final verification" below); **source-complete is not deployed** |
 | Workers (primary and sandbox) | **deployed** at `e35917d62dc6ea64a2c9a44caf49b326d4b4492d`; source since then adds `PLAN_EXPIRED` refusal of expired approvals (not yet deployed; backward compatible) |
 | Frontend (Vercel `clearing-web`) | **deployed at `b640cd5`**; the current source (invoice-history error text, playground fixes, proof wording) is **not deployed** — Vercel Hobby allowance exhausted, `[deploy]` required in a commit message to build |
-| npm | `0.1.0-testnet.0` published (7 packages); `0.1.0-testnet.1` prepared in source (verifier hardening, reproducible WASM), validated and smoke-installed locally, **not published** |
+| npm | **`0.1.0-testnet.1` published** (7 packages, `testnet` tag, npm provenance via Trusted Publishing, source `ccc3be1`; verifier hardening, reproducible WASM `43971620…9630`). `latest` still points at `0.1.0-testnet.0` |
 | Optimizer WASM | repo/browser/worker `43971620…9630` (reproducible); published `0.1.0-testnet.0` carries `6bdc4bc6…84b6` |
 | Contracts / assets | `docs/submission/SUBMISSION_PACKAGE.md` address table |
 | Evidence | Varial extension, export/history, TTL, keyboard (`evidence/`) |
@@ -28,7 +28,7 @@ Classes: NOT_STARTED · IMPLEMENTED (code exists, not yet tested as claimed) · 
 | 4 | Audit critical/high issues | BLOCKED/partial | Open: app-vs-financial-entity permissions, versioned commitments incl. due dates, archival/restore, relayer sequence coordination review, durable projection recovery tests; see `docs/ACCEPTANCE_MATRIX.md` |
 | 5 | Mathematical model, certificates, exact comparators, large amounts | TESTED | Rust+TS differential tests, adversarial certificate tests (verifier 38), exact comparators in `packages/baselines` (13), `benchmarks/RESULTS.md` |
 | 6 | Developer portal: every endpoint/contract fn/event/error/SDK export/CLI command documented; OpenAPI; examples | DEPLOYED (pending redeploy of latest) | `pnpm docs:check` now also compiles every generated SDK example against the real SDK and derives arguments from real signatures; **still missing**: immutable release-pinned source links, separate browser/Node/Python integration guides, playground idempotency-key control and confirmation invalidation on argument change |
-| 7 | npm distribution (7 packages under `@clearing-stellar`) | DEPLOYED | Published 2026-12-14 at `0.1.0-testnet.0` (`testnet` tag); `npm audit signatures` verified; see `docs/PACKAGES.md`. Trusted Publishing / provenance **not yet configured** (published from a local session with an automation token, no provenance); token revocation pending |
+| 7 | npm distribution (7 packages under `@clearing-stellar`) | INDEPENDENTLY_VERIFIED | `0.1.0-testnet.1` published 2026-12-14 through Trusted Publishing with provenance; clean install, `npm audit signatures`, WASM identity, historical bundles online and the Node 20/22/24 × Linux/Windows matrix all passed (see `STATUS.json`). `0.1.0-testnet.0` was published earlier from a local session without provenance. Temporary npm token revocation pending (owner) |
 | 8 | Independent developer acceptance from the registry | INDEPENDENTLY_VERIFIED (partial) | `external-acceptance/` passed against registry-installed packages with real terminal output in `docs/EXTERNAL_ACCEPTANCE.md`; covers steps 1-9 (an "external application" is a script, not an app); registry runtimes matrix later passed on Node 20/22/24 × Ubuntu/Windows (`runtimes` workflow run 49380825572); an installed-package browser run is not recorded |
 | 9 | Flagship 240/210/20/30 evidence, bundles, trusted contract identity, structured failures | INDEPENDENTLY_VERIFIED (Testnet) | `evidence/testnet/bundle-flagship-*.json` verified `EXECUTION_VERIFIED` online by CLI against Stellar RPC on 2026-12-14; verification depends on RPC retention (~7 days) — long-term archive strategy not implemented |
 | 10 | Judge journey without wallet | IMPLEMENTED | Judge Lab, verifier playground, tamper button, downloads; no moderated judge walkthrough has been performed |
@@ -55,7 +55,7 @@ Commits after `d9cccda` change documentation and evidence records only. The firs
 
 ## Owner actions needed
 
-1. npm: configure npm Trusted Publishing (repo `ometere123/clearing`, workflow `release.yml`, environment `npm-release`) and revoke both temporary npm tokens.
+1. npm: Trusted Publishing is configured and proven for all seven packages; revoke both temporary npm tokens and remove the obsolete `NPM_TOKEN` GitHub secret. Optionally move `latest` to `0.1.0-testnet.1` (`npm dist-tag add @clearing-stellar/<pkg>@0.1.0-testnet.1 latest` for each package, needs an owner login).
 2. (done: the repository is public)
 3. Provide interview/usability participants (or accept the disclosed gap).
 4. Confirm competition eligibility for pre-window work; authorize any submission.
