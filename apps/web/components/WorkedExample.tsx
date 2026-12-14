@@ -5,6 +5,7 @@ import cases from "../../../packages/fixtures/data/reference_cases.json";
 import { solveAndVerify, type Solved } from "@/lib/solver";
 import { Network } from "./Network";
 import { transferPlan } from "@clearing/schema";
+import { dischargeById, netByAddress } from "@/lib/results";
 
 /** The landing-page example is not a mock-up: it runs the real solver in your browser and shows the independent checker's verdict. */
 export function WorkedExample() {
@@ -13,8 +14,8 @@ export function WorkedExample() {
   const snap = fixtureToSnapshot((cases as any).cases[0]);
   useEffect(() => { solveAndVerify(snap).then(setS, (e) => setErr(String(e.message))); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   if (err) return <div className="banner err" role="alert">The in-browser solver could not start ({err}). The numbers below need it.</div>;
-  const edges = snap.edges.map((e, i) => ({ id: e.id, from: e.debtor, to: e.creditor, amount: String(e.amount), discharged: s ? s.result.discharge[i].amount : "0" }));
-  const transfers = s ? transferPlan(snap.parties.map((p) => p.address), s.result.net_positions.map((n: any) => BigInt(n.net))) : [];
+  const edges = snap.edges.map((e) => ({ id: e.id, from: e.debtor, to: e.creditor, amount: String(e.amount), discharged: s ? (dischargeById(s.result).get(e.id) ?? "0") : "0" }));
+  const transfers = s ? transferPlan(snap.parties.map((p) => p.address), snap.parties.map((p) => netByAddress(s.result).get(p.address) ?? 0n)) : [];
   const total = snap.edges.reduce((a, e) => a + BigInt(e.amount), 0n);
   return (
     <div className="card" style={{ background: "#fff", color: "var(--ink)" }} aria-live="polite">

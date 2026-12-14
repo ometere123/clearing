@@ -31,7 +31,7 @@ export function createApp() {
     const origin = c.req.header("origin");
     if (origin && origin === c.env.APP_ORIGIN) {
       c.header("access-control-allow-origin", origin); c.header("access-control-allow-credentials", "true"); c.header("vary", "origin");
-      c.header("access-control-allow-headers", "content-type, idempotency-key, x-csrf-token"); c.header("access-control-allow-methods", "GET,POST,OPTIONS");
+      c.header("access-control-allow-headers", "content-type, idempotency-key, x-csrf-token"); c.header("access-control-allow-methods", "GET,POST,DELETE,OPTIONS");
     }
     if (c.req.method === "OPTIONS") return c.body(null, 204);
     const session = await loadSession(c.env, nowS(c), getCookie(c, "clearing_session"));
@@ -87,9 +87,11 @@ export function createApp() {
   }
 
   /** Idempotency-Key protocol around a mutation. Deterministic outcomes are stored and replayed; transient failures release the key. */
-  async function idempotent(c: Context<AppEnv>, repo: IntentRepo, raw: string, run: () => Promise<{ status: number; json: unknown }>) {
-    const key = c.req.header("idempotency-key");
-    if (!key || key.length < 8 || key.length > 128 || !/^[\w.:-]+$/.test(key)) throw new ApiError("BAD_REQUEST", "Idempotency-Key header (8-128 chars) is required");
+  async function idempotent(c: Context<AppEnv>, repo: IntentRepo, raw: string, run: () => Promise<{ status: number; json: unknown }>, actor?: string) {
+    const hdr = c.req.header("idempotency-key");
+    if (!hdr || hdr.length < 8 || hdr.length > 128 || !/^[\w.:-]+$/.test(hdr)) throw new ApiError("BAD_REQUEST", "Idempotency-Key header (8-128 chars) is required");
+    // keys outside an organization (bootstrap) are scoped to the authenticated actor so two users can never collide or replay each other
+    const key = actor ? `${actor}:${hdr}` : hdr;
     const reqHash = hex(await sha256(`${c.req.method} ${new URL(c.req.url).pathname}\n${raw}`));
     const o = await repo.beginIdempotent(key, reqHash);
     if (o.kind === "replay") return c.body(o.body, o.status as any, { "content-type": "application/json", "idempotent-replay": "true" });
@@ -147,6 +149,13 @@ export function createApp() {
     return c.json({ ok: true });
   });
 
+  /** An organization must always keep at least one owner: refuse any demotion/removal that would leave it with none. */
+  async function assertNotLastOwner(c: Context<AppEnv>, orgId: string, address: string) {
+    const r = await c.env.DB.prepare("SELECT address FROM members WHERE org_id = ? AND role = 'owner'").bind(orgId).all<{ address: string }>();
+    const owners = r.results.map((x) => x.address);
+    if (owners.includes(address) && owners.length === 1) throw new ApiError("CONFLICT", "cannot demote or remove the last owner of an organization");
+  }
+
   // ---------------------------------------------------------------- orgs
   app.post("/v1/orgs", async (c) => {
     const s = needSession(c);
@@ -159,12 +168,23 @@ export function createApp() {
         c.env.DB.prepare("INSERT INTO members (org_id,address,role,created_at) VALUES (?,?,'owner',?)").bind(id, s.address, t),
       ]);
       return { status: 201, json: { id, name: data.name, role: "owner" } };
-    });
+    }, s.address);
+  });
+  app.delete("/v1/orgs/:org/members/:address", async (c) => {
+    const { repo, address } = await org(c, "owner");
+    const target = c.req.param("address");
+    if (!GADDR.test(target)) throw new ApiError("BAD_REQUEST", "invalid address");
+    await assertNotLastOwner(c, repo.orgId, target);
+    const r = await c.env.DB.prepare("DELETE FROM members WHERE org_id = ? AND address = ?").bind(repo.orgId, target).run();
+    if (r.meta.changes !== 1) throw new ApiError("NOT_FOUND", "no such member");
+    await repo.audit(address, "member.remove", { address: target });
+    return c.json({ removed: target });
   });
   app.post("/v1/orgs/:org/members", async (c) => {
     const { repo, address } = await org(c, "owner");
     const { data, raw } = await body(c, z.object({ address: z.string().regex(GADDR), role: z.enum(["owner", "accountant", "reviewer"]) }), 2048);
     return idempotent(c, repo, raw, async () => {
+      if (data.role !== "owner") await assertNotLastOwner(c, repo.orgId, data.address);
       await c.env.DB.prepare("INSERT INTO members (org_id,address,role,created_at) VALUES (?,?,?,?) ON CONFLICT (org_id,address) DO UPDATE SET role = excluded.role").bind(repo.orgId, data.address, data.role, nowS(c)).run();
       await repo.audit(address, "member.set", data);
       return { status: 200, json: { address: data.address, role: data.role } };
@@ -299,22 +319,23 @@ export function createApp() {
 
   app.post("/v1/orgs/:org/proposals", async (c) => {
     const { repo, address } = await org(c, "accountant");
-    const { data, raw } = await body(c, z.object({ snapshot_id: z.string().min(1).max(64), allow_feasible_only: z.boolean().default(false) }), 4096);
+    const { data, raw } = await body(c, z.object({ snapshot_id: z.string().min(1).max(64) }), 4096);
     return idempotent(c, repo, raw, async () => {
       const snap = await repo.getSnapshot(data.snapshot_id);
       if (!snap) throw new ApiError("NOT_FOUND", "snapshot not found");
       const snapshot = JSON.parse(snap.snapshot_json) as Snapshot;
       const { result, verdict } = solveChecked(snapshot);
       const resultJson = JSON.stringify({ result, verdict });
-      const ok = result.status === "OPTIMAL" || (result.status === "FEASIBLE_ONLY" && data.allow_feasible_only);
+      const zero = result.status === "OPTIMAL" && !result.discharge.some((d: any) => BigInt(d.amount) > 0n);
+      const ok = result.status === "OPTIMAL" && !zero;
       if (!verdict.verified && result.status !== "FEASIBLE_ONLY") throw new ApiError("CERT_INVALID", "independent verifier rejected the solver result", verdict);
       const id = await repo.createProposal({ snapshot_id: snap.id, solve_status: result.status, result_json: resultJson, created_by: address, status: "SOLVED", verified_ok: verdict.verified });
       if (!ok) {
         await repo.audit(address, "proposal.create", { id, solve_status: result.status, planned: false });
-        return { status: 201, json: { id, status: "SOLVED", solve_status: result.status, planned: false, message: result.message ?? "no executable plan for this snapshot" } };
+        return { status: 201, json: { id, status: "SOLVED", solve_status: result.status, planned: false, message: zero ? "The optimal outcome discharges nothing under the stated limits; no settlement transaction is needed." : result.status === "FEASIBLE_ONLY" ? "Feasible but not proven optimal; such results are never executable." : (result.message ?? "no executable plan for this snapshot"), zero_discharge: zero } };
       }
       const latest = await c.var.chain.latestLedger();
-      const built = buildPlan({ snapshot, result, contractId: c.env.CLEARING_CONTRACT_ID, token: c.env.SETTLEMENT_TOKEN_ID, expiresLedger: latest + 720, allowFeasibleOnly: data.allow_feasible_only });
+      const built = buildPlan({ snapshot, result, contractId: c.env.CLEARING_CONTRACT_ID, token: c.env.SETTLEMENT_TOKEN_ID, expiresLedger: latest + 720 });
       const pj = planToJson(built.plan);
       await repo.transition(id, 1, "SOLVED", "VERIFIED", { plan_json: JSON.stringify(pj), batch_id: built.plan.batch_id, cert_hash: built.plan.cert_hash, expires_ledger: built.plan.expires_ledger, verified_ok: verdict.verified });
       await repo.audit(address, "proposal.create", { id, solve_status: result.status, batch_id: built.plan.batch_id });

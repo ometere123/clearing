@@ -279,6 +279,28 @@ describe("idempotency-key protocol", () => {
   });
 });
 
+describe("bootstrap idempotency is scoped to the actor; last owner is protected", () => {
+  it("two different users using the same key create separate orgs and never replay each other", async () => {
+    const a = new Client(Keypair.random()); await a.login();
+    const b = new Client(Keypair.random()); await b.login();
+    const ra = await a.req("POST", "/v1/orgs", { name: "A Co" }, { "idempotency-key": "shared-key-0001" });
+    const rb = await b.req("POST", "/v1/orgs", { name: "A Co" }, { "idempotency-key": "shared-key-0001" });
+    expect(rb.status).toBe(201);
+    expect(rb.json.id).not.toBe(ra.json.id);
+  });
+  it("cannot demote or remove the last owner, but can once a second owner exists", async () => {
+    const o = new Client(Keypair.random()); await o.login();
+    const created = await o.req("POST", "/v1/orgs", { name: "Solo" });
+    const org = created.json.id;
+    expect((await o.req("POST", `/v1/orgs/${org}/members`, { address: o.address, role: "reviewer" })).status).toBe(409);
+    expect((await o.req("DELETE", `/v1/orgs/${org}/members/${o.address}`)).status).toBe(409);
+    const second = new Client(Keypair.random()); await second.login();
+    expect((await o.req("POST", `/v1/orgs/${org}/members`, { address: second.address, role: "owner" })).status).toBe(200);
+    expect((await o.req("DELETE", `/v1/orgs/${org}/members/${o.address}`)).status).toBe(200);
+    expect((await second.req("DELETE", `/v1/orgs/${org}/members/${second.address}`)).status).toBe(409);
+  });
+});
+
 describe("indexer / reconciler", () => {
   it("indexes events idempotently, re-reads state from chain, and holds a lease", async () => {
     const s = await scenario(); const { pid } = await toReady(s);

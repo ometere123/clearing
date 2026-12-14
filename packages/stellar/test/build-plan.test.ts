@@ -33,9 +33,11 @@ describe("buildPlan only turns independently verified results into a contract pl
     const bad2 = JSON.parse(JSON.stringify(res)); bad2.certificate.branches[0].certificate.claimed.W = "999999999";
     expect(() => buildPlan({ snapshot: snap, result: bad2, contractId: contract, token, expiresLedger: 1000 })).toThrow();
   });
-  it("refuses FEASIBLE_ONLY unless explicitly allowed", () => {
+  it("never builds a plan from FEASIBLE_ONLY, and builds no empty batch for a zero-discharge optimum", () => {
     const snap = withRealAddresses(optimal[0]!), res = solve(snap);
     const fo = { ...JSON.parse(JSON.stringify(res)), status: "FEASIBLE_ONLY" };
     expect(() => buildPlan({ snapshot: snap, result: fo, contractId: contract, token, expiresLedger: 1000 })).toThrow(/FEASIBLE_ONLY/);
+    const zero = JSON.parse(JSON.stringify(res)); zero.discharge.forEach((d: any) => (d.amount = "0"));
+    expect(() => buildPlan({ snapshot: snap, result: zero, contractId: contract, token, expiresLedger: 1000 })).toThrow();
   });
 });

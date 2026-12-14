@@ -26,5 +26,6 @@ const pages = ["/", "/demo", "/lab", "/proof/latest", "/developers", "/docs", "/
     await ctx.close();
   }
   await b.close();
-  console.log(problems.length ? "PROBLEMS:\n" + problems.join("\n") : "QA OK: no overflow, no console errors, verified chips present");
-})();
+  if (problems.length) { console.error("PROBLEMS:\n" + problems.join("\n")); process.exit(1); }
+  console.log("QA OK: no overflow, no console errors, verified chips present");
+})().catch((e) => { console.error(e); process.exit(1); });

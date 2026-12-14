@@ -14,7 +14,7 @@ Businesses owe each other in circles but each can only spend so much cash today.
 ## What it does
 1. Parties register and accept obligations on a Soroban contract (one fixed Stellar asset).
 2. Each party sets a policy: spend cap, protected reserve, minimum receipt.
-3. An exact optimizer (integer min-cost circulation, lexicographic: priority-weighted discharge → count → least cash) finds the best plan and emits a certificate.
+3. An exact optimizer (integer min-cost circulation, lexicographic: priority-weighted discharge → total amount discharged → least cash moved) finds the best plan and emits a certificate.
 4. A separately written TypeScript verifier re-checks the certificate in the browser; infeasible requests get a checkable witness instead of a fake answer.
 5. Every party with a non-zero position signs its own auth entry for the exact plan; the contract re-checks every limit and settles atomically.
 

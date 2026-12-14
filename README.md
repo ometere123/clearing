@@ -7,7 +7,7 @@ Built for Stellar Hacks: Full Orbit. **Stellar Testnet only. Not audited. No rea
 ## What is real today (and how to check it)
 | Claim | Evidence |
 |---|---|
-| Exact optimizer (integer min-cost circulation, lexicographic weighted-discharge → count → cash) with a checkable optimality certificate | `crates/optimizer`; 3000-seed differential test against a brute-force oracle; 12 reference fixtures |
+| Exact optimizer (integer min-cost circulation, lexicographic priority-weighted discharge → total amount discharged → least cash moved) with a checkable optimality certificate | `crates/optimizer`; 3000-seed differential test against a brute-force oracle; 12 reference fixtures |
 | An independently written TypeScript verifier rejects any tampered certificate | `packages/verifier` (mutation tests on every field; 1000 seeded networks) |
 | Soroban contract enforces feasibility itself: signer-authorised, exact plan, per-party spend cap / reserve / minimum receipt, replay and stale-version protection | `contracts/clearing` (30 tests, invariants I01–I40 mapped in [`docs/SECURITY_MATRIX_STATUS.md`](docs/SECURITY_MATRIX_STATUS.md)) |
 | A real settlement on **public Stellar Testnet** with three distinct participant signatures: 310 discharged, 10 cash moved | [`deployments/testnet.json`](deployments/testnet.json), [`evidence/testnet`](evidence/testnet), tx `0743cdd7…52c0` at ledger 6236355 — re-check it yourself on `/proof/latest` or with the Soroban RPC |

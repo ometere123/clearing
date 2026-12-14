@@ -130,3 +130,22 @@ describe("FEASIBLE_ONLY is labelled, not promoted", () => {
     expect(verifyPlanFeasibility(snap, bad.discharge).ok).toBe(false);
   });
 });
+
+describe("input order never changes the outcome (deterministic shuffled-input test)", () => {
+  const shuffle = <T,>(a: T[], seed: number): T[] => { const r = [...a]; let x = seed >>> 0 || 1; for (let i = r.length - 1; i > 0; i--) { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; const j = x % (i + 1); [r[i], r[j]] = [r[j]!, r[i]!]; } return r; };
+  for (const c of loadReferenceCases().slice(0, 8)) {
+    it(`${c.name}: shuffled parties/edges give the same hash, status, certificate and per-id discharge`, () => {
+      const base = fixtureToSnapshot(c), a = solve(base);
+      for (const seed of [1, 7, 99]) {
+        const sh: Snapshot = { ...clone(base), parties: shuffle(clone(base.parties), seed), edges: shuffle(clone(base.edges), seed + 1) };
+        const b = solve(sh);
+        expect(b.snapshot_hash).toBe(a.snapshot_hash);
+        expect(b.status).toBe(a.status);
+        expect(b.certificate_hash).toBe(a.certificate_hash);
+        const byId = (r: any) => Object.fromEntries(r.discharge.map((d: any) => [d.id, d.amount]));
+        expect(byId(b)).toEqual(byId(a));
+        expect(verifyResult(sh, b).verified).toBe(a.status === "UNKNOWN" ? false : true);
+      }
+    });
+  }
+});

@@ -5,16 +5,18 @@ import { type Plan, planId } from "./plan";
 export interface BuiltPlan { plan: Plan; transfers: { from: string; to: string; amount: string }[]; grossDischarge: bigint; cashMoved: bigint }
 
 /** Turn a verified solver result into a contract `Plan`. Refuses unless the independent TS verifier accepts the result
- *  (OPTIMAL/INFEASIBLE are checked in full; FEASIBLE_ONLY is allowed only when `allowFeasibleOnly` and the feasibility check passes). */
-export function buildPlan(opts: { snapshot: Snapshot; result: any; contractId: string; token: string; expiresLedger: number; allowFeasibleOnly?: boolean }): BuiltPlan {
+ *  Only OPTIMAL results with a positive discharge are planned. FEASIBLE_ONLY carries no certificate commitment the contract can bind, so it is never executable;
+ *  a zero-discharge optimum needs no settlement and builds no empty batch. */
+export function buildPlan(opts: { snapshot: Snapshot; result: any; contractId: string; token: string; expiresLedger: number }): BuiltPlan {
   const { snapshot, result } = opts;
   const verdict = verifyResult(snapshot, result);
-  if (result.status === "FEASIBLE_ONLY") { if (!opts.allowFeasibleOnly) throw new Error("FEASIBLE_ONLY results are not auto-planned"); }
-  else if (!verdict.verified || result.status !== "OPTIMAL") throw new Error(`verifier rejected result: ${JSON.stringify(verdict)}`);
+  if (result.status === "FEASIBLE_ONLY") throw new Error("FEASIBLE_ONLY results are never executable: no optimality certificate can be committed on-chain");
+  if (!verdict.verified || result.status !== "OPTIMAL") throw new Error(`verifier rejected result: ${JSON.stringify(verdict)}`);
   const p = parseSnapshot(snapshot);
   const feas = verifyPlanFeasibility(snapshot, result.discharge);
   if (!feas.ok) throw new Error(`plan infeasible: ${feas.errors.join("; ")}`);
 
+  if (!result.discharge.some((d: any) => BigInt(d.amount) > 0n)) throw new Error("ZERO_DISCHARGE: the optimal outcome discharges nothing, so no settlement is built");
   const used = new Set<number>(); const clearings: Plan["clearings"] = [];
   p.edges.forEach((e, i) => {
     const amt = BigInt(result.discharge[i].amount);
