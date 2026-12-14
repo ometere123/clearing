@@ -50,4 +50,25 @@ async function approvePopup(v, labels, { timeout = 30000 } = {}) {
   }
   return null;
 }
-module.exports = { launch, onboard, unlock, setTestnet, approvePopup, PASS };
+// Background approver for the REAL extension's signing popups. Counts each approval per route so the run can report exactly what the wallet signed.
+function autoApprove(V, counters, mode = "approve") {
+  let stop = false; const done = new WeakSet();
+  (async () => { while (!stop) {
+    for (const pg of V.ctx.pages()) {
+      if (done.has(pg) || !pg.url().startsWith(`chrome-extension://${V.id}/`)) continue;
+      const route = (pg.url().split("#")[1] ?? "").split("?")[0];
+      if (!/^\/(sign-transaction|sign-auth-entry|sign-message|grant-access)/.test(route)) continue;
+      done.add(pg);
+      try {
+        await pg.waitForTimeout(700);
+        if (mode === "reject") { await pg.getByRole("button", { name: /^(cancel|reject)/i }).first().click({ timeout: 8000 }); counters[route + ":reject"] = (counters[route + ":reject"] || 0) + 1; continue; }
+        const b = pg.getByRole("button", { name: /^(connect|confirm|approve|sign)/i }).first(); const w0 = Date.now();
+        while (!(await b.isEnabled()) && Date.now() - w0 < 60000) await pg.waitForTimeout(400);
+        await b.click({ timeout: 8000 }); counters[route] = (counters[route] || 0) + 1;
+      } catch (e) { counters["error:" + route] = (counters["error:" + route] || 0) + 1; }
+    }
+    await new Promise((r) => setTimeout(r, 400));
+  } })();
+  return { stop: () => { stop = true; }, setMode: (m) => { mode = m; } };
+}
+module.exports = { autoApprove, launch, onboard, unlock, setTestnet, approvePopup, PASS };
