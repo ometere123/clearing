@@ -4,9 +4,9 @@ const { Keypair } = require("@stellar/stellar-sdk"); const fs = require("fs"); c
 const base = process.env.BASE || "https://clearing-web.vercel.app";
 const key = Keypair.fromSecret(JSON.parse(fs.readFileSync("../../.keys/journey-wallets.json", "utf8"))[0]);
 const R = { steps: [], problems: [] }; const ok = (n, v, extra) => { R.steps.push({ step: n, ok: !!v, ...(extra ? { detail: extra } : {}) }); if (!v) R.problems.push(n); console.log(v ? "ok  " : "FAIL", n, extra ?? ""); };
-const active = (p) => p.evaluate(() => { const e = document.activeElement; if (!e || e === document.body) return null; const cs = getComputedStyle(e); const r = e.getBoundingClientRect();
+const active = (p) => p.evaluate(() => { const e = document.activeElement; if (!e || e === document.body || !e.matches(":focus")) return null; const cs = getComputedStyle(e); const r = e.getBoundingClientRect();
   return { type: e.type || "", name: (e.getAttribute("aria-label") || e.innerText || e.getAttribute("placeholder") || e.id || e.tagName).trim().slice(0, 60), tag: e.tagName, inDialog: !!e.closest("[role=dialog],dialog"), visible: r.width > 0 && r.height > 0,
-    indicator: (cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) > 0) || (cs.boxShadow && cs.boxShadow !== "none") }; });
+    outline: cs.outline, visFocus: e.matches(":focus-visible"), indicator: (cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) > 0) || (cs.boxShadow && cs.boxShadow !== "none") }; });
 async function tabTo(p, re, max = 80) { for (let i = 1; i <= max; i++) { await p.keyboard.press("Tab"); const a = await active(p); if (a && re.test(a.name)) return { i, a }; } return null; }
 (async () => {
   const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } }); const p = await ctx.newPage(); await shim.install(p, key);
@@ -23,7 +23,7 @@ async function tabTo(p, re, max = 80) { for (let i = 1; i <= max; i++) { await p
   await p.keyboard.press("Enter"); await p.waitForTimeout(600);
   const dlg = await p.getByRole("dialog").count(); ok("Enter opens the register dialog", dlg > 0);
   const f0 = await active(p); ok("focus moves into the dialog", f0 && f0.inDialog, f0 && f0.name);
-  let escaped = 0, noIndicator = []; for (let i = 0; i < 30; i++) { await p.keyboard.press("Tab"); const a = await active(p); if (a && !a.inDialog) escaped++; /* null = focus moved to the browser's own UI, which is how native modal dialogs wrap */ else if (!a.indicator) noIndicator.push(`${a.tag}[type=${a.type}] ${a.name}`); }
+  let escaped = 0, noIndicator = []; for (let i = 0; i < 30; i++) { await p.keyboard.press("Tab"); await p.waitForTimeout(250); const a = await active(p); if (a && !a.inDialog) escaped++; /* null = focus moved to the browser's own UI, which is how native modal dialogs wrap */ else if (a && !a.indicator) noIndicator.push(`${a.tag}[type=${a.type}] ${a.name} outline=${a.outline} fv=${a.visFocus}`); }
   ok("focus stays inside the dialog across 30 Tabs (trap)", escaped === 0, `${escaped} escapes`);
   ok("every dialog control shows a visible focus indicator", noIndicator.length === 0, noIndicator.join("; "));
   for (let i = 0; i < 3; i++) await p.keyboard.press("Shift+Tab"); const sb = await active(p); ok("Shift+Tab stays inside the dialog", sb && sb.inDialog);

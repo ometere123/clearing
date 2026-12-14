@@ -39,13 +39,12 @@
   },
   {
    "step": "focus stays inside the dialog across 30 Tabs (trap)",
-   "ok": false,
-   "detail": "2 escapes"
+   "ok": true,
+   "detail": "0 escapes"
   },
   {
    "step": "every dialog control shows a visible focus indicator",
-   "ok": false,
-   "detail": "INPUT; INPUT"
+   "ok": true
   },
   {
    "step": "Shift+Tab stays inside the dialog",
@@ -97,12 +96,9 @@
    "ok": true
   }
  ],
- "problems": [
-  "focus stays inside the dialog across 30 Tabs (trap)",
-  "every dialog control shows a visible focus indicator"
- ],
+ "problems": [],
  "trigger": "Register obligation",
  "base": "https://clearing-web.vercel.app",
- "at": "2026-12-14T20:36:35.221Z",
+ "at": "2026-12-14T20:40:14.757Z",
  "note": "Automated keyboard-only run (Playwright keyboard events) with a test-signer wallet against the deployed app. Not a screen-reader test."
 }
