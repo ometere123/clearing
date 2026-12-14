@@ -156,5 +156,10 @@
     }
    ]
   }
+ },
+ "mutual_actions": {
+  "resolve_dispute_tx": "f92df53a4b19598cc65baa7c6a40c06d5c9db8431b7834ee144544ee0d9000b9",
+  "mutual_cancel_tx": "1f900aeea9520dd9e78ed456e7e1999b9f514488f7635c2fabcc2d2722b48ec3",
+  "note": "Each required both parties' separate browser authorisation entries; the relayer submitted once after the second signature."
  }
 }

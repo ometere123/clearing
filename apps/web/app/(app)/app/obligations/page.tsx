@@ -67,7 +67,7 @@ export default function Obligations() {
     <DelegateActions />
     <RegisterDialog open={dlg === "register"} onClose={() => setDlg(null)} me={me} onDone={(t, oid) => { setNote({ ok: true, text: t }); if (oid) void refreshOne(oid); setTimeout(load, 6000); }} />
     <CsvDialog open={dlg === "csv"} onClose={() => setDlg(null)} me={me} onDone={() => setTimeout(load, 6000)} />
-    <DetailDialog o={detail} me={me} v={detail ? view(detail) : null} code={code} onClose={() => setDetail(null)} onChanged={(id, t) => { setNote({ ok: true, text: t }); void refreshOne(id); setTimeout(load, 6000); }} />
+    <DetailDialog o={detail} me={me} v={detail ? view(detail) : null} code={code} onClose={() => setDetail(null)} onChanged={(id, t) => { setNote({ ok: true, text: t }); void refreshOne(id); [3000, 8000].forEach((ms) => setTimeout(() => void refreshOne(id), ms)); setTimeout(load, 6000); }} />
   </>);
 }
 
