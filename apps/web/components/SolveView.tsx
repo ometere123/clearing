@@ -15,8 +15,9 @@ export function SolveView({ snapshot, decimals = 0, unit = "sample units" }: { s
   const key = JSON.stringify(snapshot);
   useEffect(() => {
     let live = true; setErr(null); setHeld(null);
-    const t = setTimeout(() => { solveAndVerify(snapshot).then((r) => live && setHeld({ key, solved: r }), (e) => live && setErr(String(e.message))); }, 120);
-    return () => { live = false; clearTimeout(t); };
+    const ctl = new AbortController();
+    const t = setTimeout(() => { solveAndVerify(snapshot, { signal: ctl.signal }).then((r) => live && setHeld({ key, solved: r }), (e) => live && e.name !== "SolveCancelled" && setErr(String(e.message))); }, 120);
+    return () => { live = false; clearTimeout(t); ctl.abort(); }; // an edit cancels the in-flight solve instead of queueing behind it
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   const baselines: BaselineResult[] = useMemo(() => { try { return runBaselines(snapshot); } catch { return []; } }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
 

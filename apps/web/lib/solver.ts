@@ -3,23 +3,23 @@
 import { parseSnapshot, type Snapshot } from "@clearing/schema";
 import { verifyResult, type Verdict } from "@clearing/verifier";
 
-interface Exports extends WebAssembly.Exports { memory: WebAssembly.Memory; clearing_alloc(n: number): number; clearing_free(p: number, c: number): void; clearing_solve(p: number, n: number): number; clearing_result_len(): number }
-let mod: Promise<WebAssembly.Module> | undefined;
-const load = () => (mod ??= fetch("/solver/clearing_optimizer.wasm").then(async (r) => { if (!r.ok) throw new Error("solver unavailable"); return WebAssembly.compile(await r.arrayBuffer()); }));
-
 export interface Solved { result: any; verdict: Verdict; ms: number }
-export async function solveAndVerify(snapshot: Snapshot): Promise<Solved> {
-  parseSnapshot(snapshot);
-  const m = await load();
-  const t0 = performance.now();
-  const x = (await WebAssembly.instantiate(m, {})).exports as Exports;
-  const input = new TextEncoder().encode(JSON.stringify(snapshot));
-  const ip = x.clearing_alloc(input.length);
-  new Uint8Array(x.memory.buffer, ip, input.length).set(input);
-  const op = x.clearing_solve(ip, input.length), ol = x.clearing_result_len();
-  const result = JSON.parse(new TextDecoder().decode(new Uint8Array(x.memory.buffer, op, ol).slice()));
-  x.clearing_free(op, ol); x.clearing_free(ip, input.length);
-  if (result.error) throw new Error(result.error.message);
-  const ms = performance.now() - t0;
-  return { result, verdict: verifyResult(snapshot, result), ms };
+export class SolveCancelled extends Error { constructor() { super("Solve cancelled"); this.name = "SolveCancelled"; } }
+
+let worker: Worker | null = null; let seq = 0;
+const get = () => (worker ??= new Worker(new URL("./solver.worker.ts", import.meta.url), { type: "module" }));
+
+/** Solve + independently verify in a Web Worker. Aborting the signal terminates the worker (a running solve really stops); the next call starts a fresh one. */
+export function solveAndVerify(snapshot: Snapshot, opts: { signal?: AbortSignal } = {}): Promise<Solved> {
+  try { parseSnapshot(snapshot); } catch (e) { return Promise.reject(e); }
+  if (opts.signal?.aborted) return Promise.reject(new SolveCancelled());
+  const w = get(); const id = ++seq;
+  return new Promise<Solved>((resolve, reject) => {
+    const done = () => { w.removeEventListener("message", onMsg); w.removeEventListener("error", onErr); opts.signal?.removeEventListener("abort", onAbort); };
+    const onMsg = (ev: MessageEvent) => { if (ev.data.id !== id) return; done(); ev.data.ok ? resolve({ result: ev.data.result, verdict: ev.data.verdict, ms: ev.data.ms }) : reject(new Error(ev.data.message)); };
+    const onErr = (ev: ErrorEvent) => { done(); if (worker === w) { w.terminate(); worker = null; } reject(new Error(ev.message || "solver worker failed")); };
+    const onAbort = () => { done(); w.terminate(); if (worker === w) worker = null; reject(new SolveCancelled()); };
+    w.addEventListener("message", onMsg); w.addEventListener("error", onErr); opts.signal?.addEventListener("abort", onAbort);
+    w.postMessage({ id, snapshot });
+  });
 }

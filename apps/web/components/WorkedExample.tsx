@@ -12,7 +12,7 @@ export function WorkedExample() {
   const [s, setS] = useState<Solved | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const snap = fixtureToSnapshot((cases as any).cases[0]);
-  useEffect(() => { solveAndVerify(snap).then(setS, (e) => setErr(String(e.message))); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { const c = new AbortController(); solveAndVerify(snap, { signal: c.signal }).then(setS, (e) => e.name !== "SolveCancelled" && setErr(String(e.message))); return () => c.abort(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   if (err) return <div className="banner err" role="alert">The in-browser solver could not start ({err}). The numbers below need it.</div>;
   const edges = snap.edges.map((e) => ({ id: e.id, from: e.debtor, to: e.creditor, amount: String(e.amount), discharged: s ? (dischargeById(s.result).get(e.id) ?? "0") : "0" }));
   const transfers = s ? transferPlan(snap.parties.map((p) => p.address), snap.parties.map((p) => netByAddress(s.result).get(p.address) ?? 0n)) : [];
