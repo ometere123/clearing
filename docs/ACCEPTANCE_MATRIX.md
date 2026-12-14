@@ -64,3 +64,20 @@ Items below override any "Done" above where they conflict.
 | 53 | Hosted mutual dispute resolution and mutual cancellation (two independent browser signatures) | Done (test-signer) | txs `f92df53a…00b9`, `1f900aee…48ec3` on Testnet | same caveat |
 | 54 | Authenticated app visual verification at 390/430/768/1024/1280/1440/1920, no overflow, axe WCAG A/AA at 390 and 1280 | Done | `docs/screenshots/app/`, `apps/web/qa/populated-shots.cjs`, `app-a11y.cjs` | keyboard-only walkthrough not yet recorded |
 | 55 | Release workflow GitHub dry run | Done | `workflow_dispatch publish=true dry_run=true` run 49368253493 on `c8861da`: ci-gate, verify-and-pack, publish all succeeded; `npm-tarballs` artifact uploaded; `npm publish --dry-run` in dependency order; nothing published | Owner: configure npm Trusted Publishing before a real release |
+
+## Final-phase additions (2026-12-14)
+
+Verification tiers: **L** tested locally, **A** tested in GitHub Actions, **D** deployed, **T** verified against Testnet.
+
+| # | Item | Status | Tier | Evidence / limits |
+|---|---|---|---|---|
+| 60 | Public repository, secret scan | Done | | `docs/PUBLIC_RELEASE_SCAN.md`; repository is public; not an independent audit |
+| 61 | Runtime compatibility of the published packages | Done | A | `runtimes` run 49380825572: registry install and acceptance on Node 20/22/24, ubuntu-24.04 and windows-2022, all green (the first run found a Windows-only defect in the acceptance script, fixed). Other OSes and browsers: untested |
+| 62 | Optimizer WASM reproducibility | Done in repository; published package differs | L, A | Build now remaps absolute paths; identical bytes from two checkout paths. New hash `43971620…9630` differs from the published `0.1.0-testnet.0` bytes (`6bdc4bc6…84b6`, built with host paths); behaviour identical. Release workflow now requires rebuilt == committed == browser copy == packed tarball. Worker reports `solver_wasm_sha256` declared at deploy (a deploy-time declaration, not self-measured) |
+| 63 | Proof bundle trust anchors | Done | L, A, T | `EXECUTION_VERIFIED` needs a trusted (contract, token, code hash); tests in `packages/stellar`; the three evidence bundles still verify online. Unpublished: lives in the repository, not in `0.1.0-testnet.0` |
+| 64 | Invoice history | Fixed in Worker, frontend pending | D (Worker) | Root cause: D1 rejects LIKE patterns over 50 bytes, so history returned HTTP 500 and the UI showed "No indexed events yet". Fixed with `instr()`, CI guard added; endpoint returns events in production. The UI error message ships with the next frontend deploy |
+| 65 | Docs playground safety | Done | L | Confirmation bound to the exact request, reusable idempotency key per operation, stale-response notice. Typecheck and docs checks only; no automated browser test of the mutation path |
+| 66 | Keyboard-only walkthrough | Done | T | `evidence/keyboard-walkthrough.json` (22 steps, automated keyboard events, test-signer wallet, deployed app). Not a screen-reader test |
+| 67 | CLRUSD sandbox Worker | Done | D | `clearing-api-sandbox`, own D1, relayer and contract; `deployments/hosting.json` |
+| 68 | Integration guides (browser, Node.js, Python) | Done | L | `apps/web/content/developers/guide-*.md`; Python guide covers read/solve/verify and the session protocol; no Python SDK exists |
+| 69 | Final frontend deployment | Blocked (external) | | Vercel Hobby allowance exhausted; builds now require `[deploy]` in the commit message. Worker (additive changes) is compatible with the deployed frontend `b640cd5` |
