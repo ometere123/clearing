@@ -4,7 +4,7 @@
    no offset shadows, 14px working type, tabular numerals for every amount. */
 .ws {
   --ws-canvas: #f6f4ee; --ws-surface: #ffffff; --ws-sunk: #efede6; --ws-line: #e2e0d7; --ws-line-strong: #cfccc0;
-  --ws-text: #142039; --ws-text-2: #4a5568; --ws-text-3: #66708a;
+  --ws-text: #142039; --ws-text-2: #4a5568; --ws-text-3: #566079;
   --ws-accent: #283c78; --ws-accent-hover: #1f3066; --ws-accent-soft: #e9edf8; --ws-bronze: #8a6130; --ws-bronze-soft: #f3e9d9;
   --ws-ok: #14603f; --ws-ok-soft: #e1f2e9; --ws-warn: #7a4d00; --ws-warn-soft: #fbeed0; --ws-err: #9b1f18; --ws-err-soft: #fbe3e0;
   --ws-r: 8px; --ws-r-lg: 12px; --ws-side: 248px; --ws-side-collapsed: 64px; --ws-top: 52px;
