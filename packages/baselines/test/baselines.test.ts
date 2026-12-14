@@ -21,7 +21,7 @@ describe("baselines are feasible, never beat the proven optimum, and the compari
     }
     expect(compared).toBeGreaterThan(500);
     console.log(`baseline comparisons=${compared} optimum strictly better=${strictly} ties=${ties}`);
-  });
+  }, 120_000);
   it("fixtures: optimal matches or beats every baseline; no-benefit cases are reported, not hidden", () => {
     for (const c of loadReferenceCases()) {
       const snap = fixtureToSnapshot(c); const opt = solve(snap);

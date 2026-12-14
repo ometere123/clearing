@@ -1,0 +1,133 @@
+{
+  "network": "testnet",
+  "started": "2026-12-14T10:04:25.989Z",
+  "steps": [
+    {
+      "name": "funded accounts",
+      "accounts": 5
+    },
+    {
+      "name": "trustlines + 20 CLRUSD each (illustrative test asset issued by a throwaway key)"
+    },
+    {
+      "name": "contracts deployed",
+      "token": "CAY4WMHGNVRPQOG6TNEC4F5HVSD3TQV5GTA2PNC2QEQCVDUY7KTL2644",
+      "contract": "CDGD5A42NDEZJ5DPGI5AO733ITUUVDE47VQNLT2BD7MSRELOJTYTTEOQ",
+      "wasmSha256": "1f2f963a3c34e402f5472d51ee837e75dae0762d7a7ae2289c7f5f7d08c6569b",
+      "txHash": "1d3786336db79672f04c86ac0320d103b1d1d452f3fe58624774fbd48b3decca",
+      "ledger": 6243816
+    },
+    {
+      "name": "4 obligations registered by creditors and accepted by debtors",
+      "ids": [
+        "d8602a178057f4fb34de5bd553d45674a1e05a38f1f1198a555122c0ab400fa3",
+        "3ab062f2321edfeecb006e9cc6b527023babc869a81274a68ecc01f8f1c39825",
+        "3926fd67c7dcccf67d24d73e23b31d7d0cae95a5dc01285ca1e5e3d625cb8573",
+        "58da5c162eddf3786b0ed45accabf5c99699b392864608a54a934066a11778e0"
+      ]
+    },
+    {
+      "name": "policies set by each owner (max_debit 500, reserve 0)"
+    },
+    {
+      "name": "Worker up (wrangler dev, local D1) using real Soroban RPC client",
+      "rpc": {
+        "ok": true,
+        "latestLedger": 6243828,
+        "oldestLedger": 6122869
+      }
+    },
+    {
+      "name": "wallet sign-in (SEP-53) + organization created",
+      "org": "org_44c1f2eab111ad48f9bee0e9"
+    },
+    {
+      "name": "snapshot built from CHAIN state",
+      "id": "snap_542082d1eb891a28f0515606",
+      "snapshot_hash": "60565424ff84424560026940654a89c60d0c1276d75ca1a5c6d00fdc07fa163b",
+      "ledger": 6243828,
+      "parties": 3,
+      "edges": 4,
+      "excluded": []
+    },
+    {
+      "name": "proposal solved (WASM) and independently verified",
+      "id": "prop_c09e724e3ac2be236a26c605",
+      "status": "VERIFIED",
+      "solve_status": "OPTIMAL",
+      "planned": true,
+      "batch_id": "b0db08e30169b6edc33880e280cc15a692422c3e1668beaaa5ee76063e6a8004",
+      "cert_hash": "35afa577cc3a7095924e980450ad4cf431938d7afefe38e882e17791634c7777",
+      "expires_ledger": 6244548,
+      "gross_discharge": "3100000000",
+      "cash_moved": "100000000",
+      "participants": [
+        "GAA6RN4MNEVYGCK56U5U5M66CPE23ZT33WEHG6TIEKYNO3ETGTDWP236",
+        "GBILVNX5DKVILHGPLGRF3BGXQPK2HVWAPUKBGJDSQ3X3J2UZ7UI7LDEC",
+        "GBZ2G6TTCFTWMQCBEALMCCU24CIQZDQLUAEZCN3EBBGXCLJWNOT4K6CA"
+      ]
+    },
+    {
+      "name": "auth requests prepared by contract simulation",
+      "signers": 3
+    },
+    {
+      "name": "approvals verified against the exact plan and stored encrypted"
+    },
+    {
+      "name": "forged approval rejected",
+      "code": "CERT_INVALID"
+    },
+    {
+      "name": "execute returned",
+      "http": 503
+    },
+    {
+      "name": "CONFIRMED with chain evidence",
+      "tx_hash": "afa601dc62c7cef028dc8373859e48274afb02c46e5c83779c138e7ec6ea4d5b",
+      "evidence_ledger": 6243830,
+      "chain_status": "SUCCESS",
+      "batch_id": "b0db08e30169b6edc33880e280cc15a692422c3e1668beaaa5ee76063e6a8004"
+    },
+    {
+      "name": "receipt served from Soroban",
+      "gross_discharge": "3100000000",
+      "cash_moved": "100000000",
+      "tx_hash": "afa601dc62c7cef028dc8373859e48274afb02c46e5c83779c138e7ec6ea4d5b"
+    },
+    {
+      "name": "cron indexer ran",
+      "http": 200,
+      "events_indexed": 17
+    },
+    {
+      "name": "D1 obligation projection (re-verified against chain)",
+      "rows": 3,
+      "remaining": [
+        {
+          "id": "3926fd67",
+          "remaining": "0",
+          "state": "Settled"
+        },
+        {
+          "id": "58da5c16",
+          "remaining": "0",
+          "state": "Settled"
+        },
+        {
+          "id": "d8602a17",
+          "remaining": "0",
+          "state": "Settled"
+        }
+      ]
+    },
+    {
+      "name": "second execute refused",
+      "http": 409,
+      "code": "CONFLICT"
+    }
+  ],
+  "finished": "2026-12-14T10:06:53.119Z",
+  "contract": "CDGD5A42NDEZJ5DPGI5AO733ITUUVDE47VQNLT2BD7MSRELOJTYTTEOQ",
+  "token": "CAY4WMHGNVRPQOG6TNEC4F5HVSD3TQV5GTA2PNC2QEQCVDUY7KTL2644"
+}

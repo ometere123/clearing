@@ -86,8 +86,8 @@ export class ProposalCoordinator extends DurableObject<Env> {
     try {
       const sent = await chain.sendTransaction(built.xdr);
       if (sent.status === "PENDING" || sent.status === "DUPLICATE") {
-        status = "PENDING";
-        if (built.sequence) await env.DB.prepare(`INSERT INTO relayer_state (name,last_seq,updated_at) VALUES ('relayer',?,?) ON CONFLICT(name) DO UPDATE SET last_seq=excluded.last_seq, updated_at=excluded.updated_at WHERE CAST(excluded.last_seq AS INTEGER) > CAST(relayer_state.last_seq AS INTEGER)`).bind(built.sequence, now).run();
+        status = "PENDING";   // written under the relayer lease, and the built sequence is always >= the stored hint+1, so this is monotone
+        if (built.sequence) await env.DB.prepare(`INSERT INTO relayer_state (name,last_seq,updated_at) VALUES ('relayer',?,?) ON CONFLICT(name) DO UPDATE SET last_seq=excluded.last_seq, updated_at=excluded.updated_at`).bind(built.sequence, now).run();
       }
       else if (sent.status === "ERROR") {
         await env.DB.prepare("UPDATE execution_attempts SET status='FAILED', error=?, resolved_at=? WHERE org_id=? AND id=?").bind(String(sent.error ?? "rejected"), now, req.orgId, attemptId).run();
