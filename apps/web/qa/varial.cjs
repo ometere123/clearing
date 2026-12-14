@@ -1,0 +1,50 @@
+// Drives the REAL Varial (formerly Freighter) browser extension in a dedicated Chromium profile with disposable Testnet accounts.
+// The extension package is downloaded from the Chrome Web Store id published on docs.varialwallet.com and checked against the
+// maintained source (github.com/stellar/freighter extension/package.json version) by scripts/fetch-varial.sh. Nothing here is loaded into the app.
+let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require("@playwright/test")); }
+const PASS = "Testnet-only-pass-1!";
+async function launch(profile, extDir, viewport = { width: 1280, height: 900 }) {
+  const ctx = await chromium.launchPersistentContext(profile, { headless: false, args: [`--disable-extensions-except=${extDir}`, `--load-extension=${extDir}`, "--headless=new"], viewport });
+  const sw = ctx.serviceWorkers()[0] || (await ctx.waitForEvent("serviceworker", { timeout: 30000 }));
+  const id = sw.url().split("/")[2];
+  const popups = []; ctx.on("page", (pg) => { if (pg.url().startsWith("chrome-extension://") || pg.url() === "about:blank") popups.push(pg); });
+  return { ctx, id, popups, ext: (h) => `chrome-extension://${id}/index.html#${h}` };
+}
+async function onboard(v) {
+  const p = await v.ctx.newPage(); await p.goto(v.ext("/welcome")); await p.waitForTimeout(2500);
+  if (await p.getByText("Create new wallet").count()) {
+    await p.getByText("Create new wallet").click(); await p.waitForTimeout(1200);
+    const ins = p.locator("input"); await ins.nth(0).fill(PASS); await ins.nth(1).fill(PASS);
+    await p.locator("input[type=checkbox], label:has-text('Terms')").first().click({ force: true }); await p.getByRole("button", { name: "Confirm" }).click(); await p.waitForTimeout(2500);
+    await p.getByRole("button", { name: "Do this later" }).click(); await p.waitForTimeout(2500);
+  }
+  await unlock(v, p); await setTestnet(v, p); await p.close();
+}
+async function unlock(v, p) {
+  await p.goto(v.ext("/account")); await p.waitForTimeout(2500);
+  if (await p.getByRole("button", { name: "Unlock" }).count()) { await p.locator("input").first().fill(PASS); await p.getByRole("button", { name: "Unlock" }).click(); await p.waitForTimeout(3000); }
+}
+async function setTestnet(v, p) {
+  await p.goto(v.ext("/manage-network/network-settings")); await p.waitForTimeout(1500);
+  await p.locator("[data-testid=network-settings-select]").first().selectOption("Test Net"); await p.waitForTimeout(1000);
+}
+// Resolve the next extension popup window (connection / signing approval) and click the named action.
+async function approvePopup(v, labels, { timeout = 30000 } = {}) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < timeout) {
+    for (const pg of v.ctx.pages()) {
+      if (!pg.url().startsWith(`chrome-extension://${v.id}/`) || pg.url().includes("#/account") && !pg.url().includes("grant")) continue;
+      const route = pg.url().split("#")[1] ?? "";
+      if (/^\/(grant-access|sign-transaction|sign-message|sign-auth-entry|add-token)/.test(route)) {
+        await pg.waitForTimeout(800);
+        if (labels === "reject") { const b = pg.getByRole("button", { name: /^(cancel|reject)/i }); if (await b.count()) { await b.first().click(); return { route, action: "reject", page: pg }; } }
+        const re = Array.isArray(labels) ? new RegExp("^(" + labels.join("|") + ")", "i") : /^(connect|confirm|approve|sign)/i;
+        const b = pg.getByRole("button", { name: re }); if (await b.count()) { const txt = await b.first().innerText(); await b.first().click(); return { route, action: txt, page: pg }; }
+        return { route, action: null, page: pg };
+      }
+    }
+    await new Promise((r) => setTimeout(r, 400));
+  }
+  return null;
+}
+module.exports = { launch, onboard, unlock, setTestnet, approvePopup, PASS };

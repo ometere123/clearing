@@ -33,6 +33,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: No legacy database (D1 is the only database)
         run: scripts/check-no-legacy-db.sh
+      - name: Test signer is confined to apps/web/qa (never importable or bundled by the app)
+        run: |
+          if grep -rnE "freighter-shim|__clrSign" --include='*.ts' --include='*.tsx' --include='*.js' --include='*.mjs' --include='*.json' --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=.next --exclude-dir=qa . ; then echo "test signer referenced outside apps/web/qa"; exit 1; fi
+          echo ok
       - name: No committed secrets (simple pattern scan)
         run: |
           if grep -rnE "S[A-Z2-7]{55}\b" --include='*.ts' --include='*.tsx' --include='*.json' --include='*.md' --include='*.yml' --include='*.sh' --include='*.toml' --exclude-dir=node_modules --exclude-dir=target --exclude-dir=.next --exclude-dir=.git --exclude=pnpm-lock.yaml . ; then echo "possible Stellar secret seed committed"; exit 1; fi
@@ -101,6 +105,8 @@ jobs:
         run: pnpm -r --if-present test
       - name: Web production build
         run: pnpm --filter @clearing/web build
+      - name: Production bundle contains no test signer
+        run: if grep -rl '__clrSign' apps/web/.next ; then echo 'test signer found in production build'; exit 1; fi
       - name: Docs gates (links/anchors, OpenAPI 3.1 validity, endpoint/SDK/contract/CLI coverage, search index)
         run: pnpm docs:check
       - name: Executable docs examples against the deployed Testnet API (solve+verify, frontier, Python verifier)

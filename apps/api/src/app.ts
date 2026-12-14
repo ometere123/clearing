@@ -10,7 +10,7 @@ import type { AppEnv, Env } from "./env";
 import { getChain } from "./hooks";
 import { solveSnapshot, SolverInputError, MAX_SNAPSHOT_BYTES } from "./solver/index";
 import { issueChallenge, verifyChallenge, loadSession, SESSION_TTL } from "./session";
-import { b64, hex, sha256, seal } from "./crypto";
+import { b64, hex, sha256, seal, randomToken } from "./crypto";
 import { planFromJson, planToJson, type PlanJson } from "./plan-json";
 import { reconcileProposal } from "./reconcile";
 import { HEX64, GADDR, ROLES, SnapshotZ, S } from "./schemas";
@@ -41,7 +41,7 @@ export function createApp() {
     const session = await loadSession(c.env, nowS(c), getCookie(c, "clearing_session"));
     if (session) c.set("session", session);
     // CSRF + origin check for every mutating request that rides on a cookie session
-    if (c.req.method !== "GET" && c.req.method !== "HEAD" && session) {
+    if (c.req.method !== "GET" && c.req.method !== "HEAD" && session && new URL(c.req.url).pathname !== "/v1/session/csrf") {
       if (origin && origin !== c.env.APP_ORIGIN) throw new ApiError("FORBIDDEN", "cross-origin mutation refused");
       const tok = c.req.header("x-csrf-token");
       if (!tok || hex(await sha256(tok)) !== session.csrfHash) throw new ApiError("FORBIDDEN", "missing or invalid CSRF token");
@@ -154,6 +154,15 @@ export function createApp() {
     if (!s) return c.json({ authenticated: false });
     const orgs = (await c.env.DB.prepare("SELECT o.id, o.name, o.kind, m.role FROM members m JOIN orgs o ON o.id = m.org_id WHERE m.address = ? ORDER BY o.created_at").bind(s.address).all()).results;
     return c.json({ authenticated: true, address: s.address, orgs });
+  });
+  // A tab that holds the session cookie but not the CSRF token (new tab, cleared sessionStorage) re-obtains one here.
+  // Safe because the request must come from the exact app origin (a cross-site page cannot send that Origin nor read the reply).
+  app.post("/v1/session/csrf", async (c) => {
+    if (!c.get("session")) throw new ApiError("UNAUTHENTICATED", "no session");
+    if (c.req.header("origin") !== c.env.APP_ORIGIN) throw new ApiError("FORBIDDEN", "cross-origin mutation refused");
+    const tok = getCookie(c, "clearing_session")!; const csrf = randomToken(16);
+    await c.env.DB.prepare("UPDATE sessions SET csrf_hash = ? WHERE token_hash = ?").bind(hex(await sha256(csrf)), hex(await sha256(tok))).run();
+    return c.json({ csrf_token: csrf });
   });
   app.post("/v1/session/logout", async (c) => {
     const tok = getCookie(c, "clearing_session");

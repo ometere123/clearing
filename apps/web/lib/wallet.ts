@@ -1,17 +1,17 @@
 "use client";
 // Wallet = signature only. Nothing here moves funds: sign-in signs a plain-text challenge; settlement approvals sign one exact auth entry.
-import { isConnected, requestAccess, signMessage, signAuthEntry, getNetworkDetails } from "@stellar/freighter-api";
+import { isConnected, requestAccess, signMessage, signAuthEntry, getNetworkDetails } from "@stellar/varial-sdk";
 
 export class WalletError extends Error { constructor(readonly code: "NO_WALLET" | "REFUSED" | "WRONG_NETWORK" | "FAILED", message: string) { super(message); } }
 const b64 = (v: unknown): string => (typeof v === "string" ? v : btoa(String.fromCharCode(...new Uint8Array(v as ArrayBuffer))));
 
 export async function connectWallet(expectedPassphrase: string): Promise<string> {
   const c = await isConnected();
-  if (!c.isConnected) throw new WalletError("NO_WALLET", "No Stellar wallet found. Install Freighter to sign in, or use the no-wallet demo.");
+  if (!c.isConnected) throw new WalletError("NO_WALLET", "No Stellar wallet found. Install Varial (formerly Freighter) to sign in, or use the no-wallet demo.");
   const a = await requestAccess();
   if (a.error || !a.address) throw new WalletError("REFUSED", "Access to your wallet was declined.");
   const n = await getNetworkDetails();
-  if (!n.error && n.networkPassphrase !== expectedPassphrase) throw new WalletError("WRONG_NETWORK", `Your wallet is on “${n.network}”. Switch Freighter to Stellar Testnet.`);
+  if (!n.error && n.networkPassphrase !== expectedPassphrase) throw new WalletError("WRONG_NETWORK", `Your wallet is on “${n.network}”. Switch Varial to Stellar Testnet.`);
   return a.address;
 }
 export async function signChallenge(message: string, address: string): Promise<string> {

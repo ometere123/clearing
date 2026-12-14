@@ -2,7 +2,7 @@
 title: Wallet support
 group: Platform
 order: 52
-summary: Which wallets Clearing supports, and exactly what was verified.
+summary: Varial (formerly Freighter) and other wallets: what is supported and exactly what was verified.
 ---
 Clearing needs a wallet to perform **three** distinct signing operations. A wallet that only connects and signs ordinary transactions is **not** sufficient.
 
@@ -16,17 +16,27 @@ Clearing needs a wallet to perform **three** distinct signing operations. A wall
 
 | Wallet | Message | Transaction | Auth entry | Status |
 |---|---|---|---|---|
-| Freighter | `signMessage` | `signTransaction` | `signAuthEntry` | **Supported (API surface).** The full hosted journey ran against the Freighter message protocol using a disposable-key test signer. See *What was verified* below |
+| Varial (formerly Freighter) | `signMessage` | `signTransaction` | `signAuthEntry` | **Supported.** Verified with the real browser extension on Testnet. See *What was verified* |
 | Albedo | Not evaluated against Clearing | Not evaluated | Not evaluated | **Not supported** |
 | xBull | Not evaluated against Clearing | Not evaluated | Not evaluated | **Not supported** |
 | LOBSTR | Not evaluated against Clearing | Not evaluated | Not evaluated | **Not supported** |
 
 A wallet moves to *Supported* only after it has signed Clearing's real transactions **and** authorization entries on Testnet and the contract accepted them. Connection alone is never treated as compatibility.
 
+## Varial (formerly Freighter)
+
+The Stellar Development Foundation renamed Freighter to **Varial** ([announcement](https://stellar.org/blog/foundation-news/freighter-is-now-varial), [developer docs](https://docs.varialwallet.com/)). It is the same wallet: existing integrations keep working, and the injected provider id is still `"freighter"`, which is a legacy identifier and not a second wallet. Clearing uses the current [`@stellar/varial-sdk`](https://www.npmjs.com/package/@stellar/varial-sdk) 7.0.0, which is API-compatible with the former `@stellar/freighter-api`.
+
+Install it from the Chrome Web Store or Firefox Add-ons links on docs.varialwallet.com, switch it to **Test Net**, and use a disposable Testnet account.
+
 ## What was verified
 
-- The hosted application was driven end to end by three independently held disposable Testnet keys through the `@stellar/freighter-api` postMessage protocol (connection, public key, network details, `signMessage`, `signTransaction` and `signAuthEntry`). Private keys stayed in the test process and never entered the page. The settlement was accepted by the Soroban contract and confirmed on Testnet.
-- This is a **protocol-level test signer, not the Freighter browser extension**. A genuine extension run was attempted and **not completed**: the Chrome Web Store update endpoint, queried with the extension id published by Freighter's listing, returned a package whose manifest names a different product ("Varial Wallet"). A wallet package that cannot be matched to its publisher is never loaded or given a key, so the run was stopped. The verifiable routes are building Freighter from the Stellar Development Foundation source, or the Mozilla add-ons listing, followed by a manual Testnet run with a disposable account. Until that run is recorded in the evidence folder, treat Freighter as supported by its documented API only.
+Testnet only, disposable accounts, a dedicated browser profile per participant.
+
+- **Provenance:** the extension package was taken from the Chrome Web Store id linked from docs.varialwallet.com. Its manifest reports `Varial Wallet` 5.54.0, which equals the version in the maintained source repository (`stellar/freighter`, `extension/package.json`). The package displays the name Varial, as the rename announcement says.
+- **Genuine extension runs:** see `evidence/testnet/varial-extension-e2e.json` for the exact results of each test (connection, network, authentication, classic transaction signing, authorization-entry signing, declined signatures, session recovery, settlement).
+- **Protocol test signer:** an earlier run used a signer that speaks the same message protocol with disposable keys. It lives only under `apps/web/qa`, is never imported by the app, and CI fails if it is referenced elsewhere or appears in the production bundle. It is test infrastructure, not evidence of wallet compatibility.
+- A user also reported successfully connecting to Clearing with Varial. That is a connection report, not proof that every financial workflow was exercised.
 
 ## Network safety
 

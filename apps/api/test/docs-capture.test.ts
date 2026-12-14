@@ -133,6 +133,7 @@ describe("capture", () => {
     await call("A", "x", "POST", `/v1/orgs/${org}/networks/${net}/invite`, { org_id: orgB }, K(), false);
     await call("B", "x", "POST", `/v1/orgs/${orgB}/networks/${net}/join`, {}, {}, false);
     await call("B", "leaveNetwork", "POST", `/v1/orgs/${orgB}/networks/${net}/leave`, {});
+    await call("A", "refreshCsrf", "POST", "/v1/session/csrf", {});
     await call("A", "logout", "POST", "/v1/session/logout", {});
     const missing = ENDPOINTS.map((e) => e.id).filter((x) => !caps[x]);
     expect(missing).toEqual([]);

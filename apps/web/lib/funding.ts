@@ -2,7 +2,7 @@
 // Testnet funding helpers for a user's own wallet: Friendbot (XLM), a USDC trustline, and an OPTIONAL, explicitly confirmed Testnet-DEX
 // purchase with a hard maximum XLM input. Nothing here touches mainnet; transactions are signed by the user's wallet.
 import { Asset, Horizon, Networks, Operation, TransactionBuilder } from "@stellar/stellar-sdk";
-import { signTransaction } from "@stellar/freighter-api";
+import { signTransaction } from "@stellar/varial-sdk";
 import { WalletError, walletPassphrase } from "./wallet";
 
 export const HORIZON = "https://horizon-testnet.stellar.org";

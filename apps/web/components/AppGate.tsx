@@ -53,13 +53,13 @@ export function AppGate({ children }: { children: ReactNode }) {
     <Auth wide>
       <div><h1>Sign in to your workspace</h1><p className="label" style={{ marginTop: 4 }}>Clearing signs you in with a Stellar wallet. No password and no account on our side that can move money.</p></div>
       <ol className="ws-steps">
-        <li><span><b>Install a Stellar wallet</b> such as Freighter and switch it to <b>Testnet</b>. Clearing is Testnet-only: no real funds are involved.</span></li>
+        <li><span><b>Install a Stellar wallet</b> such as Varial (formerly Freighter) and switch it to <b>Testnet</b>. Clearing is Testnet-only: no real funds are involved.</span></li>
         <li><span><b>Connect and sign a message.</b> This proves you control the address. It authorises no transaction and moves no funds.</span></li>
         <li><span><b>Fund the wallet</b> with Testnet XLM and Circle Testnet USDC from <Link href="/app/wallet">Wallet &amp; funding</Link> after signing in.</span></li>
       </ol>
       <div className="row"><button className="btn btn-primary" disabled={s.busy} onClick={() => void s.signIn()}>{s.busy ? "Waiting for wallet…" : "Connect wallet"}</button><Link className="btn" href="/demo">Try the no-wallet demo</Link></div>
       <Notice n={s.error} />
-      <p className="label">Wallet support: Freighter is the supported wallet. Other wallets are evaluated in the <Link href="/docs/wallets">compatibility matrix</Link>; a wallet is listed as supported only after it has signed Clearing's transactions and authorisation entries.</p>
+      <p className="label">Wallet support: Varial (formerly Freighter) is the supported wallet. Other wallets are evaluated in the <Link href="/docs/wallets">compatibility matrix</Link>; a wallet is listed as supported only after it has signed Clearing's transactions and authorisation entries.</p>
     </Auth>);
   if (!s.orgs.length) return (
     <Auth wide>

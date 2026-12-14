@@ -3,7 +3,7 @@
 // output), simulated on a public Soroban RPC, shown to the wallet, signed by the user and submitted straight to the RPC. The user's
 // own account is the transaction source and fee payer, and the contract's `require_auth` binds every call to that same wallet.
 import { Account, Keypair, Contract, TransactionBuilder, rpc, scValToNative, xdr, nativeToScVal, Address } from "@stellar/stellar-sdk";
-import { signTransaction } from "@stellar/freighter-api";
+import { signTransaction } from "@stellar/varial-sdk";
 import { sha256Hex } from "@clearing-stellar/schema";
 import { PINNED } from "./trust";
 import { WalletError, walletPassphrase } from "./wallet";

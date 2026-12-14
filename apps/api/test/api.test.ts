@@ -90,6 +90,24 @@ describe("wallet session", () => {
     const evil = await c.req("POST", "/v1/orgs", { name: "x" }, { origin: "https://evil.example" });
     expect(evil.status).toBe(403);
   });
+  it("rotates the CSRF token for a recovered session; the old token stops working", async () => {
+    const c = new Client(Keypair.random());
+    await c.login();
+    const old = c.csrf;
+    const r = await c.req("POST", "/v1/session/csrf", {}, { origin: ORIGIN });
+    expect(r.status, JSON.stringify(r.json)).toBe(200);
+    expect(r.json.csrf_token).toBeTruthy();
+    expect(r.json.csrf_token).not.toBe(old);
+    // old token is now rejected
+    const stale = await c.req("POST", "/v1/orgs", { name: "stale" });
+    expect(stale.status).toBe(403);
+    c.csrf = r.json.csrf_token;
+    const ok = await c.req("POST", "/v1/orgs", { name: "fresh org" });
+    expect(ok.status, JSON.stringify(ok.json)).toBeLessThan(300);
+    // cross-origin refresh is refused
+    const evil = await c.req("POST", "/v1/session/csrf", {}, { origin: "https://evil.example" });
+    expect(evil.status).toBe(403);
+  });
   it("rejects a signature by another key, and a challenge for a different address", async () => {
     const victim = new Client(Keypair.random());
     const ch = await victim.req("POST", "/v1/session/challenge", { address: victim.address });

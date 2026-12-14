@@ -498,6 +498,70 @@
         }
       }
     },
+    "/v1/session/csrf": {
+      "post": {
+        "operationId": "refreshCsrf",
+        "tags": [
+          "Session"
+        ],
+        "summary": "Obtain a fresh CSRF token for the current session",
+        "description": "For a browser tab that holds the session cookie but has lost its CSRF token (a new tab or cleared session storage). The request must carry the exact application `Origin`; the reply is only readable by that origin. The previous token stops working.\n\n**Side effects:** Rotates the CSRF token of the session.\n\n**Retry:** Safe to repeat; only the latest token is valid.\n\n**Security:** Cookie session (httpOnly, SameSite=Lax). Mutations additionally need the x-csrf-token returned by POST /v1/session/verify.",
+        "security": [
+          {
+            "clearingSession": []
+          }
+        ],
+        "x-idempotency": "none",
+        "parameters": [
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": true,
+            "description": "CSRF token from POST /v1/session/verify.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "csrf_token": {
+                      "description": "New CSRF token; send it as `x-csrf-token` on mutating requests."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED: no valid session cookie",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN: Origin is not the application origin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/session/logout": {
       "post": {
         "operationId": "logout",
