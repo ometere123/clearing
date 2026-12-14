@@ -70,8 +70,11 @@
   "history_dialog": "History No indexed events yet. Close"
  },
  "expired_authorization": {
-  "status": "pending",
-  "proposal": "prop_c1ebda780d5e91f113815a40"
+  "proposal": "prop_c1ebda780d5e91f113815a40",
+  "observed_at_ledger": 6250696,
+  "ui_state": "EXPIRED plan expired",
+  "note": "Participant B never approved; after the authorization window the settlement page loaded in B's real-extension session shows the proposal as expired and offers no approval. The unexecuted settlement moved no funds. Replacement plans are built from a fresh snapshot in the Engine (new proposal, new approvals).",
+  "replacement_request_tested": false
  },
  "limits": "Automated with the genuine extension in headless Chromium. Hardware wallets, mobile wallets and other browsers were not tested. Not an independent audit."
 }
