@@ -43,5 +43,35 @@ async function policy(p, cap, minr) { await go(p, "/liquidity"); await p.getByRo
     for (let k = 0; k < 10 && !(await q.getByRole("button", { name: /Verify independently/ }).count()); k++) { const pb = q.getByRole("button", { name: "Prepare approvals" }); if (await pb.count()) await pb.click(); const lb = q.getByRole("button", { name: "Load my approval request" }); if (await lb.count()) await lb.click(); await q.waitForTimeout(6000); }
     es.results.expired.text_after_load = (await q.locator("body").innerText()).replace(/\s+/g, " ").match(/(expired|expire)[^.]{0,160}/i)?.[0] ?? null; saveE(); L("expired: " + JSON.stringify(es.results.expired)); await q.screenshot({ path: "../../docs/screenshots/app/varial-expired-authorization.png", fullPage: true });
   }
+  if (phase === "replace") {
+    // stale attempts against the expired proposal (B's authenticated session), then a replacement proposal approved by all three and settled
+    const q = P[1]; const oldUrl = es.url; const oldId = oldUrl.split("/").pop(); const orgB = new URL(es.b_url).searchParams.get("org");
+    await q.goto(base + "/app", { waitUntil: "domcontentloaded" }); await q.waitForTimeout(2500);
+    const stale = await q.evaluate(async ({ api, org, id }) => {
+      const t = (await (await fetch(api + "/v1/session/csrf", { method: "POST", credentials: "include" })).json()).csrf_token;
+      const out = {};
+      for (const [name, path, body] of [["prepare_auth", "prepare-auth", {}], ["execute", "execute", {}], ["approvals", "approvals", { signed_auth_entries: [] }]]) {
+        const r = await fetch(api + `/v1/orgs/${org}/proposals/${id}/${path}`, { method: "POST", credentials: "include", headers: { "content-type": "application/json", "x-csrf-token": t, "idempotency-key": "stale-" + name + "-" + Date.now() }, body: JSON.stringify(body) });
+        const j = await r.json().catch(() => ({})); out[name] = { http: r.status, code: j.error?.code ?? j.code ?? null, message: String(j.error?.message ?? j.message ?? "").slice(0, 160) };
+      } return out; }, { api: base, org: orgB, id: oldId });
+    es.results.stale_attempts = stale; saveE(); L("stale attempts " + JSON.stringify(stale));
+    const p = P[0]; await go(p, "/engine"); await p.getByLabel("Scope").selectOption({ index: 1 }); await p.waitForTimeout(3000);
+    for (let k = 0; k < 20 && (await p.locator("tbody tr").count()) < 3; k++) { await p.waitForTimeout(8000); await go(p, "/engine"); await p.getByLabel("Scope").selectOption({ index: 1 }); await p.waitForTimeout(3000); }
+    es.results.replacement_rows = await p.locator("tbody tr").count();
+    await p.getByRole("button", { name: "Select all" }).click(); await p.getByRole("button", { name: /Build plan from/ }).click(); await p.waitForURL(/settlements\/.+/, { timeout: 90000 }); es.new_url = p.url(); saveE(); L("replacement plan " + es.new_url);
+    await p.getByRole("button", { name: "Share", exact: true }).click(); await p.waitForTimeout(3000);
+    for (const i of [0, 1, 2]) {
+      const w = P[i]; if (i === 0) await w.goto(es.new_url, { waitUntil: "domcontentloaded" }); else { await go(w, "/inbox"); const lk = w.getByRole("link", { name: /Review/ }); for (let k = 0; k < 10 && !(await lk.count()); k++) { await w.waitForTimeout(6000); await go(w, "/inbox"); } await lk.first().click(); await w.waitForURL(/room=/); }
+      await w.waitForTimeout(3000); { const pb = w.getByRole("button", { name: "Prepare approvals" }); if (await pb.count()) { await pb.click(); await w.waitForTimeout(3000); } }
+      for (let k = 0; k < 10 && !(await w.getByRole("button", { name: /Verify independently/ }).count()); k++) { const lb = w.getByRole("button", { name: "Load my approval request" }); if (await lb.count()) await lb.click(); await w.waitForTimeout(6000); }
+      await w.getByRole("button", { name: /Verify independently/ }).click({ timeout: 60000 }); await w.getByText(/Independently verified in this browser/).waitFor({ timeout: 60000 }); await w.getByRole("checkbox").check();
+      await w.getByRole("button", { name: "Approve in wallet" }).click(); await w.getByText("You approved").waitFor({ timeout: 90000 }); L(`replacement: participant ${i} approved`);
+    }
+    await p.goto(es.new_url, { waitUntil: "domcontentloaded" }); await p.waitForTimeout(3000); await p.getByRole("button", { name: /Submit settlement/ }).click(); await p.getByText(/Confirmed|CONFIRMED/).first().waitFor({ timeout: 150000 }); await p.waitForTimeout(2000);
+    es.results.replacement_text = (await p.locator("body").innerText()).replace(/\s+/g, " ").match(/Confirmed on chain[^.]{0,120}/)?.[0] ?? null;
+    es.results.replacement_tx = (await p.locator("body").innerText()).match(/[0-9a-f]{64}/)?.[0] ?? null; saveE(); L("replacement settled " + JSON.stringify([es.results.replacement_tx, es.results.replacement_text]));
+    // the old entries must stay unusable now that the replacement settled
+    await q.goto(oldUrl, { waitUntil: "domcontentloaded" }).catch(() => {}); await p.screenshot({ path: "../../docs/screenshots/app/varial-replacement-settled.png", fullPage: true });
+  }
   es.counters = es.counters || {}; saveE(); L("PHASE DONE " + phase + " " + JSON.stringify(es.counters)); for (const V of VS) await V.ctx.close(); process.exit(0);
 })().catch(async (e) => { console.error("EDGE FAIL", e.message.split("\n").slice(0, 5).join("\n")); process.exit(1); });

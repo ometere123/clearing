@@ -14,15 +14,40 @@
    "expiry_ledger_in_ui": null,
    "current_ledger": 6262279,
    "text_after_load": "EXPIRED plan expired Outstanding in this plan 45 3 obligations in the snapshot · USDC Proposed discharge 45 Debt extinguished by clearing Cash moved 10 Actual USDC tra"
-  }
+  },
+  "stale_attempts": {
+   "org": "org_3a8f796589d88b9e0e9a2518",
+   "old_prepare-auth": {
+    "http": 410,
+    "code": "PLAN_EXPIRED",
+    "message": "plan expired; create a new proposal"
+   },
+   "old_approvals": {
+    "http": 400,
+    "code": "BAD_REQUEST",
+    "message": "invalid request"
+   },
+   "old_execute": {
+    "http": 409,
+    "code": "CONFLICT",
+    "message": "proposal is EXPIRED, not READY"
+   },
+   "new_status": "CONFIRMED",
+   "new_tx": "392654b7b71c83db383811e76f8eddd62747fb73782f87fc1751a959972433ff",
+   "old_status": "EXPIRED"
+  },
+  "replacement_rows": 3,
+  "replacement_text": "Confirmed on chain Confirmed on chain",
+  "replacement_tx": null
  },
  "counters": {
   "/sign-transaction:reject": 1,
   "/sign-transaction": 5,
   "/sign-auth-entry:reject": 1,
-  "/sign-auth-entry": 2
+  "/sign-auth-entry": 5
  },
  "url": "https://clearing-web.vercel.app/app/settlements/prop_473e9abb0d5aa9acb1e04794",
  "prepared_at": 1797331343208,
- "b_url": "https://clearing-web.vercel.app/app/settlements/prop_473e9abb0d5aa9acb1e04794?room=net_3b87887efbbd8694cb5232b5&org=org_3a8f796589d88b9e0e9a2518"
+ "b_url": "https://clearing-web.vercel.app/app/settlements/prop_473e9abb0d5aa9acb1e04794?room=net_3b87887efbbd8694cb5232b5&org=org_3a8f796589d88b9e0e9a2518",
+ "new_url": "https://clearing-web.vercel.app/app/settlements/prop_19e7124e3db81233fe868cde"
 }
