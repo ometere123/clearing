@@ -1,6 +1,6 @@
 # Clearing — submission package (Stellar Hacks: Full Orbit)
 
-**Nothing has been submitted to DoraHacks.** Submission needs the owner's explicit authorization, a check of the official rules and the final production acceptance run. Everything below is what the repository supports today; items that depend on the final frontend release are marked PENDING.
+**Nothing has been submitted to DoraHacks.** Submission needs the owner's explicit authorization and the owner's check of the official form. Everything below describes the final production release: frontend `888f589`, Workers `9bea07c`, packages `0.1.0-testnet.1`, Circle Testnet USDC, Varial wallet.
 
 ## Title and one-liner
 **Clearing** — constraint-aware multilateral obligation clearing on Stellar. Parties that owe each other in circles discharge as much debt as every party's own limits allow, and the remaining cash settles in one atomic Soroban transaction that every affected party signs.
@@ -63,7 +63,7 @@ Testnet only; not independently audited; no production-grade security claim; wal
 git clone https://github.com/ometere123/clearing && cd clearing && pnpm install --frozen-lockfile
 bash scripts/verify-local.sh full        # build, tests, guards, evidence record under evidence/local-verification/
 pnpm exec tsx scripts/beta-scenarios.ts  # flagship + beta exercise results
-npx @clearing-stellar/cli verify-bundle evidence/testnet/<bundle>.json --online
+npx @clearing-stellar/cli@0.1.0-testnet.1 verify-bundle evidence/testnet/prod-final-flagship-bundle.json --online
 bash scripts/build-solver-wasm.sh        # rebuilt WASM must equal 43971620…9630 (path-independent)
 ```
 CI: GitHub Actions `ci` (actionlint, rust, contract, ts, guards, browser, localnet); manual `runtimes` (Node 20/22/24 × Linux/Windows) and `release`.
@@ -74,7 +74,7 @@ CI: GitHub Actions `ci` (actionlint, rust, contract, ts, guards, browser, localn
 - **What did you build during the hackathon:** Everything in this repository; early scaffolding predates the scored window and AI assistance is disclosed in `PROVENANCE.md` — confirm eligibility with the organizers (owner action).
 - **How does it use Stellar/Soroban:** Soroban contract holds obligations, per-party policies and settles plans atomically with per-party authorization entries; settlement asset is Circle Testnet USDC via its SAC.
 - **What's next:** pilot with a willing real network, legal/compliance review, independent audit, mainnet only after those.
-- **Demo / video:** `docs/submission/STORYBOARD_AND_NARRATION.md` (to be recorded from the final production app). PENDING.
+- **Demo / video:** `docs/submission/media/clearing-demo-full.mp4` (2:32) and `clearing-demo-cut.mp4` (1:31), thumbnail `thumbnail.png`, captions and transcript in the same folder (see its README).
 
 ## Evidence index
 | Claim | Evidence |
@@ -86,10 +86,14 @@ CI: GitHub Actions `ci` (actionlint, rust, contract, ts, guards, browser, localn
 | Keyboard walkthrough (22 steps, 0 problems) | `evidence/keyboard-walkthrough.json` |
 | Local verification records | `evidence/local-verification/` |
 | Runtimes matrix on the published `0.1.0-testnet.1` (6/6 green) | GitHub Actions run 49415813069 |
-| CI green on `e35917d` | GitHub Actions run 49383878089 |
+| CI green on the Worker release revision `9bea07c` | GitHub Actions `ci` run for `9bea07c` (success) |
+| Production flagship settlement (genuine Varial, three wallets) | tx `4c6113a7c337370a59e0c4fd586cafdaaf9eaca05a857110b16909a49b719abb`, ledger 6261378; `evidence/testnet/prod-final-acceptance.json`, `prod-final-flagship-bundle.json` |
+| Recorded production rerun (moving footage, same outcome) | tx `d534b2c65098eded07a93912d437e4b4720777d405c4f263c5526b0a00bd8309`, ledger 6263851; `evidence/testnet/prod-recorded-rerun-bundle.json` |
+| Expired proposal refused, replacement settled | `PLAN_EXPIRED` (HTTP 410) on the expired proposal; replacement tx `392654b7b71c83db383811e76f8eddd62747fb73782f87fc1751a959972433ff`, ledger 6263734; `evidence/testnet/prod-final-edge-cases.json` |
+| CSV interruption recovery on production | `evidence/testnet/prod-final-csv-recovery.json` |
 | Proof-bundle hardening | `packages/stellar/test/bundle-adversarial.test.ts` |
 | Security-matrix regressions | `apps/api/test/hardening.test.ts` |
 | Playground mutation behaviour | `apps/web/qa/playground-mutation.cjs` (controlled mock API, not live Testnet) |
 
 ## Still pending before submission (owner / external)
-Final production frontend deployment and acceptance run; real footage and thumbnail refresh from it; eligibility clarification; explicit authorization to submit.
+External beta results (none exist yet); owner eligibility confirmation and explicit authorization to submit; owner review of the official DoraHacks field list and media limits against `docs/submission/SUBMISSION_FIELDS.md`.

@@ -1,75 +1,65 @@
 1
-00:00:00,418 --> 00:00:03,268
-Three businesses owe each other money in a ring.
+00:00:00,367 --> 00:00:07,092
+Three businesses owe each other 240 USDC, and each has its
+own liquidity limits.
 
 2
-00:00:03,918 --> 00:00:05,618
-A owes B one hundred.
+00:00:07,642 --> 00:00:15,635
+Clearing discharges 210 of it by moving just 20 USDC in
+actual cash, with every limit intact.
 
 3
-00:00:06,268 --> 00:00:07,793
-B owes C eighty.
+00:00:16,030 --> 00:00:18,055
+Alder can spend at most 20. Birch and Cedar must each
+receive at least 10.
 
 4
-00:00:08,518 --> 00:00:10,043
-C owes A sixty.
+00:00:18,655 --> 00:00:21,830
+Unconstrained netting breaks Alder's limit. Clearing solves
+for the best outcome that respects every one.
 
 5
-00:00:10,718 --> 00:00:16,740
-Every one of them is both a debtor and a creditor, and cash is
-tied up in all three directions.
+00:00:22,455 --> 00:00:25,230
+The optimizer is exact, and a separately written verifier
+checks its certificate.
 
 6
-00:00:17,259 --> 00:00:24,359
-The optimizer is an exact minimum cost circulation, written in
-Rust and compiled to WebAssembly.
+00:00:35,861 --> 00:00:37,761
+The engine builds a plan. 240 outstanding, 210 discharged,
+20 in cash.
 
 7
-00:00:24,959 --> 00:00:33,113
-The result: two hundred forty in obligations, two hundred ten
-discharged, twenty in cash transferred, thirty remaining.
+00:00:38,336 --> 00:00:43,511
+30 stays open on purpose, because clearing it would break a
+limit.
 
 8
-00:00:33,631 --> 00:00:40,181
-Before anyone signs, each participant independently verifies the
-certificate in their own browser.
+00:00:48,509 --> 00:00:54,034
+Each participant verifies the certificate independently in
+their own browser.
 
 9
-00:00:40,831 --> 00:00:43,356
-Then all three approve with their own wallet.
+00:00:54,634 --> 00:00:57,634
+Then each approves with their own Varial wallet. Nothing
+moves until all three have signed.
 
 10
-00:00:44,006 --> 00:00:47,119
-These are real Varial approvals, not a test signer.
+00:01:01,304 --> 00:01:08,329
+One atomic Soroban transaction settles it on Stellar
+Testnet, in Circle test USDC.
 
 11
-00:00:47,666 --> 00:00:49,266
-Proof has two parts.
+00:01:08,879 --> 00:01:16,994
+Here it is on Stellar Expert: successful, in ledger
+6263851, invoking the Clearing contract.
 
 12
-00:00:49,891 --> 00:00:53,941
-The certificate proves the plan is mathematically optimal.
+00:01:17,387 --> 00:01:23,362
+The ratio of discharge to cash is a property of this
+example, not a promised saving. This is Stellar Testnet
+only, and not independently audited.
 
 13
-00:00:54,566 --> 00:00:58,041
-The chain checks prove the settlement actually executed.
-
-14
-00:00:58,666 --> 00:01:03,795
-The published command line tool verifies both, and reports
-execution verified.
-
-15
-00:01:04,348 --> 00:01:10,298
-The discharge to cash ratio here is a property of this example,
-not a promised saving.
-
-16
-00:01:10,898 --> 00:01:15,723
-Clearing runs on Testnet only and has not been independently
-audited.
-
-17
-00:01:16,348 --> 00:01:19,385
-Try it at clearing-web.vercel.app.
+00:01:23,937 --> 00:01:27,987
+Try it, and check the proof yourself.
 

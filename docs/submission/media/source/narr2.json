@@ -1,0 +1,22 @@
+[
+["n1",["Three businesses owe each other two hundred forty U S D C, and each has its own liquidity limits.","Clearing discharges two hundred ten of it by moving just twenty U S D C in actual cash, with every limit intact."],
+      ["Three businesses owe each other 240 USDC, and each has its own liquidity limits.","Clearing discharges 210 of it by moving just 20 USDC in actual cash, with every limit intact."]],
+["n2",["Alder owes Birch one hundred. Birch owes Cedar eighty. Cedar owes Alder sixty.","Ordinary netting would cancel the whole ring, but only if Alder pays forty U S D C in cash."],
+      ["Alder owes Birch 100. Birch owes Cedar 80. Cedar owes Alder 60.","Ordinary netting would cancel the whole ring, but only if Alder pays 40 USDC in cash."]],
+["n3",["Alder can spend at most twenty. Birch and Cedar must each receive at least ten.","Unconstrained netting breaks Alder's limit. Clearing solves for the best outcome that respects every one.","The optimizer is exact, and a separately written verifier checks its certificate."],
+      ["Alder can spend at most 20. Birch and Cedar must each receive at least 10.","Unconstrained netting breaks Alder's limit. Clearing solves for the best outcome that respects every one.","The optimizer is exact, and a separately written verifier checks its certificate."]],
+["n4",["This is the live production app. Each business is its own organization with its own wallet.","They join a clearing network, register obligations that the other side accepts, and set their liquidity policies."],
+      ["This is the live production app. Each business is its own organization with its own wallet.","They join a clearing network, register obligations that the other side accepts, and set their liquidity policies."]],
+["n5",["The engine builds a plan. Two hundred forty outstanding, two hundred ten discharged, twenty in cash.","Thirty stays open on purpose, because clearing it would break a limit."],
+      ["The engine builds a plan. 240 outstanding, 210 discharged, 20 in cash.","30 stays open on purpose, because clearing it would break a limit."]],
+["n6",["Each participant verifies the certificate independently in their own browser.","Then each approves with their own Varial wallet. Nothing moves until all three have signed."],
+      ["Each participant verifies the certificate independently in their own browser.","Then each approves with their own Varial wallet. Nothing moves until all three have signed."]],
+["n7",["One atomic Sorobahn transaction settles it on Stellar Testnet, in Circle test U S D C.","Here it is on Stellar Expert: successful, in ledger six two six three eight five one, invoking the Clearing contract."],
+      ["One atomic Soroban transaction settles it on Stellar Testnet, in Circle test USDC.","Here it is on Stellar Expert: successful, in ledger 6263851, invoking the Clearing contract."]],
+["n8",["Anyone can verify it independently. The certificate proves the plan is mathematically optimal. The chain checks prove it really executed.","The published command line tool reports execution verified."],
+      ["Anyone can verify it independently. The certificate proves the plan is mathematically optimal. The chain checks prove it really executed.","The published command line tool reports EXECUTION_VERIFIED."]],
+["n9",["For developers there are docs, an A P I, an S D K, a command line tool, the Rust optimizer compiled to WebAssembly, and seven npm packages with provenance.","Builds are reproducible and the source is public."],
+      ["For developers there are docs, an API, an SDK, a command line tool, the Rust optimizer compiled to WebAssembly, and seven npm packages with provenance.","Builds are reproducible and the source is public."]],
+["n10",["The ratio of discharge to cash is a property of this example, not a promised saving. This is Stellar Testnet only, and not independently audited.","Try it, and check the proof yourself."],
+      ["The ratio of discharge to cash is a property of this example, not a promised saving. This is Stellar Testnet only, and not independently audited.","Try it, and check the proof yourself."]]
+]

@@ -1,26 +1,24 @@
-# Clearing demo — narration transcript (full cut, 2:28)
+# Clearing demo — narration transcript (main video, 2:32)
 
-Voice: Kokoro `af_heart` (offline neural TTS, Apache-2.0 model), via Unveo 0.1.1's voice engine.
+Voice: Kokoro `af_heart` (offline neural TTS) through Unveo 0.1.1's voice engine. Words are respelled for the voice only (for example “Sorobahn”, “U S D C”); captions use the correct spelling.
 
-**s1** Three businesses owe each other money in a ring. A owes B one hundred. B owes C eighty. C owes A sixty. Every one of them is both a debtor and a creditor, and cash is tied up in all three directions.
+Three businesses owe each other 240 USDC, and each has its own liquidity limits. Clearing discharges 210 of it by moving just 20 USDC in actual cash, with every limit intact.
 
-**s2** Clearing is a multilateral obligation clearing protocol on Stellar Testnet. Participants register obligations, set their own limits, and approve a settlement together.
+Alder owes Birch 100. Birch owes Cedar 80. Cedar owes Alder 60. Ordinary netting would cancel the whole ring, but only if Alder pays 40 USDC in cash.
 
-**s3** This is the real production app. Each business is its own organization, controlled by its own wallet.
+Alder can spend at most 20. Birch and Cedar must each receive at least 10. Unconstrained netting breaks Alder's limit. Clearing solves for the best outcome that respects every one. The optimizer is exact, and a separately written verifier checks its certificate.
 
-**s4** Constraint-aware discharge is not just circular debt cancellation. Here, A caps its outgoing cash at twenty, and B and C must each receive at least ten.
+This is the live production app. Each business is its own organization with its own wallet. They join a clearing network, register obligations that the other side accepts, and set their liquidity policies.
 
-**s5** The optimizer is an exact minimum cost circulation, written in Rust and compiled to WebAssembly. The result: two hundred forty in obligations, two hundred ten discharged, twenty in cash transferred, thirty remaining.
+The engine builds a plan. 240 outstanding, 210 discharged, 20 in cash. 30 stays open on purpose, because clearing it would break a limit.
 
-**s6** The thirty that remains is intentional. Discharging it would break a participant's limit, so the engine leaves it open rather than violate a constraint.
+Each participant verifies the certificate independently in their own browser. Then each approves with their own Varial wallet. Nothing moves until all three have signed.
 
-**s7** Before anyone signs, each participant independently verifies the certificate in their own browser. Then all three approve with their own wallet. These are real Varial approvals, not a test signer.
+One atomic Soroban transaction settles it on Stellar Testnet, in Circle test USDC. Here it is on Stellar Expert: successful, in ledger 6263851, invoking the Clearing contract.
 
-**s8** Settlement executes atomically in one Soroban transaction on Testnet, using Circle test USDC. The proof page shows the transaction, the ledger, and the certificate hash.
+Anyone can verify it independently. The certificate proves the plan is mathematically optimal. The chain checks prove it really executed. The published command line tool reports EXECUTION_VERIFIED.
 
-**s9** Proof has two parts. The certificate proves the plan is mathematically optimal. The chain checks prove the settlement actually executed. The published command line tool verifies both, and reports execution verified.
+For developers there are docs, an API, an SDK, a command line tool, the Rust optimizer compiled to WebAssembly, and seven npm packages with provenance. Builds are reproducible and the source is public.
 
-**s10** For developers there are docs, an API, an SDK, a command line tool, the Rust optimizer, and seven npm packages with provenance, all with reproducible builds and public source.
-
-**s11** The discharge to cash ratio here is a property of this example, not a promised saving. Clearing runs on Testnet only and has not been independently audited. Try it at clearing-web.vercel.app.
+The ratio of discharge to cash is a property of this example, not a promised saving. This is Stellar Testnet only, and not independently audited. Try it, and check the proof yourself.
 

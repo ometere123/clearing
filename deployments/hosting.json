@@ -14,13 +14,13 @@
     "name": "clearing-api",
     "deployed": true,
     "url": "https://clearing-api.delealufejoel.workers.dev",
-    "version_id": "21b05b2d-af42-4211-bb0c-579dff253bef",
+    "version_id": "238ee6e0-e92d-4b85-80bc-50981634f4de",
     "bindings": "D1 clearing-usdc; Durable Object ProposalCoordinator; vars point at the Clearing USDC contract CBYTDWS4P7RJR73UTXCF23FZ5HESZIQ7HG655Z3RWJZ2ODQABTQGBTSW and the Circle USDC SAC CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA (deployments/testnet-usdc.json); APP_ORIGIN=https://clearing-web.vercel.app",
     "secrets": "AUTH_ENC_KEY and RELAYER_SECRET set as Worker secrets (values never recorded). RELAYER_SECRET is a throwaway Testnet key funded by Friendbot; public key GCM2KW5OVIGO3EUSE4BJP5P2HZRHCSTY7UWD556MYS4KCVJAVXFHPYOZ",
     "cron": "single '* * * * *' trigger fans out by cadence (indexer every minute, reconciler every 5, housekeeping at :17). Workers Free allows 5 cron triggers per account and the account's other Workers already use them, so three separate triggers were refused (error 10072).",
     "verified": "2026-12-14: /v1/config returns the USDC contract and settlement_asset {USDC, Circle issuer, circle-testnet-usdc}; /v1/health ok, last_migration 0008",
     "deployed_with": "wrangler deploy using an account-scoped API token supplied by the owner (should be deleted after use)",
-    "deployed_from": "main at e35917d62dc6ea64a2c9a44caf49b326d4b4492d (wrangler deploy --var RELEASE_SHA --var SOLVER_WASM_SHA256)"
+    "deployed_from": "main at 9bea07c451317c801f8736bd76baacafe22dcd4b (wrangler deploy --var RELEASE_SHA --var SOLVER_WASM_SHA256)"
   },
   "vercel": {
     "project": "clearing-web",
@@ -31,17 +31,17 @@
     "api_origin": "CLEARING_API_ORIGIN = https://clearing-api.delealufejoel.workers.dev (production + preview)",
     "production_domain": "https://clearing-web.vercel.app",
     "production_deployment": {
-      "id": "dpl_6zPuw8ugVrEKzYcqhtsQ3wkAxsUn",
-      "git_sha": "f7feca36bfdf69f4c53bf581a1cc34bcfcb7066d",
+      "id": "dpl_Dcab124Scw6bimB7kjASfk5XF4WK",
+      "git_sha": "888f589298f96b80d339243f3a9ca6ff2afdddc0",
       "state": "READY",
       "aliases": [
         "clearing-web.vercel.app"
       ],
-      "commit": "f7feca36bfdf69f4c53bf581a1cc34bcfcb7066d"
+      "commit": "888f589298f96b80d339243f3a9ca6ff2afdddc0"
     },
-    "verified": "GET https://clearing-web.vercel.app/release returns git_sha f7feca36bfdf69f4c53bf581a1cc34bcfcb7066d; unauthenticated HTTP 200",
-    "deployed_commit": "b640cd5ec46f023b78b07bfb7c9dc7faae434a9f",
-    "note": "Hobby deployment allowance exhausted on 2026-12-14; automatic builds now require [deploy] in the commit message (apps/web/vercel.json). Final frontend deploy pending."
+    "verified": "GET https://clearing-web.vercel.app/release returns git_sha 888f589298f96b80d339243f3a9ca6ff2afdddc0; unauthenticated HTTP 200",
+    "deployed_commit": "888f589298f96b80d339243f3a9ca6ff2afdddc0",
+    "note": "Final frontend deployed 2026-12-15 with one build; builds require [deploy] in the commit message (apps/web/vercel.json), so documentation commits do not deploy."
   },
   "cloudflare_worker_sandbox": {
     "name": "clearing-api-sandbox",
@@ -53,9 +53,9 @@
     "relayer_public_key": "GCTGFJPT433WMSEDUSINFXW74WJK44PGTTKHPPRYF4XFDXT5DFVD34UH",
     "relayer_note": "fresh disposable Testnet key funded by Friendbot; secret held only as a Worker secret and in a gitignored local file",
     "cron": "*/5 * * * *",
-    "deployed_from": "e35917d62dc6ea64a2c9a44caf49b326d4b4492d (wrangler deploy --env sandbox)",
+    "deployed_from": "9bea07c451317c801f8736bd76baacafe22dcd4b (wrangler deploy --env sandbox)",
     "isolation": "separate D1 database, separate relayer, separate contract; does not touch the USDC environment",
-    "version_id": "d9bda0ab-15fc-4a5c-b00c-944418cf28c3"
+    "version_id": "d871ba93-567e-4d07-8480-861af70d4ebc"
   },
   "final_release": {
     "source_commit": "see git log: the commit whose message contains [deploy]",

@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-14T21:05Z",
+  "updated_utc": "2026-12-15T14:30Z",
   "scope": "Stellar Testnet only. Not audited. Not production-ready for real funds.",
   "legend": [
     "implemented",
@@ -21,20 +21,20 @@
   "deployed": {
     "worker_primary": {
       "url": "https://clearing-api.delealufejoel.workers.dev",
-      "git_sha": "e35917d62dc6ea64a2c9a44caf49b326d4b4492d",
-      "version_id": "21b05b2d-af42-4211-bb0c-579dff253bef",
-      "solver_wasm_sha256": "439716207d7a4cf6f217c8d540137e8515ffde30d4c8ed9f6982d45de2739630",
-      "source_ahead_of_deployed": "PLAN_EXPIRED refusal of expired approvals (additive, not yet deployed)"
+      "git_sha": "9bea07c451317c801f8736bd76baacafe22dcd4b",
+      "version_id": "238ee6e0-e92d-4b85-80bc-50981634f4de",
+      "solver_wasm_sha256": "439716207d7a4cf6f217c8d540137e8515ffde30d4c8ed9f6982d45de2739630"
     },
     "worker_sandbox": {
       "url": "https://clearing-api-sandbox.delealufejoel.workers.dev",
-      "git_sha": "e35917d62dc6ea64a2c9a44caf49b326d4b4492d",
-      "version_id": "d9bda0ab-15fc-4a5c-b00c-944418cf28c3"
+      "git_sha": "9bea07c451317c801f8736bd76baacafe22dcd4b",
+      "version_id": "d871ba93-567e-4d07-8480-861af70d4ebc"
     },
     "frontend": {
       "url": "https://clearing-web.vercel.app",
-      "git_sha": "b640cd5ec46f023b78b07bfb7c9dc7faae434a9f",
-      "note": "Older than the Worker. The Worker changes since then are additive (config field, history query fix); the frontend works against it. The final frontend deploy is waiting for the Vercel Hobby deployment allowance to reset."
+      "git_sha": "888f589298f96b80d339243f3a9ca6ff2afdddc0",
+      "deployment": "dpl_Dcab124Scw6bimB7kjASfk5XF4WK",
+      "note": "GET /release returns the sha; one build, alias assigned once"
     }
   },
   "verification": {
@@ -107,7 +107,8 @@
   },
   "beta": {
     "participants_invited": 0,
-    "note": "none invited; no external feedback exists"
+    "technical_readiness": "ready (production acceptance passed)",
+    "note": "onboarding package docs/beta/ONBOARDING_PACKAGE.md; no external feedback exists"
   },
   "submission": {
     "submitted": false,
@@ -115,13 +116,10 @@
     "package": "docs/submission/SUBMISSION_PACKAGE.md"
   },
   "open": [
-    "final Vercel deployment (needs capacity and owner authorization; no [deploy] commit made)",
-    "final production acceptance run and real footage",
-    "npm Trusted Publishing configuration, then publish 0.1.0-testnet.1; revoke both npm tokens",
-    "3-10 beta participants (after production acceptance)",
-    "competition eligibility clarification and authorization to submit",
-    "contract storage restoration (I27) not demonstrated",
-    "see docs/SECURITY_MATRIX_STATUS.md partial rows I27, I50, I52"
+    "3-10 external beta participants (arranged by the owner; no feedback exists yet)",
+    "owner authorization to submit to DoraHacks (not submitted)",
+    "owner: revoke the temporary Cloudflare token and both npm tokens, remove the obsolete NPM_TOKEN secret; optionally move the npm latest tag to 0.1.0-testnet.1",
+    "contract storage restoration (I27) not demonstrated; see docs/SECURITY_MATRIX_STATUS.md partial rows I27, I50, I52"
   ],
   "source": {
     "release_commit": "ccc3be1e19b78f5aab3ae295b01be36ab93fa206",
@@ -130,7 +128,10 @@
   "final_release": {
     "frontend": "888f589 / dpl_Dcab124Scw6bimB7kjASfk5XF4WK",
     "workers": "9bea07c",
-    "production_acceptance": "flagship + CSV recovery passed; expiry check pending (see docs/FINAL_ACCEPTANCE.md)",
+    "flagship_settlement_tx": "4c6113a7c337370a59e0c4fd586cafdaaf9eaca05a857110b16909a49b719abb",
+    "recorded_rerun_settlement_tx": "d534b2c65098eded07a93912d437e4b4720777d405c4f263c5526b0a00bd8309",
+    "replacement_settlement_tx": "392654b7b71c83db383811e76f8eddd62747fb73782f87fc1751a959972433ff",
+    "production_acceptance": "passed: flagship, CSV recovery, declined signatures, PLAN_EXPIRED refusal of the expired proposal, replacement proposal settled, accessibility, keyboard; see docs/FINAL_ACCEPTANCE.md",
     "media": "docs/submission/media/"
   }
 }

@@ -7,7 +7,7 @@ summary: Install the SDK, solve and verify locally, call the API, and run the CL
 ## Install
 
 ```bash
-npm install @clearing-stellar/sdk
+npm install @clearing-stellar/sdk@0.1.0-testnet.1
 ```
 
 The seven published packages are `schema`, `verifier`, `optimizer`, `soroban`, `sdk`, `cli` and `baselines`, all under `@clearing-stellar`, version `0.1.0-testnet.1` (dist-tag `testnet`; install with `@testnet` or the explicit version, because `latest` still points at `0.1.0-testnet.0`). Testnet only; not audited.
@@ -29,7 +29,7 @@ console.log(verdict.verified, result.D, result.W);
 ## Verify a proof bundle
 
 ```bash
-npx @clearing-stellar/cli verify-bundle bundle.json
+npx @clearing-stellar/cli@0.1.0-testnet.1 verify-bundle bundle.json
 ```
 
 Exit code 0 is `EXECUTION_VERIFIED`, 3 is `MATHEMATICALLY_VERIFIED` only, anything else is a failure.

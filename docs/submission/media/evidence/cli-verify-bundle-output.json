@@ -39,7 +39,7 @@
       {
         "name": "snapshot hash matches the plan",
         "ok": true,
-        "detail": "e3503a9b11e6b20444a8dbea971ee43675dfc6d634795b1e446de9f9b989eeab"
+        "detail": "596190d20727d13542d9a7a37a7daf18a089ef662e52eada47935e1c5ded537e"
       },
       {
         "name": "certificate hash matches the plan",
@@ -73,7 +73,7 @@
       {
         "name": "envelope hashes to the claimed transaction hash (network-bound)",
         "ok": true,
-        "detail": "computed 4c6113a7c337370a59e0c4fd586cafdaaf9eaca05a857110b16909a49b719abb"
+        "detail": "computed d534b2c65098eded07a93912d437e4b4720777d405c4f263c5526b0a00bd8309"
       },
       {
         "name": "status SUCCESS",
@@ -107,7 +107,7 @@
       {
         "name": "authorization entries are exactly the plan's participants",
         "ok": true,
-        "detail": "GABU4WVFZ2F577NH5MXZUCXNOH4XYB2GOU6KAGJ644OD5WUCDT3HG4UW,GBLHF5KTYGDDSNQY46NZVCBO3VBGTBR75UWKZKOSPVZDFFJPHJTOMVSC,GD2VIUCS3LD7D7U4ARROPCR6T4GV3CJITNHZPGJK6RX7U7HAYO75LJT3"
+        "detail": "GBEJYII7IYBWWHWGNFEFKIVITVWMQQKPFIJHEF3XRHYO5I76YOPJUARV,GCYSSPSD3JTXRT2QAVYOYRCM4LJKUCZAHJQC6EAJPAG5QLAMAAPMJ566,GD4464SJ4PIZORK2ID565NRMZHTU4RV7JJOKUAKEZDBPLWYMF2QKBM5W"
       },
       {
         "name": "contract events decode",

@@ -1,21 +1,21 @@
-# External beta test plan (3–10 participants): ready except one release gate
+# External beta test plan (3–10 participants): ready to start
 
 No participant has been invited. No participant, result, quote or transaction below exists yet; this file is a plan. Participants are **usability testers**, not prospective customers, and must be recorded as such.
 
 ## 1. Technical readiness gates
 
-| Gate | Status 2026-12-14 |
+| Gate | Status 2026-12-15 |
 |---|---|
 | Hosted app signs and settles the flagship scenario with three independent wallets | YES: test-signer run (tx `77cccf8d…3b13`) and genuine Varial extension run (tx `bab30992…7ce5`), `evidence/testnet/` |
 | Real wallet-extension test (Varial): sign-in, classic and auth-entry signing, declined signatures, account change, session recovery, expiry | YES: `evidence/testnet/varial-extension-e2e.json` (automated, headless Chromium, disposable accounts; not human usability testing) |
 | Hosted deployment uses Circle Testnet USDC | YES: primary Worker, D1 `clearing-usdc` and contract `CBYTDWS4…TGSW` |
 | Bilateral dispute resolution, mutual cancellation, financial entities, participant-specific approvals | YES (API tests; hosted journeys recorded in `docs/ACCEPTANCE_MATRIX.md`) |
 | Recovery paths (expired plan, declined signature, interrupted CSV, CSRF/session recovery, account switch) | YES, exercised with the genuine extension |
-| Invoice history on the hosted app | PENDING: a production bug (D1 LIKE limit) was fixed in the Worker on 2026-12-14; the frontend change that surfaces history errors waits for the Vercel allowance to reset |
-| Final production acceptance run on the consolidated release candidate | PENDING |
+| Invoice history on the hosted app | YES: deployed frontend `888f589` and Workers `9bea07c`; verified in the genuine-extension CSV run (`evidence/testnet/prod-final-csv-recovery.json`) |
+| Final production acceptance run on the consolidated release candidate | YES: flagship settled `4c6113a7…719abb`, replacement proposal settled `392654b7…433ff`, `PLAN_EXPIRED` refusal exercised (`docs/FINAL_ACCEPTANCE.md`) |
 | Bug-report intake, results template, consent text | Below and `RESULTS_TEMPLATE.md` |
 
-Invite participants only after the two PENDING rows are YES.
+All gates are YES: participants can be invited now.
 
 ## 2. Supported wallet
 
