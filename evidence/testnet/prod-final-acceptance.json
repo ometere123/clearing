@@ -22,7 +22,7 @@
   },
   "contract": "CBYTDWS4P7RJR73UTXCF23FZ5HESZIQ7HG655Z3RWJZ2ODQABTQGBTSW",
   "token": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA (Circle Testnet USDC, issuer GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5)",
-  "wallets": "three fresh disposable Varial profiles (genuine extension, not the test signer); extension signatures: 6 classic transaction signatures (trustlines, DEX buys) during funding recorded by the funding run and 6 /sign-transaction + 3 /sign-auth-entry prompts in the journey",
+  "wallets": "three fresh disposable Varial profiles (genuine extension, not the test signer). The flagship journey's popup counter recorded 6 /sign-transaction prompts and 3 /sign-auth-entry prompts (the three independent settlement authorizations); trustlines and DEX purchases during funding were also signed in the extension",
   "participants": {
     "A_Alder_Foods": "GD2VIUCS3LD7D7U4ARROPCR6T4GV3CJITNHZPGJK6RX7U7HAYO75LJT3",
     "B_Birch_Trading": "GABU4WVFZ2F577NH5MXZUCXNOH4XYB2GOU6KAGJ644OD5WUCDT3HG4UW",

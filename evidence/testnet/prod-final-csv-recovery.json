@@ -1,0 +1,25 @@
+{
+ "tag": "CSVF0G9",
+ "stopped_after_decline": {
+  "row1": "CSVF0G9-1 10000000 registered",
+  "row2": "CSVF0G9-2 20000000 failed — The transaction was declined in your wallet.",
+  "row3": "CSVF0G9-3 30000000 pending",
+  "popup_approved": 1,
+  "popup_rejected": 1
+ },
+ "draft_restored": true,
+ "resume": {
+  "row1": "CSVF0G9-1 10000000 registered",
+  "row2": "CSVF0G9-2 20000000 registered",
+  "row3": "CSVF0G9-3 30000000 registered",
+  "additional_signatures": 2
+ },
+ "export": {
+  "file": "clearing-obligations-USDC.csv",
+  "header": "obligation_id,direction,counterparty,asset,original_amount,discharged_amount,outstanding_amount,state,version,due_unix,created_ledger,verified_ledger",
+  "rows": 3,
+  "includes_csv_rows": null
+ },
+ "history_dialog": "History registered · ledger 6261284 d062596b…f3253f state changed · ledger 6261364 10f76220…497761 discharged · ledger 6261378 4c6113a7…719abb Close",
+ "reconciliation": "Skip to content Clearing Organisation Alder Foods Owner WORKSPACE Overview Obligations Liquidity CLEARING Engine Settlements Approvals Reconciliation ORGANISATION Networks Team & authority Wallet & funding Documentation Stellar Testnet · Circle USDC GD2VI…5LJT3 Sign out ClearingReconciliation Testnet Reconciliation Settlements confirmed against the on-chain receipt. Exports list, per invoice, what was discharged, what stays outstanding and which cash actually moved. Export accounting CSV Confirmed settlements 1 Verified against Soroban receipts Asset USDC All amounts in 7-decimal base units, d"
+}

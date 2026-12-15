@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "mode": "quick",
+  "project": {
+    "name": "Clearing",
+    "source": {
+      "kind": "local",
+      "path": "/home/user/clearing"
+    },
+    "repo_url": "https://github.com/ometere123/clearing",
+    "app_url": "https://clearing-web.vercel.app",
+    "login": {
+      "needed": false,
+      "user_env": "UNVEO_LOGIN_USER",
+      "password_env": "UNVEO_LOGIN_PASSWORD"
+    }
+  },
+  "limit_s": 180,
+  "min_s": 108,
+  "language": "en",
+  "focus": "product",
+  "captions": "burned",
+  "resolution": "2k",
+  "voice": {
+    "provider": "kokoro",
+    "voice_id": "af_heart",
+    "rate": "-10%"
+  },
+  "palette": {
+    "name": "project",
+    "tokens": {
+      "bg": "#f7f7f5",
+      "surface": "#ececec",
+      "ink": "#142039",
+      "muted": "#6a717e",
+      "accent": "#283c78",
+      "accent2": "#b58549",
+      "good": "#16a34a",
+      "bad": "#dc2626"
+    }
+  },
+  "header": {
+    "title": "Clearing",
+    "event": "Stellar Hacks: Full Orbit",
+    "team": "Clearing"
+  },
+  "close": {
+    "impact_line": "Settle more. Keep your business running.",
+    "links": [
+      {
+        "label": "Live app",
+        "url": "https://clearing-web.vercel.app"
+      },
+      {
+        "label": "Source",
+        "url": "https://github.com/ometere123/clearing"
+      }
+    ],
+    "extra_line": "Stellar Testnet only. Not audited for real funds."
+  },
+  "capture_enabled": true,
+  "understanding": {
+    "pitch": "Clearing is a Stellar Testnet clearing protocol that finds the settlement a group of businesses can actually afford and executes it atomically on Soroban. It respects each party's own spend cap and receipt floor, and anyone can verify the result independently.",
+    "field": "Payments and settlement infrastructure",
+    "problem": "Businesses are owed money while owing others, but each has limited cash; paying invoice by invoice ties up liquidity.",
+    "product": "Constraint-aware multilateral obligation clearing with an exact optimizer, an independent verifier and atomic Soroban settlement.",
+    "journey": [
+      "Open the landing page → the flagship result: 210 discharged, 20 moved, 30 left open",
+      "Open the demo → change limits and watch the plan and certificate recompute",
+      "Open the lab → compare with baselines and check a certificate",
+      "Open the developer portal → docs, API, SDK and CLI"
+    ],
+    "pages": [
+      "Home",
+      "Demo",
+      "Lab",
+      "Developers"
+    ],
+    "hidden_logic": [],
+    "confirmed_at": "2026-12-15T10:41:00+0000"
+  }
+}

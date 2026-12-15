@@ -1,0 +1,103 @@
+WEBVTT
+
+00:00:00.418 --> 00:00:03.268
+Three businesses owe each other money in a ring.
+
+00:00:03.918 --> 00:00:05.618
+A owes B one hundred.
+
+00:00:06.268 --> 00:00:07.793
+B owes C eighty.
+
+00:00:08.518 --> 00:00:10.043
+C owes A sixty.
+
+00:00:10.718 --> 00:00:16.740
+Every one of them is both a debtor and a creditor, and cash is
+tied up in all three directions.
+
+00:00:17.290 --> 00:00:22.716
+Clearing is a multilateral obligation clearing protocol on
+Stellar Testnet.
+
+00:00:23.340 --> 00:00:28.913
+Participants register obligations, set their own limits, and
+approve a settlement together.
+
+00:00:29.486 --> 00:00:31.786
+This is the real production app.
+
+00:00:32.436 --> 00:00:36.791
+Each business is its own organization, controlled by its own
+wallet.
+
+00:00:37.334 --> 00:00:41.859
+Constraint-aware discharge is not just circular debt
+cancellation.
+
+00:00:42.459 --> 00:00:48.026
+Here, A caps its outgoing cash at twenty, and B and C must each
+receive at least ten.
+
+00:00:48.545 --> 00:00:55.645
+The optimizer is an exact minimum cost circulation, written in
+Rust and compiled to WebAssembly.
+
+00:00:56.245 --> 00:01:04.399
+The result: two hundred forty in obligations, two hundred ten
+discharged, twenty in cash transferred, thirty remaining.
+
+00:01:04.926 --> 00:01:07.426
+The thirty that remains is intentional.
+
+00:01:08.051 --> 00:01:15.041
+Discharging it would break a participant's limit, so the engine
+leaves it open rather than violate a constraint.
+
+00:01:15.559 --> 00:01:22.109
+Before anyone signs, each participant independently verifies the
+certificate in their own browser.
+
+00:01:22.759 --> 00:01:25.284
+Then all three approve with their own wallet.
+
+00:01:25.934 --> 00:01:29.047
+These are real Varial approvals, not a test signer.
+
+00:01:29.648 --> 00:01:36.648
+Settlement executes atomically in one Soroban transaction on
+Testnet, using Circle test USDC.
+
+00:01:37.273 --> 00:01:41.882
+The proof page shows the transaction, the ledger, and the
+certificate hash.
+
+00:01:42.430 --> 00:01:44.030
+Proof has two parts.
+
+00:01:44.655 --> 00:01:48.705
+The certificate proves the plan is mathematically optimal.
+
+00:01:49.330 --> 00:01:52.805
+The chain checks prove the settlement actually executed.
+
+00:01:53.430 --> 00:01:58.559
+The published command line tool verifies both, and reports
+execution verified.
+
+00:01:59.106 --> 00:02:12.645
+For developers there are docs, an API, an SDK, a command line
+tool, the Rust optimizer, and seven npm packages with provenance,
+all with reproducible builds and public source.
+
+00:02:13.197 --> 00:02:19.147
+The discharge to cash ratio here is a property of this example,
+not a promised saving.
+
+00:02:19.747 --> 00:02:24.572
+Clearing runs on Testnet only and has not been independently
+audited.
+
+00:02:25.197 --> 00:02:28.234
+Try it at clearing-web.vercel.app.
+
