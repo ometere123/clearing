@@ -25,7 +25,7 @@ export interface ChainClient {
   tokenBalance(token: string, holder: string): Promise<string>;
   getReceipt(contractId: string, batchId: string): Promise<ChainReceiptRead | null>;
   /** `from` is either a ledger (first run) or the exact Stellar event cursor (id) of the last stored event, so several pages inside one ledger are never skipped or re-read forever. */
-  getEvents(contractId: string, from: { ledger: number } | { cursor: string }, limit: number): Promise<{ events: ChainEventRead[]; latestLedger: number; oldestLedger: number }>;
+  getEvents(contractId: string, from: { ledger: number } | { cursor: string }, limit: number): Promise<{ events: ChainEventRead[]; latestLedger: number; oldestLedger: number; cursor?: string }>;
   prepareSettleAuth(contractId: string, plan: Plan): Promise<AuthRequest[]>;
   /** Mutual obligation actions that need BOTH parties' authorisation in one transaction (cancel of an accepted/disputed obligation, dispute resolution). */
   prepareJointAuth(contractId: string, call: JointCall): Promise<AuthRequest[]>;

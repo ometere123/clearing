@@ -98,6 +98,11 @@ export async function indexOnce(env: Env, chain: ChainClient, contractId: string
       lastLedger = Math.max(lastLedger, e.ledger); lastId = e.id;
     }
     total += page.events.length;
+    // The RPC scans a bounded window of ledgers per call. After a quiet period longer than that window a call returns no events but a cursor at the end of the
+    // scanned range; without following it the indexer would stay stuck behind the first event it had stored. Follow it (no events were skipped: the range was scanned).
+    if (!page.events.length && page.cursor && page.cursor !== lastId && !(("cursor" in from) && from.cursor === page.cursor)) {
+      lastId = page.cursor; from = { cursor: page.cursor }; continue;
+    }
     // events, the projection to-do list and the cursor advance in ONE atomic batch (chunked only if D1's statement cap forces it, with the cursor last),
     // so a crash at any point leaves either nothing, or events + to-do list recorded, never a cursor ahead of unrecorded work.
     if (page.events.length) {

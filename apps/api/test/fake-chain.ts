@@ -27,10 +27,18 @@ export class FakeChain implements ChainClient {
   async getReceipt(_c: string, b: string) { return this.receipts.get(b) ?? null; }
   oldest = 1;
   eventsFailing = false;
+  /** Models the RPC's bounded scan window: a call returns at most this many ledgers' worth; an empty page carries a cursor at the end of what was scanned. */
+  scanWindow: number | null = null;
   async getEvents(_c: string, from: { ledger: number } | { cursor: string }, limit: number) {
     if (this.eventsFailing) throw new Error("rpc events unavailable");
     let list = this.events;
-    if ("cursor" in from) { const at = list.findIndex((e) => e.id === from.cursor); if (at < 0) throw new Error("cursor outside retention window"); list = list.slice(at + 1); }
+    if (this.scanWindow !== null) {
+      const startLedger = "cursor" in from ? (this.events.find((e) => e.id === from.cursor)?.ledger ?? Number(from.cursor.split(":")[1] ?? 0)) : from.ledger;
+      const end = startLedger + this.scanWindow;
+      const inWindow = this.events.filter((e) => e.ledger > startLedger && e.ledger <= end && !("cursor" in from && e.id === from.cursor));
+      if (!inWindow.length) return { events: [], latestLedger: this.ledger, oldestLedger: this.oldest, cursor: `scan:${Math.min(end, this.ledger)}` };
+      list = inWindow;
+    } else if ("cursor" in from) { const at = list.findIndex((e) => e.id === from.cursor); if (at < 0) throw new Error("cursor outside retention window"); list = list.slice(at + 1); }
     else list = list.filter((e) => e.ledger >= from.ledger);
     return { events: list.slice(0, limit), latestLedger: this.ledger, oldestLedger: this.oldest };
   }

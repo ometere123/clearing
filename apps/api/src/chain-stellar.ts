@@ -52,7 +52,7 @@ export function stellarChain(env: Env): ChainClient {
       const filters = [{ type: "contract" as const, contractIds: [contractId] }];
       const r: any = "cursor" in from ? await chain.server.getEvents({ cursor: from.cursor, filters, limit } as any) : await chain.server.getEvents({ startLedger: from.ledger, filters, limit });
       return {
-        latestLedger: r.latestLedger, oldestLedger: r.oldestLedger,
+        latestLedger: r.latestLedger, oldestLedger: r.oldestLedger, cursor: r.cursor,
         events: (r.events as any[]).map((e) => ({ id: e.id, ledger: e.ledger, tx_hash: e.txHash, topic: String(scValToNative(e.topic[0])), payload: JSON.parse(JSON.stringify(scValToNative(e.value), (_k, v) => (typeof v === "bigint" ? v.toString() : v instanceof Uint8Array ? Buffer.from(v).toString("hex") : v))) })),
       };
     },

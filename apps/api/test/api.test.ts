@@ -527,6 +527,24 @@ describe("indexer / reconciler", () => {
   });
 });
 
+describe("indexer across a quiet period longer than the RPC scan window", () => {
+  it("follows the cursor the RPC returns for an empty scanned range and then ingests later events (production regression)", async () => {
+    const s = await scenario(); const { pid } = await toReady(s);
+    const ex = await s.owner.req("POST", `/v1/orgs/${s.org}/proposals/${pid}/execute`, {});
+    chain.land(ex.json.tx_hash);
+    await indexOnce(E, chain, E.CLEARING_CONTRACT_ID);                 // cursor now sits at the last stored event
+    const before = (await E.DB.prepare("SELECT COUNT(*) c FROM chain_events").first()).c;
+    const last = chain.events[chain.events.length - 1]!;
+    chain.scanWindow = 1000;                                            // the RPC scans 1000 ledgers per call
+    chain.ledger = last.ledger + 3500;                                  // a long quiet period, then a new event
+    chain.events.push({ ...last, id: "late-event-1", ledger: chain.ledger - 10, topic: "registered", payload: { id: "ab".repeat(32), amount: "1" } } as any);
+    const r = await indexOnce(E, chain, E.CLEARING_CONTRACT_ID, 30000);
+    expect(r.events).toBe(1);
+    expect((await E.DB.prepare("SELECT COUNT(*) c FROM chain_events").first()).c).toBe(before + 1);
+    chain.scanWindow = null;
+  });
+});
+
 describe("D1 reconstruction", () => {
   it("wiping every chain projection and re-indexing from the start of the event stream rebuilds identical state", async () => {
     const s = await scenario(); const { pid } = await toReady(s);
