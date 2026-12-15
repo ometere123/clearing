@@ -56,5 +56,10 @@
     "deployed_from": "e35917d62dc6ea64a2c9a44caf49b326d4b4492d (wrangler deploy --env sandbox)",
     "isolation": "separate D1 database, separate relayer, separate contract; does not touch the USDC environment",
     "version_id": "d9bda0ab-15fc-4a5c-b00c-944418cf28c3"
+  },
+  "final_release": {
+    "source_commit": "see git log: the commit whose message contains [deploy]",
+    "ci_green_code_revision": "1e21150 (run 49416289437)",
+    "authorized": "2026-12-15 by the owner"
   }
 }
