@@ -60,6 +60,16 @@
   "final_release": {
     "source_commit": "see git log: the commit whose message contains [deploy]",
     "ci_green_code_revision": "1e21150 (run 49416289437)",
-    "authorized": "2026-12-15 by the owner"
+    "authorized": "2026-12-15 by the owner",
+    "frontend_deploy_commit": "888f589 (message contains [deploy]); Vercel deployment dpl_Dcab124Scw6bimB7kjASfk5XF4WK, alias clearing-web.vercel.app assigned once, no second build",
+    "worker_revision": "9bea07c451317c801f8736bd76baacafe22dcd4b",
+    "worker_versions": {
+      "primary": "238ee6e0-e92d-4b85-80bc-50981634f4de",
+      "sandbox": "d871ba93-567e-4d07-8480-861af70d4ebc"
+    },
+    "solver_wasm_sha256": "439716207d7a4cf6f217c8d540137e8515ffde30d4c8ed9f6982d45de2739630",
+    "production_flagship_settlement_tx": "4c6113a7c337370a59e0c4fd586cafdaaf9eaca05a857110b16909a49b719abb",
+    "defect_found_and_fixed": "indexer stalled after a quiet period longer than the RPC getEvents scan window; fixed in apps/api/src/reconcile.ts (follows the returned end-of-scan cursor), regression test added, Workers redeployed at 9bea07c",
+    "media": "docs/submission/media/"
   }
 }

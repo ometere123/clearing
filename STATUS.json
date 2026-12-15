@@ -72,11 +72,11 @@
       ],
       "source_commit": "ccc3be1e19b78f5aab3ae295b01be36ab93fa206"
     },
-    "registry_checks": "clean install of all seven: npm audit signatures verified 16 attestations; optimizer WASM 43971620…9630; historical bundles (clrusd, usdc, hosted flagship, external-acceptance copy) EXECUTION_VERIFIED online with the published CLI"
+    "registry_checks": "clean install of all seven: npm audit signatures verified 16 attestations; optimizer WASM 43971620\u20269630; historical bundles (clrusd, usdc, hosted flagship, external-acceptance copy) EXECUTION_VERIFIED online with the published CLI"
   },
   "testnet_evidence": {
-    "hosted_flagship_usdc_test_signer": "evidence/testnet/hosted-flagship-usdc.json (tx 77cccf8d…3b13)",
-    "genuine_varial_flagship": "evidence/testnet/varial-extension-e2e.json (tx bab30992…7ce5, ledger 6249781)",
+    "hosted_flagship_usdc_test_signer": "evidence/testnet/hosted-flagship-usdc.json (tx 77cccf8d\u20263b13)",
+    "genuine_varial_flagship": "evidence/testnet/varial-extension-e2e.json (tx bab30992\u20267ce5, ledger 6249781)",
     "proof_bundles": [
       "evidence/testnet/bundle-flagship-usdc.json",
       "evidence/testnet/bundle-flagship-clrusd.json",
@@ -93,7 +93,7 @@
     "dist_tag": "testnet=0.1.0-testnet.1; latest still points at 0.1.0-testnet.0 (npm set it on the first publish; moving it needs an owner dist-tag command)",
     "wasm_sha256": "439716207d7a4cf6f217c8d540137e8515ffde30d4c8ed9f6982d45de2739630",
     "runtimes": "Node 20/22/24 x ubuntu-24.04/windows-2022, 6/6 success (runtimes run 49415813069)",
-    "previous_version": "0.1.0-testnet.0 (no provenance; WASM 6bdc4bc6…84b6)"
+    "previous_version": "0.1.0-testnet.0 (no provenance; WASM 6bdc4bc6\u202684b6)"
   },
   "wallets": {
     "supported": [
@@ -126,5 +126,11 @@
   "source": {
     "release_commit": "ccc3be1e19b78f5aab3ae295b01be36ab93fa206",
     "note": "later commits change records/workflow defaults only"
+  },
+  "final_release": {
+    "frontend": "888f589 / dpl_Dcab124Scw6bimB7kjASfk5XF4WK",
+    "workers": "9bea07c",
+    "production_acceptance": "flagship + CSV recovery passed; expiry check pending (see docs/FINAL_ACCEPTANCE.md)",
+    "media": "docs/submission/media/"
   }
 }

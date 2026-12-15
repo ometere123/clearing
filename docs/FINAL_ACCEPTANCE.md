@@ -60,3 +60,17 @@ Commits after `d9cccda` change documentation and evidence records only. The firs
 3. Provide interview/usability participants (or accept the disclosed gap).
 4. Confirm competition eligibility for pre-window work; authorize any submission.
 5. Revoke the temporary Cloudflare token after the final deployment.
+
+## Production release and acceptance (2026-12-15)
+
+**Deployed.** Frontend: commit `888f589`, one Vercel build (`dpl_Dcab124Scw6bimB7kjASfk5XF4WK`), `clearing-web.vercel.app` aliased to it. Workers: code `9bea07c451317c801f8736bd76baacafe22dcd4b`, primary version `238ee6e0-e92d-4b85-80bc-50981634f4de`, sandbox `d871ba93-567e-4d07-8480-861af70d4ebc`; both `/v1/health` return 200; contract ids, asset identities and solver WASM `43971620…9630` verified through `/v1/config`; D1 databases and contracts untouched (migration state `0008`).
+
+**Defect found by acceptance and fixed.** After a quiet period longer than the RPC `getEvents` scan window the indexer stayed behind the last stored event and missed new events. It now follows the returned end-of-scan cursor (`apps/api/src/reconcile.ts`); a regression test models the window (API suite 103/103). Both Workers were redeployed at `9bea07c`. The earlier superseded Worker revisions are not release records.
+
+**Acceptance on production (genuine Varial extension, three fresh disposable wallets).**
+- Flagship A→B 100, B→C 80, C→A 60; A cap 20; B, C min receipt 10: **240 / 210 / 20 / 30**, proposal `prop_714201763ffe074cd33e7157`, independent verification in each browser, three real wallet approvals (counters recorded), settlement tx `4c6113a7c337370a59e0c4fd586cafdaaf9eaca05a857110b16909a49b719abb`, ledger 6261378. In-app and published `@clearing-stellar/cli@0.1.0-testnet.1 verify-bundle --online` both report `EXECUTION_VERIFIED` (math 14/14, execution 24/24). Record: `evidence/testnet/prod-final-acceptance.json`; bundle: `evidence/testnet/prod-final-flagship-bundle.json`.
+- CSV interruption recovery: row 1 signed, row 2 declined in the wallet (import stopped), draft restored after reload, Resume registered the rest with two further signatures and no re-signing of row 1; ledger CSV export and invoice history checked (`evidence/testnet/prod-final-csv-recovery.json`).
+- Accessibility (axe, 17 pages × 2 widths), keyboard walkthrough (22 steps, 0 problems), docs UI and playground-mutation checks pass on production.
+- Expired-authorization rejection and replacement: see the status recorded in the closure report; this section is updated only when it has actually passed on production.
+
+**Media.** `docs/submission/media/` (see its README for what is real and what is illustrated).
