@@ -99,6 +99,6 @@
  "problems": [],
  "trigger": "Register obligation",
  "base": "https://clearing-web.vercel.app",
- "at": "2026-12-14T20:40:14.757Z",
+ "at": "2026-12-15T10:37:05.108Z",
  "note": "Automated keyboard-only run (Playwright keyboard events) with a test-signer wallet against the deployed app. Not a screen-reader test."
 }

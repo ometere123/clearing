@@ -1,6 +1,17 @@
+4 rows awaiting acceptance from GABU4: 1
+4 accepted PRD-B-A-100 by debtor org 0
+4 rows awaiting acceptance from GBLHF: 1
+4 accepted PRD-C-B-80 by debtor org 1
+4 rows awaiting acceptance from GD2VI: 1
+4 accepted PRD-A-C-60 by debtor org 2
+5 liquidity policy set by org 0
+5 liquidity policy set by org 1
+5 liquidity policy set by org 2
+6 network-wide discovery: engine lists network obligations
+7 optimisation: https://clearing-web.vercel.app/app/settlements/prop_714201763ffe074cd33e7157
 8 proposal shared with the network
 9 participant 0 approved independently
 9 participant 1 approved independently
 9 participant 2 approved independently
 10 atomic USDC settlement confirmed: undefined
-{"/sign-auth-entry":3}
+{"/sign-transaction":6,"/sign-auth-entry":3}

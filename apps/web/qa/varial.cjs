@@ -4,7 +4,7 @@
 let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require("@playwright/test")); }
 const PASS = "Testnet-only-pass-1!";
 async function launch(profile, extDir, viewport = { width: 1280, height: 900 }) {
-  const ctx = await chromium.launchPersistentContext(profile, { headless: false, args: [`--disable-extensions-except=${extDir}`, `--load-extension=${extDir}`, "--headless=new"], viewport });
+  const ctx = await chromium.launchPersistentContext(profile, { headless: false, args: [`--disable-extensions-except=${extDir}`, `--load-extension=${extDir}`, "--headless=new"], viewport, ...(process.env.REC_DIR ? { recordVideo: { dir: process.env.REC_DIR + "/" + profile.split("/").pop(), size: viewport } } : {}) });
   const sw = ctx.serviceWorkers()[0] || (await ctx.waitForEvent("serviceworker", { timeout: 30000 }));
   const id = sw.url().split("/")[2];
   const popups = []; ctx.on("page", (pg) => { if (pg.url().startsWith("chrome-extension://") || pg.url() === "about:blank") popups.push(pg); });

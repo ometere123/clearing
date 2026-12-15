@@ -1,0 +1,91 @@
+{
+  "schema": "clearing-production-acceptance/1",
+  "date_utc": "2026-12-15",
+  "network": "Stellar Testnet",
+  "frontend": {
+    "url": "https://clearing-web.vercel.app",
+    "deployed_commit": "888f589298f96b80d339243f3a9ca6ff2afdddc0",
+    "vercel_deployment": "dpl_Dcab124Scw6bimB7kjASfk5XF4WK",
+    "note": "built once by the Git integration from the [deploy] commit; production alias assigned to that deployment (no second build)"
+  },
+  "workers": {
+    "primary": {
+      "git_sha": "9bea07c451317c801f8736bd76baacafe22dcd4b",
+      "version_id": "238ee6e0-e92d-4b85-80bc-50981634f4de"
+    },
+    "sandbox": {
+      "git_sha": "9bea07c451317c801f8736bd76baacafe22dcd4b",
+      "version_id": "d871ba93-567e-4d07-8480-861af70d4ebc"
+    },
+    "solver_wasm_sha256": "439716207d7a4cf6f217c8d540137e8515ffde30d4c8ed9f6982d45de2739630",
+    "note": "redeployed once after acceptance exposed an indexer defect (events stranded behind a stale cursor after a quiet period longer than the RPC scan window); fix 9bea07c with regression test; Worker-only, frontend unchanged"
+  },
+  "contract": "CBYTDWS4P7RJR73UTXCF23FZ5HESZIQ7HG655Z3RWJZ2ODQABTQGBTSW",
+  "token": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA (Circle Testnet USDC, issuer GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5)",
+  "wallets": "three fresh disposable Varial profiles (genuine extension, not the test signer); extension signatures: 6 classic transaction signatures (trustlines, DEX buys) during funding recorded by the funding run and 6 /sign-transaction + 3 /sign-auth-entry prompts in the journey",
+  "participants": {
+    "A_Alder_Foods": "GD2VIUCS3LD7D7U4ARROPCR6T4GV3CJITNHZPGJK6RX7U7HAYO75LJT3",
+    "B_Birch_Trading": "GABU4WVFZ2F577NH5MXZUCXNOH4XYB2GOU6KAGJ644OD5WUCDT3HG4UW",
+    "C_Cedar_Logistics": "GBLHF5KTYGDDSNQY46NZVCBO3VBGTBR75UWKZKOSPVZDFFJPHJTOMVSC"
+  },
+  "obligations": [
+    {
+      "ref": "PRD-B-A-100",
+      "creditor": "B",
+      "debtor": "A",
+      "amount": "100",
+      "registration_tx": "4510a3ba0f29f0839bef2b7ef4c9dec8cd096109a7f895029c78571e8a63b10e"
+    },
+    {
+      "ref": "PRD-C-B-80",
+      "creditor": "C",
+      "debtor": "B",
+      "amount": "80",
+      "registration_tx": "8667e370…423975"
+    },
+    {
+      "ref": "PRD-A-C-60",
+      "creditor": "A",
+      "debtor": "C",
+      "amount": "60",
+      "registration_tx": "d062596b2ec4500674dd060e78c78479eb307a96805bf2ab9ac0410e99f3253f"
+    }
+  ],
+  "policies": {
+    "A": {
+      "per_settlement_cap": "20"
+    },
+    "B": {
+      "minimum_receipt": "10"
+    },
+    "C": {
+      "minimum_receipt": "10"
+    }
+  },
+  "flagship": {
+    "proposal": "prop_714201763ffe074cd33e7157",
+    "settlement_tx": "4c6113a7c337370a59e0c4fd586cafdaaf9eaca05a857110b16909a49b719abb",
+    "ledger": 6261378,
+    "batch_id": "82279f8e334e788da8d920d3b738aba4475915898b632fa4020b07295bed5182",
+    "original": "240",
+    "discharged": "210",
+    "cash_moved": "20",
+    "remaining": "30",
+    "transfers": "A paid 10 to B and 10 to C (Horizon effects on the settlement transaction)",
+    "constraints": "A net outflow 20 <= cap 20; B net receipt 10 >= 10; C net receipt 10 >= 10",
+    "auth_entry_signatures": 3,
+    "bundle": "evidence/testnet/prod-final-flagship-bundle.json"
+  },
+  "verification": {
+    "in_app": "EXECUTION VERIFIED (in-browser + public chain)",
+    "published_cli": "@clearing-stellar/cli@0.1.0-testnet.1 verify-bundle --online -> EXECUTION_VERIFIED (result XDR, envelope, events and contract code hash all equal the chain / trusted anchor)"
+  },
+  "also_passed_against_production": {
+    "a11y_axe_17_pages_x_2_widths": "OK",
+    "app_a11y": "OK",
+    "docs_ui": "OK",
+    "playground_mutation (controlled mock API)": "OK",
+    "keyboard_walkthrough": "22 steps, 0 problems (evidence/keyboard-walkthrough.json)"
+  },
+  "screenshots": "docs/screenshots/prod-final/"
+}
