@@ -1,0 +1,28 @@
+{
+ "results": {
+  "declined_classic": {
+   "ui_message": "The transaction was declined in your wallet.",
+   "popup_rejects": 1,
+   "row_created": false
+  },
+  "declined_auth_entry": {
+   "ui_message": "The approval was declined in your wallet.",
+   "popup_rejects": 1,
+   "approvals_after_decline": "0 of 3 approvals collected"
+  },
+  "expired": {
+   "expiry_ledger_in_ui": null,
+   "current_ledger": 6262279,
+   "text_after_load": "EXPIRED plan expired Outstanding in this plan 45 3 obligations in the snapshot · USDC Proposed discharge 45 Debt extinguished by clearing Cash moved 10 Actual USDC tra"
+  }
+ },
+ "counters": {
+  "/sign-transaction:reject": 1,
+  "/sign-transaction": 5,
+  "/sign-auth-entry:reject": 1,
+  "/sign-auth-entry": 2
+ },
+ "url": "https://clearing-web.vercel.app/app/settlements/prop_473e9abb0d5aa9acb1e04794",
+ "prepared_at": 1797331343208,
+ "b_url": "https://clearing-web.vercel.app/app/settlements/prop_473e9abb0d5aa9acb1e04794?room=net_3b87887efbbd8694cb5232b5&org=org_3a8f796589d88b9e0e9a2518"
+}
