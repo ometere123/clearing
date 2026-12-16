@@ -10,7 +10,7 @@ Work in dependency order, parallelize independent tasks safely, no artificial ti
 | G3 | Soroban registry/policies/settle | WASM build, all state/auth/atomic tests, TTL plan |
 | G4 | real local network integration | actual multi-party auth, SAC transfers, negative cases, generated bindings |
 | G5 | app/Worker API/D1/SDK/CLI | full connected lifecycle via wrangler locally, real XDR review, D1 durable coordination, chain-authority invariant enforced, no secrets |
-| G6 | Tally reference UI audit and responsive implementation | visual QA, Playwright, all routes meaningful, wallet-free lab |
+| G6 | UI design audit and responsive implementation | visual QA, Playwright, all routes meaningful, wallet-free lab |
 | G7 | Testnet deploy and live flows | confirmed tx hashes, actual balance and residual deltas, resource limits, manifest |
 | G8 | security hardening | all matrix tests, property/differential, secret scan, no false claims, threat model |
 | G9 | public hosting (Vercel + Cloudflare Worker/D1) and production-like testnet checks | public app and Worker reachable, health, cron indexer running, actual wallet/sandbox proof, failures handled |

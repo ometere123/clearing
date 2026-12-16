@@ -1,12 +1,54 @@
-# Acceptance matrix — final completion mandate
+# Status and acceptance
 
-Status words are literal: **Done** = implemented, tested and (where applicable) deployed; **Partial** = some of it exists; **Open** = not implemented; **Blocked** = needs an external party or the repository owner. Nothing is marked Done because a placeholder, disabled control or paragraph exists. Evidence for Testnet claims is in [`EVIDENCE.md`](EVIDENCE.md) and `evidence/testnet/`.
+One document for release state, production acceptance and the requirement matrix. Stellar Testnet only · not audited · no real funds. Machine-readable summary: `STATUS.json`; hosting: `deployments/hosting.json`; claim-by-claim checks: [`EVIDENCE_INDEX.md`](EVIDENCE_INDEX.md).
+
+## Current release
+
+| Item | State |
+|---|---|
+| Frontend (Vercel `clearing-web`) | deployed from `main`; `GET https://clearing-web.vercel.app/release` returns the exact commit |
+| Workers (primary and sandbox) | deployed at `9bea07c451317c801f8736bd76baacafe22dcd4b` (primary `238ee6e0-e92d-4b85-80bc-50981634f4de`, sandbox `d871ba93-567e-4d07-8480-861af70d4ebc`) |
+| Clearing contract (USDC) | `CBYTDWS4P7RJR73UTXCF23FZ5HESZIQ7HG655Z3RWJZ2ODQABTQGBTSW` (`deployments/testnet-usdc.json`) |
+| npm | `@clearing-stellar/*@0.1.0-testnet.1`, seven packages, published through Trusted Publishing with provenance |
+| Flagship settlement (genuine Varial, three wallets) | tx `bab30992ae4af68edec3a3af05cd08f0f5c1b7b843911e365dbd5576259a7ce5`, ledger 6249781 (`evidence/testnet/varial-extension-e2e.json`, `evidence/testnet/flagship-usdc-receipt.json`) |
+| Submission | text in `docs/submission/SUBMISSION_PACKAGE.md`; **not submitted** (owner authorization required) |
+
+## Production acceptance (2026-12-15)
+
+**Deployed.** Frontend: commit `888f589`, one Vercel build (`dpl_Dcab124Scw6bimB7kjASfk5XF4WK`), `clearing-web.vercel.app` aliased to it. Workers: code `9bea07c451317c801f8736bd76baacafe22dcd4b`, primary version `238ee6e0-e92d-4b85-80bc-50981634f4de`, sandbox `d871ba93-567e-4d07-8480-861af70d4ebc`; both `/v1/health` return 200; contract ids, asset identities and solver WASM `43971620…9630` verified through `/v1/config`; D1 databases and contracts untouched (migration state `0008`).
+
+**Defect found by acceptance and fixed.** After a quiet period longer than the RPC `getEvents` scan window the indexer stayed behind the last stored event and missed new events. It now follows the returned end-of-scan cursor (`apps/api/src/reconcile.ts`); a regression test models the window (API suite 103/103). Both Workers were redeployed at `9bea07c`. The earlier superseded Worker revisions are not release records.
+
+**Acceptance on production (genuine Varial extension, three fresh disposable wallets).**
+- Flagship A→B 100, B→C 80, C→A 60; A cap 20; B, C min receipt 10: **240 / 210 / 20 / 30**, proposal `prop_714201763ffe074cd33e7157`, independent verification in each browser, three real wallet approvals (counters recorded), settlement tx `4c6113a7c337370a59e0c4fd586cafdaaf9eaca05a857110b16909a49b719abb`, ledger 6261378. In-app and published `@clearing-stellar/cli@0.1.0-testnet.1 verify-bundle --online` both report `EXECUTION_VERIFIED` (math 14/14, execution 24/24). Record: `evidence/testnet/prod-final-acceptance.json`; bundle: `evidence/testnet/prod-final-flagship-bundle.json`.
+- CSV interruption recovery: row 1 signed, row 2 declined in the wallet (import stopped), draft restored after reload, Resume registered the rest with two further signatures and no re-signing of row 1; ledger CSV export and invoice history checked (`evidence/testnet/prod-final-csv-recovery.json`).
+- Accessibility (axe, 17 pages × 2 widths), keyboard walkthrough (22 steps, 0 problems), docs UI and playground-mutation checks pass on production.
+- Wallet declines (genuine extension, production): a declined classic signature creates no row; a declined authorization entry leaves "0 of 3 approvals collected". Evidence: `evidence/testnet/prod-final-edge-cases.json`.
+- Expiry and replacement (production, genuine extension, disposable wallets): the proposal with partial approvals showed `EXPIRED plan expired` after its expiry ledger 6262248. From the owning organisation's authenticated session the API answered `prepare-auth` on it with **`PLAN_EXPIRED` (HTTP 410)** and `execute` with `CONFLICT` ("proposal is EXPIRED, not READY"); it stayed `EXPIRED`. A replacement proposal (`prop_19e7124e3db81233fe868cde`) was built from the same obligations, independently verified and approved by all three participants (three further real authorization-entry approvals), and settled in tx `392654b7b71c83db383811e76f8eddd62747fb73782f87fc1751a959972433ff` (ledger 6263734, 10 USDC moved, Horizon effects match). Exactly one settlement exists for those obligations; no duplicate. Evidence: `evidence/testnet/prod-final-edge-cases.json`. Limit: the approvals endpoint was probed with an empty body, which the schema rejects (`BAD_REQUEST`) before any expiry check, so a late *signed* entry was not submitted; the expired-entry rejection rests on `PLAN_EXPIRED` at `prepare-auth`/`execute`, the contract's own expiry check and the API tests.
+
+**Recorded production rerun.** A second flagship (240 / 210 / 20 / 30) on fresh disposable wallets was screen-recorded end to end: tx `d534b2c65098eded07a93912d437e4b4720777d405c4f263c5526b0a00bd8309`, ledger 6263851, confirmed on Stellar Expert, `EXECUTION_VERIFIED` by the published CLI (math 14/14, execution 24/24). The authoritative flagship record remains `4c6113a7…719abb`.
+
+## Verification history: release candidate (release candidate code revision `d9cccda`)
+
+| Check | Result |
+|---|---|
+| Local `scripts/verify-local.sh full` on `bb1c877` (code-identical to `d9cccda`; record `evidence/local-verification/bb1c8777118f-full.json`) | 20 steps, all exit 0: fmt, clippy, Rust tests, native solver, WASM rebuild (== committed `43971620…9630`), TS typecheck and tests, docs check, benchmark smoke, web build, no test signer in bundle, a11y, docs-ui, playground mutation, contract build, archive validation, smoke install. Localnet integration is skipped locally (no Docker) and recorded as skipped |
+| GitHub Actions `ci` (manual dispatch, run 49397277921) on `d9cccda` | success, 7 of 7 jobs (actionlint, rust, contract, ts, guards, browser, localnet) |
+| `release` dry run `publish=true dry_run=true` (run 49399138551) on `d9cccda` | success: rebuilt WASM == committed == packed, archives validated, clean install smoke-tested; **nothing was published** |
+| Tests | API 102, stellar 97 (incl. 37 adversarial bundle tests); a11y 17 pages × 2 widths; keyboard 22 steps |
+| Earlier GitHub runs (historical) | `e35917d` ci 49383878089 success; `runtimes` 49380825572 6/6 success on the published `0.1.0-testnet.0` |
+
+Commits after `d9cccda` change documentation and evidence records only. The first full-CI attempt on `546f54e` failed the test-signer guard because a committed evidence record contained the hook name; fixed in `d9cccda` (guard unchanged).
+
+## Requirement matrix
+
+Status words are literal: **Done** = implemented, tested and (where applicable) deployed; **Partial** = some of it exists; **Open** = not implemented; **Blocked** = needs an external party.
 
 | § | Requirement | Status | Implementation / tests / evidence | Remaining limitation |
 |---|---|---|---|---|
 | 3 | Consolidate on `main`, no history rewrite | Done | `main` is the default and only branch; no force-push | none |
 | 3 | README, SECURITY, CONTRIBUTING, CHANGELOG, provenance, license | Done | root files, `PROVENANCE.md`, MIT metadata in manifests | verify `LICENSE` text and third-party notices at release |
-| 3 | Repository public after secret scan | Blocked | full-history secret scan found nothing | owner/proxy: visibility change refused (403); do after final scan |
+| 3 | Repository public after secret scan | Done | full-history secret scan found nothing (`docs/PUBLIC_RELEASE_SCAN.md`) | — |
 | 3 | Rules / window / eligibility | Blocked | `PROVENANCE.md` discloses pre-window work | organizer clarification required |
 | 4 | Web obligation lifecycle (register/accept/reject/cancel/dispute/pay, CSV import/export) | Done | `apps/web/lib/tx.ts`, `app/app/obligations`; browser builds Soroban txs and Freighter signs | extensive wallet matrix not exercised (see §12) |
 | 4 | Browser-side tx construction | Done | `lib/tx.ts` (user is source/fee payer); server `prepare` endpoints deliberately point to SDK path | — |
@@ -33,8 +75,7 @@ Status words are literal: **Done** = implemented, tested and (where applicable) 
 | 21 | Testing & CI | Partial | CI jobs: guards, rust, contract, ts, browser (layout + console + **axe-core a11y audit, 7 pages × 2 widths: 0 violations**), localnet; 51 API, 18 schema, 34+3 contract, 9 baseline/extreme, 5 bundle tests | authenticated multi-org browser journeys (Playwright against signed-in state) not automated; automated a11y is a subset of WCAG, manual screen-reader pass not done |
 | 22 | Hosting | Done (verify per release) | Worker `clearing-api` (D1, cron, DO); Vercel `clearing-web`, auth protection disabled; unauthenticated curl 200 | Vercel "production branch" setting still names the Claude branch (deployments are made from main via tool) |
 | 23 | Commercial validation | Blocked on external parties | instrument + supplier scenarios in `docs/market` | **no interviews conducted; none fabricated** |
-| 24 | Competitive matrix | Done (with stated limits) | `docs/COMPETITIVE_MATRIX.md` | competitors not independently verified (no public pages found) |
-| 25 | Demo video, screenshots, thumbnail, submission draft | Partial | `docs/media/*`, `walkthrough.webm`, `docs/SUBMISSION_DRAFT.md` | refresh media after final UI; **no DoraHacks submission without owner approval** |
+| 25 | Demo video, screenshots, thumbnail, submission text | Done | `docs/submission/media/`, `docs/submission/SUBMISSION_PACKAGE.md` | **no DoraHacks submission without owner approval** |
 
 
 ## Third-audit status (honest, evidence-driven)

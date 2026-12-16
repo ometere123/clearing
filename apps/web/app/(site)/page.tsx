@@ -29,6 +29,13 @@ export default function Home() {
         <p className="label" style={{ marginTop: 8, fontSize: 13 }}>Testnet only. Each bundle verifies offline as mathematically verified and online against public Soroban RPC as execution verified (RPC retention is limited, so older transactions may become unavailable).</p>
       </section>
 
+      <section className="block" aria-labelledby="mr">
+        <span className="eyebrow">Measured result · synthetic benchmark</span>
+        <h2 id="mr" className="h2" style={{ marginTop: 12, maxWidth: "26ch" }}>When limits bind, plain netting discharges less.</h2>
+        <p className="lede" style={{ marginTop: 12, maxWidth: "66ch" }}>On 718 synthetic networks with per-party spend caps, protected reserves and receipt floors, plain multilateral netting, held to the same limits, reached a strictly lower priority-weighted discharge than Clearing in 307 and tied in 411. It was never higher, because that is the objective Clearing maximizes. Where the outcome is equal, the cash moved is the same. Every optimal plan carries a certificate anyone can check, and the contract re-enforces every limit on-chain.</p>
+        <div className="row" style={{ marginTop: 16 }}><Link className="btn btn-ghost" href="/docs/benchmarks">Read the benchmark</Link><Link className="btn btn-ghost" href="/lab">Compare in the lab</Link></div>
+      </section>
+
       <section className="block" aria-labelledby="p">
         <span className="eyebrow">The business problem</span>
         <h2 id="p" className="h2" style={{ marginTop: 12, maxWidth: "20ch" }}>Everyone is owed money. Nobody has the cash to go first.</h2>

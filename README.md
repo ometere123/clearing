@@ -1,76 +1,77 @@
 # Clearing
 
-**Companies owe each other in circles. Clearing finds the payments that cancel out, discharges as much as each party's own limits allow, and moves only the cash that is left — in one atomic Soroban transaction that every affected party signs.**
+**Companies owe each other in circles. Clearing discharges as much of that debt as every party's own limits allow, and settles the cash that is left in one atomic Soroban transaction that every affected party signs.**
 
-Built for Stellar Hacks: Full Orbit. **Stellar Testnet only. Not audited. No real funds.** Disclosure of prior planning, timing and AI assistance: [`PROVENANCE.md`](PROVENANCE.md).
+Built for Stellar Hacks: Full Orbit. **Stellar Testnet only · not audited · no real funds.** Prior planning and implementation timing: [`PROVENANCE.md`](PROVENANCE.md).
 
-## What is real today (and how to check it)
-| Claim | Evidence |
-|---|---|
-| Exact optimizer (integer min-cost circulation, lexicographic priority-weighted discharge → total amount discharged → least cash moved) with a checkable optimality certificate | `crates/optimizer`; 3000-seed differential test against a brute-force oracle; 12 reference fixtures |
-| An independently written TypeScript verifier rejects any tampered certificate | `packages/verifier` (mutation tests on every field; 1000 seeded networks) |
-| Soroban contract enforces feasibility itself: signer-authorised, exact plan, per-party spend cap / reserve / minimum receipt, replay and stale-version protection | `contracts/clearing` (34 tests incl. cumulative budgets and scoped delegation; invariants I01–I40 mapped in [`docs/SECURITY_MATRIX_STATUS.md`](docs/SECURITY_MATRIX_STATUS.md)) |
-| A real settlement on **public Stellar Testnet** with three distinct participant signatures: 310 discharged, 10 cash moved | [`deployments/testnet.json`](deployments/testnet.json), [`evidence/testnet`](evidence/testnet), tx `0743cdd7…52c0` at ledger 6236355 — re-check it yourself on `/proof/latest` or with the Soroban RPC |
-| Cloudflare Worker + **D1** API where D1 can never declare a settlement confirmed — only chain evidence read by the reconciler can | `apps/api`, `packages/db` (51 API tests incl. forged-evidence, receipt-binding, tenant-isolation, last-owner and relayer-sequence concurrency, D1 wipe-and-rebuild) |
-| Fair baselines (incl. a cash-cap-only, priority-blind one), same constraints, honest ties | [`benchmarks/RESULTS.md`](benchmarks/RESULTS.md) (generated; synthetic data only) |
-| 19 Testnet evidence scenarios (replay, tamper, stale, revoked policy, budgets, delegation, smart-account participant, **real Circle Testnet USDC**, 3/6/12-party resource rings) | [`docs/EVIDENCE.md`](docs/EVIDENCE.md), `evidence/testnet/` |
-| Downloadable settlement proof bundle that anyone can verify offline without trusting our servers | `clearing verify-bundle`, `packages/stellar/src/bundle.ts`, settlement page |
-| Independent browser-side verification of the authorization (network, contract, token, nonce, expiry, nested transfers) before any wallet signature, with malicious-backend tests | `apps/web/lib/trust.ts`, `packages/stellar/src/authcheck.ts` |
+- Live app: https://clearing-web.vercel.app · Clearing contract (Circle Testnet USDC): `CBYTDWS4P7RJR73UTXCF23FZ5HESZIQ7HG655Z3RWJZ2ODQABTQGBTSW`
+- Demo video: [`docs/submission/media/clearing-demo.mp4`](docs/submission/media/clearing-demo.mp4) (vertical 60 s cut, captions and voice-over script in the same folder)
+- Every claim and how to check it: [`docs/EVIDENCE_INDEX.md`](docs/EVIDENCE_INDEX.md)
 
-The settlement asset in the Testnet run is **CLRUSD, a disposable test asset** issued by a throwaway key. It has no value.
+**Measured result (synthetic benchmark).** Under per-party spend caps, protected reserves and receipt floors, plain multilateral netting held to the same limits reaches a strictly lower priority-weighted discharge than Clearing in **307 of 718** synthetic instances, ties in 411, and is never higher ([`benchmarks/RESULTS.md`](benchmarks/RESULTS.md); Clearing maximizes that objective, so it cannot lose by construction). Where the outcome is equal, the cash moved is the same. Every optimal plan carries a certificate that anyone can check, and the contract re-enforces every limit on-chain.
 
-## What is *not* done (read before trusting anything)
-- Full status per requirement, with limits: [`docs/ACCEPTANCE_MATRIX.md`](docs/ACCEPTANCE_MATRIX.md). Hosting state: `deployments/hosting.json` (Worker on Cloudflare with D1, frontend on Vercel, both built from `main`).
-- Ledger-entry archival/restoration is **not demonstrated** (the Soroban test environment cannot expire TTLs). Wallet compatibility: **Varial (formerly Freighter)** only; see the wallet page for what was and was not tested. Contract-account (C…) addresses and delegation grant/revoke have no web UI yet.
-- **No market validation and no customer evidence exist.** The interview instrument is in `docs/market`; no interviews have been conducted. Benchmarks are synthetic and no competitor software was executed (`docs/COMPETITIVE_MATRIX.md` states what is and is not verified).
-- Optimality is guaranteed only with ≤ 8 indivisible obligations; otherwise results are labelled `FEASIBLE_ONLY`/`UNKNOWN` and are never executable. The solver rejects totals above 2^100.
-- Not audited. Testnet only.
-- CI is defined in `.github/workflows/ci.yml`; its status on the final commit is whatever GitHub shows, not something this README asserts.
+The mathematics is established (multilateral set-off solved as a min-cost circulation). Clearing implements it exactly, certifies each result, and enforces it on Stellar.
 
-## Run it
-Requirements: Node 22, pnpm 10, Rust (stable) with `wasm32-unknown-unknown`, `wasm32v1-none`, and `stellar-cli` 30.0.1 for contract builds.
+## Judge path (3 minutes)
+
+Uses only the live site and public Stellar Testnet. No wallet needed.
+
+1. **Change a limit, watch the plan recompute.** Open https://clearing-web.vercel.app/demo. The scenario is A owes B 100, B owes C 80, C owes A 60; A may spend at most 20; B and C must each receive at least 10. The plan shows **240 owed, 210 discharged, 20 cash, 30 open**, with "optimality certificate independently verified". Set A's *spend cap* to 10: no plan can meet every limit, and the page says so with a verified infeasibility certificate. Set it to 40: all 240 clears with 40 cash. Set it back to 20.
+2. **Tamper with a certificate.** Open https://clearing-web.vercel.app/lab → *Certificate checker* → *Load a sample* → *Verify certificate* (verified). Press *Tamper with the result (+1 discharged)* → *Verify certificate*: the independent checker shows **rejected**.
+3. **Re-check the real settlement.** Open https://clearing-web.vercel.app/proof/aeccd6d99410f1dc9a11168dac45fcf8ad92187b3d8f6cba842e1450e8add033, the flagship receipt read back from Soroban: gross discharge 210, cash moved 20, ledger 6249781, transaction `bab30992ae4af68edec3a3af05cd08f0f5c1b7b843911e365dbd5576259a7ce5` on contract `CBYTDWS4P7RJR73UTXCF23FZ5HESZIQ7HG655Z3RWJZ2ODQABTQGBTSW`. Confirm it without trusting this site:
+   ```bash
+   curl -s https://horizon-testnet.stellar.org/transactions/bab30992ae4af68edec3a3af05cd08f0f5c1b7b843911e365dbd5576259a7ce5 | jq '{successful, ledger}'
+   curl -s https://horizon-testnet.stellar.org/transactions/bab30992ae4af68edec3a3af05cd08f0f5c1b7b843911e365dbd5576259a7ce5/effects | jq '.["_embedded"].records[] | {type, amount, asset_code}'
+   ```
+   or open https://stellar.expert/explorer/testnet/tx/bab30992ae4af68edec3a3af05cd08f0f5c1b7b843911e365dbd5576259a7ce5 (one `settle` call on the Clearing contract, two 10 USDC transfers). Soroban RPC `getTransaction` only keeps about a week of history, so for this transaction use Horizon or Stellar Expert.
+4. **A refusal and its recovery.** A plan whose authorization window had passed was refused by the production API with `PLAN_EXPIRED` (HTTP 410), recorded in [`evidence/testnet/prod-final-edge-cases.json`](evidence/testnet/prod-final-edge-cases.json). A replacement plan was then built, approved by all three parties and settled in transaction `392654b7b71c83db383811e76f8eddd62747fb73782f87fc1751a959972433ff` (https://stellar.expert/explorer/testnet/tx/392654b7b71c83db383811e76f8eddd62747fb73782f87fc1751a959972433ff).
+
+## Run locally
+
+Prerequisites for the demo: Node 22 and pnpm 10. The solver WASM is committed, so the demo needs no Rust toolchain.
 
 ```bash
-pnpm install
-cargo build --release -p clearing-optimizer       # native solver used by tests/benchmarks
-bash scripts/build-solver-wasm.sh                 # WASM solver for the Worker/browser/CLI
-cp .env.example .env.local        # no secrets needed for the demo
-
-pnpm -r test && cargo test --workspace --profile ci  # full test suite
-pnpm exec tsx scripts/benchmark.ts                # regenerate benchmarks/
-pnpm --filter @clearing/web build && pnpm --filter @clearing/web start   # UI on :3000 (no-wallet demo and Judge Lab work offline)
-
-# API with a local D1 database
-cd apps/api && npx wrangler d1 migrations apply DB --local && npx wrangler dev --test-scheduled
+git clone https://github.com/ometere123/clearing && cd clearing
+pnpm install && pnpm demo        # builds and serves the app on http://localhost:3000 (open /demo and /lab)
 ```
 
-End-to-end scripts (throwaway keypairs only, funded by Friendbot):
+For the full build and test suite you also need Rust (stable) with the `wasm32-unknown-unknown` and `wasm32v1-none` targets, and `stellar-cli` 30.0.1 for contract builds:
+
 ```bash
-pnpm exec tsx scripts/integration.ts              # local Stellar Quickstart (docker run stellar/quickstart --local)
-NETWORK=testnet pnpm exec tsx scripts/integration.ts
-pnpm exec tsx scripts/e2e-api.ts                  # Worker + D1 + real Soroban client (localnet or NETWORK=testnet)
-node apps/web/qa/qa.cjs                           # browser layout/console checks at 4 widths (needs `next start -p 3100`)
+rustup target add wasm32-unknown-unknown wasm32v1-none
+cargo install --locked stellar-cli --version 30.0.1
+cargo build --release -p clearing-optimizer        # native solver used by tests and benchmarks
+cargo test --workspace --profile ci && pnpm -r test && pnpm docs:check
+bash scripts/build-solver-wasm.sh                  # rebuilds the WASM; must match packages/optimizer/clearing_optimizer.wasm.sha256
 ```
 
-CLI: `pnpm --filter @clearing-stellar/cli clearing demo` verifies all 12 reference fixtures; `solve`, `verify-certificate`, `verify-receipt`, `inspect-xdr`, `import-csv` are also available.
+API with a local D1 database: `cd apps/api && npx wrangler d1 migrations apply DB --local && npx wrangler dev --test-scheduled`. Verify a proof bundle with the published CLI: `npx @clearing-stellar/cli@0.1.0-testnet.1 verify-bundle evidence/testnet/prod-final-flagship-bundle.json --online`.
+
+## What is not done
+
+- **No market validation and no customer evidence.** No interviews have been conducted and no external beta results exist yet. Benchmarks are synthetic.
+- Not audited. Testnet only. Wallet support: Varial (formerly Freighter) only.
+- Optimality is guaranteed only with at most 8 indivisible obligations; otherwise results are labelled `FEASIBLE_ONLY`/`UNKNOWN` and are never executable.
+- Ledger-entry archival and restoration are not demonstrated.
+- Full status: [`docs/ACCEPTANCE_MATRIX.md`](docs/ACCEPTANCE_MATRIX.md). Security invariants: [`docs/SECURITY_MATRIX_STATUS.md`](docs/SECURITY_MATRIX_STATUS.md).
 
 ## Architecture
+
 ```
 Browser (Next.js, WASM solver + TS verifier)  ──/v1──▶  Cloudflare Worker (Hono)
                                                           │  D1: proposals, approvals (AES-GCM), idempotency, audit, projections
                                                           │  Durable Object: single-flight execute lock
                                                           │  Cron: event indexer + reconciler (only path to CONFIRMED)
                                                           ▼
-                                       Soroban RPC ◀── Clearing contract (authoritative) + one Stellar Asset Contract
+                                       Soroban RPC ◀── Clearing contract (authoritative) + Circle Testnet USDC SAC
 ```
-Soroban is authoritative; D1 is a cache and workflow store. Details: [`docs/spec/`](docs/spec/) and [`docs/adr/0001-cloudflare-d1.md`](docs/adr/0001-cloudflare-d1.md).
 
-## Repository map
-`crates/optimizer` solver · `crates/reference` brute-force oracle · `contracts/clearing` Soroban contract · `packages/{schema,verifier,stellar,db,sdk,cli,baselines,fixtures}` · `apps/api` Worker · `apps/web` UI · `scripts/` integration, e2e, benchmark, guards · `evidence/` raw run logs · `benchmarks/` generated results.
+Soroban is authoritative; D1 is a cache and workflow store and can never mark a settlement confirmed. Details: [`docs/spec/`](docs/spec/), [`docs/adr/0001-cloudflare-d1.md`](docs/adr/0001-cloudflare-d1.md).
 
-## License
-MIT (original code; see `LICENSE` and `THIRD_PARTY_NOTICES.md` for dependencies). See [`docs/ACKNOWLEDGEMENTS.md`](docs/ACKNOWLEDGEMENTS.md).
+Repository map: `crates/optimizer` solver · `crates/reference` brute-force oracle · `contracts/clearing` Soroban contract · `packages/{schema,verifier,stellar,db,sdk,cli,baselines,fixtures}` · `apps/api` Worker · `apps/web` app, docs and developer portal · `scripts/` integration, e2e, benchmark, guards, `scripts/video` demo video · `evidence/` raw run logs · `benchmarks/` generated results.
 
-## Documentation portals
+Documentation portals: product docs at `/docs`, developer reference at `/developers` (content in `apps/web/content`). API, contract, SDK and CLI references are generated (`pnpm docs:gen`) and gated by `pnpm docs:check`.
 
-Product documentation lives at `/docs` and the developer reference at `/developers` (both served by `apps/web`, content in `apps/web/content`). The API, contract, SDK and CLI references are **generated** from the Worker's route registry and zod schemas, the Soroban contract spec, TypeScript exports and CLI usage: `pnpm docs:gen -- --capture` regenerates them (the `--capture` flag re-records example responses from the real Worker); `pnpm docs:check` runs the documentation gates (links, OpenAPI 3.1 validity, endpoint/SDK/contract/CLI coverage). The OpenAPI document is served at `/spec/openapi.json`.
+## Submission and licence
+
+Submission text: [`docs/submission/SUBMISSION_PACKAGE.md`](docs/submission/SUBMISSION_PACKAGE.md). MIT licence (`LICENSE`); dependencies in `THIRD_PARTY_NOTICES.md` and [`docs/ACKNOWLEDGEMENTS.md`](docs/ACKNOWLEDGEMENTS.md).

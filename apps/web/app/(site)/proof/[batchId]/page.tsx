@@ -26,7 +26,11 @@ export default function Proof({ params }: { params: Promise<{ batchId: string }>
     try {
       const r = await fetch("https://soroban-testnet.stellar.org", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getTransaction", params: { hash } }) });
       const j = await r.json();
-      setChk({ state: "done", text: `Public Testnet RPC says: ${j.result?.status} at ledger ${j.result?.ledger}` });
+      if (j.result?.status && j.result.status !== "NOT_FOUND") { setChk({ state: "done", text: `Public Testnet RPC says: ${j.result.status} at ledger ${j.result.ledger}` }); return; }
+      // Soroban RPC keeps only about a week of transactions; Horizon keeps the full history.
+      const h = await fetch(`https://horizon-testnet.stellar.org/transactions/${hash}`);
+      const hj = h.ok ? await h.json() : null;
+      setChk(hj ? { state: "done", text: `Public Testnet RPC no longer holds this transaction (it keeps about a week). Horizon (full history) says: ${hj.successful ? "SUCCESS" : "FAILED"} at ledger ${hj.ledger}` } : { state: "fail", text: "Neither the public Testnet RPC nor Horizon returned this transaction." });
     } catch { setChk({ state: "fail", text: "Could not reach the public Testnet RPC from your browser. Use the curl command below instead." }); }
   }
 

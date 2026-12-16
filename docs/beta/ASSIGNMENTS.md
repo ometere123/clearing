@@ -4,7 +4,7 @@ Everything here is fictional. Amounts are Testnet USDC with no value. The "expec
 
 Participants use their own freshly created Varial wallet; the organizer never asks for a secret key or recovery phrase and never holds participant keys. Participation is free. Each participant needs about 2 test XLM and at least 100 test USDC (the largest cash movement in these exercises is 100 USDC across all parties).
 
-Order: run Exercise 1 with 3 people, then Exercise 2 with 5–6, then Exercise 3 with 10. Invite only after the final production acceptance run has passed (`docs/FINAL_ACCEPTANCE.md`).
+Order: run Exercise 1 with 3 people, then Exercise 2 with 5–6, then Exercise 3 with 10. Invite only after the final production acceptance run has passed (`docs/ACCEPTANCE_MATRIX.md`).
 
 ## Exercise 1 — three participants (the flagship)
 

@@ -2,7 +2,7 @@
 const { chromium } = require("playwright"); const { Keypair } = require("@stellar/stellar-sdk"); const shim = require("./freighter-shim.cjs"); const fs = require("fs");
 const axeSrc = fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8"); const base = process.env.BASE || "https://clearing-web.vercel.app";
 const kp = Keypair.fromSecret(JSON.parse(fs.readFileSync("../../.keys/journey-wallets.json", "utf8"))[0]);
-const settle = fs.readFileSync("/tmp/claude-0/s/925556134148/scratchpad/settle-url.txt", "utf8").trim().replace("https://clearing-web.vercel.app", "");
+const settle = fs.readFileSync((process.env.QA_STATE_DIR || require("os").tmpdir() + "/clearing-qa") + "/settle-url.txt", "utf8").trim().replace("https://clearing-web.vercel.app", "");
 (async () => {
   const b = await chromium.launch(); const out = [];
   for (const w of [390, 1280]) {

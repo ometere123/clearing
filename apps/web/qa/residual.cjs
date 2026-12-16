@@ -11,5 +11,5 @@ const keys = JSON.parse(fs.readFileSync("../../.keys/journey-wallets.json", "utf
     const rows = await p.locator("tbody tr").allInnerTexts(); out.push({ org: i, address: keys[i].publicKey(), rows: rows.map((r) => r.replace(/\s+/g, " ")) });
     if (i === 0) await p.screenshot({ path: "../../docs/screenshots/app/flagship-obligations-after.png" });
   }
-  fs.writeFileSync("/tmp/claude-0/s/925556134148/scratchpad/residual.json", JSON.stringify(out, null, 1)); console.log(JSON.stringify(out, null, 1)); await b.close();
+  fs.writeFileSync((process.env.QA_STATE_DIR || require("os").tmpdir() + "/clearing-qa") + "/residual.json", JSON.stringify(out, null, 1)); console.log(JSON.stringify(out, null, 1)); await b.close();
 })().catch((e) => { console.error("FAIL", e.message.split("\n")[0]); process.exit(1); });

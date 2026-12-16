@@ -22,7 +22,7 @@ const START = Number(process.env.START || 1); const log = []; const L = (s) => {
   await shot(P[0], "02-network-invited");
   for (const j of [1, 2]) { await go(P[j], "/networks"); await P[j].getByRole("button", { name: "Accept" }).first().click(); await P[j].waitForTimeout(2500); await shot(P[j], `02-network-accept-${j}`); }
   L("2 network: created by org 0, orgs 1 and 2 invited and accepted"); }
-  fs.writeFileSync("/tmp/claude-0/s/925556134148/scratchpad/journey-state.json", JSON.stringify({ orgIds }));
+  fs.writeFileSync((process.env.QA_STATE_DIR || require("os").tmpdir() + "/clearing-qa") + "/journey-state.json", JSON.stringify({ orgIds }));
   // 3 obligations: creditor registers debtor owes. cycle: B owed 100 by A; C owed 80 by B; A owed 60 by C
   const FLAG = process.env.SCEN === "flagship"; const tag = process.env.TAG || (FLAG ? "FLG" : "INV");
   const defs = [[1, 0, `${tag}-B-A-100`, "100"], [2, 1, `${tag}-C-B-80`, "80"], [0, 2, `${tag}-A-C-60`, "60"]];
@@ -58,7 +58,7 @@ const START = Number(process.env.START || 1); const log = []; const L = (s) => {
     if ((await p.locator("tbody tr").count()) < 3) throw new Error("engine lists fewer than 3 obligations");
     await p.getByRole("button", { name: "Select all" }).click(); await shot(p, "06-engine-network-selected"); L("6 network-wide discovery: engine lists network obligations");
     await p.getByRole("button", { name: /Build plan from/ }).click(); await p.waitForURL(/settlements\/.+/, { timeout: 90000 }); settleUrl = p.url(); await p.waitForTimeout(3000); await shot(p, "07-settlement-plan"); L("7 optimisation: " + settleUrl);
-    fs.writeFileSync("/tmp/claude-0/s/925556134148/scratchpad/settle-url.txt", settleUrl);
+    fs.writeFileSync((process.env.QA_STATE_DIR || require("os").tmpdir() + "/clearing-qa") + "/settle-url.txt", settleUrl);
   }
   // 8-9 participant review and independent authorisation
   if (START <= 9) for (let i = Number(process.env.FROM || 0); i < 3; i++) {

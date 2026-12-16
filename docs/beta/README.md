@@ -12,7 +12,7 @@ No participant has been invited. No participant, result, quote or transaction be
 | Bilateral dispute resolution, mutual cancellation, financial entities, participant-specific approvals | YES (API tests; hosted journeys recorded in `docs/ACCEPTANCE_MATRIX.md`) |
 | Recovery paths (expired plan, declined signature, interrupted CSV, CSRF/session recovery, account switch) | YES, exercised with the genuine extension |
 | Invoice history on the hosted app | YES: deployed frontend `888f589` and Workers `9bea07c`; verified in the genuine-extension CSV run (`evidence/testnet/prod-final-csv-recovery.json`) |
-| Final production acceptance run on the consolidated release candidate | YES: flagship settled `4c6113a7…719abb`, replacement proposal settled `392654b7…433ff`, `PLAN_EXPIRED` refusal exercised (`docs/FINAL_ACCEPTANCE.md`) |
+| Final production acceptance run on the consolidated release candidate | YES: flagship settled `4c6113a7…719abb`, replacement proposal settled `392654b7…433ff`, `PLAN_EXPIRED` refusal exercised (`docs/ACCEPTANCE_MATRIX.md`) |
 | Bug-report intake, results template, consent text | Below and `RESULTS_TEMPLATE.md` |
 
 All gates are YES: participants can be invited now.
