@@ -1,0 +1,33 @@
+// Original sound design, synthesized from scratch (no samples, no third-party audio): soft ticks for discharges,
+// a low swell for settlement, a small two-tone chime for verification moments. Deterministic: same input, same bytes.
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+const here = dirname(fileURLToPath(import.meta.url));
+const ev = JSON.parse(readFileSync(join(here, "..", "src", "lib", "sound.json"), "utf8"));
+const SR = 48000;
+let seed = 7; const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff) * 2 - 1;
+function render({ ticks, swells, chimes, duration }) {
+  const n = Math.round(duration * SR); const L = new Float32Array(n), R = new Float32Array(n);
+  const add = (i, l, r) => { if (i >= 0 && i < n) { L[i] += l; R[i] += r; } };
+  for (const t of ticks) { // 35 ms damped high sine with a breath of noise, slightly panned
+    const s0 = Math.round(t * SR); const pan = 0.15 * Math.sin(t * 3);
+    for (let k = 0; k < SR * 0.08; k++) { const e = Math.exp(-k / (SR * 0.012)); const v = 0.22 * e * (Math.sin(2 * Math.PI * 2100 * k / SR) * 0.8 + rnd() * 0.2); add(s0 + k, v * (1 - pan), v * (1 + pan)); }
+  }
+  for (const t of swells) { // low swell: 55 Hz + 82.5 Hz, 1.6 s attack, 3.5 s release
+    const s0 = Math.round(t * SR); const len = SR * 5.1;
+    for (let k = 0; k < len; k++) { const x = k / SR; const e = x < 1.6 ? Math.sin((x / 1.6) * Math.PI / 2) ** 2 : Math.exp(-(x - 1.6) / 1.2); const v = 0.26 * e * (Math.sin(2 * Math.PI * 55 * x) + 0.6 * Math.sin(2 * Math.PI * 82.5 * x) + 0.25 * Math.sin(2 * Math.PI * 110 * x)); add(s0 + k, v, v); }
+  }
+  for (const t of chimes) { // two-tone bell, 1.4 s decay
+    const s0 = Math.round(t * SR);
+    for (let k = 0; k < SR * 1.6; k++) { const x = k / SR; const e = Math.exp(-x / 0.45); const v = 0.10 * e * (Math.sin(2 * Math.PI * 880 * x) + 0.5 * Math.sin(2 * Math.PI * 1320 * x) + 0.2 * Math.sin(2 * Math.PI * 2640 * x)); add(s0 + k, v, v); }
+  }
+  const buf = Buffer.alloc(44 + n * 4); const w = (o, s) => buf.write(s, o);
+  w(0, "RIFF"); buf.writeUInt32LE(36 + n * 4, 4); w(8, "WAVE"); w(12, "fmt "); buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(2, 22); buf.writeUInt32LE(SR, 24); buf.writeUInt32LE(SR * 4, 28); buf.writeUInt16LE(4, 32); buf.writeUInt16LE(16, 34); w(36, "data"); buf.writeUInt32LE(n * 4, 40);
+  for (let i = 0; i < n; i++) { buf.writeInt16LE(Math.max(-32767, Math.min(32767, Math.round(L[i] * 32767))), 44 + i * 4); buf.writeInt16LE(Math.max(-32767, Math.min(32767, Math.round(R[i] * 32767))), 46 + i * 4); }
+  return buf;
+}
+const out = join(here, "..", "public", "audio"); mkdirSync(out, { recursive: true });
+writeFileSync(join(out, "sound-landscape.wav"), render(ev.landscape));
+writeFileSync(join(out, "sound-vertical.wav"), render(ev.vertical));
+console.log("wrote public/audio/sound-landscape.wav and sound-vertical.wav");

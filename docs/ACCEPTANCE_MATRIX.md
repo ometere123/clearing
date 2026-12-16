@@ -73,7 +73,7 @@ Status words are literal: **Done** = implemented, tested and (where applicable) 
 | 19 | Judge Lab incl. live Testnet run | Done | `app/lab` Testnet tab; real browser run `judge-lab-browser-run-1.json` | — |
 | 20 | Full UI surface | Partial | overview, obligations, liquidity, engine, settlements, inbox, networks, team | activity/settings page, delegation UI |
 | 21 | Testing & CI | Partial | CI jobs: guards, rust, contract, ts, browser (layout + console + **axe-core a11y audit, 7 pages × 2 widths: 0 violations**), localnet; 51 API, 18 schema, 34+3 contract, 9 baseline/extreme, 5 bundle tests | authenticated multi-org browser journeys (Playwright against signed-in state) not automated; automated a11y is a subset of WCAG, manual screen-reader pass not done |
-| 22 | Hosting | Done (verify per release) | Worker `clearing-api` (D1, cron, DO); Vercel `clearing-web`, auth protection disabled; unauthenticated curl 200 | Vercel "production branch" setting still names the Claude branch (deployments are made from main via tool) |
+| 22 | Hosting | Done (verify per release) | Worker `clearing-api` (D1, cron, DO); Vercel `clearing-web`, auth protection disabled; unauthenticated curl 200 | Vercel "production branch" setting still names an old working branch (deployments are made from main via tool) |
 | 23 | Commercial validation | Blocked on external parties | instrument + supplier scenarios in `docs/market` | **no interviews conducted; none fabricated** |
 | 25 | Demo video, screenshots, thumbnail, submission text | Done | `docs/submission/media/`, `docs/submission/SUBMISSION_PACKAGE.md` | **no DoraHacks submission without owner approval** |
 
