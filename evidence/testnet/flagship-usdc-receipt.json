@@ -1,0 +1,17 @@
+{
+  "schema": "clearing.evidence.receipt/1",
+  "captured_at": "2026-12-16T23:10:35.355Z",
+  "tx_hash": "bab30992ae4af68edec3a3af05cd08f0f5c1b7b843911e365dbd5576259a7ce5",
+  "rpc_status": "SUCCESS",
+  "rpc_ledger": 6249781,
+  "contract_id": "CBYTDWS4P7RJR73UTXCF23FZ5HESZIQ7HG655Z3RWJZ2ODQABTQGBTSW",
+  "receipt": {
+    "batch_id": "aeccd6d99410f1dc9a11168dac45fcf8ad92187b3d8f6cba842e1450e8add033",
+    "gross_discharge": "2100000000",
+    "cash_moved": "200000000",
+    "snapshot_hash": "ef7e0df382647ae6401b20b04eb513f04b0d8857054c6c4d69e9e8aaba350a83",
+    "cert_hash": "28cc669f1d0b66773b9f887a8f74838a9982494fcc26a8eb470f6109e38e118c",
+    "transfers_hash": "7bf5bd32e4bb2f5d650a5cad66f566fdd8317c4e403d7ac41a6ef6e5ac989933",
+    "ledger": 6249781
+  }
+}

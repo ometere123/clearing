@@ -8,6 +8,7 @@
     "node": ">=22"
   },
   "scripts": {
+    "demo": "pnpm --filter @clearing/web build && pnpm --filter @clearing/web start",
     "docs:gen": "tsx scripts/gen-docs.ts",
     "docs:check": "tsx scripts/docs-check.ts",
     "build:solver": "bash scripts/build-solver-wasm.sh",

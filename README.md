@@ -32,7 +32,7 @@ Requirements: Node 22, pnpm 10, Rust (stable) with `wasm32-unknown-unknown`, `wa
 
 ```bash
 pnpm install
-cargo build --release -p @clearing-stellar/optimizer       # native solver used by tests/benchmarks
+cargo build --release -p clearing-optimizer       # native solver used by tests/benchmarks
 bash scripts/build-solver-wasm.sh                 # WASM solver for the Worker/browser/CLI
 cp .env.example .env.local        # no secrets needed for the demo
 
