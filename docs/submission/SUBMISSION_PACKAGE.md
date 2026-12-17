@@ -15,7 +15,7 @@ This file is the single source for submission text. **Nothing has been submitted
 | Repository | https://github.com/ometere123/clearing (public, MIT) |
 | Live app | https://clearing-web.vercel.app (judge path in the README) |
 | Developer portal | https://clearing-web.vercel.app/developers |
-| Demo video | `docs/submission/media/clearing-demo.mp4`; vertical 60 s cut `clearing-demo-vertical.mp4`; captions `clearing-demo.srt`; thumbnail `thumbnail.png`; script `VO_SCRIPT.md` |
+| Demo video | `docs/submission/media/clearing-demo.mp4` (1:34, with voice-over); vertical cut `clearing-demo-vertical.mp4` (0:54); captions `clearing-demo.srt`; thumbnail `thumbnail.png`; script `VO_SCRIPT.md` |
 | Contract | Clearing `CBYTDWS4P7RJR73UTXCF23FZ5HESZIQ7HG655Z3RWJZ2ODQABTQGBTSW`; Circle Testnet USDC SAC `CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA` |
 | Flagship transaction | `bab30992ae4af68edec3a3af05cd08f0f5c1b7b843911e365dbd5576259a7ce5` (ledger 6249781) |
 | Packages | `@clearing-stellar/{schema,verifier,optimizer,soroban,sdk,cli,baselines}@0.1.0-testnet.1` (npm, with provenance) |

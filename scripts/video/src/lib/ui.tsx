@@ -1,4 +1,4 @@
-import React from "react";
+import React, { createContext, useContext } from "react";
 import { AbsoluteFill, interpolate, OffthreadVideo, staticFile, useCurrentFrame, useVideoConfig, Easing } from "remotion";
 import { C, F, S } from "./theme";
 import type { Cue } from "./timeline";
@@ -80,3 +80,9 @@ export const Footage: React.FC<{ src: string; startFrom: number; keys: Key[]; lo
 };
 
 export const Mono: React.FC<{ children: React.ReactNode; size?: number; color?: string }> = ({ children, size = S.label, color = C.ink }) => <span style={{ fontFamily: F.mono, fontSize: size, color }}>{children}</span>;
+
+// Time warp: a scene is choreographed for `design` seconds and plays in `dur` seconds, so picture changes land on the narration.
+const TimeK = createContext(1);
+export const Warp: React.FC<{ design: number; dur: number; children: React.ReactNode }> = ({ design, dur, children }) => <TimeK.Provider value={design / dur}>{children}</TimeK.Provider>;
+export const useK = () => useContext(TimeK);
+export const useF = () => useCurrentFrame() * useContext(TimeK); // frame in design time

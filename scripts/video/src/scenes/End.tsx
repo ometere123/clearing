@@ -18,7 +18,8 @@ export const EndScene: React.FC<{ vertical?: boolean }> = ({ vertical }) => {
         </div>
         <div style={{ ...o(42), marginTop: 28, fontFamily: F.mono, fontSize: vertical ? 28 : 30, color: C.inkSoft, wordBreak: "break-all" }}>contract {FLAGSHIP.contract}</div>
       </div>
-      <div style={{ ...o(54), position: "absolute", left: pad, bottom: vertical ? 340 : 190, fontFamily: F.sans, fontWeight: 600, fontSize: S.label, letterSpacing: "0.1em", textTransform: "uppercase", color: C.ink, border: `2px solid ${C.ink}`, padding: "10px 20px" }}>Stellar Testnet · not audited · no real funds</div>
+      <div style={{ ...o(54), position: "absolute", left: pad, bottom: vertical ? 340 : 190, fontFamily: F.sans, fontWeight: 600, fontSize: S.label, letterSpacing: "0.1em", textTransform: "uppercase", color: C.ink, border: `2px solid ${C.ink}`, padding: "10px 20px" }}>Live on Stellar Testnet</div>
+      <div style={{ ...o(60), position: "absolute", left: pad, bottom: vertical ? 420 : 120, fontFamily: F.sans, fontSize: 28, color: C.inkSoft }}>Voice: ElevenLabs</div>
     </div>
   );
 };

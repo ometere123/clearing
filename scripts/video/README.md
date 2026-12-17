@@ -6,6 +6,7 @@ Reproducible source of `docs/submission/media/clearing-demo.mp4` and the vertica
 cd scripts/video
 pnpm install --ignore-workspace     # own lockfile, not part of the app workspace
 pnpm record                         # optional: re-record the live footage into public/footage/ (needs network)
+python3 audio/build-cuts.py          # optional: rebuild cuts, captions and audio from the committed narration take
 pnpm render                         # sound + main cut + vertical cut + thumbnail + .srt → docs/submission/media/
 ```
 
@@ -13,7 +14,8 @@ pnpm render                         # sound + main cut + vertical cut + thumbnai
 
 | Path | Contents |
 |---|---|
-| `src/lib/timeline.ts` | Scene timing and every caption (also exported as `.srt` and in `VO_SCRIPT.md`) |
+| `src/lib/vo-timing.json`, `src/lib/cuts.json` | Sentence timings of the single narration take, and the scene timing and captions derived from them (`audio/build-cuts.py`) |
+| `audio/voice-take.mjs` | The one ElevenLabs request (refuses to run if `vo-take.mp3` exists; needs `ELEVENLABS_API_KEY`) |
 | `src/lib/data.ts` | Every number shown, with its source file or transaction |
 | `src/lib/Graph3D.tsx` | The 3D figure: companies on an orbiting plane, particle flow proportional to the amount |
 | `src/scenes/` | Fig. 1–8 and the end card |

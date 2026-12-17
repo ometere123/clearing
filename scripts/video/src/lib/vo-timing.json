@@ -1,0 +1,140 @@
+{
+ "voice": "onwK4e9ZLuTAKqWW03F9",
+ "characters": 1210,
+ "text": "Three businesses owe each other in a circle. A owes B 100, B owes C 80, and C owes A 60. Each one is waiting for the others to pay first. But every business has limits. A can spend at most 20. B and C only join if each of them receives at least 10. Plain netting ignores those limits, and would ask A for 40. Clearing finds the most that fits: 210 of the 240 cancelled, just 20 paid in cash, and 30 left open, on purpose. Every plan comes with a certificate, and a separately written checker confirms that no better plan exists. Here it is, live. Drop A's limit to 10, and the app proves that no plan can work. Raise it to 40, and everything clears. Now tamper with a certificate, by a single unit. The checker rejects it. That's the failure you want. On Stellar, the whole plan settles in one Soroban transaction, with real Testnet U S D C. Every party signs the same plan, and nothing moves unless all of them do. Approvals expire, too. A stale plan was refused, rebuilt, signed again, and settled. Across 718 synthetic networks with these limits, plain netting did worse in 307, and never did better. Clearing settles everything the limits allow, in one step. Try it at clearing dash web dot vercel dot app.",
+ "sentences": [
+  {
+   "text": "Three businesses owe each other in a circle.",
+   "spoken": "Three businesses owe each other in a circle.",
+   "start": 0,
+   "end": 2.508
+  },
+  {
+   "text": "A owes B 100, B owes C 80, and C owes A 60.",
+   "spoken": "A owes B 100, B owes C 80, and C owes A 60.",
+   "start": 3.019,
+   "end": 9.868
+  },
+  {
+   "text": "Each one is waiting for the others to pay first.",
+   "spoken": "Each one is waiting for the others to pay first.",
+   "start": 10.472,
+   "end": 13.7
+  },
+  {
+   "text": "But every business has limits.",
+   "spoken": "But every business has limits.",
+   "start": 14.303,
+   "end": 16.428
+  },
+  {
+   "text": "A can spend at most 20.",
+   "spoken": "A can spend at most 20.",
+   "start": 16.753,
+   "end": 18.843
+  },
+  {
+   "text": "B and C only join if each of them receives at least 10.",
+   "spoken": "B and C only join if each of them receives at least 10.",
+   "start": 19.226,
+   "end": 24.021
+  },
+  {
+   "text": "Plain netting ignores those limits, and would ask A for 40.",
+   "spoken": "Plain netting ignores those limits, and would ask A for 40.",
+   "start": 24.625,
+   "end": 29.512
+  },
+  {
+   "text": "Clearing finds the most that fits: 210 of the 240 cancelled, just 20 paid in cash, and 30 left open, on purpose.",
+   "spoken": "Clearing finds the most that fits: 210 of the 240 cancelled, just 20 paid in cash, and 30 left open, on purpose.",
+   "start": 29.954,
+   "end": 40.437
+  },
+  {
+   "text": "Every plan comes with a certificate, and a separately written checker confirms that no better plan exists.",
+   "spoken": "Every plan comes with a certificate, and a separately written checker confirms that no better plan exists.",
+   "start": 41.134,
+   "end": 49.365
+  },
+  {
+   "text": "Here it is, live.",
+   "spoken": "Here it is, live.",
+   "start": 49.748,
+   "end": 51.675
+  },
+  {
+   "text": "Drop A's limit to 10, and the app proves that no plan can work.",
+   "spoken": "Drop A's limit to 10, and the app proves that no plan can work.",
+   "start": 52.186,
+   "end": 56.9
+  },
+  {
+   "text": "Raise it to 40, and everything clears.",
+   "spoken": "Raise it to 40, and everything clears.",
+   "start": 57.504,
+   "end": 60.545
+  },
+  {
+   "text": "Now tamper with a certificate, by a single unit.",
+   "spoken": "Now tamper with a certificate, by a single unit.",
+   "start": 60.987,
+   "end": 65.027
+  },
+  {
+   "text": "The checker rejects it.",
+   "spoken": "The checker rejects it.",
+   "start": 65.352,
+   "end": 66.978
+  },
+  {
+   "text": "That's the failure you want.",
+   "spoken": "That's the failure you want.",
+   "start": 67.361,
+   "end": 69.242
+  },
+  {
+   "text": "On Stellar, the whole plan settles in one Soroban transaction, with real Testnet USDC.",
+   "spoken": "On Stellar, the whole plan settles in one Soroban transaction, with real Testnet U S D C.",
+   "start": 69.683,
+   "end": 76.869
+  },
+  {
+   "text": "Every party signs the same plan, and nothing moves unless all of them do.",
+   "spoken": "Every party signs the same plan, and nothing moves unless all of them do.",
+   "start": 77.311,
+   "end": 82.35
+  },
+  {
+   "text": "Approvals expire, too.",
+   "spoken": "Approvals expire, too.",
+   "start": 82.86,
+   "end": 84.59
+  },
+  {
+   "text": "A stale plan was refused, rebuilt, signed again, and settled.",
+   "spoken": "A stale plan was refused, rebuilt, signed again, and settled.",
+   "start": 85.194,
+   "end": 90.604
+  },
+  {
+   "text": "Across 718 synthetic networks with these limits, plain netting did worse in 307, and never did better.",
+   "spoken": "Across 718 synthetic networks with these limits, plain netting did worse in 307, and never did better.",
+   "start": 91.115,
+   "end": 99.939
+  },
+  {
+   "text": "Clearing settles everything the limits allow, in one step.",
+   "spoken": "Clearing settles everything the limits allow, in one step.",
+   "start": 100.45,
+   "end": 104.444
+  },
+  {
+   "text": "Try it at clearing-web.vercel.app.",
+   "spoken": "Try it at clearing dash web dot vercel dot app.",
+   "start": 104.885,
+   "end": 109.413
+  }
+ ],
+ "duration": 109.413
+}
