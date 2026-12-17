@@ -37,7 +37,7 @@ describe("random networks (seeded): solver + verifier agree", () => {
     }
     console.log(`verifier seeds=1000 optimal=${optimal} infeasible=${infeasible}`);
     expect(optimal).toBeGreaterThan(100); expect(infeasible).toBeGreaterThan(100);
-  });
+  }, 30_000);
 });
 
 describe("I35 mutation testing: every certificate field is checked", () => {

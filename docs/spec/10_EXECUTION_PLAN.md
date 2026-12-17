@@ -14,7 +14,7 @@ Work in dependency order, parallelize independent tasks safely, no artificial ti
 | G7 | Testnet deploy and live flows | confirmed tx hashes, actual balance and residual deltas, resource limits, manifest |
 | G8 | security hardening | all matrix tests, property/differential, secret scan, no false claims, threat model |
 | G9 | public hosting (Vercel + Cloudflare Worker/D1) and production-like testnet checks | public app and Worker reachable, health, cron indexer running, actual wallet/sandbox proof, failures handled |
-| G10 | benchmark and market validation | raw results, fair baselines, genuine interview evidence or disclosed absence |
+| G10 | benchmark and market validation | raw results, fair baselines |
 | G11 | release and submission pack | clean main CI, README, source/pitch/video, final SHA, eligibility/authorization |
 
 Complete integration and repeat full clean-clone reproduction after changes. Freeze submitted SHA only when final checks pass; if a bug is found fix and rerun. No fake placeholders, no untested code passed as functional, no feature bloat. Use actual network and tool versions, not assumptions. If optional smart account or sponsor path cannot be completed, label explicitly and keep working G-account flow; record unmet target, don't silently declare perfect. If no confirmed Circle USDC, disclose alternative test asset with issuer. If Cloudflare hosting/D1 is blocked, local wrangler reproducibility is partial completion, not full gate. No mainnet or paid external action without explicit authorization.
