@@ -15,6 +15,6 @@ Multilateral clearing helps wherever obligations form cycles or chains among a s
 
 ## When it does not help
 
-A graph with no cycles still benefits from reduced settlement count only when intermediate nodes can be paid net; in a pure chain A→B→C with equal amounts, B nets to zero. A star where one party owes everyone has nothing to clear — every payment is genuine cash.
+A graph with no cycles still benefits from reduced settlement count only when intermediate nodes can be paid net; in a pure chain A→B→C with equal amounts, B nets to zero. A star where one party owes everyone has nothing to clear, every payment is genuine cash.
 
 > **Limitation:** Clearing has no customers or commercial pilots. The scenarios above are modeling illustrations; the project makes no claim of production adoption. See [Benchmarks](/docs/benchmarks) for measured results on synthetic data.

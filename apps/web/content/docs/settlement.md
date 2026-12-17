@@ -11,11 +11,11 @@ summary: Snapshot → proposal → approvals → execute → receipt.
                         Soroban settle(plan, auths) ─► BatchReceipt + events ─► indexer ─► D1
 ```
 
-1. **Snapshot** — the organization freezes accepted obligations (≤ 64 parties, ≤ 256 edges) and hashes them.
-2. **Proposal** — the optimizer result and certificate are attached; the plan id and transfers hash are derived deterministically (`plan_id`, `derive_transfers_hash`).
-3. **Authorization** — each affected participant authorizes the exact plan through Soroban auth entries signed on their own device.
-4. **Execute** — the relayer (a disposable fee payer with no participant authority) submits `settle`. Execution is a state-changing call and requires explicit confirmation.
-5. **Receipt** — the contract stores a `BatchReceipt` and emits `batch_settled`, `discharged`, and `net_payment` events.
+1. **Snapshot**: the organization freezes accepted obligations (≤ 64 parties, ≤ 256 edges) and hashes them.
+2. **Proposal**: the optimizer result and certificate are attached; the plan id and transfers hash are derived deterministically (`plan_id`, `derive_transfers_hash`).
+3. **Authorization**: each affected participant authorizes the exact plan through Soroban auth entries signed on their own device.
+4. **Execute**: the relayer (a disposable fee payer with no participant authority) submits `settle`. Execution is a state-changing call and requires explicit confirmation.
+5. **Receipt**: the contract stores a `BatchReceipt` and emits `batch_settled`, `discharged`, and `net_payment` events.
 
 Plans expire at the latest ledger + 720 (about one hour). A stale plan is rejected (`SNAPSHOT_STALE`) before signing.
 

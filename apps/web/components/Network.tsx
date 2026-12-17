@@ -53,7 +53,7 @@ export function Network({ parties, edges, transfers = [], decimals = 0, unit = "
             <thead><tr><th>Kind</th><th>From</th><th>To</th><th className="num">Owed</th><th className="num">Discharged</th></tr></thead>
             <tbody>
               {edges.map((e) => <tr key={e.id}><td>Invoice {e.id}</td><td>{e.from}</td><td>{e.to}</td><td className="num">{fmtAmount(e.amount, decimals)}</td><td className="num">{fmtAmount(e.discharged, decimals)}</td></tr>)}
-              {transfers.map((t, i) => <tr key={`t${i}`}><td>Net cash payment</td><td>{t.from}</td><td>{t.to}</td><td className="num">—</td><td className="num">{fmtAmount(t.amount, decimals)}</td></tr>)}
+              {transfers.map((t, i) => <tr key={`t${i}`}><td>Net cash payment</td><td>{t.from}</td><td>{t.to}</td><td className="num">n/a</td><td className="num">{fmtAmount(t.amount, decimals)}</td></tr>)}
             </tbody></table>
         </div>
       </details>

@@ -15,8 +15,8 @@ export default function Settlements() {
     { key: "id", label: "Proposal", render: (x) => <Link className="mono" href={`/app/settlements/${x.id}`}>{shortHash(x.id)}</Link>, text: (x) => x.id },
     { key: "st", label: "Status", render: (x) => <StatusChip s={x.status} />, text: (x) => x.status },
     { key: "when", label: "Created", sort: (a, b) => a.created_at - b.created_at, render: (x) => new Date(x.created_at * 1000).toLocaleString(), text: (x) => new Date(x.created_at * 1000).toLocaleString() },
-    { key: "b", label: "Batch", render: (x) => (x.batch_id ? <span className="mono">{shortHash(x.batch_id)}</span> : "—"), text: (x) => x.batch_id ?? "" },
-    { key: "tx", label: "Transaction", render: (x) => (x.tx_hash ? <a className="mono" href={`${EXPLORER}/tx/${x.tx_hash}`} target="_blank" rel="noreferrer">{shortHash(x.tx_hash)}</a> : "—"), text: (x) => x.tx_hash ?? "" },
+    { key: "b", label: "Batch", render: (x) => (x.batch_id ? <span className="mono">{shortHash(x.batch_id)}</span> : "n/a"), text: (x) => x.batch_id ?? "" },
+    { key: "tx", label: "Transaction", render: (x) => (x.tx_hash ? <a className="mono" href={`${EXPLORER}/tx/${x.tx_hash}`} target="_blank" rel="noreferrer">{shortHash(x.tx_hash)}</a> : "n/a"), text: (x) => x.tx_hash ?? "" },
     { key: "o", label: "", render: (x) => <Link className="btn sm" href={`/app/settlements/${x.id}`}>Open</Link> },
   ];
   const statuses = [...new Set((p ?? []).map((x) => x.status))].map((v) => ({ value: v, label: v }));

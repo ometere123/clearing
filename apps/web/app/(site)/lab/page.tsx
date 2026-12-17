@@ -17,7 +17,7 @@ export default function Lab() {
   const tabs: [Tab, string][] = [["baselines", "Baselines"], ["frontier", "Spend-cap frontier"], ["checker", "Certificate checker"], ["testnet", "Run on Testnet"]];
   return (
     <div className="wrap" style={{ paddingTop: 24 }}>
-      <div className="banner" role="note"><b>Sample data — no transactions.</b> The lab runs entirely in your browser.</div>
+      <div className="banner" role="note"><b>Sample data, no transactions.</b> The lab runs entirely in your browser.</div>
       <h1 className="h2" style={{ margin: "24px 0 16px" }}>Lab</h1>
       <div className="tabs" role="tablist" aria-label="Lab sections">{tabs.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{l}</button>)}</div>
       <div style={{ marginTop: 24 }}>{tab === "baselines" ? <Baselines /> : tab === "frontier" ? <Frontier /> : tab === "checker" ? <Checker /> : <Testnet />}</div>
@@ -59,7 +59,7 @@ function Frontier() {
           <text x={x} y={218} textAnchor="middle" fontSize="11" fill="#536176">{p.cap}</text>{p.D && <text x={x} y={y - 6} textAnchor="middle" fontSize="11" fill="#142039">{p.D}</text>}</g>); })}
         <text x="295" y="236" textAnchor="middle" fontSize="11" fill="#536176">A's spend cap (sample units)</text></svg></div>
       <div tabIndex={0} className="table-wrap"><table><thead><tr><th className="num">A's cap</th><th>Status</th><th className="num">Discharged</th><th className="num">Cash moved</th><th>Checker</th></tr></thead><tbody>
-        {pts.map((p) => <tr key={p.cap}><td className="num">{p.cap}</td><td>{p.status === "OPTIMAL" ? <span className="chip ok">optimal</span> : <span className="chip err">{p.status.toLowerCase()}</span>}</td><td className="num">{p.D ?? "—"}</td><td className="num">{p.cash ?? "—"}</td><td>{p.ok ? <span className="chip ok">verified</span> : <span className="chip err">failed</span>}</td></tr>)}
+        {pts.map((p) => <tr key={p.cap}><td className="num">{p.cap}</td><td>{p.status === "OPTIMAL" ? <span className="chip ok">optimal</span> : <span className="chip err">{p.status.toLowerCase()}</span>}</td><td className="num">{p.D ?? "n/a"}</td><td className="num">{p.cash ?? "n/a"}</td><td>{p.ok ? <span className="chip ok">verified</span> : <span className="chip err">failed</span>}</td></tr>)}
       </tbody></table></div></>)}
   </div>);
 }

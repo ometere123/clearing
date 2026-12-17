@@ -16,7 +16,7 @@ Bilateral netting offsets claims between two parties. **Multilateral** netting o
 net(i) = Σ_j a(j→i) − Σ_j a(i→j)
 ```
 
-Reducing every edge of a cycle by the same amount leaves net(i) unchanged for every party — that is *conservation*.
+Reducing every edge of a cycle by the same amount leaves net(i) unchanged for every party; that is *conservation*.
 
 ## Discharge, cash and residual
 

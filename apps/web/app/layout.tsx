@@ -5,7 +5,7 @@ import "./globals.css";
 import { SessionProvider } from "@/components/Session";
 
 export const metadata: Metadata = {
-  title: { default: "Clearing — Settle more. Keep your business running.", template: "%s · Clearing" },
+  title: { default: "Clearing, Settle more. Keep your business running.", template: "%s · Clearing" },
   description: "Multilateral obligation clearing on Stellar Soroban: discharge more invoices with less cash, under limits you set, with a certificate anyone can check. Testnet only.",
 };
 
