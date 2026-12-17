@@ -1,87 +1,87 @@
 1
-00:00:00,600 --> 00:00:05,600
+00:00:00,300 --> 00:00:09,560
 Three companies owe each other in a circle: A owes B 100, B owes C 80, C owes A 60.
 
 2
-00:00:06,000 --> 00:00:11,500
+00:00:09,710 --> 00:00:13,400
 Each one is waiting for the others to pay first.
 
 3
-00:00:12,500 --> 00:00:17,800
+00:00:13,800 --> 00:00:18,390
 Each company also has limits. A can pay out at most 20.
 
 4
-00:00:18,200 --> 00:00:23,500
+00:00:18,540 --> 00:00:23,600
 B and C take part only if each receives at least 10.
 
 5
-00:00:24,000 --> 00:00:29,500
+00:00:23,750 --> 00:00:31,900
 Set-off cancels what offsets: 210 of the 240 owed is discharged, and only 20 moves as cash.
 
 6
-00:00:30,000 --> 00:00:34,600
+00:00:32,050 --> 00:00:39,900
 30 stays open, because clearing it would break a limit. Plain netting would need A to pay 40.
 
 7
-00:00:35,500 --> 00:00:41,500
+00:00:40,500 --> 00:00:47,990
 The plan carries a certificate: the solver's flows and the potentials that show no better plan exists.
 
 8
-00:00:42,000 --> 00:00:48,500
+00:00:48,140 --> 00:00:54,640
 An independently written checker rebuilds the network from the snapshot and checks every arc.
 
 9
-00:00:49,000 --> 00:00:54,500
+00:00:54,790 --> 00:00:58,780
 If any condition fails, the certificate is rejected.
 
 10
-00:00:55,500 --> 00:01:02,000
+00:00:59,500 --> 00:01:09,030
 This is the live app. Lower A's cap to 10 and no plan can meet every limit; the app says so, with a verified witness.
 
 11
-00:01:02,500 --> 00:01:14,600
+00:01:09,180 --> 00:01:17,920
 Raise it to 40 and everything clears with 40 in cash. Back at 20: 210 discharged, 20 moved.
 
 12
-00:01:15,300 --> 00:01:20,500
+00:01:19,300 --> 00:01:24,070
 In the lab, load a certificate and verify it: verified.
 
 13
-00:01:20,800 --> 00:01:25,000
+00:01:24,800 --> 00:01:28,420
 Then add one unit to the result and verify again.
 
 14
-00:01:25,300 --> 00:01:29,600
+00:01:29,300 --> 00:01:33,660
 The checker rejects it. This is the failure that should happen.
 
 15
-00:01:30,500 --> 00:01:37,000
+00:01:34,500 --> 00:01:41,570
 The flagship settled on Stellar Testnet in one Soroban transaction, read back from the chain.
 
 16
-00:01:37,500 --> 00:01:46,000
+00:01:41,720 --> 00:01:49,580
 On the explorer: one call to the Clearing contract, and inside it the two 10 USDC transfers.
 
 17
-00:01:46,500 --> 00:01:54,500
+00:01:50,500 --> 00:01:56,630
 Every affected party signed the same plan. Nothing moves unless all of them do.
 
 18
-00:01:55,500 --> 00:02:02,000
+00:01:57,500 --> 00:02:05,360
 Approvals expire. When this plan's window had passed, the API refused it: PLAN_EXPIRED.
 
 19
-00:02:02,500 --> 00:02:14,500
+00:02:05,510 --> 00:02:10,910
 A replacement plan was built, signed by all three parties, and settled.
 
 20
-00:02:15,500 --> 00:02:22,000
+00:02:13,300 --> 00:02:22,740
 On 718 synthetic networks with these limits, plain multilateral netting reached a lower weighted discharge in 307.
 
 21
-00:02:22,500 --> 00:02:29,500
+00:02:22,890 --> 00:02:29,900
 It tied in 411 and was never ahead. Where the outcome is equal, so is the cash.
 
 22
-00:02:30,500 --> 00:02:39,000
+00:02:30,500 --> 00:02:38,430
 Clearing, live on Stellar Testnet. Try the judge path at clearing-web.vercel.app.

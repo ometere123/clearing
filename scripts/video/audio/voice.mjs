@@ -8,7 +8,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const VOICE = process.env.VOICE_ID ?? "zwbf3iHXH6YGoTCPStfx"; // "Dayo – Clear, Direct and Natural", Nigerian English, ElevenLabs voice library
+const VOICE = process.env.VOICE_ID ?? "onwK4e9ZLuTAKqWW03F9"; // "Daniel – Steady Broadcaster", an ElevenLabs default voice (available on every plan)
 const MODEL = process.env.VOICE_MODEL ?? "eleven_multilingual_v2";
 const key = process.env.ELEVENLABS_API_KEY;
 const tl = readFileSync(join(here, "..", "src", "lib", "timeline.ts"), "utf8");

@@ -19,7 +19,7 @@ import { EndScene } from "./scenes/End";
 import { Thumbnail } from "./scenes/Thumbnail";
 import vo from "../public/audio/vo/vo.json";
 
-type Clip = { file: string; start: number; duration: number };
+type Clip = { file: string; start: number; duration: number; tempo?: number };
 
 const FontGate: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [h] = useState(() => delayRender("fonts"));
@@ -52,7 +52,7 @@ const Film: React.FC<{ vertical: boolean }> = ({ vertical }) => {
         <Captions cues={vertical ? VERTICAL_CUES : LANDSCAPE_CUES} vertical={vertical} />
         <Audio src={staticFile(vertical ? "audio/sound-vertical.wav" : "audio/sound-landscape.wav")} volume={((vertical ? vo.vertical : vo.landscape) as Clip[]).length ? 0.45 : 1} />
         {((vertical ? vo.vertical : vo.landscape) as Clip[]).map((c) => (
-          <Sequence key={c.file} from={Math.round(c.start * FPS)} durationInFrames={Math.ceil((c.duration + 0.2) * FPS)} name={c.file}><Audio src={staticFile(`audio/vo/${c.file}`)} /></Sequence>
+          <Sequence key={c.file} from={Math.round(c.start * FPS)} durationInFrames={Math.ceil((c.duration / (c.tempo ?? 1) + 0.2) * FPS)} name={c.file}><Audio src={staticFile(`audio/vo/${c.file}`)} playbackRate={c.tempo ?? 1} /></Sequence>
         ))}
       </Paper>
     </FontGate>
