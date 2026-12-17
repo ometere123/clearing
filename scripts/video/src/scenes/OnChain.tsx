@@ -1,34 +1,26 @@
 import React from "react";
-import { Freeze, Sequence, useCurrentFrame, useVideoConfig } from "remotion";
-import { C, F, S } from "../lib/theme";
+import { useCurrentFrame, useVideoConfig } from "remotion";
+import { C, F } from "../lib/theme";
 import { FLAGSHIP, short } from "../lib/data";
 import { Figure, Footage, Note, ramp, Key } from "../lib/ui";
 
-// Fig. 6: the receipt read back from Soroban, then the transaction on stellar.expert with its two 10 USDC transfers.
-// Shown full-frame (zoom 1) so every line is complete; stellar.expert is recorded at CSS zoom 2.0 and reflows to the frame.
-const PROOF_KEYS: Key[] = [[0, 960, 540, 1.0], [150, 960, 540, 1.0]]; // source 3.0 s + f/30
-const EXPERT_KEYS: Key[] = [ // source 3.0 s + f*0.75/30 (played at 0.75×)
-  [0, 960, 540, 1.0], [372, 960, 540, 1.0],
-];
-export const OnChainScene: React.FC<{ vertical?: boolean }> = ({ vertical }) => {
-  const f = useCurrentFrame(); const { width } = useVideoConfig();
+// Fig. 6: stellar.expert, the flagship transaction (source seconds 3.7 to 12.3, played slowed to the scene length).
+const FULL: Key[] = [[0, 960, 540, 1.0], [9000, 960, 540, 1.0]];
+export const OnChainScene: React.FC<{ dur: number; vertical?: boolean }> = ({ dur, vertical }) => {
+  const f = useCurrentFrame(); const { fps, width } = useVideoConfig();
   const box = vertical ? { x: 48, y: 300, w: width - 96, h: Math.round((width - 96) * 1080 / 1920) } : { x: 96, y: 150, w: 1387, h: 780 };
-  const zm = (k: Key[], m: number): Key[] => k.map(([a, x, y, z]) => [a, x, y, z * m]);
-  const pStart = vertical ? -10000 : 0; const eStart = vertical ? 0 : 150; const eLen = vertical ? 190 : 372;
-  const V_KEYS: Key[] = [[0, 960, 540, 1.0], [300, 960, 540, 1.0]];
+  const rate = Math.min(1, 8.6 / dur);
+  const label = vertical ? "stellar.expert" : `stellar.expert · tx ${short(FLAGSHIP.tx)}`;
   return (
     <Figure fig="Fig. 6" title="One atomic Soroban transaction." local={f} vertical={vertical}>
-      {!vertical && <Sequence from={pStart} durationInFrames={150}><Footage src="proof" startFrom={3.0} keys={PROOF_KEYS} local={f - pStart} box={box} label="LIVE · clearing-web.vercel.app/proof/aeccd6d9…d033" /></Sequence>}
-      <Sequence from={eStart} durationInFrames={eLen}><Footage src="expert-flagship" startFrom={vertical ? 5.6 : 3.0} playbackRate={vertical ? 1 : 0.75} keys={vertical ? V_KEYS : EXPERT_KEYS} local={f - eStart} box={box} label={vertical ? "stellar.expert" : `stellar.expert · tx ${short(FLAGSHIP.tx)}`} vertical={vertical} /></Sequence>
-      <Sequence from={eStart + eLen}><Freeze frame={eLen - 1}><Footage src="expert-flagship" startFrom={vertical ? 5.6 : 3.0} playbackRate={vertical ? 1 : 0.75} keys={vertical ? V_KEYS : EXPERT_KEYS} local={f - eStart} box={box} label={vertical ? "stellar.expert" : `stellar.expert · tx ${short(FLAGSHIP.tx)}`} vertical={vertical} /></Freeze></Sequence>
+      <Footage src="expert-flagship" startFrom={3.7} playbackRate={rate} keys={FULL} local={f} box={box} label={label} vertical={vertical} />
       {!vertical ? (<>
-        <Note x={1840} y={360} local={f} at={50} w={330} align="right">receipt read back from Soroban: gross discharge <b style={{ fontFamily: F.mono }}>210</b>, cash <b style={{ fontFamily: F.mono }}>20</b>, ledger <span style={{ fontFamily: F.mono }}>{FLAGSHIP.ledger}</span></Note>
-        <Note x={1840} y={560} local={f} at={eStart + 90} w={330} align="right">one <span style={{ fontFamily: F.mono }}>settle</span> call on contract <span style={{ fontFamily: F.mono }}>CBYTDWS4…BTSW</span></Note>
-        <Note x={1840} y={720} local={f} at={eStart + 300} w={330} align="right" color={C.cash}>two transfers of 100000000 = <b>10 USDC</b> each (7 decimals), A to B and A to C</Note>
+        <Note x={1840} y={300} local={f} at={Math.round(dur * 0.12 * fps)} w={330} align="right">one <span style={{ fontFamily: F.mono }}>settle</span> call on contract <span style={{ fontFamily: F.mono }}>CBYTDWS4…BTSW</span>: ledger <span style={{ fontFamily: F.mono }}>{FLAGSHIP.ledger}</span></Note>
+        <Note x={1840} y={620} local={f} at={Math.round(dur * 0.5 * fps)} w={330} align="right" color={C.cash}>two transfers of 100000000 = <b>10 USDC</b> each (7 decimals), A to B and A to C</Note>
       </>) : (
-        <Note x={64} y={900} local={f} at={150} w={952} color={C.cash}>two transfers of 10 USDC (100000000 at 7 decimals), A to B and A to C</Note>
+        <Note x={64} y={900} local={f} at={Math.round(dur * 0.45 * fps)} w={952} color={C.cash}>two transfers of 10 USDC (100000000 at 7 decimals), A to B and A to C</Note>
       )}
-      <div style={{ position: "absolute", left: vertical ? 64 : 1480, right: vertical ? 64 : 80, top: vertical ? 1060 : 150, opacity: ramp(f, vertical ? 200 : 560, vertical ? 230 : 600), fontFamily: F.serif, fontStyle: "italic", fontSize: vertical ? 40 : 40, lineHeight: 1.2, color: C.ink, background: C.paper, padding: "4px 0", textAlign: vertical ? "left" : "right" }}>
+      <div style={{ position: "absolute", left: vertical ? 64 : 1480, right: vertical ? 64 : 80, top: vertical ? 1060 : 150, opacity: ramp(f, Math.round(dur * 0.55 * fps), Math.round(dur * 0.55 * fps) + 25), fontFamily: F.serif, fontStyle: "italic", fontSize: 40, lineHeight: 1.2, color: C.ink, background: C.paper, padding: "4px 0", textAlign: vertical ? "left" : "right" }}>
         one atomic Soroban transaction, every affected party signs
       </div>
     </Figure>

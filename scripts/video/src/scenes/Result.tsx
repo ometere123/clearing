@@ -1,12 +1,12 @@
 import React from "react";
-import { useCurrentFrame, useVideoConfig } from "remotion";
+import { useVideoConfig } from "remotion";
 import { C, F, S } from "../lib/theme";
 import { BENCH } from "../lib/data";
-import { Figure, ramp } from "../lib/ui";
+import { Figure, ramp, useF } from "../lib/ui";
 
 // Fig. 8: benchmarks/RESULTS.md, row multilateral_net. Synthetic, seeded networks.
 export const ResultScene: React.FC<{ vertical?: boolean }> = ({ vertical }) => {
-  const f = useCurrentFrame(); const { fps, width } = useVideoConfig(); const t = f / fps;
+  const f = useF(); const { fps, width } = useVideoConfig(); const t = f / fps;
   const x0 = vertical ? 64 : 140; const w = vertical ? width - 128 : 1640; const y = vertical ? 620 : 420; const h = vertical ? 150 : 130;
   const g = ramp(t, 0.6, 2.6); const n = (v: number) => Math.round(v * g);
   const w1 = (BENCH.clearingBetter / BENCH.instances) * w; const w2 = (BENCH.tie / BENCH.instances) * w;

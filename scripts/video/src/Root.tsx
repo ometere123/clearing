@@ -7,19 +7,16 @@ import "@fontsource/inter/600.css";
 import "@fontsource/inter/700.css";
 import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/600.css";
-import { FPS, LANDSCAPE_CUES, LANDSCAPE_SCENES, VERTICAL_CUES, VERTICAL_SCENES, Scene } from "./lib/timeline";
-import { Captions, Paper } from "./lib/ui";
+import { FPS, LANDSCAPE, VERTICAL, Scene } from "./lib/timeline";
+import { Captions, Paper, Warp } from "./lib/ui";
 import { GraphScene } from "./scenes/Graph";
 import { CertificateScene } from "./scenes/Certificate";
-import { ProductScene } from "./scenes/Product";
+import { DemoScene, LabScene } from "./scenes/Product";
 import { OnChainScene } from "./scenes/OnChain";
 import { RecoveryScene } from "./scenes/Recovery";
 import { ResultScene } from "./scenes/Result";
 import { EndScene } from "./scenes/End";
 import { Thumbnail } from "./scenes/Thumbnail";
-import vo from "../public/audio/vo/vo.json";
-
-type Clip = { file: string; start: number; duration: number; tempo?: number };
 
 const FontGate: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [h] = useState(() => delayRender("fonts"));
@@ -30,37 +27,38 @@ const FontGate: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return <>{children}</>;
 };
 
-const sceneFor = (s: Scene, vertical: boolean, prev: number) => {
+// Every scene starts at its first sentence and ends at the next scene's first sentence (see audio/build-cuts.py).
+const sceneFor = (s: Scene, vertical: boolean) => {
+  const dur = s.end - s.start;
   switch (s.id) {
-    case "cold-open": return <GraphScene mode="cold" vertical={vertical} offset={0} />;
-    case "constraints": return <GraphScene mode="constraints" vertical={vertical} offset={prev * FPS} />;
-    case "certificate": return <CertificateScene />;
-    case "product": return <ProductScene vertical={vertical} />;
-    case "onchain": return <OnChainScene vertical={vertical} />;
-    case "recovery": return <RecoveryScene />;
-    case "result": return <ResultScene vertical={vertical} />;
+    case "cold-open": return <Warp design={12} dur={dur}><GraphScene mode="cold" vertical={vertical} offset={0} /></Warp>;
+    case "constraints": return <Warp design={23} dur={dur}><GraphScene mode="constraints" vertical={vertical} offset={4} /></Warp>;
+    case "certificate": return <Warp design={8} dur={dur}><CertificateScene /></Warp>;
+    case "demo": return <DemoScene dur={dur} />;
+    case "lab": return <LabScene dur={dur} />;
+    case "onchain": return <OnChainScene dur={dur} vertical={vertical} />;
+    case "recovery": return <Warp design={7.5} dur={dur}><RecoveryScene /></Warp>;
+    case "result": return <Warp design={7.5} dur={dur}><ResultScene vertical={vertical} /></Warp>;
     default: return <EndScene vertical={vertical} />;
   }
 };
 
 const Film: React.FC<{ vertical: boolean }> = ({ vertical }) => {
-  const scenes = vertical ? VERTICAL_SCENES : LANDSCAPE_SCENES;
+  const cut = vertical ? VERTICAL : LANDSCAPE;
   return (
     <FontGate>
       <Paper>
-        {scenes.map((s) => (<Sequence key={s.id} from={Math.round(s.start * FPS)} durationInFrames={Math.round((s.end - s.start) * FPS)} name={s.id}>{sceneFor(s, vertical, s.start)}</Sequence>))}
-        <Captions cues={vertical ? VERTICAL_CUES : LANDSCAPE_CUES} vertical={vertical} />
-        <Audio src={staticFile(vertical ? "audio/sound-vertical.wav" : "audio/sound-landscape.wav")} volume={((vertical ? vo.vertical : vo.landscape) as Clip[]).length ? 0.45 : 1} />
-        {((vertical ? vo.vertical : vo.landscape) as Clip[]).map((c) => (
-          <Sequence key={c.file} from={Math.round(c.start * FPS)} durationInFrames={Math.ceil((c.duration / (c.tempo ?? 1) + 0.2) * FPS)} name={c.file}><Audio src={staticFile(`audio/vo/${c.file}`)} playbackRate={c.tempo ?? 1} /></Sequence>
-        ))}
+        {cut.scenes.map((s) => (<Sequence key={s.id} from={Math.round(s.start * FPS)} durationInFrames={Math.round((s.end - s.start) * FPS)} name={s.id}>{sceneFor(s, vertical)}</Sequence>))}
+        <Captions cues={cut.cues} vertical={vertical} />
+        <Audio src={staticFile(vertical ? "audio/vo-vertical.mp3" : "audio/vo-main.mp3")} />
+        <Audio src={staticFile(vertical ? "audio/sound-vertical.wav" : "audio/sound-landscape.wav")} volume={0.35} />
       </Paper>
     </FontGate>
   );
 };
 
 export const Root: React.FC = () => (<>
-  <Composition id="Main" component={Film} defaultProps={{ vertical: false }} durationInFrames={160 * FPS} fps={FPS} width={1920} height={1080} />
-  <Composition id="Vertical" component={Film} defaultProps={{ vertical: true }} durationInFrames={60 * FPS} fps={FPS} width={1080} height={1920} />
+  <Composition id="Main" component={Film} defaultProps={{ vertical: false }} durationInFrames={Math.round(LANDSCAPE.duration * FPS)} fps={FPS} width={1920} height={1080} />
+  <Composition id="Vertical" component={Film} defaultProps={{ vertical: true }} durationInFrames={Math.round(VERTICAL.duration * FPS)} fps={FPS} width={1080} height={1920} />
   <Still id="Thumbnail" component={() => <FontGate><Thumbnail /></FontGate>} width={1920} height={1080} />
 </>);

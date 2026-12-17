@@ -1,21 +1,21 @@
 import React from "react";
-import { Freeze, Sequence, useCurrentFrame, useVideoConfig } from "remotion";
+import { Sequence, useVideoConfig } from "remotion";
 import { C, F, S } from "../lib/theme";
 import { RECOVERY, short } from "../lib/data";
-import { Figure, Footage, ramp, Key } from "../lib/ui";
+import { Figure, Footage, ramp, Key, useF } from "../lib/ui";
 
 // Fig. 7: a timeline figure of the refusal and the recovery (evidence/testnet/prod-final-edge-cases.json).
 export const RecoveryScene: React.FC = () => {
-  const f = useCurrentFrame(); const { fps } = useVideoConfig(); const t = f / fps;
+  const f = useF(); const { fps } = useVideoConfig(); const t = f / fps;
   const x0 = 140, x1 = 1780, y = 470;
   const ev = [
-    { at: 0.8, x: 0.06, top: "plan built", bottom: "approvals collected while its window is open", col: C.ink },
-    { at: 2.6, x: 0.30, top: `ledger ${RECOVERY.observedExpiredLedger}`, bottom: "plan shown EXPIRED", col: C.ink },
-    { at: 4.2, x: 0.52, top: `prepare-auth → ${RECOVERY.prepareAuth}`, bottom: `HTTP ${RECOVERY.prepareAuthHttp}; execute → ${RECOVERY.execute} (${RECOVERY.executeHttp})`, col: C.bad },
-    { at: 6.4, x: 0.74, top: "replacement plan", bottom: "verified and approved by all three", col: C.ink },
-    { at: 8.4, x: 0.95, top: `ledger ${RECOVERY.replacementLedger}`, bottom: `settled · tx ${short(RECOVERY.replacementTx)}`, col: C.cash },
+    { at: 0.3, x: 0.06, top: "plan built", bottom: "approvals collected while its window is open", col: C.ink },
+    { at: 1.2, x: 0.30, top: `ledger ${RECOVERY.observedExpiredLedger}`, bottom: "plan shown EXPIRED", col: C.ink },
+    { at: 2.0, x: 0.52, top: `prepare-auth → ${RECOVERY.prepareAuth}`, bottom: `HTTP ${RECOVERY.prepareAuthHttp}; execute → ${RECOVERY.execute} (${RECOVERY.executeHttp})`, col: C.bad },
+    { at: 3.2, x: 0.74, top: "replacement plan", bottom: "verified and approved by all three", col: C.ink },
+    { at: 4.2, x: 0.95, top: `ledger ${RECOVERY.replacementLedger}`, bottom: `settled · tx ${short(RECOVERY.replacementTx)}`, col: C.cash },
   ];
-  const line = ramp(t, 0.2, 9.0);
+  const line = ramp(t, 0.1, 4.6);
   // full width (zoom 1) and a vertical slice of the Summary block, so no line is cut
   const keys: Key[] = [[0, 960, 550, 1.0], [270, 960, 550, 1.0]];
   return (
@@ -35,8 +35,7 @@ export const RecoveryScene: React.FC = () => {
           </div>
         );
       })}
-      <Sequence from={330} durationInFrames={70}><Footage src="expert-replacement" startFrom={4.0} playbackRate={0.7} keys={keys} local={f - 330} box={{ x: 410, y: 640, w: 1100, h: 286 }} label={`stellar.expert · ${short(RECOVERY.replacementTx)}`} /></Sequence>
-      <Sequence from={400}><Freeze frame={69}><Footage src="expert-replacement" startFrom={4.0} playbackRate={0.7} keys={keys} local={69 + Math.max(0, f - 400)} box={{ x: 410, y: 640, w: 1100, h: 286 }} label={`stellar.expert · ${short(RECOVERY.replacementTx)}`} /></Freeze></Sequence>
+      {f >= 140 && <Footage src="expert-replacement" startFrom={4.0} playbackRate={0.6} keys={keys} local={f - 140} box={{ x: 410, y: 640, w: 1100, h: 286 }} label={`stellar.expert · ${short(RECOVERY.replacementTx)}`} />}
     </Figure>
   );
 };

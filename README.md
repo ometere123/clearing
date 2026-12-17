@@ -5,7 +5,7 @@
 Built for Stellar Hacks: Full Orbit. **Stellar Testnet only · not audited · no real funds.** Prior planning and implementation timing: [`PROVENANCE.md`](PROVENANCE.md).
 
 - Live app: https://clearing-web.vercel.app · Clearing contract (Circle Testnet USDC): `CBYTDWS4P7RJR73UTXCF23FZ5HESZIQ7HG655Z3RWJZ2ODQABTQGBTSW`
-- Demo video: [`docs/submission/media/clearing-demo.mp4`](docs/submission/media/clearing-demo.mp4) (vertical 60 s cut, captions and voice-over script in the same folder)
+- Demo video: [`docs/submission/media/clearing-demo.mp4`](docs/submission/media/clearing-demo.mp4) (vertical cut, captions and voice-over script in the same folder)
 - Every claim and how to check it: [`docs/EVIDENCE_INDEX.md`](docs/EVIDENCE_INDEX.md)
 
 **Measured result (synthetic benchmark).** Under per-party spend caps, protected reserves and receipt floors, plain multilateral netting held to the same limits reaches a strictly lower priority-weighted discharge than Clearing in **307 of 718** synthetic instances, ties in 411, and is never higher ([`benchmarks/RESULTS.md`](benchmarks/RESULTS.md); Clearing maximizes that objective, so it cannot lose by construction). Where the outcome is equal, the cash moved is the same. Every optimal plan carries a certificate that anyone can check, and the contract re-enforces every limit on-chain.
