@@ -19,9 +19,9 @@ export const obligationCurve = (a: NodeId, b: NodeId) => curve(a, b, 0.9, 0.35);
 export type Cam = { radius: number; height: number; angle: number; target: [number, number, number]; fov: number };
 export const camPosition = (c: Cam) => new THREE.Vector3(Math.sin(c.angle) * c.radius, c.height, Math.cos(c.angle) * c.radius);
 // Project a world point to screen pixels with the same camera the canvas uses (for HTML labels).
-export const project = (p: THREE.Vector3, c: Cam, w: number, h: number) => {
+export const project = (p: THREE.Vector3, c: Cam, w: number, h: number, ox = 0, oy = 0) => {
   const cam = new THREE.PerspectiveCamera(c.fov, w / h, 0.1, 100); cam.position.copy(camPosition(c)); cam.lookAt(...c.target); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
-  const v = p.clone().project(cam); return { x: (v.x + 1) / 2 * w, y: (1 - v.y) / 2 * h };
+  const v = p.clone().project(cam); return { x: ox + (v.x + 1) / 2 * w, y: oy + (1 - v.y) / 2 * h };
 };
 
 const Rig: React.FC<{ cam: Cam }> = ({ cam }) => {
@@ -43,12 +43,14 @@ export type GraphState = {
   arcs: number; // 0..1 arcs drawing on
 };
 
-export const Graph3D: React.FC<{ cam: Cam; s: GraphState; fog?: [number, number] }> = ({ cam, s, fog = [6, 15] }) => {
-  const { width, height } = useVideoConfig();
+export type Box = { x: number; y: number; w: number; h: number };
+// The 3D figure renders inside a fixed box so it can never sit on or under the text columns around it.
+export const Graph3D: React.FC<{ cam: Cam; s: GraphState; fog?: [number, number]; box?: Box }> = ({ cam, s, fog = [6, 15], box }) => {
+  const cfg = useVideoConfig(); const b = box ?? { x: 0, y: 0, w: cfg.width, h: cfg.height }; const width = b.w, height = b.h;
   const obl = useMemo(() => FLAGSHIP.obligations.map((o) => ({ ...o, curve: curve(o.from as NodeId, o.to as NodeId, 0.9, 0.35) })), []);
   const cashArcs = useMemo(() => FLAGSHIP.cashArcs.map((o) => ({ ...o, curve: curve(o.from as NodeId, o.to as NodeId, 0.35, o.to === "B" ? -0.25 : -0.25) })), []);
   return (
-    <ThreeCanvas width={width} height={height} shadows camera={{ fov: cam.fov, near: 0.1, far: 100 }} gl={{ antialias: true, alpha: true }} style={{ position: "absolute", inset: 0 }}>
+    <ThreeCanvas width={width} height={height} shadows camera={{ fov: cam.fov, near: 0.1, far: 100 }} gl={{ antialias: true, alpha: true }} style={{ position: "absolute", left: b.x, top: b.y, width: b.w, height: b.h }}>
       <Rig cam={cam} />
       <ambientLight intensity={0.75} />
       <directionalLight position={[3, 7, 4]} intensity={1.3} castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048} shadow-radius={8} shadow-camera-left={-5} shadow-camera-right={5} shadow-camera-top={5} shadow-camera-bottom={-5} />

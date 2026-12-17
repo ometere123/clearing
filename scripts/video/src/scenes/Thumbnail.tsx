@@ -15,7 +15,7 @@ export const Thumbnail: React.FC = () => {
         <div style={{ fontFamily: F.serif, fontStyle: "italic", fontSize: 50, color: C.ink, marginTop: 24, lineHeight: 1.2 }}>240 owed. 210 discharged.<br /><span style={{ color: C.cash }}>20 in cash.</span> 30 open.</div>
         <div style={{ marginTop: 40, fontFamily: F.mono, fontSize: 34, color: C.ink }}>one atomic Soroban transaction</div>
       </div>
-      <div style={{ position: "absolute", left: 110, bottom: 90, fontFamily: F.sans, fontWeight: 600, fontSize: 30, letterSpacing: "0.1em", textTransform: "uppercase", border: `2px solid ${C.ink}`, padding: "10px 20px", color: C.ink }}>Stellar Testnet · not audited</div>
+      <div style={{ position: "absolute", left: 110, bottom: 90, fontFamily: F.sans, fontWeight: 600, fontSize: 30, letterSpacing: "0.1em", textTransform: "uppercase", border: `2px solid ${C.ink}`, padding: "10px 20px", color: C.ink }}>Live on Stellar Testnet</div>
     </Paper>
   );
 };

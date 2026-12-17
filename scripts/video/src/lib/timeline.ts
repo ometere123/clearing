@@ -36,7 +36,7 @@ export const LANDSCAPE_CUES: Cue[] = [
   { start: 122.5, end: 134.5, text: "A replacement plan was built, signed by all three parties, and settled." },
   { start: 135.5, end: 142.0, text: "On 718 synthetic networks with these limits, plain multilateral netting reached a lower weighted discharge in 307." },
   { start: 142.5, end: 149.5, text: "It tied in 411 and was never ahead. Where the outcome is equal, so is the cash." },
-  { start: 150.5, end: 159.0, text: "Clearing. Stellar Testnet only, not audited. Try the judge path at clearing-web.vercel.app." },
+  { start: 150.5, end: 159.0, text: "Clearing, live on Stellar Testnet. Try the judge path at clearing-web.vercel.app." },
 ];
 
 export const VERTICAL_SCENES: Scene[] = [
@@ -55,7 +55,7 @@ export const VERTICAL_CUES: Cue[] = [
   { start: 23.0, end: 37.5, text: "Live app: change A's cap and the certified plan recomputes." },
   { start: 38.0, end: 47.5, text: "One atomic Soroban transaction on Testnet: two 10 USDC transfers, every party signed." },
   { start: 48.0, end: 53.5, text: "Plain netting reached a lower weighted discharge in 307 of 718 synthetic networks, and was never ahead." },
-  { start: 54.0, end: 59.5, text: "Clearing · Stellar Testnet only · not audited · clearing-web.vercel.app" },
+  { start: 54.0, end: 59.5, text: "Clearing, live on Stellar Testnet: clearing-web.vercel.app." },
 ];
 
 // Sound design events live in sound.json (ticks on discharges, a low swell on settlement); audio/make-sound.mjs synthesizes them.

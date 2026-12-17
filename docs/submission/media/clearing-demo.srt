@@ -84,4 +84,4 @@ It tied in 411 and was never ahead. Where the outcome is equal, so is the cash.
 
 22
 00:02:30,500 --> 00:02:39,000
-Clearing. Stellar Testnet only, not audited. Try the judge path at clearing-web.vercel.app.
+Clearing, live on Stellar Testnet. Try the judge path at clearing-web.vercel.app.

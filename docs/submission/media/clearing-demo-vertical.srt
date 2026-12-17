@@ -24,4 +24,4 @@ Plain netting reached a lower weighted discharge in 307 of 718 synthetic network
 
 7
 00:00:54,000 --> 00:00:59,500
-Clearing · Stellar Testnet only · not audited · clearing-web.vercel.app
+Clearing, live on Stellar Testnet: clearing-web.vercel.app.

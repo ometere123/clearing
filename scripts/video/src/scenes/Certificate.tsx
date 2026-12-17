@@ -20,7 +20,7 @@ export const CertificateScene: React.FC = () => {
           {pts.map((p, i) => <circle key={i} cx={(p[0] - 0.5) * 900} cy={(p[1] - 0.5) * 700} r={40} fill={C.ink} />)}
         </g>
       </svg>
-      <div style={{ position: "absolute", left: 330, top: 175, width: 1260, height: 740, background: "#FBF8F1", boxShadow: "0 24px 60px rgba(22,19,15,0.18)", outline: `2px solid ${C.ink}`, opacity: doc, transform: `scale(${0.96 + 0.04 * doc})`, padding: "34px 52px", boxSizing: "border-box" }}>
+      <div style={{ position: "absolute", left: 330, top: 175, width: 1180, height: 740, background: "#FBF8F1", boxShadow: "0 24px 60px rgba(22,19,15,0.18)", outline: `2px solid ${C.ink}`, opacity: doc, transform: `scale(${0.96 + 0.04 * doc})`, padding: "34px 52px", boxSizing: "border-box" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", borderBottom: `2px solid ${C.rule}`, paddingBottom: 12 }}>
           <span style={{ fontFamily: F.serif, fontSize: 44, color: C.ink }}>Optimality certificate</span>
           <span style={{ fontFamily: F.mono, fontSize: 28, color: C.inkSoft }}>CIRCULATION_OPTIMAL · v1</span>
@@ -29,19 +29,19 @@ export const CertificateScene: React.FC = () => {
           snapshot  {FLAGSHIP.snapshotHash.slice(0, 32)}…<br />certificate  {FLAGSHIP.certHash.slice(0, 32)}…
         </div>
         <div style={{ ...line(2.6), marginTop: 22, fontFamily: F.sans, fontSize: 30, color: C.ink }}>Objective, in lexicographic order:</div>
-        <div style={{ ...line(3.0), marginTop: 6, fontFamily: F.serif, fontStyle: "italic", fontSize: 40, color: C.ink }}>
+        <div style={{ ...line(3.0), marginTop: 6, fontFamily: F.serif, fontStyle: "italic", fontSize: 35, color: C.ink }}>
           max W = Σ<sub>e</sub> w<sub>e</sub>x<sub>e</sub>, then max D = Σ<sub>e</sub> x<sub>e</sub>, then min t = Σ<sub>i</sub> max(p<sub>i</sub>, 0)
         </div>
         <div style={{ ...line(4.6), marginTop: 22, fontFamily: F.sans, fontSize: 30, color: C.ink }}>Each arc u→v with cost c, flow f, bounds [l, h] and potentials π must satisfy:</div>
-        <div style={{ ...line(5.0), marginTop: 6, fontFamily: F.serif, fontStyle: "italic", fontSize: 40, color: C.ink, lineHeight: 1.45 }}>
+        <div style={{ ...line(5.0), marginTop: 6, fontFamily: F.serif, fontStyle: "italic", fontSize: 36, color: C.ink, lineHeight: 1.45 }}>
           f &lt; h ⇒ c + π(u) − π(v) ≥ 0 &nbsp;&nbsp;&nbsp; f &gt; l ⇒ −c + π(v) − π(u) ≥ 0
         </div>
         <div style={{ ...line(6.6), marginTop: 22, fontFamily: F.mono, fontSize: 32, color: C.ink }}>
           D = <span style={{ color: C.cancelled }}>{FLAGSHIP.discharged}</span> &nbsp;·&nbsp; t = <span style={{ color: C.cash }}>{FLAGSHIP.cash}</span> &nbsp;·&nbsp; flows, potentials, branch ✓
         </div>
       </div>
-      <div style={{ position: "absolute", left: 1140, top: 800, transform: `rotate(-6deg) scale(${stampScale})`, opacity: stamp, border: `5px solid ${C.ok}`, color: C.ok, fontFamily: F.sans, fontWeight: 700, fontSize: 40, letterSpacing: "0.06em", padding: "12px 26px", textTransform: "uppercase", background: "rgba(251,248,241,0.9)" }}>Independently verified</div>
-      <Note x={1620} y={250} local={f} at={Math.round(7 * fps)} w={260}>checker written separately, in TypeScript; it shares no code with the Rust solver</Note>
+      <div style={{ position: "absolute", left: 1530, top: 560, width: 300, textAlign: "center", lineHeight: 1.15, transform: `rotate(-4deg) scale(${stampScale})`, opacity: stamp, border: `5px solid ${C.ok}`, color: C.ok, fontFamily: F.sans, fontWeight: 700, fontSize: 28, letterSpacing: "0.06em", padding: "12px 26px", textTransform: "uppercase", background: "rgba(251,248,241,0.9)" }}>Independently verified</div>
+      <Note x={1555} y={230} local={f} at={Math.round(7 * fps)} w={270}>checker written separately, in TypeScript; it shares no code with the Rust solver</Note>
       <Note x={60} y={760} local={f} at={Math.round(14 * fps)} w={250} color={C.bad}>any failed condition → rejected (Fig. 5)</Note>
     </Figure>
   );
