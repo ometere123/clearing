@@ -51,7 +51,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string[
         <p className="label">The web app pins these values at build time and refuses to sign if the API or the deployed contract code disagrees. Live release ids: <a href="/v1/health">/v1/health</a> and <a href="/release">/release</a>.</p>
         <h2 id="evidence">Testnet evidence ({ev.scenarios.length} scenarios)</h2>
         <p className="label">Each row links to genuine Stellar Testnet transactions recorded by <code>scripts/evidence-scenarios.ts</code>. Failed-by-design scenarios (tamper, replay, stale) record the rejection reason; a simulation rejection is distinct from a submitted-and-failed transaction.</p>
-        <Table head={["Scenario", "Result", "Observed", "Transactions"]} rows={ev.scenarios.map((s: any) => [<><b>{s.id}</b> {s.title}</>, <span key="p" className={`chip ${s.pass ? "ok" : "err"}`}>{s.pass ? "PASS" : "FAIL"}</span>, s.observed, s.txs.length ? s.txs.slice(0, 4).map((t: any, i: number) => <span key={t.hash}>{i ? " · " : ""}<a href={t.url}>{t.label}</a></span>) : "—"])} />
+        <Table head={["Scenario", "Result", "Observed", "Transactions"]} rows={ev.scenarios.map((s: any) => [<><b>{s.id}</b> {s.title}</>, <span key="p" className={`chip ${s.pass ? "ok" : "err"}`}>{s.pass ? "PASS" : "FAIL"}</span>, s.observed, s.txs.length ? s.txs.slice(0, 4).map((t: any, i: number) => <span key={t.hash}>{i ? " · " : ""}<a href={t.url}>{t.label}</a></span>) : "n/a"])} />
       </RefPage>;
     }
     case "downloads": return <RefPage title="Downloads" summary="Machine-readable specifications, reference fixtures and runnable integration examples. Regenerated from the code on every release." nav={nav} root={root}>

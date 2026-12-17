@@ -4,7 +4,7 @@ group: Getting started
 order: 1
 summary: What Clearing is, what it proves, and what it deliberately does not claim.
 ---
-Clearing is a **multilateral obligation-clearing protocol for Stellar Testnet**. Organizations record payable/receivable obligations, an exact optimizer finds the settlement plan that discharges the most value with the least cash, and a Soroban contract executes that plan atomically — if any leg fails, nothing moves.
+Clearing is a **multilateral obligation-clearing protocol for Stellar Testnet**. Organizations record payable/receivable obligations, an exact optimizer finds the settlement plan that discharges the most value with the least cash, and a Soroban contract executes that plan atomically, if any leg fails, nothing moves.
 
 > **Testnet:** Everything on this site runs on Stellar Testnet. There is no mainnet deployment, no real funds, and no custody. Test assets (CLRUSD and Circle's Testnet USDC) have no monetary value.
 
@@ -32,6 +32,6 @@ Alice owes Bob 100, Bob owes Carol 80, Carol owes Alice 60. Settling each debt b
 
 ## Where to go next
 
-- [Quickstart](/docs/quickstart) — run a solve and verify the certificate in minutes.
-- [Clearing fundamentals](/docs/fundamentals) — the finance behind netting.
-- [Developer portal](/developers) — endpoints, SDK, CLI, contract and a live playground.
+- [Quickstart](/docs/quickstart), run a solve and verify the certificate in minutes.
+- [Clearing fundamentals](/docs/fundamentals), the finance behind netting.
+- [Developer portal](/developers), endpoints, SDK, CLI, contract and a live playground.

@@ -40,7 +40,7 @@ export function SolveView({ snapshot, decimals = 0, unit = "sample units" }: { s
           {r.status === "OPTIMAL" && <span className="chip info"><span className="dot" />Plan simulated · not executed</span>}
           {r.status === "INFEASIBLE" && <span className="chip err">No plan satisfies every limit</span>}
           {zero && r.status === "OPTIMAL" && <span className="chip warn">Optimal outcome discharges nothing</span>}
-          {r.status === "FEASIBLE_ONLY" && <span className="chip warn">Feasible only — optimality not proven</span>}
+          {r.status === "FEASIBLE_ONLY" && <span className="chip warn">Feasible only, optimality not proven</span>}
           {r.status === "FEASIBLE_ONLY" ? (s.verdict.verified ? <span className="chip warn">limits independently checked · optimality not certified</span> : <span className="chip err">independent check failed</span>)
             : r.status === "UNKNOWN" ? <span className="chip warn">Not decided within resource limits</span>
             : s.verdict.verified ? <span className="chip ok"><span className="dot" />{r.status === "INFEASIBLE" ? "infeasibility witness independently verified" : "optimality certificate independently verified"}</span> : <span className="chip err">independent check failed</span>}

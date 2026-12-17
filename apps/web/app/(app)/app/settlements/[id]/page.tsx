@@ -160,7 +160,7 @@ function BundlePanel({ basePath }: { basePath: string }) {
       {v && (
         <div role="status">
           <div className={`banner ${v.status === "EXECUTION_VERIFIED" ? "ok" : v.status === "UNVERIFIED" ? "err" : "warn"}`}><b>{v.status.replace(/_/g, " ")}</b>. {v.execution.note}</div>
-          <ul className="label" style={{ marginTop: 8 }}>{[...v.math.checks, ...v.execution.checks].map((c) => <li key={c.name}>{c.ok ? "✓" : "✗"} {c.name}{c.detail ? ` — ${c.detail}` : ""}</li>)}</ul>
+          <ul className="label" style={{ marginTop: 8 }}>{[...v.math.checks, ...v.execution.checks].map((c) => <li key={c.name}>{c.ok ? "✓" : "✗"} {c.name}{c.detail ? `, ${c.detail}` : ""}</li>)}</ul>
         </div>
       )}
     </div>

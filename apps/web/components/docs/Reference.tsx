@@ -19,7 +19,7 @@ function schemaRows(schema: any, prefix = ""): React.ReactNode[][] {
   return Object.entries<any>(schema.properties ?? {}).flatMap(([k, p]) => {
     const t = p.type === "array" ? `${p.items?.type ?? "any"}[]` : Array.isArray(p.type) ? p.type.join("|") : p.type ?? (p.const !== undefined ? "const" : "any");
     const rules = [p.const !== undefined && `must equal "${p.const}"`, p.enum && `one of ${p.enum.join(", ")}`, p.pattern && <>pattern <code>{p.pattern}</code></>, p.minLength !== undefined && `length ${p.minLength}${p.maxLength !== undefined ? `–${p.maxLength}` : "+"}`, p.minItems !== undefined && `${p.minItems}–${p.maxItems ?? "∞"} items`, p.maxItems !== undefined && p.minItems === undefined && `≤ ${p.maxItems} items`, p.items?.pattern && <>each <code>{p.items.pattern}</code></>].filter(Boolean) as React.ReactNode[];
-    const row: React.ReactNode[] = [<code key={k}>{prefix + k}</code>, t, req.has(k) ? "Yes" : "No", rules.length ? rules.map((r, i) => <span key={i}>{i ? "; " : ""}{r}</span>) : "—"];
+    const row: React.ReactNode[] = [<code key={k}>{prefix + k}</code>, t, req.has(k) ? "Yes" : "No", rules.length ? rules.map((r, i) => <span key={i}>{i ? "; " : ""}{r}</span>) : "n/a"];
     return p.type === "object" && p.properties ? [row, ...schemaRows(p, `${prefix}${k}.`)] : [row];
   });
 }
@@ -78,7 +78,7 @@ export function ContractRef({ c }: { c: any }) {
     {c.functions.map((f: any) => (
       <section key={f.name} id={`fn-${f.name}`} className="ep"><div className="ep-doc">
         <h3><a className="anchor" href={`#fn-${f.name}`}>#</a><code>{f.name}</code></h3>
-        <p><span className={`mth ${f.kind === "read" ? "m-GET" : "m-POST"}`}>{f.kind === "read" ? "READ" : "WRITE"}</span> {f.doc || "—"} {f.line && <a href={`${REPO}/contracts/clearing/src/lib.rs#L${f.line}`}>source</a>}</p>
+        <p><span className={`mth ${f.kind === "read" ? "m-GET" : "m-POST"}`}>{f.kind === "read" ? "READ" : "WRITE"}</span> {f.doc || "n/a"} {f.line && <a href={`${REPO}/contracts/clearing/src/lib.rs#L${f.line}`}>source</a>}</p>
         {f.inputs.length ? <Table head={["Argument", "Type"]} rows={f.inputs.map((i: any) => [<code key={i.name}>{i.name}</code>, <code key="t">{i.type}</code>])} /> : <p className="label">No arguments.</p>}
         <p className="label">Returns <code>{f.output}</code></p>
       </div><div className="ep-ex"><CodeTabs title={f.name} code={contractCode(f, c) as any} html={Object.fromEntries(Object.entries(contractCode(f, c)).map(([k, v]) => [k, highlight(v as string, k === "python" ? "python" : k === "curl" ? "bash" : "ts")])) as any} /></div></section>))}
@@ -86,7 +86,7 @@ export function ContractRef({ c }: { c: any }) {
     {c.structs.map((s: any) => <div key={s.name} id={`type-${s.name}`}><h3><code>{s.name}</code></h3><Table head={["Field", "Type"]} rows={s.fields.map((f: any) => [<code key={f.name}>{f.name}</code>, <code key="t">{f.type}</code>])} /></div>)}
     {c.enums.map((s: any) => <div key={s.name}><h3><code>{s.name}</code></h3><p>{s.cases.join(" · ")}</p></div>)}
     <h2 id="events">Events ({c.events.length})</h2>
-    <Table head={["Event", "Topics", "Data fields"]} rows={c.events.map((e: any) => [<code key={e.name}>{e.prefixTopics.join(" / ")}</code>, e.params.filter((p: any) => String(p.location).includes("topic")).map((p: any) => p.name).join(", ") || "—", e.params.filter((p: any) => !String(p.location).includes("topic")).map((p: any) => `${p.name}: ${p.type}`).join(", ")])} />
+    <Table head={["Event", "Topics", "Data fields"]} rows={c.events.map((e: any) => [<code key={e.name}>{e.prefixTopics.join(" / ")}</code>, e.params.filter((p: any) => String(p.location).includes("topic")).map((p: any) => p.name).join(", ") || "n/a", e.params.filter((p: any) => !String(p.location).includes("topic")).map((p: any) => `${p.name}: ${p.type}`).join(", ")])} />
     <h2 id="contract-errors">Contract errors ({c.errors.length})</h2>
     <Table head={["Code", "Name"]} rows={c.errors.map((e: any) => [e.code, <code key={e.name}>{e.name}</code>])} />
   </>;

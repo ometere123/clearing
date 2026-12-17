@@ -61,9 +61,13 @@ export default function Proof({ params }: { params: Promise<{ batchId: string }>
             <dt>Signers</dt><dd className="mono">{ev.parties.join(", ")}</dd></dl></div>
           <div className="card"><h2 className="h3">Check it yourself</h2>
             <div className="row" style={{ margin: "12px 0" }}><button className="btn btn-primary" disabled={chk.state === "busy"} onClick={() => void recheck(ev.settle_tx)}>{chk.state === "busy" ? "Asking the network…" : "Re-check on the public Testnet RPC"}</button>{chk.text && <span className={`chip ${chk.state === "done" ? "ok" : "err"}`}>{chk.text}</span>}</div>
-            <p className="label">Or from a terminal, with no trust in this website:</p>
-            <pre tabIndex={0} className="code">{`curl -s https://soroban-testnet.stellar.org -H 'content-type: application/json' \\\n  -d '{"jsonrpc":"2.0","id":1,"method":"getTransaction","params":{"hash":"${ev.settle_tx}"}}'\n\ncurl -s https://horizon-testnet.stellar.org/transactions/${ev.settle_tx} | jq '{successful, ledger}'`}</pre>
-            <p className="label" style={{ margin: "10px 0 6px" }}>Re-verify the optimality certificate offline with the open-source CLI (<Code>clearing verify-certificate snapshot.json result.json</Code>) after downloading the canonical inputs from the API when it is deployed.</p>
+            <p className="label">Or from a terminal, with no trust in this website. Horizon keeps the full history:</p>
+            <pre tabIndex={0} className="code">{`curl -s https://horizon-testnet.stellar.org/transactions/${ev.settle_tx} | jq '{successful, ledger}'`}</pre>
+            <p className="label" style={{ margin: "10px 0 6px" }}>Or open it on <a href={`${EXPLORER}/tx/${ev.settle_tx}`}>Stellar Expert</a>.</p>
+            <p className="label" style={{ margin: "10px 0 6px" }}>Soroban RPC keeps about a week of transaction history; use Horizon or Stellar Expert for older transactions. While it still holds the transaction:</p>
+            <pre tabIndex={0} className="code">{`curl -s https://soroban-testnet.stellar.org -H 'content-type: application/json' \\\n  -d '{"jsonrpc":"2.0","id":1,"method":"getTransaction","params":{"hash":"${ev.settle_tx}"}}'`}</pre>
+            <p className="label" style={{ margin: "10px 0 6px" }}>Re-verify the optimality certificate offline with the snapshot and result from a proof bundle, for example <a href="https://github.com/ometere123/clearing/blob/main/evidence/testnet/prod-final-flagship-bundle.json">the production flagship bundle</a>:</p>
+            <pre tabIndex={0} className="code">{`jq .snapshot prod-final-flagship-bundle.json > snapshot.json\njq .result prod-final-flagship-bundle.json > result.json\nnpx @clearing-stellar/cli@0.1.0-testnet.1 verify-certificate snapshot.json result.json`}</pre>
           </div>
         </div>
       )}

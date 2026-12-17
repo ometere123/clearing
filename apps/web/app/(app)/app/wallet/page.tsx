@@ -28,7 +28,7 @@ export default function WalletPage() {
       <Stat k="Address" v={<span className="mono" style={{ fontSize: 14 }}>{me.slice(0, 6)}…{me.slice(-6)}</span>} n="Your connected wallet" />
       <Stat k="XLM balance" v={b ? (b.xlm ? Number(b.xlm).toLocaleString(undefined, { maximumFractionDigits: 2 }) : "Not funded") : "…"} n="Network fees" tone={b && !b.exists ? "warn" : undefined} />
       <Stat k={`${code} balance`} v={b ? (b.hasTrustline ? Number(b.asset ?? 0).toLocaleString(undefined, { maximumFractionDigits: 7 }) : "No trustline") : "…"} n={sandbox ? "Sandbox asset" : "Circle-issued Testnet USDC"} />
-      <Stat k="Asset issuer" v={<span className="mono" style={{ fontSize: 12 }}>{issuer ? `${issuer.slice(0, 6)}…${issuer.slice(-6)}` : "—"}</span>} n={issuer ? "Pinned in the deployment manifest" : undefined} />
+      <Stat k="Asset issuer" v={<span className="mono" style={{ fontSize: 12 }}>{issuer ? `${issuer.slice(0, 6)}…${issuer.slice(-6)}` : "n/a"}</span>} n={issuer ? "Pinned in the deployment manifest" : undefined} />
     </div>
     <Panel title="Get ready to settle" sub="Three one-time steps.">
       <ol className="ws-steps" style={{ padding: 16 }}>{steps.map((st) => <li key={st.label}><div className="row between"><span><b>{st.label}</b> {st.done && <Pill tone="ok">Done</Pill>}<br />{st.body}</span>{st.act}</div></li>)}</ol>

@@ -33,4 +33,4 @@ The API accepts snapshots of ≤ 64 parties and ≤ 256 edges. These are practic
 
 ## Exactness vs heuristics
 
-Baselines in `packages/baselines` include greedy and sequential strategies plus **exact** comparators (`exact_full_multilateral`, `exact_cap_only`, `exact_unweighted`). On equal outcomes, exact comparators tie with Clearing's cash — Clearing's advantage is that it additionally handles policies and priorities and certifies the result. See [Benchmarks](/docs/benchmarks).
+Baselines in `packages/baselines` include greedy and sequential strategies plus **exact** comparators (`exact_full_multilateral`, `exact_cap_only`, `exact_unweighted`). On equal outcomes, exact comparators tie with Clearing's cash, Clearing's advantage is that it additionally handles policies and priorities and certifies the result. See [Benchmarks](/docs/benchmarks).

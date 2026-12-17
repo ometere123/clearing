@@ -1,14 +1,20 @@
+[![Clearing demo video: click to watch](docs/submission/media/thumbnail.png)](https://youtu.be/KAaVsUeYW-Y)
+
 # Clearing
 
 **Companies owe each other in circles. Clearing discharges as much of that debt as every party's own limits allow, and settles the cash that is left in one atomic Soroban transaction that every affected party signs.**
 
+**Who it's for.** Groups of businesses that trade with each other repeatedly, such as suppliers, distributors and buyers in the same chain, or a platform whose members owe each other. Each keeps its own limits: how much cash it can spend, what reserve it must protect, and the least it must receive to take part.
+
+**Why Stellar.** Every affected party signs the same plan through Soroban authorization. The settlement is one atomic transaction in Circle Testnet USDC, so either all of it happens or none of it does. The contract re-checks every party's limits on-chain (spend cap, receipt floor, period budget and the reserve against the live token balance), so a wrong or hostile plan cannot break a limit. Optimality is checked off-chain by the certificate, not by the contract.
+
 Built for Stellar Hacks: Full Orbit. **Stellar Testnet only · not audited · no real funds.** Prior planning and implementation timing: [`PROVENANCE.md`](PROVENANCE.md).
 
 - Live app: https://clearing-web.vercel.app · Clearing contract (Circle Testnet USDC): `CBYTDWS4P7RJR73UTXCF23FZ5HESZIQ7HG655Z3RWJZ2ODQABTQGBTSW`
-- Demo video: [`docs/submission/media/clearing-demo.mp4`](docs/submission/media/clearing-demo.mp4) (vertical cut, captions and voice-over script in the same folder)
+- Demo video: [YouTube](https://youtu.be/KAaVsUeYW-Y) · files, vertical cut, captions and voice-over script: [`docs/submission/media/`](docs/submission/media/)
 - Every claim and how to check it: [`docs/EVIDENCE_INDEX.md`](docs/EVIDENCE_INDEX.md)
 
-**Measured result (synthetic benchmark).** Under per-party spend caps, protected reserves and receipt floors, plain multilateral netting held to the same limits reaches a strictly lower priority-weighted discharge than Clearing in **307 of 718** synthetic instances, ties in 411, and is never higher ([`benchmarks/RESULTS.md`](benchmarks/RESULTS.md); Clearing maximizes that objective, so it cannot lose by construction). Where the outcome is equal, the cash moved is the same. Every optimal plan carries a certificate that anyone can check, and the contract re-enforces every limit on-chain.
+**Measured result (synthetic benchmark):** held to the same limits, plain multilateral netting did worse than Clearing in 307 of 718 synthetic networks, tied in 411, and was never better. The metric is priority-weighted discharge, which Clearing maximizes, so it can tie but not lose; at equal outcome the cash moved is the same ([`benchmarks/RESULTS.md`](benchmarks/RESULTS.md)). Every optimal plan carries a certificate that anyone can check, and the contract re-enforces every limit on-chain.
 
 The mathematics is established (multilateral set-off solved as a min-cost circulation). Clearing implements it exactly, certifies each result, and enforces it on Stellar.
 

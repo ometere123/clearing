@@ -23,7 +23,7 @@ export default function Demo() {
   const valid = snap.edges.every((e) => /^[1-9][0-9]{0,15}$/.test(String(e.amount))) && snap.parties.every((p) => ["balance", "reserve", "max_debit", "min_receipt"].every((k) => /^(0|[1-9][0-9]{0,15})$/.test(String((p as any)[k]))));
   return (
     <div className="wrap" style={{ paddingTop: 24 }}>
-      <div className="banner" role="note"><b>Sample data — no transactions.</b> Everything here runs in your browser with the same solver and checker as the real path. No wallet, no network, no funds.</div>
+      <div className="banner" role="note"><b>Sample data, no transactions.</b> Everything here runs in your browser with the same solver and checker as the real path. No wallet, no network, no funds.</div>
       <h1 className="h2" style={{ margin: "24px 0 8px" }}>Try the clearing engine</h1>
       <p className="lede">Pick a scenario, then change any limit or invoice. The plan, the certificate check and the baseline comparison recompute instantly.</p>
       <div className="grid" style={{ gridTemplateColumns: "minmax(0,1fr)", marginTop: 24 }}>

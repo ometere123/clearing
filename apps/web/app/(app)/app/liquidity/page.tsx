@@ -46,15 +46,15 @@ export default function Liquidity() {
       <Stat k="Available liquidity" v={bal === undefined ? "…" : bal === null ? "unavailable" : <Amount v={bal} />} n="Wallet balance, read live from the token contract" />
       <Stat k="Per-settlement cap" v={pol === undefined ? "…" : active ? <Amount v={pol.max_debit} /> : "No policy"} n="Most one settlement may take from you" tone={pol === null ? "warn" : undefined} />
       <Stat k="Budget left in window" v={pol === undefined ? "…" : hasBudget ? <Amount v={pol.budget_remaining ?? "0"} /> : "No budget"} n={hasBudget ? `of ${fmt(pol.period_budget)} per ${(Number(pol.period_ledgers) / LEDGERS_PER_DAY).toFixed(2)} days` : "Cumulative limit not set"} />
-      <Stat k="Policy validity" v={pol === undefined ? "…" : !active ? "—" : daysLeft === null ? `ledger ${pol.valid_until_ledger}` : `${daysLeft.toFixed(1)} days`} n={active ? `version ${pol.version} · ends at ledger ${pol.valid_until_ledger}` : "Create one to take part in settlements"} />
+      <Stat k="Policy validity" v={pol === undefined ? "…" : !active ? "n/a" : daysLeft === null ? `ledger ${pol.valid_until_ledger}` : `${daysLeft.toFixed(1)} days`} n={active ? `version ${pol.version} · ends at ledger ${pol.valid_until_ledger}` : "Create one to take part in settlements"} />
     </div>
     <Panel title="Current on-chain policy" sub="Read from Soroban, not from the application database." actions={pol === undefined ? undefined : <Pill tone={active ? "ok" : "warn"}>{active ? "Active" : pol ? "Revoked" : "None"}</Pill>}>
       {pol === undefined ? <div className="ws-skel"><i /><i /><i /></div> : !pol ? <div className="ws-empty"><b>No policy on-chain for your address</b><span>Without a policy you cannot be included in a settlement. This protects you: nothing can move without limits you set.</span><button className="btn btn-primary" onClick={openSet}>Create policy</button></div> :
         <dl className="kv" style={{ padding: 16 }}>
-          <dt>Per-settlement cap</dt><dd><Amount v={pol.max_debit} /> — the most one settlement may take from you in net cash</dd>
+          <dt>Per-settlement cap</dt><dd><Amount v={pol.max_debit} />: the most one settlement may take from you in net cash</dd>
           <dt>Cumulative budget</dt><dd>{hasBudget ? <><Amount v={pol.period_budget} /> per {(Number(pol.period_ledgers) / LEDGERS_PER_DAY).toFixed(2)} days; <Amount v={pol.budget_remaining ?? "0"} /> left in the current window</> : "None"}</dd>
-          <dt>Protected reserve</dt><dd><Amount v={pol.min_balance} /> — your balance can never fall below this after a settlement</dd>
-          <dt>Minimum receipt</dt><dd><Amount v={pol.min_receipt} /> — smallest net inflow you will accept (0 = no minimum)</dd>
+          <dt>Protected reserve</dt><dd><Amount v={pol.min_balance} />: your balance can never fall below this after a settlement</dd>
+          <dt>Minimum receipt</dt><dd><Amount v={pol.min_receipt} />: smallest net inflow you will accept (0 = no minimum)</dd>
           <dt>Valid until</dt><dd>ledger {pol.valid_until_ledger}{daysLeft !== null ? ` (about ${daysLeft.toFixed(1)} days)` : ""}</dd>
         </dl>}
     </Panel>
