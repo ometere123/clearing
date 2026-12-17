@@ -3,15 +3,12 @@
 ## Competitive target, not predicted scores
 Reported rubric: working product 30, innovation 25, market fit 25, code quality 20. Target 29/24/24/19 = 96 as internal ambition, not objective estimate or probability. Six competitors are early public candidates, not exhaustive. Strongest priority: actual functioning end-to-end flow and credible market fit. If 6 competitors beaten this still does not guarantee top ten. Do not fabricate comparisons, audited safety, adoption or award. Recheck public competitors during scored period (GitHub, publicly accessible X, DoraHacks); use results to sharpen evidence, not imitate competitors.
 
-## Interview plan
-Contact actual business owners/accountants, distributors, suppliers or associations with permission. Ask how often they have reciprocal or interconnected payables, whether they defer payments due to cash reserve constraints, urgency of receipts, approval authority, trust concerns, current reconciliation process, common currency/settlement terms, willingness to consent to multilateral discharge, desired evidence, price sensitivity. Ask for anonymized representative data only when allowed; do not collect sensitive invoices unnecessarily. Record interview date, role, consent, anonymized findings and limitations; no invented testimonials. Goal: at least 3–5 real conversations and one network coordinator's feedback; report actual count even if zero. Build pilot proposal not claim live adoption. Compare to invoice factoring and bilateral offsets without implying clearing solves all cash deficits. For sparse/one-way obligations, say when ordinary payments are better. Legal agreements, compliance, stablecoin issuer controls, privacy, fiat on/off-ramp and mainnet audit prerequisites documented; not legal advice.
-
 ## Pitch narrative
 1. Businesses owe and are owed; cash needed for operations cannot all be spent today. Paying faster does not solve the coordination problem.
 2. Existing netting either targets full or simple-cycle settlement; our product considers the whole eligible graph and multiple independently signed constraints. Prior art acknowledged.
 3. Demonstrate cap/floor scenario (210 discharged, 20 cash, 30 residual) and independently checkable optimum, then live Testnet execution.
 4. Explain Stellar: asset contracts, multi-party recursive authorization, fast atomic settlement, sponsored fees where verified, reusable contract bindings. No unrelated technology decoration.
-5. Evidence: actual benchmarks, transaction links, security tests, realistic negative cases, customer interviews.
+5. Evidence: actual benchmarks, transaction links, security tests, realistic negative cases.
 6. Business: existing networks first; revenue hypothesis subscription + integrations, no claim of realized revenue; next pilot with legal review.
 
 ## Submission checklist

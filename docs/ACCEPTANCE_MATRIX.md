@@ -49,7 +49,6 @@ Status words are literal: **Done** = implemented, tested and (where applicable) 
 | 3 | Consolidate on `main`, no history rewrite | Done | `main` is the default and only branch; no force-push | none |
 | 3 | README, SECURITY, CONTRIBUTING, CHANGELOG, provenance, license | Done | root files, `PROVENANCE.md`, MIT metadata in manifests | verify `LICENSE` text and third-party notices at release |
 | 3 | Repository public after secret scan | Done | full-history secret scan found nothing (`docs/PUBLIC_RELEASE_SCAN.md`) | — |
-| 3 | Rules / window / eligibility | Blocked | `PROVENANCE.md` discloses pre-window work | organizer clarification required |
 | 4 | Web obligation lifecycle (register/accept/reject/cancel/dispute/pay, CSV import/export) | Done | `apps/web/lib/tx.ts`, `app/app/obligations`; browser builds Soroban txs and Freighter signs | extensive wallet matrix not exercised (see §12) |
 | 4 | Browser-side tx construction | Done | `lib/tx.ts` (user is source/fee payer); server `prepare` endpoints deliberately point to SDK path | — |
 | 5 | Multi-org: switching, invitations, roles (owner/accountant/treasury approver/reviewer), last-owner guard | Done | migrations 0003; API tests incl. concurrent last-owner test; `AppGate`, `team` page | no email delivery of invitations (in-app inbox only) |
@@ -74,7 +73,7 @@ Status words are literal: **Done** = implemented, tested and (where applicable) 
 | 20 | Full UI surface | Partial | overview, obligations, liquidity, engine, settlements, inbox, networks, team | activity/settings page, delegation UI |
 | 21 | Testing & CI | Partial | CI jobs: guards, rust, contract, ts, browser (layout + console + **axe-core a11y audit, 7 pages × 2 widths: 0 violations**), localnet; 51 API, 18 schema, 34+3 contract, 9 baseline/extreme, 5 bundle tests | authenticated multi-org browser journeys (Playwright against signed-in state) not automated; automated a11y is a subset of WCAG, manual screen-reader pass not done |
 | 22 | Hosting | Done (verify per release) | Worker `clearing-api` (D1, cron, DO); Vercel `clearing-web`, auth protection disabled; unauthenticated curl 200 | Vercel "production branch" setting still names an old working branch (deployments are made from main via tool) |
-| 23 | Commercial validation | Blocked on external parties | instrument + supplier scenarios in `docs/market` | **no interviews conducted; none fabricated** |
+| 23 | Commercial validation | Not done | supplier scenarios in `docs/market` | **no interviews conducted; none fabricated** |
 | 25 | Demo video, screenshots, thumbnail, submission text | Done | `docs/submission/media/`, `docs/submission/SUBMISSION_PACKAGE.md` | **no DoraHacks submission without owner approval** |
 
 
