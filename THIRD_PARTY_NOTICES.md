@@ -7,4 +7,3 @@ Clearing's original code is MIT-licensed (`LICENSE`). Dependencies keep their ow
 - **@img/sharp-libvips-***: LGPL-3.0-or-later, an optional Next.js image-optimizer binary used at build time on Linux; Clearing does not modify or statically link it.
 - Soroban SDK, Stellar SDK, Hono, Next.js, React: MIT / Apache-2.0.
 
-The visual design is *inspired by* the layout language of the public `bibidee/tally` project; no Tally source code or assets are copied (see `PROVENANCE.md`, `docs/ACKNOWLEDGEMENTS.md`).

@@ -16,7 +16,8 @@ export const RecoveryScene: React.FC = () => {
     { at: 8.4, x: 0.95, top: `ledger ${RECOVERY.replacementLedger}`, bottom: `settled · tx ${short(RECOVERY.replacementTx)}`, col: C.cash },
   ];
   const line = ramp(t, 0.2, 9.0);
-  const keys: Key[] = [[0, 600, 330, 1.6], [60, 520, 330, 2.0], [270, 520, 330, 2.0]];
+  // full width (zoom 1) and a vertical slice of the Summary block, so no line is cut
+  const keys: Key[] = [[0, 960, 550, 1.0], [270, 960, 550, 1.0]];
   return (
     <Figure fig="Fig. 7" title="Refusal and recovery." local={f}>
       <svg style={{ position: "absolute", inset: 0 }} width={1920} height={1080}>
@@ -34,8 +35,8 @@ export const RecoveryScene: React.FC = () => {
           </div>
         );
       })}
-      <Sequence from={330} durationInFrames={70}><Footage src="expert-replacement" startFrom={4.0} playbackRate={0.7} keys={keys} local={f - 330} box={{ x: 560, y: 640, w: 800, h: 270 }} label={`stellar.expert · ${short(RECOVERY.replacementTx)}`} /></Sequence>
-      <Sequence from={400}><Freeze frame={69}><Footage src="expert-replacement" startFrom={4.0} playbackRate={0.7} keys={keys} local={69 + Math.max(0, f - 400)} box={{ x: 560, y: 640, w: 800, h: 270 }} label={`stellar.expert · ${short(RECOVERY.replacementTx)}`} /></Freeze></Sequence>
+      <Sequence from={330} durationInFrames={70}><Footage src="expert-replacement" startFrom={4.0} playbackRate={0.7} keys={keys} local={f - 330} box={{ x: 410, y: 640, w: 1100, h: 286 }} label={`stellar.expert · ${short(RECOVERY.replacementTx)}`} /></Sequence>
+      <Sequence from={400}><Freeze frame={69}><Footage src="expert-replacement" startFrom={4.0} playbackRate={0.7} keys={keys} local={69 + Math.max(0, f - 400)} box={{ x: 410, y: 640, w: 1100, h: 286 }} label={`stellar.expert · ${short(RECOVERY.replacementTx)}`} /></Freeze></Sequence>
     </Figure>
   );
 };

@@ -1,26 +1,26 @@
 {
   "source": "https://clearing-web.vercel.app/lab",
-  "recorded_at": "2026-12-16T23:22:27.685Z",
+  "recorded_at": "2026-12-17T00:03:37.854Z",
   "marks": [
     {
       "label": "checker",
-      "t": 4.496
+      "t": 5.174
     },
     {
       "label": "verified",
-      "t": 9.126
+      "t": 9.794
     },
     {
       "label": "tamper",
-      "t": 10.019
+      "t": 10.688
     },
     {
       "label": "rejected",
-      "t": 13.576
+      "t": 14.243
     },
     {
       "label": "failing-check",
-      "t": 16.111
+      "t": 16.774
     }
   ]
 }

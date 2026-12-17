@@ -1,6 +1,6 @@
 # Voice-over script
 
-Timed to the edit of `clearing-demo.mp4` (1920×1080, 2:40) and `clearing-demo-vertical.mp4` (1080×1920, 1:00). The same lines are burned in as captions and exported as `.srt`, so the video also works muted. Source of truth: `scripts/video/src/lib/timeline.ts`.
+Timed to the edit of `clearing-demo.mp4` (1920×1080, 2:40) and `clearing-demo-vertical.mp4` (1080×1920, 1:00). The same lines are burned in as captions and exported as `.srt`, so the video also works muted. Generated from `scripts/video/src/lib/timeline.ts` by `scripts/video/vo-script.py`.
 
 Stellar Testnet only · not audited · no real funds.
 
@@ -37,9 +37,10 @@ Every number spoken here traces to a file or a Testnet transaction: see the comm
 | In | Out | Line |
 |---|---|---|
 | 0:55.5 | 1:02.0 | This is the live app. Lower A's cap to 10 and no plan can meet every limit; the app says so, with a verified witness. |
-| 1:02.5 | 1:08.5 | Raise it to 40 and everything clears with 40 in cash. Back at 20: 210 discharged, 20 moved. |
-| 1:09.0 | 1:16.0 | In the lab, load a certificate and verify it. Then add one unit to the result. |
-| 1:16.5 | 1:29.0 | The checker rejects it. This is the failure that should happen. |
+| 1:02.5 | 1:14.6 | Raise it to 40 and everything clears with 40 in cash. Back at 20: 210 discharged, 20 moved. |
+| 1:15.3 | 1:20.5 | In the lab, load a certificate and verify it: verified. |
+| 1:20.8 | 1:25.0 | Then add one unit to the result and verify again. |
+| 1:25.3 | 1:29.6 | The checker rejects it. This is the failure that should happen. |
 
 ### 1:30.0–1:55.0 · Fig. 6. One atomic Soroban transaction.
 

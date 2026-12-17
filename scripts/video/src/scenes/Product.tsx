@@ -8,9 +8,8 @@ const DEMO_KEYS: Key[] = [ // [frame, cx, cy, zoom] in source pixels; source tim
   [0, 1280, 560, 1.25], [40, 1280, 560, 1.25], [62, 760, 560, 1.5], [140, 760, 560, 1.5], [165, 1400, 600, 1.35], [230, 1400, 600, 1.35],
   [255, 760, 560, 1.5], [300, 760, 560, 1.5], [325, 1280, 580, 1.3], [400, 1280, 580, 1.3], [420, 760, 560, 1.5], [470, 760, 560, 1.5], [495, 1280, 580, 1.3], [600, 1280, 580, 1.3],
 ];
-const LAB_KEYS: Key[] = [ // source time = 3.6 s + frame/30
-  [0, 960, 540, 1.0], [120, 960, 560, 1.05], [165, 900, 600, 1.4], [195, 900, 600, 1.4], [215, 960, 540, 1.05], [300, 900, 600, 1.4], [350, 760, 545, 1.55], [450, 760, 545, 1.55],
-];
+// Lab footage is recorded at CSS zoom 2.0 so the page reflows to the frame; it is shown full-frame so no line is cut.
+const LAB_KEYS: Key[] = [[0, 960, 540, 1.0], [450, 960, 540, 1.0]]; // source time = 4.0 s + frame/30
 export const ProductScene: React.FC<{ vertical?: boolean }> = ({ vertical }) => {
   const f = useCurrentFrame(); const { fps, width, height } = useVideoConfig();
   const lab = !vertical && f >= 600;
@@ -25,7 +24,7 @@ export const ProductScene: React.FC<{ vertical?: boolean }> = ({ vertical }) => 
         <Sequence durationInFrames={600}>
           <Footage src="demo" startFrom={5.6} keys={vertical ? vKeys : zl(DEMO_KEYS, 1.45)} local={f} box={box} label="LIVE · clearing-web.vercel.app/demo" vertical={vertical} />
         </Sequence>
-        {!vertical && <Sequence from={600}><Footage src="lab" startFrom={3.6} keys={zl(LAB_KEYS, 1.4)} local={f - 600} box={box} label="LIVE · clearing-web.vercel.app/lab" /></Sequence>}
+        {!vertical && <Sequence from={600}><Footage src="lab" startFrom={4.0} keys={LAB_KEYS} local={f - 600} box={{ x: 96, y: 150, w: 1387, h: 780 }} label="LIVE · clearing-web.vercel.app/lab" /></Sequence>}
       </div>
       {f < 30 && <div style={{ position: "absolute", left: (vertical ? width / 2 : 760) - 60, top: (vertical ? 880 : 560) - 60, width: 120, height: 120, borderRadius: 60, background: C.ink, opacity: 1 - open, color: C.paper, fontFamily: F.serif, fontStyle: "italic", fontSize: 60, display: "flex", alignItems: "center", justifyContent: "center" }}>A</div>}
       {!vertical && f < 600 && (<>
