@@ -131,7 +131,7 @@
     "flagship_settlement_tx": "4c6113a7c337370a59e0c4fd586cafdaaf9eaca05a857110b16909a49b719abb",
     "recorded_rerun_settlement_tx": "d534b2c65098eded07a93912d437e4b4720777d405c4f263c5526b0a00bd8309",
     "replacement_settlement_tx": "392654b7b71c83db383811e76f8eddd62747fb73782f87fc1751a959972433ff",
-    "production_acceptance": "passed: flagship, CSV recovery, declined signatures, PLAN_EXPIRED refusal of the expired proposal, replacement proposal settled, accessibility, keyboard; see docs/FINAL_ACCEPTANCE.md",
+    "production_acceptance": "passed: flagship, CSV recovery, declined signatures, PLAN_EXPIRED refusal of the expired proposal, replacement proposal settled, accessibility, keyboard; see docs/ACCEPTANCE_MATRIX.md",
     "media": "docs/submission/media/"
   }
 }

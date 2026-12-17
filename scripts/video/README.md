@@ -1,0 +1,23 @@
+# Demo video source
+
+Reproducible source of `docs/submission/media/clearing-demo.mp4` and the vertical cut. Remotion (React) with `@remotion/three` (Three.js) for the motion design, Playwright for real footage of the live site and stellar.expert, ffmpeg for the final mux.
+
+```bash
+cd scripts/video
+pnpm install --ignore-workspace     # own lockfile, not part of the app workspace
+pnpm record                         # optional: re-record the live footage into public/footage/ (needs network)
+pnpm render                         # sound + main cut + vertical cut + thumbnail + .srt → docs/submission/media/
+```
+
+`pnpm render` needs ffmpeg on the PATH and a Chromium headless shell; it uses `REMOTION_BROWSER` if set (default: the Playwright headless shell under `/opt/pw-browsers`). Rendering uses software WebGL (`gl: swangle`), so no GPU is needed. `node render.mjs stills` with `FRAMES=…` and `COMP=Main|Vertical` renders QA stills into `out/`.
+
+| Path | Contents |
+|---|---|
+| `src/lib/timeline.ts` | Scene timing and every caption (also exported as `.srt` and in `VO_SCRIPT.md`) |
+| `src/lib/data.ts` | Every number shown, with its source file or transaction |
+| `src/lib/Graph3D.tsx` | The 3D figure: companies on an orbiting plane, particle flow proportional to the amount |
+| `src/scenes/` | Fig. 1–8 and the end card |
+| `record/record.mjs` | Playwright recorder for the live footage (1920×1080) |
+| `audio/make-sound.mjs` | Original sound design, synthesized from scratch |
+
+Licences: fonts are Source Serif 4, Inter and JetBrains Mono from `@fontsource` (SIL Open Font License 1.1). Remotion is used under its free licence for individuals and small teams (see remotion.dev/license); Three.js and React Three Fiber are MIT. No music or third-party audio is used.

@@ -3,7 +3,7 @@ let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromiu
 const { Keypair } = require("@stellar/stellar-sdk"); const fs = require("fs"); const shim = require("./freighter-shim.cjs");
 const base = process.env.BASE || "https://clearing-web.vercel.app"; const out = process.env.OUT || "qa/pop";
 const widths = (process.env.WIDTHS || "390,430,768,1024,1280,1440,1920").split(",").map(Number);
-const settle = fs.readFileSync("/tmp/claude-0/s/925556134148/scratchpad/settle-url.txt", "utf8").trim().replace("https://clearing-web.vercel.app", "");
+const settle = fs.readFileSync((process.env.QA_STATE_DIR || require("os").tmpdir() + "/clearing-qa") + "/settle-url.txt", "utf8").trim().replace("https://clearing-web.vercel.app", "");
 const kp = Keypair.fromSecret(JSON.parse(fs.readFileSync("../../.keys/journey-wallets.json", "utf8"))[0]);
 (async () => {
   const b = await chromium.launch(); const bad = [];

@@ -3,7 +3,7 @@ import { use, useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { EXPLORER, fmtAmount, shortHash } from "@/lib/format";
 
-interface Ev { network: string; captured_at: string; contract_id: string; settlement_token_contract: string; settlement_asset_note: string; wasm_sha256: string; batch_id: string; settle_tx: string; settle_ledger: number; gross_discharge_base_units: string; cash_moved_base_units: string; decimals: number; snapshot_hash: string; certificate_hash: string; parties: string[]; source_file: string; deploy_tx: string }
+interface Ev { network: string; captured_at: string; contract_id: string; settlement_token_contract: string; settlement_asset_note: string; wasm_sha256: string; batch_id: string; settle_tx: string; settle_ledger: number; gross_discharge_base_units: string; cash_moved_base_units: string; decimals: number; snapshot_hash: string; certificate_hash: string; parties: string[]; source_file: string; deploy_tx: string; asset_label?: string }
 
 export default function Proof({ params }: { params: Promise<{ batchId: string }> }) {
   const { batchId } = use(params);
@@ -26,7 +26,11 @@ export default function Proof({ params }: { params: Promise<{ batchId: string }>
     try {
       const r = await fetch("https://soroban-testnet.stellar.org", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getTransaction", params: { hash } }) });
       const j = await r.json();
-      setChk({ state: "done", text: `Public Testnet RPC says: ${j.result?.status} at ledger ${j.result?.ledger}` });
+      if (j.result?.status && j.result.status !== "NOT_FOUND") { setChk({ state: "done", text: `Public Testnet RPC says: ${j.result.status} at ledger ${j.result.ledger}` }); return; }
+      // Soroban RPC keeps only about a week of transactions; Horizon keeps the full history.
+      const h = await fetch(`https://horizon-testnet.stellar.org/transactions/${hash}`);
+      const hj = h.ok ? await h.json() : null;
+      setChk(hj ? { state: "done", text: `Public Testnet RPC no longer holds this transaction (it keeps about a week). Horizon (full history) says: ${hj.successful ? "SUCCESS" : "FAILED"} at ledger ${hj.ledger}` } : { state: "fail", text: "Neither the public Testnet RPC nor Horizon returned this transaction." });
     } catch { setChk({ state: "fail", text: "Could not reach the public Testnet RPC from your browser. Use the curl command below instead." }); }
   }
 
@@ -43,7 +47,7 @@ export default function Proof({ params }: { params: Promise<{ batchId: string }>
           <div className="banner warn"><b>Test network, test asset.</b> {ev.settlement_asset_note} This page renders a captured evidence file ({ev.source_file}, captured {new Date(ev.captured_at).toUTCString()}); use the checks below to confirm it against the public network yourself.</div>
           <div className="grid g3">
             <div className="card ok"><div className="label">Status read from the chain</div><div className="big-num" style={{ fontSize: 30 }}>SUCCESS</div><p className="label" style={{ marginTop: 8 }}>ledger {ev.settle_ledger}</p></div>
-            <div className="card"><div className="label">Debt discharged</div><div className="big-num" style={{ fontSize: 30 }}>{fmtAmount(ev.gross_discharge_base_units, dec)}</div><p className="label" style={{ marginTop: 8 }}>CLRUSD (test)</p></div>
+            <div className="card"><div className="label">Debt discharged</div><div className="big-num" style={{ fontSize: 30 }}>{fmtAmount(ev.gross_discharge_base_units, dec)}</div><p className="label" style={{ marginTop: 8 }}>{ev.asset_label ?? "CLRUSD (test)"}</p></div>
             <div className="card dark"><div className="label" style={{ color: "#c7d0e8" }}>Cash moved</div><div className="big-num" style={{ fontSize: 30 }}>{fmtAmount(ev.cash_moved_base_units, dec)}</div><p className="label" style={{ marginTop: 8, color: "#c7d0e8" }}>from {fmtAmount(ev.gross_discharge_base_units, dec)} discharged</p></div>
           </div>
           <div className="card"><h2 className="h3">Identifiers</h2><dl className="kv" style={{ marginTop: 12 }}>

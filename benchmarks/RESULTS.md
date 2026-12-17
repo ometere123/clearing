@@ -53,7 +53,7 @@ Pooled cash above mixes instances where strategies discharge different amounts: 
 | 20 | 160 | 144 | 16 | 0 | 10.23 | 47.22 | 7.73 | true |
 | 50 | 160 | 130 | 30 | 0 | 129.05 | 234.7 | 180.31 | true |
 
-Raw rows: `results.json`, `results.csv`. Reproduce: `cargo build --release -p @clearing-stellar/optimizer && pnpm exec tsx scripts/benchmark.ts`.
+Raw rows: `results.json`, `results.csv`. Reproduce: `cargo build --release -p clearing-optimizer && pnpm exec tsx scripts/benchmark.ts`.
 
 ## Chain execution cost (measured on Testnet, not simulated here)
 On-chain fees and Soroban resources of real settlements are in `docs/EVIDENCE.md` (rings of 3, 6 and 12 parties, one transaction each). Those are measurements of Clearing's atomic settlement transaction only. Baselines are modelled strategies, not deployed programs, so no chain cost is claimed for them; a sequential strategy would pay a per-transaction base fee for each payment, which is not measured here.

@@ -1,0 +1,27 @@
+1
+00:00:00,500 --> 00:00:07,500
+Three companies owe each other in a circle: 240 in total.
+
+2
+00:00:08,000 --> 00:00:14,500
+A can pay out at most 20. B and C each need to receive at least 10.
+
+3
+00:00:15,000 --> 00:00:22,500
+210 is discharged and only 20 moves as cash. 30 stays open; clearing it would break a limit.
+
+4
+00:00:23,000 --> 00:00:37,500
+Live app: change A's cap and the certified plan recomputes.
+
+5
+00:00:38,000 --> 00:00:47,500
+One atomic Soroban transaction on Testnet: two 10 USDC transfers, every party signed.
+
+6
+00:00:48,000 --> 00:00:53,500
+Plain netting reached a lower weighted discharge in 307 of 718 synthetic networks, and was never ahead.
+
+7
+00:00:54,000 --> 00:00:59,500
+Clearing · Stellar Testnet only · not audited · clearing-web.vercel.app

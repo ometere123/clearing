@@ -1,0 +1,46 @@
+{
+  "source": "https://clearing-web.vercel.app/demo",
+  "recorded_at": "2026-12-16T23:24:07.763Z",
+  "marks": [
+    {
+      "label": "flagship-start",
+      "t": 6.441
+    },
+    {
+      "label": "limits-10",
+      "t": 7.445
+    },
+    {
+      "label": "typed-10",
+      "t": 8.771
+    },
+    {
+      "label": "result-10",
+      "t": 12.73
+    },
+    {
+      "label": "limits-40",
+      "t": 13.734
+    },
+    {
+      "label": "typed-40",
+      "t": 14.979
+    },
+    {
+      "label": "result-40",
+      "t": 18.936
+    },
+    {
+      "label": "limits-20",
+      "t": 19.939
+    },
+    {
+      "label": "typed-20",
+      "t": 21.175
+    },
+    {
+      "label": "result-20",
+      "t": 25.135
+    }
+  ]
+}

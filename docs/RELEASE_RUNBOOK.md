@@ -20,7 +20,7 @@ Create the GitHub environment `npm-release` (Settings → Environments), optiona
 2. Frontend: one deployment only. Push a commit whose message contains `[deploy]` (the Vercel `ignoreCommand` builds only those), or create one deployment from the dashboard for that sha, never both.
 
 ## 4. Final production acceptance run
-Against `https://clearing-web.vercel.app`: sign in with Varial; `/app` loads each module (obligations, invoice history shows events, reconciliation, exports, approvals); run the flagship with three wallets; download and verify the bundle (`npx clearing verify-bundle <file> --online` → EXECUTION_VERIFIED); recovery cases (decline, reload, expired plan → fresh approval); `node apps/web/qa/keyboard.cjs`; capture footage and the thumbnail. Record results in `docs/FINAL_ACCEPTANCE.md`. Invite beta participants only after this passes.
+Against `https://clearing-web.vercel.app`: sign in with Varial; `/app` loads each module (obligations, invoice history shows events, reconciliation, exports, approvals); run the flagship with three wallets; download and verify the bundle (`npx clearing verify-bundle <file> --online` → EXECUTION_VERIFIED); recovery cases (decline, reload, expired plan → fresh approval); `node apps/web/qa/keyboard.cjs`; capture footage and the thumbnail. Record results in `docs/ACCEPTANCE_MATRIX.md`. Invite beta participants only after this passes.
 
 ## 5. Last
 Revoke the temporary Cloudflare token. Authorize (or not) the DoraHacks submission from `docs/submission/`.
