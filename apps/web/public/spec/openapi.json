@@ -154,7 +154,7 @@
                       "description": "`last_ledger`, `lag_ledgers`, `gap_detected`, `updated_at`."
                     },
                     "recorded_discrepancies": {
-                      "description": "Open reconciliation discrepancies."
+                      "description": "Count of retained reconciliation divergence records; records are historical and this count does not mean they remain unresolved."
                     },
                     "time": {
                       "description": "Server time, ISO 8601."
