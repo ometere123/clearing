@@ -12,3 +12,9 @@
 - Invoice/counterparty data and policies are sensitive. Confidentiality requirements and privacy-preserving design have not received external customer or legal validation.
 - Full administrative/business workflow integrations and large-scale batch obligation registration are incomplete or bounded as documented in acceptance/security matrices.
 - A failed or expired RPC history window may prevent online proof retrieval; preserve independent evidence bundles and understand public ledger retention limits.
+
+## Current verification environment
+
+- The clean local release gate on source commit 5778a27 passed 19 of 20 steps; only the disposable Quickstart localnet could not start. The managed 7.9 GB overlay could not unpack the image even after 4.0 GB was free. The failure records are in evidence/local-verification/5778a27f1eda-full.json and evidence/local-verification/localnet-quickstart-storage-2026-12-19.txt. No container was left running.
+- The equivalent Rust-solver/TypeScript-verifier/Soroban settlement integration completed on public Stellar Testnet with disposable accounts and a throwaway contract; Horizon independently confirmed the transaction. This does not relabel the localnet gate as passed.
+- The due-date CSV source change is not yet deployed to the public frontend. The current production frontend remains at the release recorded in docs/ACCEPTANCE_MATRIX.md.

@@ -10,14 +10,14 @@ Last reviewed: 2026-12-19. Immediate target: Stellar Hacks: Full Orbit; no SCF a
 - [ ] Verify the live event countdown and all submission fields on the day of submission.
 - [ ] Owner completes eligibility and team/payee checks, confirms final copy, and submits on DoraHacks. No submission has been made here.
 - [x] Investigate the single retained reconciliation record reported by health. It is historical `OBLIGATION_DIVERGED`; D1 projection version and remaining amount match the later indexed discharge event. This does not erase the audit record and was not a fresh contract-state read.
-- [x] Capture fresh judge-path footage after changes; new `/demo` and `/lab` recordings are timestamped in `evidence/video/2026-12-19/`. Testnet explorer clips and final evidence manifest remain to capture.
+- [x] Capture fresh judge-path footage after changes; new `/demo`, `/lab`, receipt and Testnet explorer recordings are indexed in `evidence/video/2026-12-19/`. The 2026-12-19 disposable end-to-end Testnet settlement has a separate 1080p30 explorer recording and SHA256 manifest entry.
 - [ ] Preserve an immutable final commit/tag and a final evidence manifest immediately before submission.
 
 ## P1 — measurable improvements if they fit before the deadline
 
 1. Explain the exact operational fit in one end-to-end invoice-to-settlement example; avoid unsupported savings or adoption claims.
 2. [x] Reproduce one public Stellar payment-flow sample with identical outcome assumptions; publish the dataset hash, script and caveats. This does not measure invoices or customer liquidity savings.
-3. [x] Harden the existing invoice CSV importer for quoted references and malformed/ambiguous rows; regression tests are added. Deploy only after the complete verification gate.
+3. [x] Harden the existing invoice CSV importer for quoted references and malformed/ambiguous rows; optional due dates now preserve strict UTC dates through registration. Regression tests are added. [ ] Build and inspect the deployed preview, then promote only after the complete release gate.
 4. Improve judge recovery instructions for RPC retention, wallet prerequisites, and where to verify each settlement independently.
 5. Re-run local verification and live read-only checks after any code change. Make no deployment unless required to fix a verified defect; no Mainnet use.
 

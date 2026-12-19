@@ -15,6 +15,8 @@ pnpm render                         # sound + main cut + vertical cut + thumbnai
 
 For `pnpm record`, use the Playwright-managed Chromium browser or set `CHROMIUM_EXECUTABLE_PATH` to an installed Chromium-compatible browser. Set `OUT_DIR` to save a separate evidence capture without replacing the edited footage used by the promotional render.
 
+To record an already-confirmed Testnet transaction for engineering evidence, run node scripts/video/record/testnet-settlement.mjs <tx_hash>. The recorder checks the transaction through Horizon before opening StellarExpert, writes an unedited 1920×1080 MP4 and a JSON sidecar, and never submits a transaction.
+
 | Path | Contents |
 |---|---|
 | `src/lib/vo-timing.json`, `src/lib/cuts.json` | Sentence timings of the single narration take, and the scene timing and captions derived from them (`audio/build-cuts.py`) |

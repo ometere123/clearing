@@ -132,3 +132,15 @@ Verification tiers: **L** tested locally, **A** tested in GitHub Actions, **D** 
 
 | 78 | Production expiry and replacement | Done | V | Expired proposal refused `PLAN_EXPIRED` (410), execute refused `CONFLICT`, replacement proposal approved by all three and settled `392654b7…433ff`; `evidence/testnet/prod-final-edge-cases.json` |
 | 79 | Recorded production rerun with moving wallet footage | Done | V | tx `d534b2c6…8309`; `evidence/testnet/prod-recorded-rerun-bundle.json`; `docs/submission/media/footage/` |
+
+## Full Orbit verification continuation (2026-12-19)
+
+| Area | Status | Evidence | Limit |
+|---|---|---|---|
+| Local source release gate | Partial: 19/20 steps passed | Clean run on source commit `5778a27f1eda4102e9d30de7db8f6bd7cba62f0c`: `evidence/local-verification/5778a27f1eda-full.json`. Rust fmt/clippy/tests, native solver, reproducible WASM, 284 TypeScript tests/typecheck, docs, 800-network benchmark smoke, web build, signer guard, axe audit (34 page/viewport runs), docs UI, controlled mutation, contract build, archive validation and offline package smoke passed. | Only the disposable Quickstart localnet failed because the managed 7.9 GB overlay could not unpack its VFS image layer even with 4.0 GB free. Details: `evidence/local-verification/localnet-quickstart-storage-2026-12-19.txt`. No container remained. |
+| External live acceptance | Done for this read-only run | `evidence/external-acceptance/2026-12-19-live-services-local-tarballs.txt`; all seven SDK/CLI acceptance checks passed against the public API and Testnet RPC. | Installed local packed archives, not a new npm registry install. |
+| Fresh Testnet end-to-end settlement | Done | `evidence/testnet/integration-1797718704433.json`; Rust solver and independent TypeScript certificate verifier; missing participant authorization rejected before submit; three participant entries; receipt, balances and remaining obligations reconciled; replay rejected. Horizon reports transaction `cfa0758e…618ea` successful at ledger 6339009. | Disposable contract `CCX72ZIK…OAUM` and throwaway CLRUSD asset `CBU3AVR…MRZ23`; not the hosted Circle USDC flagship, not a customer payment, and no Mainnet action. |
+| Testnet transaction recording | Done | `evidence/video/2026-12-19/testnet-integration-settlement.mp4`, JSON sidecar and SHA256SUMS; captured at 1920×1080, 30 fps from StellarExpert after Horizon confirmation. | Engineering evidence without narration; the transaction was submitted before the recording. |
+| Due-date CSV change on production | Open | Source importer/parser now preserves validated UTC due dates and regression tests are included. | Public frontend still reports its existing release; the CSV source change has not yet been deployed or independently checked in a preview. |
+
+The composite local gate is not marked passed because the Quickstart localnet step failed. The independent Testnet integration verifies real RPC deployment, consent, settlement and post-state behavior, but it is not a substitute claim that localnet passed. The current source changes have not been promoted to production.

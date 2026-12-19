@@ -1,0 +1,74 @@
+{
+  "network": "testnet",
+  "passphrase": "Test SDF Network ; September 2015",
+  "started": "2026-12-19T22:16:04.959Z",
+  "steps": [
+    {
+      "name": "funded accounts",
+      "accounts": 5
+    },
+    {
+      "name": "trustlines + 20 CLRUSD each (illustrative test asset, issued by a throwaway key)"
+    },
+    {
+      "name": "SAC deployed",
+      "token": "CBU3AVR7FZG57AI6TATQHWUGHPIPANCUDG2CXS3LHYRB4DLV5AYMRZ23"
+    },
+    {
+      "name": "Clearing contract deployed",
+      "contract": "CCX72ZIKDJ2CTAYCOFUEFY4J37CQLKFAMHDRFCHWN3L4VHIVYX57OAUM",
+      "wasmSha256": "1f2f963a3c34e402f5472d51ee837e75dae0762d7a7ae2289c7f5f7d08c6569b",
+      "txHash": "10eabd234349b571a581e0ca176a9073e9638d59180c46a186cf277746eee56f",
+      "ledger": 6338996,
+      "localWasmSha256": "1f2f963a3c34e402f5472d51ee837e75dae0762d7a7ae2289c7f5f7d08c6569b"
+    },
+    {
+      "name": "4 obligations registered by creditors and accepted by debtors",
+      "ids": [
+        "0535e3cced781b9e8a2c52ad1ef24b6d7dbac4c69db2259490271c81b54271ef",
+        "b731a2c6c015b1ded9c99abdade2cc80e0012c32068ddc3cc2c90820a4943a7d",
+        "b5a743f01011a3743efb03f1a28404d6c215bff3d37b4f1ebd916dfe39592d56",
+        "96f85ca1bc9b88bb70b3e6a6236b248b867467f0a00ccdf75d5dc7d98fac66bf"
+      ]
+    },
+    {
+      "name": "policies set by each owner (max_debit 500, reserve 0)"
+    },
+    {
+      "name": "solved (Rust) and independently verified (TypeScript)",
+      "status": "OPTIMAL",
+      "D": "3100000000",
+      "W": "3100000000",
+      "cash_moved": "100000000",
+      "certificate_hash": "a89058d04f8989f7587609bf86b4f1ee8c5c32ecdabd700163c1080bc36ebdd4",
+      "snapshot_hash": "9ed7393c3bb3f720683261d89b579f9b1dd3183663385950dc4b535d472282fa"
+    },
+    {
+      "name": "settlement simulation rejects a plan missing one participant authorization",
+      "rejected": true
+    },
+    {
+      "name": "settle() confirmed on-chain",
+      "txHash": "cfa0758ebac1d7500e3fa9ef407a38462f867b1d6fcabbb6f8d1a8dc2ec618ea",
+      "ledger": 6339009,
+      "batch_id": "0b583703f052f9dd7fb107866ff28d44f10736a542bd4ff1dcf48b1ba36196c8",
+      "gross_discharge": "3100000000",
+      "cash_moved": "100000000",
+      "signers": 3,
+      "flow": "prepare-auth/verify/build/submit",
+      "writeAheadHashMatched": true
+    },
+    {
+      "name": "post-state matches plan exactly (receipt, balances, remaining amounts read from chain)"
+    },
+    {
+      "name": "replay of the same plan rejected",
+      "rejected": true
+    }
+  ],
+  "finished": "2026-12-19T22:18:24.433Z",
+  "contract": "CCX72ZIKDJ2CTAYCOFUEFY4J37CQLKFAMHDRFCHWN3L4VHIVYX57OAUM",
+  "token": "CBU3AVR7FZG57AI6TATQHWUGHPIPANCUDG2CXS3LHYRB4DLV5AYMRZ23",
+  "batchId": "0b583703f052f9dd7fb107866ff28d44f10736a542bd4ff1dcf48b1ba36196c8",
+  "txHash": "cfa0758ebac1d7500e3fa9ef407a38462f867b1d6fcabbb6f8d1a8dc2ec618ea"
+}
