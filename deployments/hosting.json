@@ -71,5 +71,15 @@
     "production_flagship_settlement_tx": "4c6113a7c337370a59e0c4fd586cafdaaf9eaca05a857110b16909a49b719abb",
     "defect_found_and_fixed": "indexer stalled after a quiet period longer than the RPC getEvents scan window; fixed in apps/api/src/reconcile.ts (follows the returned end-of-scan cursor), regression test added, Workers redeployed at 9bea07c",
     "media": "docs/submission/media/"
+  },
+  "current_frontend_check_2026_12_19": {
+    "source": "evidence/deployments/2026-12-19-frontend-release-check.json",
+    "production_domain": "https://clearing-web.vercel.app",
+    "production_release_sha": "8ff1677d646ed8ea9c50d972dad96e762082a228",
+    "production_alias_deployment": "dpl_EcZ61jkNCNqKLii7vbAdNJ4KxieX",
+    "preview_deployment": "dpl_2N4PxtwgQR34MMHX3xyPwPzZoQFc",
+    "preview_sha": "55af2873e2be989932370f6cf16aec72fb754af1",
+    "preview_url": "https://clearing-6zbow2kck-delealufejoel-4184s-projects.vercel.app",
+    "production_promoted": false
   }
 }
