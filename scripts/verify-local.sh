@@ -22,6 +22,7 @@ step() { # name, command...
 }
 step workflow-lint python3 -c "import yaml,glob;[yaml.safe_load(open(f)) for f in glob.glob('.github/workflows/*.yml')]"
 step no-legacy-db scripts/check-no-legacy-db.sh
+step flagship-evidence-consistency node scripts/verify-flagship-evidence.mjs
 step rust-fmt cargo fmt --all -- --check
 step rust-clippy cargo clippy --workspace --all-targets --release --locked -- -D warnings
 step rust-test cargo test --workspace --profile ci --locked

@@ -1,0 +1,10 @@
+{
+  "network": "Stellar Testnet",
+  "source": "https://horizon-testnet.stellar.org/transactions/823482221bce41db609ba44f46343a3b770fbbedb007f845ad1c83adab402236",
+  "retrieved_at": "2026-12-19T23:10:21.526Z",
+  "transaction_hash": "823482221bce41db609ba44f46343a3b770fbbedb007f845ad1c83adab402236",
+  "successful": true,
+  "ledger": 6339611,
+  "fee_charged": "9223538",
+  "created_at": "2026-12-19T23:08:31Z"
+}

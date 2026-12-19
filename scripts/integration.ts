@@ -43,19 +43,23 @@ async function main() {
   if (sha256Hex(new Uint8Array(wasm)) !== wasmHash) throw new Error("wasm hash mismatch");
 
   // Obligations: A->B 100, B->C 100, C->A 100 (cycle), plus A->C 10 (acyclic spur forcing a real cash movement).
+  const dueProbe = Math.floor(Date.UTC(2028, 1, 29) / 1000);
   const defs = [
-    { debtor: A!, creditor: B!, amt: 100, ref: "inv-001" }, { debtor: B!, creditor: C!, amt: 100, ref: "inv-002" },
+    { debtor: A!, creditor: B!, amt: 100, ref: "inv-001", due: dueProbe }, { debtor: B!, creditor: C!, amt: 100, ref: "inv-002" },
     { debtor: C!, creditor: A!, amt: 100, ref: "inv-003" }, { debtor: A!, creditor: C!, amt: 10, ref: "inv-004" },
   ];
   const ids: string[] = [];
   for (const d of defs) {
     const refHash = sha256Hex(new TextEncoder().encode(d.ref));
     const id = obligationId(cid, d.creditor.publicKey(), refHash);
-    await chain.invoke(relayer!, cid, "register", [addr(d.creditor.publicKey()), addr(d.debtor.publicKey()), bytes32(refHash), i128(u(d.amt)), u64(0), bool(true), u32(1), bytes32("00".repeat(32))], [d.creditor]);
+    await chain.invoke(relayer!, cid, "register", [addr(d.creditor.publicKey()), addr(d.debtor.publicKey()), bytes32(refHash), i128(u(d.amt)), u64(BigInt(d.due ?? 0)), bool(true), u32(1), bytes32("00".repeat(32))], [d.creditor]);
     await chain.invoke(relayer!, cid, "accept", [bytes32(id), u32(1)], [d.debtor]);
+    const registered: any = await chain.read(relayer!.publicKey(), cid, "get_obligation", [bytes32(id)]);
+    if (BigInt(registered.due) !== BigInt(d.due ?? 0)) throw new Error(`due timestamp mismatch for ${d.ref}: ${registered.due}`);
     ids.push(id);
   }
   step("4 obligations registered by creditors and accepted by debtors", { ids });
+  step("UTC invoice deadline persists through registration and acceptance", { date: "2028-02-29", unix_seconds: dueProbe });
 
   const lat = await chain.latestLedger();
   for (const k of [A!, B!, C!]) await chain.invoke(relayer!, cid, "set_policy", [addr(k.publicKey()), u32(0), i128(u(500)), i128(0n), i128(0n), u32(lat + 5000)], [k]);

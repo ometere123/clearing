@@ -17,7 +17,7 @@ This file is the single source for submission text. **Nothing has been submitted
 | Developer portal | https://clearing-web.vercel.app/developers |
 | Demo video | https://youtu.be/KAaVsUeYW-Y ; file `docs/submission/media/clearing-demo.mp4` (1:34, with voice-over); vertical cut `clearing-demo-vertical.mp4` (0:54); captions `clearing-demo.srt`; thumbnail `thumbnail.png`; script `VO_SCRIPT.md` |
 | Contract | Clearing `CBYTDWS4P7RJR73UTXCF23FZ5HESZIQ7HG655Z3RWJZ2ODQABTQGBTSW`; Circle Testnet USDC SAC `CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA` |
-| Flagship transaction | `bab30992ae4af68edec3a3af05cd08f0f5c1b7b843911e365dbd5576259a7ce5` (ledger 6249781) |
+| Flagship transaction | `4c6113a7c337370a59e0c4fd586cafdaaf9eaca05a857110b16909a49b719abb` (ledger 6261378; complete bundle independently verified online) |
 | Packages | `@clearing-stellar/{schema,verifier,optimizer,soroban,sdk,cli,baselines}@0.1.0-testnet.1` (npm, with provenance) |
 | Honest limits | Testnet only; not audited; one wallet (Varial); no customers, interviews or external beta results; benchmarks are synthetic |
 
@@ -37,8 +37,7 @@ Clearing implements an established method, multilateral set-off solved as an exa
 
 ## Verified flagship
 A owes B 100, B owes C 80, C owes A 60 (240 in total). A will spend at most 20; B and C each insist on receiving at least 10. Plain netting would clear everything only if A paid 40. Result: **210 discharged, 20 cash moved, 30 stays open**; balance deltas A −20, B +10, C +10.
-- Circle-issued Testnet USDC, three wallets through the genuine Varial extension on the hosted app: settlement tx `bab30992ae4af68edec3a3af05cd08f0f5c1b7b843911e365dbd5576259a7ce5`, ledger 6249781, batch `aeccd6d99410f1dc9a11168dac45fcf8ad92187b3d8f6cba842e1450e8add033` (`evidence/testnet/varial-extension-e2e.json`, `evidence/testnet/flagship-usdc-receipt.json`).
-- The same outcome on the final production release: tx `4c6113a7c337370a59e0c4fd586cafdaaf9eaca05a857110b16909a49b719abb` (proof bundle `evidence/testnet/prod-final-flagship-bundle.json`, `EXECUTION_VERIFIED` by the published CLI) and a screen-recorded rerun, tx `d534b2c65098eded07a93912d437e4b4720777d405c4f263c5526b0a00bd8309`.
+- Circle-issued Testnet USDC, three genuine wallet approvals through the Varial extension: settlement tx `4c6113a7c337370a59e0c4fd586cafdaaf9eaca05a857110b16909a49b719abb`, ledger 6261378, batch `82279f8e334e788da8d920d3b738aba4475915898b632fa4020b07295bed5182`. The exact batch is captured in `evidence/testnet/prod-final-flagship-bundle.json`; `evidence/testnet/prod-final-acceptance.json` records the three wallet approvals. The CLI reports `EXECUTION_VERIFIED` when run with `--online`.
 - Refusal and recovery: an expired plan was refused with `PLAN_EXPIRED` (HTTP 410); its replacement settled in tx `392654b7b71c83db383811e76f8eddd62747fb73782f87fc1751a959972433ff` (`evidence/testnet/prod-final-edge-cases.json`).
 
 ## Independent authorization
