@@ -9,6 +9,13 @@
 - Re-ran the live acceptance script through the configured Node proxy against the hosted API and Stellar Testnet RPC: all seven checks passed, including Frontier, receipt and transaction reads, and EXECUTION_VERIFIED. The captured transcript is labeled as local tarball packages, not npm registry packages; the operation was read-only and submitted no transaction.
 - The full Rust, TypeScript, browser, contract, Quickstart integration and package gate is being rerun after these changes; update this entry with its final per-step result.
 
+## 2026-12-19 — Full-gate follow-up
+
+- The full gate on f4bc397 completed 18 of 20 steps successfully. Rust, TypeScript, benchmark, production build, signer scan, a11y (34 page/viewport runs), mutation safety, contract build, archive validation and offline package smoke passed.
+- The two recorded failures were traced: the docs UI check used the standalone Next server's API rewrite, which attempts direct outbound connections and fails in this proxy-configured environment. The public site's Vercel same-origin route is proxy-reachable. Updated the docs UI check to keep layout checks local and send its live request through the deployed playground; a targeted rerun passed.
+- Quickstart image download failed because the filesystem had only 463 MB free. Identified two abandoned Cargo CLI build target caches left by the earlier optional-dependency-blocked source build; Cargo's guarded clean removed 2.2 GB from those task-created cache directories. The localnet step is ready for a full retry on an ephemeral port.
+- Preserve the failed full-gate JSON as environment evidence; do not replace or describe it as a pass.
+
 ## 2026-12-19 — Continued implementation pass
 
 - Installed Rust 1.97.0, Cargo, rustfmt/clippy, and the two WebAssembly targets. The pinned Cargo suites pass at this checkout: 34 Soroban contract tests, 7 optimizer tests (including 3,000 differential seeds), and 3 smart-account tests. The optimized native solver builds.
