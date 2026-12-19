@@ -13,7 +13,10 @@ import { sha256Hex } from "../packages/schema/src/index";
 import { fileURLToPath } from "node:url";
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const network = process.env.NETWORK === "testnet" ? "testnet" : "localnet";
-const net = network === "testnet" ? TESTNET : LOCALNET;
+const localnetBase = process.env.STELLAR_LOCALNET_URL?.replace(/\/$/, "");
+const net = network === "testnet" ? TESTNET : localnetBase
+  ? { ...LOCALNET, rpcUrl: `${localnetBase}/rpc`, friendbot: `${localnetBase}/friendbot` }
+  : LOCALNET;
 const UNIT = 10_000_000n; // 7-decimal asset
 const u = (n: number) => BigInt(n) * UNIT;
 const chain = new Chain(net);
@@ -96,6 +99,16 @@ async function main() {
     const sig = kp.sign(Buffer.from(rq.payload_sha256, "hex"));
     signedEntries.push(await chain.completeAuthEntry(rq.entry_xdr, rq.address, new Uint8Array(sig), rq.valid_until));
   }
+  let missingSignerRejected = false;
+  if (signedEntries.length < 2) throw new Error("integration fixture expected more than one participant authorization");
+  try {
+    // Simulation only: omit one independently produced participant entry. The contract must refuse the settle call before submission.
+    await chain.buildSettleTx(relayer!, cid, signedEntries.slice(0, -1), built.plan);
+  } catch (e: any) {
+    missingSignerRejected = /auth|sign|authorization/i.test(String(e?.message ?? e));
+  }
+  step("settlement simulation rejects a plan missing one participant authorization", { rejected: missingSignerRejected });
+  if (!missingSignerRejected) throw new Error("settle simulation did not reject the missing participant authorization");
   const tx = await chain.buildSettleTx(relayer!, cid, signedEntries, built.plan);
   const sent = await chain.sendRaw(tx.xdr);
   if (sent.status !== "PENDING") throw new Error(`send status ${sent.status} ${sent.error}`);
@@ -131,7 +144,6 @@ async function main() {
   step("replay of the same plan rejected", { rejected: replayRejected });
   if (!replayRejected) throw new Error("replay was not rejected");
 
-  // Missing-signer must fail
   log.finished = new Date().toISOString(); log.contract = cid; log.token = token; log.batchId = built.plan.batch_id; log.txHash = sim.txHash;
   mkdirSync(`${ROOT}evidence/${network}`, { recursive: true });
   writeFileSync(`${ROOT}evidence/${network}/integration-${Date.now()}.json`, JSON.stringify(log, (_k, v) => (typeof v === "bigint" ? v.toString() : v), 2));

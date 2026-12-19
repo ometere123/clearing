@@ -1,5 +1,14 @@
 # Execution log
 
+## 2026-12-19 — Verification tooling and integration recovery
+
+- Diagnosed the previous full local gate: its five failures were setup-related. Three browser checks could not locate Playwright's cached browser; localnet integration targeted the Cloud-reserved port 8000 and no Quickstart was running; the archive smoke script incorrectly included live API/Testnet calls and Node fetch bypassed the configured proxy.
+- Made browser QA accept an explicit system Chromium path and configured HTTPS proxy while bypassing loopback. Confirmed Chromium can fetch the public API config endpoint (HTTP 200).
+- Made local integration launch a disposable Stellar Quickstart on an ephemeral loopback port, health-check it, pass its base URL through STELLAR_LOCALNET_URL, and remove its own container on exit. It no longer assumes or binds port 8000.
+- Split package archive smoke tests from live acceptance. The release gate now checks installed archives offline (bundled solver, independent verifier, tamper rejection, CLI demo, and offline proof bundle), while the existing external acceptance remains an explicit deployed API/Testnet check. Packed-archive smoke passed locally.
+- Re-ran the live acceptance script through the configured Node proxy against the hosted API and Stellar Testnet RPC: all seven checks passed, including Frontier, receipt and transaction reads, and EXECUTION_VERIFIED. The captured transcript is labeled as local tarball packages, not npm registry packages; the operation was read-only and submitted no transaction.
+- The full Rust, TypeScript, browser, contract, Quickstart integration and package gate is being rerun after these changes; update this entry with its final per-step result.
+
 ## 2026-12-19 — Continued implementation pass
 
 - Installed Rust 1.97.0, Cargo, rustfmt/clippy, and the two WebAssembly targets. The pinned Cargo suites pass at this checkout: 34 Soroban contract tests, 7 optimizer tests (including 3,000 differential seeds), and 3 smart-account tests. The optimized native solver builds.

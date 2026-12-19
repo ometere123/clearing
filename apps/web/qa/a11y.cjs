@@ -1,11 +1,12 @@
 // Automated accessibility audit (axe-core, WCAG 2.0/2.1 A + AA incl. colour contrast) on every public page at a phone and a desktop width.
 // Automated checks find only a subset of issues; this is necessary, not sufficient. Fails on any violation.
 let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require("@playwright/test")); }
+const { launchBrowser } = require("./browser.cjs");
 const axeSrc = require("fs").readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 const base = process.env.BASE || "http://localhost:3100";
 const pages = ["/", "/demo", "/lab", "/proof/latest", "/developers", "/docs", "/docs/introduction", "/docs/optimization", "/developers/api/mathematics", "/developers/api/organizations", "/developers/contract", "/developers/sdk", "/developers/cli", "/developers/errors", "/developers/playground", "/developers/verify", "/app"];
 (async () => {
-  const b = await chromium.launch(); const out = [];
+  const b = await launchBrowser(chromium); const out = [];
   for (const w of [390, 1280]) {
     const ctx = await b.newContext({ viewport: { width: w, height: 900 } });
     for (const path of pages) {

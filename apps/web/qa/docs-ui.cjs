@@ -1,9 +1,10 @@
 // Functional UI checks for /docs and /developers: search, deep links, single header, mobile nav, no horizontal overflow, copy, live playground call.
 let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require("@playwright/test")); }
+const { launchBrowser } = require("./browser.cjs");
 const base = process.env.BASE || "http://localhost:3100";
 const fail = []; const ok = (c, m) => { if (!c) fail.push(m); };
 (async () => {
-  const b = await chromium.launch();
+  const b = await launchBrowser(chromium);
   // desktop
   let ctx = await b.newContext({ viewport: { width: 1280, height: 900 } }); await ctx.grantPermissions(["clipboard-read", "clipboard-write"]).catch(() => {});
   let p = await ctx.newPage();
