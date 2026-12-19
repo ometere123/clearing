@@ -1,7 +1,7 @@
 {
-  "base": "https://clearing-6zbow2kck-delealufejoel-4184s-projects.vercel.app",
+  "base": "https://clearing-8h9kn1g10-delealufejoel-4184s-projects.vercel.app",
   "network": "preview-ui-only; mocked API; synthetic CSV; no wallet signing or obligation registration",
-  "deployment_commit": "55af2873e2be989932370f6cf16aec72fb754af1",
+  "deployment_commit": "e18cc8dfdcb1d451e86cad30dae3f8db75541404",
   "checks": {
     "authenticated_workspace_rendered": true,
     "valid_leap_day_accepted": true,

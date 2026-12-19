@@ -10,6 +10,7 @@ const { join, resolve } = require("node:path");
 
 const base = process.env.BASE;
 if (!base || new URL(base).protocol !== "https:") throw new Error("Set BASE to the HTTPS Vercel preview URL");
+let release;
 const outDir = resolve(process.env.OUT_DIR ?? "evidence/video/2026-12-19");
 const name = "preview-csv-due-date";
 mkdirSync(outDir, { recursive: true });
@@ -22,6 +23,11 @@ const org = { id: "synthetic-preview-org", name: "Synthetic preview fixture", ki
 const mockedPaths = [];
 
 (async () => {
+  const releaseResponse = await fetch(new URL("/release", base));
+  if (!releaseResponse.ok) throw new Error(`Preview release endpoint returned HTTP ${releaseResponse.status}`);
+  release = await releaseResponse.json();
+  if (!/^[0-9a-f]{40}$/.test(release.git_sha ?? "")) throw new Error("Preview release endpoint returned no valid Git SHA");
+  if (process.env.DEPLOYMENT_COMMIT && release.git_sha !== process.env.DEPLOYMENT_COMMIT) throw new Error(`Preview serves ${release.git_sha}, expected ${process.env.DEPLOYMENT_COMMIT}`);
   const browser = await launchBrowser(chromium);
   const context = await browser.newContext({ viewport: { width: 1920, height: 1080 }, recordVideo: { dir: tmpDir, size: { width: 1920, height: 1080 } } });
   const page = await context.newPage();
@@ -76,7 +82,7 @@ const mockedPaths = [];
     require("node:fs").rmSync(tmpDir, { recursive: true, force: true });
     writeFileSync(join(outDir, name + ".json"), JSON.stringify({
       base, network: "preview-ui-only; mocked API; synthetic CSV; no wallet signing or obligation registration",
-      deployment_commit: process.env.DEPLOYMENT_COMMIT ?? "55af2873e2be989932370f6cf16aec72fb754af1",
+      deployment_commit: release.git_sha,
       checks: { authenticated_workspace_rendered: true, valid_leap_day_accepted: validShown, quoted_reference_preserved: true, utc_due_date_shown: "2028-02-29", impossible_date_rejected: true, registration_submitted: false },
       mocked_paths: [...new Set(mockedPaths)], resolution: "1920x1080", video: `evidence/video/2026-12-19/${name}.mp4`,
     }, null, 2) + "\n");

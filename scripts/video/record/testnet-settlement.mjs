@@ -19,7 +19,7 @@ const record = await horizon.json();
 if (record.hash !== txHash || record.successful !== true) throw new Error("Horizon did not confirm this successful transaction");
 const outDir = resolve(process.env.OUT_DIR ?? join(ROOT, "evidence/video/2026-12-19"));
 mkdirSync(outDir, { recursive: true });
-const name = "testnet-integration-settlement";
+const name = process.env.VIDEO_NAME ?? "testnet-integration-settlement";
 const tmpDir = join(outDir, "." + name);
 rmSync(tmpDir, { recursive: true, force: true });
 
