@@ -3,7 +3,7 @@ Version 1.0 | Planning baseline: 13 December 2026 | Target: Stellar Testnet only
 
 **Settle more. Keep your business running.**
 
-This is a new Stellar-native specification, not a port of the Cardano implementation. It supersedes all earlier Aiken/eUTxO requirements. The documents are planning artifacts, not implemented code, proof of eligibility, or evidence of a deployed protocol. Preserve provenance and disclose prior planning; check the official rules before starting scored implementation. Public event listings place the scored submission window at 14 Dec 16:00 UTC (17:00 WAT) to 29 Dec 20:00 UTC (21:00 WAT). Do not start scored implementation early or backdate anything. If the organizers clarify otherwise, follow their written guidance.
+This is a new Stellar-native specification, not a port of the Cardano implementation. It supersedes all earlier Aiken/eUTxO requirements. The documents are planning artifacts, not implemented code, proof of eligibility, or evidence of a deployed protocol. Keep required originality and timeline disclosures; check the official rules before starting scored implementation. The official rules list the opening date as December 14 and closing date as December 29, 2026; the live DoraHacks countdown sets the exact closing time. The accessible rules/details text does not expose a reliable exact time. Recheck the countdown in the submission session and do not rely on the earlier repository's 20:00 UTC estimate. Do not start scored implementation early or backdate anything. If the organizers clarify otherwise, follow their written guidance.
 
 ## Read order
 - 01_PRODUCT_AND_COMPETITORS.md — commercial wedge and six head-to-head comparisons.

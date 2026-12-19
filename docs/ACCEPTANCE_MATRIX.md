@@ -47,7 +47,7 @@ Status words are literal: **Done** = implemented, tested and (where applicable) 
 | § | Requirement | Status | Implementation / tests / evidence | Remaining limitation |
 |---|---|---|---|---|
 | 3 | Consolidate on `main`, no history rewrite | Done | `main` is the default and only branch; no force-push | none |
-| 3 | README, SECURITY, CONTRIBUTING, CHANGELOG, provenance, license | Done | root files, `PROVENANCE.md`, MIT metadata in manifests | verify `LICENSE` text and third-party notices at release |
+| 3 | README, SECURITY, CONTRIBUTING, CHANGELOG, originality/timeline disclosure, license | Done | root files, `docs/submission/ORIGINALITY_AND_TIMELINE.md`, MIT metadata in manifests | verify `LICENSE` text and third-party notices at release |
 | 3 | Repository public after secret scan | Done | full-history secret scan found nothing (`docs/PUBLIC_RELEASE_SCAN.md`) | — |
 | 4 | Web obligation lifecycle (register/accept/reject/cancel/dispute/pay, CSV import/export) | Done | `apps/web/lib/tx.ts`, `app/app/obligations`; browser builds Soroban txs and Freighter signs | extensive wallet matrix not exercised (see §12) |
 | 4 | Browser-side tx construction | Done | `lib/tx.ts` (user is source/fee payer); server `prepare` endpoints deliberately point to SDK path | — |

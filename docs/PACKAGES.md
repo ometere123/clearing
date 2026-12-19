@@ -16,7 +16,7 @@
 | `@clearing-stellar/verifier` | Independent certificate/feasibility verifier. Must be installable **without** the solver, so a verifier shares no code with the optimizer | yes | yes |
 | `@clearing-stellar/optimizer` | Rust optimizer as WASM (~450 KB) with a typed loader; heavy binary kept out of the verifier | main entry yes (pass bytes); `/node` entry Node only | yes |
 | `@clearing-stellar/soroban` | Plan building, authorization preimages/checks, proof bundle v2 verification; pulls `@stellar/stellar-sdk` | untested | yes |
-| `@clearing-stellar/sdk` | Convenience facade: API client, local solver, verifier, CSV import | Node (uses `fs` for `loadSolver(path)`) | yes |
+| `@clearing-stellar/sdk` | Convenience facade: API client, local solver, verifier, strict invoice CSV parser (quoted fields and UTC due dates) | Node (uses `fs` for `loadSolver(path)`) | yes |
 | `@clearing-stellar/cli` | `clearing` binary (ESM) | no | ESM only |
 
 Seven packages are published. `@clearing-stellar/baselines` (exact comparators and baseline strategies) is publishable because it depends only on `schema` and `verifier`; the benchmark *scripts* and datasets stay in the repository. The native Rust optimizer is distributed as source (`cargo build -p clearing-optimizer`, a Cargo crate name that must never carry the npm scope) and as the WASM binary inside `@clearing-stellar/optimizer`.

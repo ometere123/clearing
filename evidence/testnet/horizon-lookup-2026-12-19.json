@@ -1,0 +1,24 @@
+{
+  "evidence_class": "read-only Horizon confirmation of existing Stellar Testnet transactions",
+  "checked_at": "2026-12-19T21:15:10.332376Z",
+  "network": "Stellar Testnet",
+  "transactions": [
+    {
+      "hash": "bab30992ae4af68edec3a3af05cd08f0f5c1b7b843911e365dbd5576259a7ce5",
+      "successful": true,
+      "ledger": 6249781,
+      "created_at": "2026-12-14T18:22:38Z",
+      "fee_charged_stroops": "3440674",
+      "horizon_url": "https://horizon-testnet.stellar.org/transactions/bab30992ae4af68edec3a3af05cd08f0f5c1b7b843911e365dbd5576259a7ce5"
+    },
+    {
+      "hash": "392654b7b71c83db383811e76f8eddd62747fb73782f87fc1751a959972433ff",
+      "successful": true,
+      "ledger": 6263734,
+      "created_at": "2026-12-15T13:45:23Z",
+      "fee_charged_stroops": "4038967",
+      "horizon_url": "https://horizon-testnet.stellar.org/transactions/392654b7b71c83db383811e76f8eddd62747fb73782f87fc1751a959972433ff"
+    }
+  ],
+  "not_a_new_settlement": true
+}

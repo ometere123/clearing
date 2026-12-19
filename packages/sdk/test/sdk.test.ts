@@ -22,6 +22,33 @@ describe("CSV import", () => {
     expect(bad.errors.map((e) => e.line)).toEqual([2, 3, 4, 6, 7]);
   });
   it("requires the mandatory columns", () => { expect(parseObligationCsv("ref,debtor\n").errors[0]!.message).toMatch(/missing column/); });
+  it("reads quoted fields, escaped quotes, a BOM, and CRLF rows without shifting columns", () => {
+    const csv = `\uFEFFref,debtor,creditor,amount,weight,partial\r\n"invoice, ""late""",${a},${b},1000,2,false\r\n`;
+    const result = parseObligationCsv(csv);
+    expect(result.errors).toEqual([]);
+    expect(result.rows).toEqual([{ ref: 'invoice, "late"', debtor: a, creditor: b, amount: "1000", weight: 2, partial_allowed: false }]);
+  });
+  it("preserves valid invoice due dates and rejects impossible or ambiguous dates", () => {
+    const result = parseObligationCsv(`ref,debtor,creditor,amount,due\ninv-leap,${a},${b},1000,2028-02-29\ninv-no-date,${a},${b},500,\n`);
+    expect(result.errors).toEqual([]);
+    expect(result.rows[0]!.dueUnix).toBe(BigInt(Date.UTC(2028, 1, 29) / 1000));
+    expect(result.rows[1]!.dueUnix).toBeUndefined();
+    const bad = parseObligationCsv(`ref,debtor,creditor,amount,due\ninv-impossible,${a},${b},1000,2026-02-29\ninv-ambiguous,${a},${b},500,03/04/2027\n`);
+    expect(bad.rows).toEqual([]);
+    expect(bad.errors.map((e) => e.message)).toEqual([
+      "due must be a valid YYYY-MM-DD date (UTC)",
+      "due must be a valid YYYY-MM-DD date (UTC)",
+    ]);
+  });
+  it("rejects malformed quoting, duplicate headings, and rows with missing or extra columns", () => {
+    expect(parseObligationCsv(`ref,debtor,creditor,amount\n"open,${a},${b},1`).errors).toEqual([{ line: 2, message: "unterminated quoted field" }]);
+    expect(parseObligationCsv(`ref,ref,debtor,creditor,amount\nx,x,${a},${b},1`).errors).toEqual([{ line: 1, message: "duplicate column name" }]);
+    expect(parseObligationCsv(`ref,debtor,creditor,amount\nx,${a},${b}\ny,${a},${b},1,extra`).errors.map((e) => e.message)).toEqual(["expected 4 columns, got 3", "expected 4 columns, got 5"]);
+  });
+  it("rejects line breaks in references even when correctly quoted", () => {
+    const result = parseObligationCsv(`ref,debtor,creditor,amount\n"two\nlines",${a},${b},1`);
+    expect(result.rows).toEqual([]); expect(result.errors).toEqual([{ line: 2, message: "ref cannot contain control characters" }]);
+  });
 });
 describe("API client", () => {
   it("maps typed API errors", async () => {

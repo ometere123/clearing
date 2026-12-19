@@ -277,6 +277,12 @@
               "type": "boolean",
               "optional": false,
               "doc": ""
+            },
+            {
+              "name": "dueUnix",
+              "type": "bigint | undefined",
+              "optional": true,
+              "doc": ""
             }
           ]
         },

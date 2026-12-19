@@ -245,9 +245,6 @@ importers:
         specifier: 17.5.0
         version: 17.5.0
     devDependencies:
-      '@clearing/fixtures':
-        specifier: workspace:*
-        version: link:../fixtures
       typescript:
         specifier: ^5.9.0
         version: 5.9.3

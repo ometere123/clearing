@@ -5,10 +5,10 @@
 import { chromium } from "playwright";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const OUT = join(dirname(fileURLToPath(import.meta.url)), "..", "public", "footage");
+const OUT = process.env.OUT_DIR ? resolve(process.env.OUT_DIR) : join(dirname(fileURLToPath(import.meta.url)), "..", "public", "footage");
 const SITE = process.env.SITE ?? "https://clearing-web.vercel.app";
 const FLAGSHIP_TX = "bab30992ae4af68edec3a3af05cd08f0f5c1b7b843911e365dbd5576259a7ce5";
 const FLAGSHIP_BATCH = "aeccd6d99410f1dc9a11168dac45fcf8ad92187b3d8f6cba842e1450e8add033";
@@ -19,7 +19,10 @@ const ONLY = process.env.ONLY?.split(",");
 async function take(name, fn) {
   if (ONLY && !ONLY.includes(name)) return;
   const tmp = join(OUT, `.${name}`); rmSync(tmp, { recursive: true, force: true });
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({
+    ...(process.env.CHROMIUM_EXECUTABLE_PATH ? { executablePath: process.env.CHROMIUM_EXECUTABLE_PATH } : {}),
+    ...(process.env.CHROMIUM_EXECUTABLE_PATH ? { args: ["--no-sandbox", "--disable-dev-shm-usage"] } : {}),
+  });
   const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, recordVideo: { dir: tmp, size: { width: 1920, height: 1080 } } });
   await ctx.addInitScript((z) => { const set = () => { document.documentElement.style.zoom = z; }; if (document.documentElement) set(); document.addEventListener("DOMContentLoaded", set); }, process.env.ZOOM ?? "1.5");
   const page = await ctx.newPage(); const t0 = Date.now(); const marks = [];

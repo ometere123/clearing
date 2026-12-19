@@ -5,12 +5,15 @@ Reproducible source of `docs/submission/media/clearing-demo.mp4` and the vertica
 ```bash
 cd scripts/video
 pnpm install --ignore-workspace     # own lockfile, not part of the app workspace
+pnpm exec playwright install ffmpeg # one-time Playwright video capture dependency
 pnpm record                         # optional: re-record the live footage into public/footage/ (needs network)
 python3 audio/build-cuts.py          # optional: rebuild cuts, captions and audio from the committed narration take
 pnpm render                         # sound + main cut + vertical cut + thumbnail + .srt → docs/submission/media/
 ```
 
 `pnpm render` needs ffmpeg on the PATH and a Chromium headless shell; it uses `REMOTION_BROWSER` if set (default: the Playwright headless shell under `/opt/pw-browsers`). Rendering uses software WebGL (`gl: swangle`), so no GPU is needed. `node render.mjs stills` with `FRAMES=…` and `COMP=Main|Vertical` renders QA stills into `out/`.
+
+For `pnpm record`, use the Playwright-managed Chromium browser or set `CHROMIUM_EXECUTABLE_PATH` to an installed Chromium-compatible browser. Set `OUT_DIR` to save a separate evidence capture without replacing the edited footage used by the promotional render.
 
 | Path | Contents |
 |---|---|

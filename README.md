@@ -8,13 +8,18 @@
 
 **Why Stellar.** Every affected party signs the same plan through Soroban authorization. The settlement is one atomic transaction in Circle Testnet USDC, so either all of it happens or none of it does. The contract re-checks every party's limits on-chain (spend cap, receipt floor, period budget and the reserve against the live token balance), so a wrong or hostile plan cannot break a limit. Optimality is checked off-chain by the certificate, not by the contract.
 
-Built for Stellar Hacks: Full Orbit. **Stellar Testnet only · not audited · no real funds.** Prior planning and implementation timing: [`PROVENANCE.md`](PROVENANCE.md).
+Built for Stellar Hacks: Full Orbit. **Stellar Testnet only · not audited · no real funds.** Original-work and implementation timing disclosures: [`ORIGINALITY_AND_TIMELINE.md`](docs/submission/ORIGINALITY_AND_TIMELINE.md).
 
 - Live app: https://clearing-web.vercel.app · Clearing contract (Circle Testnet USDC): `CBYTDWS4P7RJR73UTXCF23FZ5HESZIQ7HG655Z3RWJZ2ODQABTQGBTSW`
 - Demo video: [YouTube](https://youtu.be/KAaVsUeYW-Y) · files, vertical cut, captions and voice-over script: [`docs/submission/media/`](docs/submission/media/)
+- Fresh engineering footage: [`evidence/video/2026-12-19/`](evidence/video/2026-12-19/) shows the live demo, certificate tamper rejection, receipt, and Horizon-confirmed historical Testnet settlements.
 - Every claim and how to check it: [`docs/EVIDENCE_INDEX.md`](docs/EVIDENCE_INDEX.md)
 
+**Invoice intake:** the web app imports creditor-owned obligations from CSV, validates the whole file before signing, preserves quoted invoice references and optional `YYYY-MM-DD` UTC due dates, and resumes safely after interruptions. Each row is separately registered by the creditor and must be accepted by its debtor before it can enter a settlement snapshot. The CSV adapter is a reference workflow, not an accounting-system integration.
+
 **Measured result (synthetic benchmark):** held to the same limits, plain multilateral netting did worse than Clearing in 307 of 718 synthetic networks, tied in 411, and was never better. The metric is priority-weighted discharge, which Clearing maximizes, so it can tie but not lose; at equal outcome the cash moved is the same ([`benchmarks/RESULTS.md`](benchmarks/RESULTS.md)). Every optimal plan carries a certificate that anyone can check, and the contract re-enforces every limit on-chain.
+
+**Public payment-flow reproduction (not invoice evidence):** on a pinned sample of 336 Circle USDC payments between 10 publicly labeled Stellar Mainnet institutions, Clearing's exact optimizer independently verified full discharge with 53,355,736.7304012 USDC net cash and 9 payment legs, versus 55,532,924.2431752 gross and 13 bilateral legs. This reproduces the public dataset's unconstrained batch-netting arithmetic. It does not show that these payments were mutually enforceable invoices, that participants consented, or that capital or fees would fall. Reproduce using [`scripts/mainnet-day-comparison.ts`](scripts/mainnet-day-comparison.ts); assumptions and source hash are in [`benchmarks/mainnet-day-comparison.json`](benchmarks/mainnet-day-comparison.json).
 
 The mathematics is established (multilateral set-off solved as a min-cost circulation). Clearing implements it exactly, certifies each result, and enforces it on Stellar.
 
@@ -47,7 +52,7 @@ For the full build and test suite you also need Rust (stable) with the `wasm32-u
 rustup target add wasm32-unknown-unknown wasm32v1-none
 cargo install --locked stellar-cli --version 30.0.1
 cargo build --release -p clearing-optimizer        # native solver used by tests and benchmarks
-cargo test --workspace --profile ci && pnpm -r test && pnpm docs:check
+cargo test --workspace --profile ci && pnpm typecheck && pnpm test && pnpm docs:check
 bash scripts/build-solver-wasm.sh                  # rebuilds the WASM; must match packages/optimizer/clearing_optimizer.wasm.sha256
 ```
 

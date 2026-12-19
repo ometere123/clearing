@@ -28,8 +28,8 @@ step solver-wasm bash scripts/build-solver-wasm.sh
 # so local runs never alter tracked release files; the reproducibility gate is the release workflow's.
 LOCALHASH=$(sha256sum "$W" | cut -d' ' -f1)
 echo "wasm committed=$COMMITTED local=$LOCALHASH"
-step ts-typecheck pnpm -r --if-present typecheck
-step ts-test pnpm -r --if-present test
+step ts-typecheck pnpm typecheck
+step ts-test pnpm test
 step docs-check pnpm docs:check
 step benchmark-smoke bash -c 'pnpm exec tsx scripts/benchmark.ts > /dev/null'
 if [ "$MODE" = full ]; then

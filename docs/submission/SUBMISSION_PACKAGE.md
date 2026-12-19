@@ -21,6 +21,10 @@ This file is the single source for submission text. **Nothing has been submitted
 | Packages | `@clearing-stellar/{schema,verifier,optimizer,soroban,sdk,cli,baselines}@0.1.0-testnet.1` (npm, with provenance) |
 | Honest limits | Testnet only; not audited; one wallet (Varial); no customers, interviews or external beta results; benchmarks are synthetic |
 
+## Current judge demonstration
+
+The web app's CSV importer accepts quoted references and optional UTC due dates. It validates the complete file before prompting, previews each creditor-owned row, preserves deadlines on chain for the existing `deadline-v1` objective, and resumes without registering a completed reference again. Debtors still accept each proposed invoice, and every step requires the appropriate wallet action. It is a practical CSV workflow, not a live accounting integration. Fresh public `/demo`, certificate-verifier, receipt and Testnet-explorer recordings are indexed in `evidence/video/2026-12-19/`; the underlying chain transactions are historical, independently checked by Horizon, and no new transaction was sent during recording.
+
 ## The problem
 Businesses owe each other across webs of invoices, but each can only spend a limited amount of cash. Paying invoice by invoice ties up liquidity that circular and chained debts would cancel. Plain netting assumes everyone accepts full netting and ignores individual spend caps, protected reserves and receipt floors; when a limit binds, the plan either fails or overrides the limit.
 
@@ -72,7 +76,7 @@ Claim by claim, with how to check each: `docs/EVIDENCE_INDEX.md`. Release state 
 ## Reproducibility
 ```
 git clone https://github.com/ometere123/clearing && cd clearing && pnpm install && pnpm demo
-cargo test --workspace --profile ci && pnpm -r test && pnpm docs:check
+cargo test --workspace --profile ci && pnpm typecheck && pnpm test && pnpm docs:check
 npx @clearing-stellar/cli@0.1.0-testnet.1 verify-bundle evidence/testnet/prod-final-flagship-bundle.json --online
 bash scripts/build-solver-wasm.sh        # rebuilt WASM must equal 43971620…9630
 pnpm --dir scripts/video render          # rebuilds the demo video
