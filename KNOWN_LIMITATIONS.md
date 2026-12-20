@@ -12,6 +12,7 @@
 - Invoice/counterparty data and policies are sensitive. Confidentiality requirements and privacy-preserving design have not received external customer or legal validation.
 - Full administrative/business workflow integrations and large-scale batch obligation registration are incomplete or bounded as documented in acceptance/security matrices.
 - A failed or expired RPC history window may prevent online proof retrieval; preserve independent evidence bundles and understand public ledger retention limits.
+- Cloudflare recorded 16 generic `exceededResources` outcomes on the scheduled Worker on 2026-12-19; all occurred on the previous combined one-minute trigger. The responsible runtime limit and code phase were not captured. The new bounded scheduler and separate ten-minute reconciliation require deployment and post-deployment metrics before reliability can be claimed; see `evidence/operations/worker-runtime-before-2026-12-19.json`.
 
 ## Current verification environment
 

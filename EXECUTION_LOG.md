@@ -1,5 +1,14 @@
 # Execution log
 
+## 2026-12-19 — Scheduled Worker resource investigation and bounded recovery
+
+- Queried Cloudflare Worker analytics rather than relying on `/health`. The primary Worker had 16 generic `exceededResources` outcomes among 2,284 invocations on 2026-12-19 (0.70%); every failure was a scheduled invocation from the combined `* * * * *` trigger. CPU samples ranged 50.0–216.7 ms, but Cloudflare's generic status and the absent Worker log configuration do not establish whether CPU, memory, startup or another runtime limit was exceeded. Failures occurred both on and off the old five-minute reconciliation minute.
+- Kept minute indexing and in-flight transaction resolution. Limited each index run to two pages of 50 events, projection drains to 10 rows per pass, pending attempts to five, and READY external-settlement checks to two. Added a persistent round-robin cursor so READY proposals and obligation reconciliation progress fairly even when an earlier item stays unresolved or is missing on chain.
+- Moved production reconciliation into its own `*/10 * * * *` invocation (10 sampled obligations) and left hourly expiry cleanup on `17 * * * *`; sandbox keeps its `*/5 * * * *` schedule. Scheduler dispatch is explicit and tested for every configured expression. Added D1 indexes for the bounded scheduled queries and a `scheduler_cursors` table.
+- Extended D1 leases to 120 seconds for indexer/resolver and 180 seconds for reconciliation. Event cursor and projection queue remain crash-consistent; attempt status and job cursors are written durably after each completed check.
+- Verification on work: API TypeScript typecheck passed; all 109 API tests passed; `pnpm docs:check` passed; Wrangler dry-run built an approximately 3.43 MB upload (599 KB gzip); `git diff --check` passed. New tests exercise bounded paging/resume, projection batches, round-robin fairness, missing-row recovery, and cron dispatch. These results do not yet include a deployment or post-deployment CPU measurement.
+- Pending before production claim: commit and push on work, CI green, consolidate into main, apply D1 migration 0009, deploy Worker and frontend from the final main commit, then collect per-cron CPU/outcome metrics plus health/indexer lag, pending projections and unresolved attempts. Keep the resource-error baseline visible until that check is complete.
+
 ## 2026-12-19 — Verification tooling and integration recovery
 
 - Diagnosed the previous full local gate: its five failures were setup-related. Three browser checks could not locate Playwright's cached browser; localnet integration targeted the Cloud-reserved port 8000 and no Quickstart was running; the archive smoke script incorrectly included live API/Testnet calls and Node fetch bypassed the configured proxy.

@@ -3,7 +3,8 @@ import { env, exports } from "cloudflare:workers";
 import { describe, it, expect, beforeEach } from "vitest";
 import { FakeChain } from "./fake-chain";
 import { setChainOverride } from "../src/hooks";
-import { indexOnce, withLease, drainProjections } from "../src/reconcile";
+import { indexOnce, withLease, drainProjections, reconcileObligations } from "../src/reconcile";
+import { scheduledJobs } from "../src/index";
 
 const E = env as any; const DB = E.DB as D1Database;
 const call = (method: string, path: string, body?: unknown, headers: Record<string, string> = {}) =>
@@ -57,7 +58,7 @@ describe("I38: rate limiting", () => {
 });
 
 describe("I49: concurrent lease acquisition", () => {
-  beforeEach(async () => { await DB.prepare("DELETE FROM job_leases").run(); });
+  beforeEach(async () => { await DB.prepare("DELETE FROM job_leases").run(); await DB.prepare("DELETE FROM scheduler_cursors").run(); });
   it("of 12 simultaneous claimants exactly one runs", async () => {
     let running = 0, maxRunning = 0, ran = 0;
     const res = await Promise.all(Array.from({ length: 12 }, () => withLease(E, "relayer", 60, 1000, async () => { running++; maxRunning = Math.max(maxRunning, running); ran++; await new Promise((r) => setTimeout(r, 30)); running--; return "ran"; })));
@@ -71,6 +72,21 @@ describe("I49: concurrent lease acquisition", () => {
   it("the lease is released when the work throws, so the next run is not blocked", async () => {
     await expect(withLease(E, "boom", 60, 1000, async () => { throw new Error("x"); })).rejects.toThrow();
     expect(await withLease(E, "boom", 60, 1001, async () => "ok")).toBe("ok");
+  });
+});
+
+describe("scheduled worker dispatch", () => {
+  const at = (iso: string) => new Date(iso);
+  it("keeps one-minute indexing separate from ten-minute reconciliation and hourly housekeeping", () => {
+    expect(scheduledJobs("* * * * *", at("2026-12-19T12:01:00Z"))).toEqual({ indexer: true, reconcile: false, housekeeping: false });
+    expect(scheduledJobs("*/10 * * * *", at("2026-12-19T12:10:00Z"))).toEqual({ indexer: false, reconcile: true, housekeeping: false });
+    expect(scheduledJobs("17 * * * *", at("2026-12-19T12:17:00Z"))).toEqual({ indexer: false, reconcile: false, housekeeping: true });
+  });
+  it("dispatches the isolated five-minute sandbox trigger and ignores unknown expressions", () => {
+    expect(scheduledJobs("*/5 * * * *", at("2026-12-19T12:05:00Z"))).toEqual({ indexer: true, reconcile: false, housekeeping: false });
+    expect(scheduledJobs("*/5 * * * *", at("2026-12-19T12:10:00Z"))).toEqual({ indexer: true, reconcile: true, housekeeping: false });
+    expect(scheduledJobs("*/5 * * * *", at("2026-12-19T13:00:00Z"))).toEqual({ indexer: true, reconcile: true, housekeeping: true });
+    expect(scheduledJobs("0 * * * *", at("2026-12-19T13:00:00Z"))).toEqual({ indexer: false, reconcile: false, housekeeping: false });
   });
 });
 
@@ -97,7 +113,7 @@ describe("I42: cross-organisation reference integrity", () => {
 describe("I33: reordered and repeated event delivery cannot regress projections", () => {
   let chain: FakeChain;
   beforeEach(async () => {
-    for (const t of ["chain_events", "chain_obligations", "chain_policies", "chain_receipts", "indexer_cursor", "pending_projection", "reconcile_discrepancies"]) await DB.prepare(`DELETE FROM ${t}`).run();
+    for (const t of ["chain_events", "chain_obligations", "chain_policies", "chain_receipts", "indexer_cursor", "pending_projection", "reconcile_discrepancies", "scheduler_cursors"]) await DB.prepare(`DELETE FROM ${t}`).run();
     chain = new FakeChain(); setChainOverride(chain as any);
   });
   const ev = (n: number, topic: string, oid: string) => ({ id: `0000000100-${String(n).padStart(6, "0")}`, ledger: 100 + n, tx_hash: "ab".repeat(32), topic, payload: { id: oid } });
@@ -121,5 +137,57 @@ describe("I33: reordered and repeated event delivery cannot regress projections"
     const r = await drainProjections(E, chain, E.CLEARING_CONTRACT_ID, 5000);
     expect(r.pending, JSON.stringify(await DB.prepare('SELECT last_error FROM pending_projection').all())).toBe(0);
     expect(await DB.prepare("SELECT version FROM chain_obligations WHERE id = ?").bind(id(2)).first<any>()).toMatchObject({ version: 1 });
+  });
+  it("bounds each index invocation and resumes the durable event cursor on the next invocation", async () => {
+    chain.events = Array.from({ length: 125 }, (_, i) => ({
+      id: `0000000100-${String(i + 1).padStart(6, "0")}`, ledger: 100 + i, tx_hash: "cd".repeat(32), topic: "unrelated", payload: { sequence: i + 1 },
+    }));
+    chain.ledger = 1000;
+    const first = await indexOnce(E, chain, E.CLEARING_CONTRACT_ID, 5000);
+    expect(first.events).toBe(100); // 50 events per page, at most two pages per invocation
+    expect((await DB.prepare("SELECT COUNT(*) AS n FROM chain_events").first<any>()).n).toBe(100);
+    const second = await indexOnce(E, chain, E.CLEARING_CONTRACT_ID, 5001);
+    expect(second.events).toBe(25);
+    expect((await DB.prepare("SELECT COUNT(*) AS n FROM chain_events").first<any>()).n).toBe(125);
+  });
+  it("drains pending projections in bounded, restartable batches", async () => {
+    for (let i = 1; i <= 25; i++) {
+      const oid = id(100 + i);
+      chain.addObligation({ id: oid, debtor: "GD", creditor: "GC", amount: "1", remaining: "1" } as any);
+      await DB.prepare("INSERT INTO pending_projection (contract_id,kind,subject,enqueued_at) VALUES (?,?,?,?)").bind(E.CLEARING_CONTRACT_ID, "obligation", oid, i).run();
+    }
+    const a = await drainProjections(E, chain, E.CLEARING_CONTRACT_ID, 5000);
+    expect(a).toMatchObject({ done: 10, pending: 15 });
+    const b = await drainProjections(E, chain, E.CLEARING_CONTRACT_ID, 5001);
+    expect(b).toMatchObject({ done: 10, pending: 5 });
+    const c = await drainProjections(E, chain, E.CLEARING_CONTRACT_ID, 5002);
+    expect(c).toMatchObject({ done: 5, pending: 0 });
+  });
+  it("round-robins READY proposals with a durable cursor", async () => {
+    await DB.prepare("INSERT INTO orgs (id,name,kind,created_at) VALUES ('org_cursor','Cursor org','real',1)").run();
+    await DB.prepare("INSERT INTO snapshots (org_id,id,contract_id,ledger,snapshot_hash,snapshot_json,created_by,created_at) VALUES ('org_cursor','snap_cursor','C',1,'h','{}','x',1)").run();
+    for (const pid of ["p1", "p2", "p3"]) {
+      await DB.prepare("INSERT INTO proposals (org_id,id,snapshot_id,solve_status,result_json,status,created_by,created_at,updated_at,batch_id) VALUES ('org_cursor',?,'snap_cursor','OPTIMAL','{}','READY','x',1,1,?)").bind(pid, `batch-${pid}`).run();
+    }
+    const { resolveInFlight } = await import("../src/reconcile");
+    await resolveInFlight(E, chain, 5000, 0, 2);
+    expect(JSON.parse((await DB.prepare("SELECT cursor FROM scheduler_cursors WHERE name='ready_external_settlement'").first<any>()).cursor)).toEqual({ org_id: "org_cursor", id: "p2" });
+    await resolveInFlight(E, chain, 5001, 0, 2);
+    expect(JSON.parse((await DB.prepare("SELECT cursor FROM scheduler_cursors WHERE name='ready_external_settlement'").first<any>()).cursor)).toEqual({ org_id: "org_cursor", id: "p1" });
+  });
+  it("round-robins obligation reconciliation past a chain-missing projection", async () => {
+    for (let i = 1; i <= 3; i++) {
+      const oid = id(i);
+      await DB.prepare(`INSERT INTO chain_obligations (contract_id,id,version,debtor,creditor,original_amount,remaining,state,due,partial_allowed,priority,doc_commitment,created_ledger,updated_ledger,verified_ledger)
+        VALUES (?, ?, 1, 'GD', 'GC', '1', '1', 'Accepted', 0, 1, 1, ?, 1, 1, 1)`).bind(E.CLEARING_CONTRACT_ID, oid, "0".repeat(64)).run();
+      if (i > 1) chain.addObligation({ id: oid, debtor: "GD", creditor: "GC", amount: "1", remaining: "1" } as any);
+    }
+    await reconcileObligations(E, chain, E.CLEARING_CONTRACT_ID, 1, 5000);
+    expect((await DB.prepare("SELECT cursor FROM scheduler_cursors WHERE name = ?").bind(`obligation_reconcile:${E.CLEARING_CONTRACT_ID}`).first<any>()).cursor).toBe(id(1));
+    await reconcileObligations(E, chain, E.CLEARING_CONTRACT_ID, 1, 5001);
+    expect((await DB.prepare("SELECT cursor FROM scheduler_cursors WHERE name = ?").bind(`obligation_reconcile:${E.CLEARING_CONTRACT_ID}`).first<any>()).cursor).toBe(id(2));
+    await reconcileObligations(E, chain, E.CLEARING_CONTRACT_ID, 1, 5002);
+    expect((await DB.prepare("SELECT cursor FROM scheduler_cursors WHERE name = ?").bind(`obligation_reconcile:${E.CLEARING_CONTRACT_ID}`).first<any>()).cursor).toBe(id(3));
+    expect((await DB.prepare("SELECT COUNT(*) AS n FROM reconcile_discrepancies WHERE kind='OBLIGATION_MISSING_ON_CHAIN'").first<any>()).n).toBe(1);
   });
 });
