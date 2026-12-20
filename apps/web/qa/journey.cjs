@@ -12,7 +12,6 @@ const START = Number(process.env.START || 1); const log = []; const L = (s) => {
   for (let i = 0; i < 3; i++) { const ctx = await b.newContext({ viewport: { width: W, height: 900 } }); const p = await ctx.newPage(); await shim.install(p, keys[i]); p.on("pageerror", (e) => L(`pageerror[${i}] ${e.message}`)); P.push(p); }
   const go = async (p, path) => { await p.goto(base + "/app" + path, { waitUntil: "domcontentloaded" }); await p.waitForTimeout(2500); };
   const shot = (p, n) => p.screenshot({ path: `${shots}-${n}-${W}.png` });
-  const toast = async (p) => { await p.waitForTimeout(1500); };
   // 1 onboarding
   for (let i = 0; i < 3; i++) { const p = P[i]; await go(p, ""); if (START > 1) { await p.getByRole("button", { name: /connect wallet/i }).click(); await p.getByText("Action required").waitFor({ timeout: 20000 }); continue; } await p.getByRole("button", { name: /connect wallet/i }).click(); const inp = p.locator("input").first(); await inp.waitFor({ timeout: 20000 }); await inp.fill(names[i]); await p.getByRole("button", { name: /create organisation/i }).click(); await p.getByText("Action required").waitFor({ timeout: 20000 }); L(`1 onboarding: org ${names[i]} for ${keys[i].publicKey()}`); }
   if (START <= 1) await shot(P[0], "01-overview");

@@ -26,7 +26,11 @@ export interface NavGroup { title: string; items: NavItem[] }
 
 export function docsNav(): NavGroup[] {
   const groups: NavGroup[] = [];
-  for (const a of articles("docs")) { let g = groups.find((x) => x.title === a.group); if (!g) groups.push((g = { title: a.group, items: [] })); g.items.push({ href: `/docs/${a.slug}`, title: a.title }); }
+  for (const a of articles("docs")) {
+    let g = groups.find((x) => x.title === a.group);
+    if (!g) { g = { title: a.group, items: [] }; groups.push(g); }
+    g.items.push({ href: `/docs/${a.slug}`, title: a.title });
+  }
   return groups;
 }
 export function developersNav(): NavGroup[] {

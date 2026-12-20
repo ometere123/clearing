@@ -1,0 +1,49 @@
+{
+  "format": "clearing-genuine-wallet-account-recovery/1",
+  "network": "stellar-testnet",
+  "observed_at": "2026-12-20T10:00:00.675Z",
+  "extension": {
+    "name": "Varial Wallet",
+    "version": "5.54.0",
+    "genuine_installed_extension": true,
+    "isolated_persistent_chromium_profiles": 2,
+    "generated_wallet_accounts": "disposable; no key or recovery phrase recorded"
+  },
+  "checks": {
+    "first_account_funded": true,
+    "csrf_recovery": {
+      "ok": true,
+      "note": "mutation succeeded after the CSRF token was dropped; the client refreshed it via POST /v1/session/csrf"
+    },
+    "reload_keeps_session": true,
+    "extension_active_after_create": "Account 2",
+    "account_change": {
+      "blocked_before_submission": true,
+      "rejected_wallet_popup": false,
+      "alert_text": "Varial has not given this site access to GCXRH…MRPE. Reconnect your wallet (sign out and sign in again) before signing. | ",
+      "reference": "EDGE-ACCOUNT-CHANGE-1797760763834"
+    },
+    "back_to_first_account": "Account 1",
+    "switched_back_to_first_account": true
+  },
+  "on_chain_safety_check": {
+    "provider": "Horizon Testnet",
+    "account_recent_transaction_query_at": "2026-12-20T10:00:00.675Z",
+    "recent_transactions": [
+      {
+        "created_at": "2026-12-20T09:58:56Z",
+        "hash": "4b542e16f8b0388fd2d12bb8898ce13c140736fdfba4c0623044bb2739c7d288",
+        "successful": true,
+        "operation_count": 1,
+        "operation_type": "create_account",
+        "source": "Friendbot"
+      }
+    ],
+    "account_change_obligation_submitted": false,
+    "reason": "The app showed ACCOUNT_CHANGED before wallet approval. Horizon history contained only the Friendbot create_account transaction during this run; no contract registration was submitted."
+  },
+  "limitations": [
+    "No video was recorded for this account-switch regression; the separate dated-invoice settlement recordings cover the successful flow and wallet-decline/recovery path.",
+    "This is internal Testnet QA, not an external security review."
+  ]
+}

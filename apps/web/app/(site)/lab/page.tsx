@@ -88,7 +88,8 @@ function Testnet() {
   const ctl = useRef<AbortController | null>(null);
   async function go() {
     setSteps([]); setRes(null); setErr(null); setRunning(true);
-    const c = (ctl.current = new AbortController());
+    const c = new AbortController();
+    ctl.current = c;
     try { const { runJudgeOnTestnet } = await import("@/lib/judge-run"); setRes(await runJudgeOnTestnet((s) => setSteps((x) => [...x, s]), c.signal)); }
     catch (e: any) { setErr(e?.message ?? String(e)); } finally { setRunning(false); }
   }

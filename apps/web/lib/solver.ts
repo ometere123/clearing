@@ -1,7 +1,7 @@
 "use client";
 // The same Rust optimizer the Worker and CLI run, compiled to WASM and executed in the browser, plus the independent TS verifier.
 import { parseSnapshot, type Snapshot } from "@clearing-stellar/schema";
-import { verifyResult, type Verdict } from "@clearing-stellar/verifier";
+import { type Verdict } from "@clearing-stellar/verifier";
 
 export interface Solved { result: any; verdict: Verdict; ms: number }
 export class SolveCancelled extends Error { constructor() { super("Solve cancelled"); this.name = "SolveCancelled"; } }

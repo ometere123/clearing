@@ -1,0 +1,36 @@
+{
+  "format": "clearing.worker-health-supervision/1",
+  "observed_at": "2026-12-20T11:11:28Z",
+  "monitor": {
+    "file": "evidence/operations/worker-health-2026-12-20T08-41-51.366Z.jsonl",
+    "started_at": "2026-12-20T08:41:51.366Z",
+    "intended_end_at": "2026-12-21T08:41:51.366Z",
+    "interval_ms": 60000,
+    "duration_ms": 86400000,
+    "samples_observed": 150,
+    "ended": false
+  },
+  "process": {
+    "pid": 109267,
+    "ppid": 600,
+    "state": "S",
+    "status": "running",
+    "role": "separate long-lived OS process; not attached to the browser test process",
+    "note": "Collection can continue after this turn while the managed Cloud environment remains running. Environment teardown is outside the process guarantee."
+  },
+  "last_sample": {
+    "sampled_at": "2026-12-20T11:10:51.418Z",
+    "http_status": 200,
+    "latency_ms": 531,
+    "status": "ok",
+    "rpc_ok": true,
+    "lag_ledgers": 11,
+    "gap_detected": false
+  },
+  "retention": {
+    "local_file_mode": "600",
+    "append_only_jsonl": true,
+    "credentials_or_headers_recorded": false
+  },
+  "follow_up": "Run pnpm worker:health:summary evidence/operations/worker-health-2026-12-20T08-41-51.366Z.jsonl at/after intended_end_at, then query Cloudflare scheduled analytics and read-only D1 state for the same window as described in docs/PERFORMANCE.md."
+}

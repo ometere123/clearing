@@ -1,11 +1,11 @@
 import React from "react";
-import { useCurrentFrame, useVideoConfig } from "remotion";
+import { useCurrentFrame } from "remotion";
 import { C, F, S } from "../lib/theme";
 import { FLAGSHIP, LINKS } from "../lib/data";
 import { ramp } from "../lib/ui";
 
 export const EndScene: React.FC<{ vertical?: boolean }> = ({ vertical }) => {
-  const f = useCurrentFrame(); const { width, height } = useVideoConfig();
+  const f = useCurrentFrame();
   const pad = vertical ? 64 : 140; const o = (a: number) => ({ opacity: ramp(f, a, a + 20), transform: `translateY(${(1 - ramp(f, a, a + 20)) * 10}px)` });
   return (
     <div style={{ position: "absolute", inset: 0 }}>

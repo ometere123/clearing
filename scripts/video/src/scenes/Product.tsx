@@ -6,7 +6,7 @@ import { Figure, Footage, Note, ramp, Key } from "../lib/ui";
 const FULL: Key[] = [[0, 960, 540, 1.0], [9000, 960, 540, 1.0]]; // footage is recorded at CSS zoom 2.0 and shown full-frame, so no line is cut
 // Fig. 4: live /demo. Source seconds 7.0 to 20.0 of the recording (cap 20, then cap 10, then cap 40) play in the scene's own duration.
 export const DemoScene: React.FC<{ dur: number }> = ({ dur }) => {
-  const f = useCurrentFrame(); const { fps, width, height } = useVideoConfig(); const t = f / fps;
+  const f = useCurrentFrame(); const { fps, width, height } = useVideoConfig();
   const box = { x: 96, y: 150, w: 1387, h: 780 }; const rate = 13.0 / dur;
   const open = ramp(f, 0, 24); const r = open * Math.hypot(width, height);
   return (

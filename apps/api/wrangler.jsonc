@@ -6,6 +6,15 @@
   "compatibility_flags": [
     "nodejs_compat"
   ],
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "invocation_logs": false,
+      "persist": true
+    }
+  },
   "d1_databases": [
     {
       "binding": "DB",
@@ -73,6 +82,15 @@
           ]
         }
       ],
+      "observability": {
+        "enabled": true,
+        "logs": {
+          "enabled": true,
+          "head_sampling_rate": 1,
+          "invocation_logs": false,
+          "persist": true
+        }
+      },
       "vars": {
         "STELLAR_NETWORK": "testnet",
         "STELLAR_NETWORK_PASSPHRASE": "Test SDF Network ; September 2015",

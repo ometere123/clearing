@@ -8,7 +8,7 @@ import * as THREE from "three";
 
 // Fig. 1 (cold open) and Fig. 2 (the constraint problem) share one continuous 3D figure.
 export const GraphScene: React.FC<{ mode: "cold" | "constraints"; vertical?: boolean; offset: number }> = ({ mode, vertical, offset }) => {
-  const local = useF(); const real = useCurrentFrame(); const { fps, width, height } = useVideoConfig();
+  const local = useF(); const real = useCurrentFrame(); const { fps, width } = useVideoConfig();
   const T = offset + real / fps; // continuous motion time (not warped)
   const L = local / fps;
   const cold = mode === "cold";
@@ -62,7 +62,6 @@ export const GraphScene: React.FC<{ mode: "cold" | "constraints"; vertical?: boo
       <div style={{ gridColumn: vertical ? "1 / span 2" : undefined, fontFamily: F.mono, fontSize: 32, color: C.ink, opacity: ramp(L, 21.2 * k, 22 * k) }}>240 = 210 + 30</div>
     </div>
   );
-  const a = P("A"), b = P("B"), c = P("C");
   return (
     <Figure fig={cold ? "Fig. 1" : "Fig. 2"} title={cold ? "Companies owe each other in circles." : "Each party's limits decide what can clear."} local={local} vertical={vertical}>
       <Graph3D cam={cam} s={s} fog={vertical ? [10, 28] : [6, 15]} box={box} />

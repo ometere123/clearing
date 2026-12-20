@@ -1,10 +1,10 @@
 // Targeted regressions for security-matrix rows I25, I33, I38, I42, I49, I50 (see docs/SECURITY_MATRIX_STATUS.md).
 import { env, exports } from "cloudflare:workers";
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import { FakeChain } from "./fake-chain";
 import { setChainOverride } from "../src/hooks";
 import { indexOnce, withLease, drainProjections, reconcileObligations } from "../src/reconcile";
-import { scheduledJobs } from "../src/index";
+import { measureScheduledPhase, scheduledJobs } from "../src/index";
 
 const E = env as any; const DB = E.DB as D1Database;
 const call = (method: string, path: string, body?: unknown, headers: Record<string, string> = {}) =>
@@ -91,6 +91,27 @@ describe("scheduled worker dispatch", () => {
     expect(scheduledJobs("*/5 * * * *", at("2026-12-19T12:10:00Z"))).toEqual({ indexer: true, reconcile: true, housekeeping: false });
     expect(scheduledJobs("*/5 * * * *", at("2026-12-19T13:00:00Z"))).toEqual({ indexer: true, reconcile: true, housekeeping: true });
     expect(scheduledJobs("0 * * * *", at("2026-12-19T13:00:00Z"))).toEqual({ indexer: false, reconcile: false, housekeeping: false });
+  });
+  it("logs phase boundaries and lease skips without exposing exception messages", async () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      await expect(measureScheduledPhase("* * * * *", Date.parse("2026-12-20T10:10:00Z"), "indexer_lease", async () => "LEASE_HELD"))
+        .resolves.toBe("LEASE_HELD");
+      const entries = log.mock.calls.map(([line]) => JSON.parse(String(line)));
+      expect(entries.map((e) => [e.event, e.outcome])).toEqual([["scheduled_phase_start", undefined], ["scheduled_phase_finish", "lease_held"]]);
+      expect(entries.every((e) => e.phase === "indexer_lease" && e.cron === "* * * * *")).toBe(true);
+
+      await expect(measureScheduledPhase("* * * * *", Date.parse("2026-12-20T10:11:00Z"), "index_once", async () => {
+        throw new Error("sensitive RPC response text must not enter logs");
+      })).rejects.toThrow("sensitive RPC response text");
+      const failure = JSON.parse(String(error.mock.calls.at(-1)?.[0]));
+      expect(failure).toMatchObject({ event: "scheduled_phase_finish", outcome: "error", error_type: "Error", phase: "index_once" });
+      expect(JSON.stringify(failure)).not.toContain("sensitive RPC response text");
+    } finally {
+      log.mockRestore();
+      error.mockRestore();
+    }
   });
 });
 

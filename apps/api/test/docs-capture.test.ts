@@ -1,6 +1,6 @@
 // Captures REAL request/response pairs for the developer documentation by driving the actual Worker (deterministic test chain).
 // Run via `pnpm docs:capture`; output lines marked @@CAP@@ are collected into apps/web/content/generated/captures.json.
-import { env, exports } from "cloudflare:workers";
+import { exports } from "cloudflare:workers";
 import { describe, it, expect, beforeEach } from "vitest";
 import { Keypair } from "@stellar/stellar-sdk";
 import { FakeChain } from "./fake-chain";
@@ -9,7 +9,6 @@ import { ENDPOINTS } from "../src/api-spec";
 import snapshot from "../../web/content/fixtures/flagship-snapshot.json";
 import result from "../../web/content/fixtures/flagship-result.json";
 
-const E = env as any;
 const enc = (s: string) => new TextEncoder().encode(s);
 const b64 = (u: Uint8Array) => Buffer.from(u).toString("base64");
 const seed = (label: string) => Keypair.fromRawEd25519Seed(Buffer.from(enc(label.padEnd(32, "."))).subarray(0, 32));

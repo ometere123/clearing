@@ -1,5 +1,5 @@
 import React from "react";
-import { Sequence, useVideoConfig } from "remotion";
+import { useVideoConfig } from "remotion";
 import { C, F, S } from "../lib/theme";
 import { RECOVERY, short } from "../lib/data";
 import { Figure, Footage, ramp, Key, useF } from "../lib/ui";

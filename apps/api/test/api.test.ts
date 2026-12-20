@@ -1,7 +1,6 @@
 import { env, exports } from "cloudflare:workers";
 import { describe, it, expect, beforeEach } from "vitest";
 import { Keypair } from "@stellar/stellar-sdk";
-import { sha256Hex } from "@clearing-stellar/schema";
 import { FakeChain } from "./fake-chain";
 import { setChainOverride } from "../src/hooks";
 import { indexOnce, withLease, reconcileProposal, resolveInFlight } from "../src/reconcile";

@@ -37,6 +37,6 @@ describe("API documentation is coupled to the implementation", () => {
     }
   });
   it("documented error table matches the server's ApiError status mapping", () => {
-    for (const [code, status] of ERROR_CODES) if (code !== "RATE_LIMITED" || true) expect(new ApiError(code as any, "x").status, code).toBe(status);
+    for (const [code, status] of ERROR_CODES) expect(new ApiError(code as any, "x").status, code).toBe(status);
   });
 });

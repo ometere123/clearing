@@ -6,14 +6,14 @@ import { parseSnapshot, snapshotHash, SchemaError, deadlineWeight, referenceDay,
 import { verifyResult } from "@clearing-stellar/verifier";
 import { buildPlan } from "@clearing-stellar/soroban";
 import { ApiError } from "./errors";
-import type { AppEnv, Env } from "./env";
+import type { AppEnv } from "./env";
 import { getChain } from "./hooks";
 import { solveSnapshot, SolverInputError, MAX_SNAPSHOT_BYTES } from "./solver/index";
 import { issueChallenge, verifyChallenge, loadSession, SESSION_TTL } from "./session";
 import { b64, hex, sha256, seal, randomToken } from "./crypto";
 import { planFromJson, planToJson, type PlanJson } from "./plan-json";
 import { reconcileProposal } from "./reconcile";
-import { HEX64, GADDR, ROLES, SnapshotZ, S } from "./schemas";
+import { HEX64, GADDR, S } from "./schemas";
 const nowS = (c: Context<AppEnv>) => c.var.now();
 
 /** The cap a settlement may actually use: the per-settlement limit, further bounded by whatever is left of the cumulative period budget. */

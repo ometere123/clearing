@@ -121,6 +121,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: bash scripts/build-solver-wasm.sh
       - run: cargo build --release -p clearing-optimizer
+      - name: Static lint (Biome)
+        run: pnpm lint
       - name: Typecheck
         run: pnpm -r --if-present typecheck
       - name: Unit, D1 (workerd), API, SDK, CLI, baseline tests

@@ -1,6 +1,5 @@
 import React from "react";
 import { C, F } from "../lib/theme";
-import { FLAGSHIP } from "../lib/data";
 import { Paper } from "../lib/ui";
 import { Graph3D, Cam } from "../lib/Graph3D";
 

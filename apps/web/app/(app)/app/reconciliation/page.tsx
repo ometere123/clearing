@@ -5,7 +5,7 @@ import { buildReview } from "@clearing-stellar/soroban";
 import { transferPlan } from "@clearing-stellar/schema";
 import { api } from "@/lib/api";
 import { useSession } from "@/components/Session";
-import { Amount, DataTable, Empty, Notice, PageHeader, Panel, Stat, useAsset, type Col } from "@/components/app/ui";
+import { DataTable, Empty, Notice, PageHeader, Panel, Stat, useAsset, type Col } from "@/components/app/ui";
 import { EXPLORER, fmtAmount, shortHash } from "@/lib/format";
 import { planFromApi } from "@/lib/plan";
 

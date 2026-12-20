@@ -1,0 +1,332 @@
+{
+  "format": "clearing-due-date-csv-e2e-v1",
+  "network": "stellar-testnet",
+  "started_at": "2026-12-20T08:12:54.778Z",
+  "production_url": "https://clearing-web.vercel.app",
+  "frontend_release": "9d7429c979143794a68c3a8179e08a2fedf47173",
+  "contract_id": "CBYTDWS4P7RJR73UTXCF23FZ5HESZIQ7HG655Z3RWJZ2ODQABTQGBTSW",
+  "token_id": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+  "wallet_signer": "Genuine Varial 5.54.0 Chrome extension in two isolated persistent Chromium profiles; no test signer used for wallet interactions",
+  "participants": {
+    "creditor": "GDHMC…XEVUH",
+    "debtor": "GDLFX…NHGHV"
+  },
+  "funding": "Testnet Friendbot XLM, Circle Testnet USDC trustlines and USDC bought in the product wallet workflow",
+  "organization_ids": [
+    "org_a72f09bc84a825d8301ddd32",
+    "org_a1c368b7aac576a5871ec05e"
+  ],
+  "network_id": "net_a9c0cdd4069b12487203096d",
+  "invalid_date_rejected": true,
+  "duplicate_obligation_rejected": true,
+  "import_dates": {
+    "overdue": "2026-12-19",
+    "later": "2027-02-18",
+    "amount_base_units": "200000000"
+  },
+  "interrupted_import": {
+    "first_row_registered": true,
+    "first_popup": "/sign-transaction approved in Varial",
+    "second_row_declined": true,
+    "second_popup": "/sign-transaction rejected in Varial"
+  },
+  "draft_restored": true,
+  "resumed_import": {
+    "second_row_registered": true,
+    "reloaded_draft_resumed": true,
+    "signed_by_extension": true
+  },
+  "onchain_before_settlement": {
+    "urgent": {
+      "id": "f0c397943c7e7a8a3dcd15f7e5616d2561b615dad1d5601a298335ec33884948",
+      "due_unix": 1797638400,
+      "state": "Proposed",
+      "original_amount": "200000000"
+    },
+    "later": {
+      "id": "b0f032aeef7eee41ef61f721403b3a03d95c35608ad5e8665d4adbbaf915ddb9",
+      "due_unix": 1802908800,
+      "state": "Proposed",
+      "original_amount": "200000000"
+    }
+  },
+  "debtor_acceptance": {
+    "both_accepted": true,
+    "due_dates_unchanged": true
+  },
+  "network_discovery": [
+    {
+      "id": "b0f032aeef7eee41ef61f721403b3a03d95c35608ad5e8665d4adbbaf915ddb9",
+      "state": "Accepted",
+      "remaining": "200000000"
+    },
+    {
+      "id": "f0c397943c7e7a8a3dcd15f7e5616d2561b615dad1d5601a298335ec33884948",
+      "state": "Accepted",
+      "remaining": "200000000"
+    }
+  ],
+  "optimization": {
+    "snapshot_hash": "e0bd4c0c7995253eee2454ce10d7d6a50c270b85fd1e344a4a2c009238ae25a0",
+    "weights_by_reference": {
+      "DUE-URGENT-1797754374778": 4,
+      "DUE-LATER-1797754374778": 1
+    },
+    "clearings": [
+      {
+        "id": "f0c397943c7e7a8a3dcd15f7e5616d2561b615dad1d5601a298335ec33884948",
+        "amount": "200000000"
+      }
+    ],
+    "result": {
+      "D": "200000000",
+      "W": "800000000",
+      "cash_moved": "200000000"
+    }
+  },
+  "authorization_entry_declined": {
+    "wallet": "genuine Varial extension",
+    "approval_count_unchanged": true,
+    "error_shown": true
+  },
+  "settlement": {
+    "batch_id": "5bc826adb77895e458683cc11b8c1861eaf28ed86bac7db501187af831a24233",
+    "tx_hash": "5129d4442bfeef54dfa21a167564ff46c51bd5aad072a51ec3a0a0cdfa6ce7e8",
+    "proof_path": "/proof/5bc826adb77895e458683cc11b8c1861eaf28ed86bac7db501187af831a24233",
+    "receipt": {
+      "batch_id": {
+        "0": 91,
+        "1": 200,
+        "2": 38,
+        "3": 173,
+        "4": 183,
+        "5": 120,
+        "6": 149,
+        "7": 228,
+        "8": 88,
+        "9": 104,
+        "10": 60,
+        "11": 193,
+        "12": 27,
+        "13": 140,
+        "14": 24,
+        "15": 97,
+        "16": 234,
+        "17": 242,
+        "18": 142,
+        "19": 216,
+        "20": 107,
+        "21": 172,
+        "22": 125,
+        "23": 181,
+        "24": 1,
+        "25": 24,
+        "26": 122,
+        "27": 248,
+        "28": 49,
+        "29": 162,
+        "30": 66,
+        "31": 51
+      },
+      "cash_moved": "200000000",
+      "cert_hash": {
+        "0": 92,
+        "1": 141,
+        "2": 174,
+        "3": 110,
+        "4": 29,
+        "5": 125,
+        "6": 136,
+        "7": 55,
+        "8": 21,
+        "9": 84,
+        "10": 67,
+        "11": 18,
+        "12": 195,
+        "13": 125,
+        "14": 210,
+        "15": 132,
+        "16": 97,
+        "17": 53,
+        "18": 224,
+        "19": 17,
+        "20": 75,
+        "21": 7,
+        "22": 239,
+        "23": 168,
+        "24": 242,
+        "25": 187,
+        "26": 196,
+        "27": 208,
+        "28": 162,
+        "29": 77,
+        "30": 102,
+        "31": 200
+      },
+      "clearings": [
+        {
+          "amount": "200000000",
+          "id": {
+            "0": 240,
+            "1": 195,
+            "2": 151,
+            "3": 148,
+            "4": 60,
+            "5": 126,
+            "6": 122,
+            "7": 138,
+            "8": 61,
+            "9": 205,
+            "10": 21,
+            "11": 247,
+            "12": 229,
+            "13": 97,
+            "14": 109,
+            "15": 37,
+            "16": 97,
+            "17": 182,
+            "18": 21,
+            "19": 218,
+            "20": 209,
+            "21": 213,
+            "22": 96,
+            "23": 26,
+            "24": 41,
+            "25": 131,
+            "26": 53,
+            "27": 236,
+            "28": 51,
+            "29": 136,
+            "30": 73,
+            "31": 72
+          },
+          "remaining_after": "0",
+          "version_after": 3
+        }
+      ],
+      "gross_discharge": "200000000",
+      "ledger": 6346227,
+      "net": [
+        "-200000000",
+        "200000000"
+      ],
+      "participants": [
+        "GDHMC3BGQ2ZLFHBPOQ2XWI7BUOTOL4PXZYNLWQP43YB4DKOYDN5XEVUH",
+        "GDLFXPFVWHYCNI2O2VNOWKBK6MJN3Z4DGGAQFPQP67OOEYT2BHMNHGHV"
+      ],
+      "snapshot_hash": {
+        "0": 224,
+        "1": 189,
+        "2": 76,
+        "3": 12,
+        "4": 121,
+        "5": 149,
+        "6": 37,
+        "7": 62,
+        "8": 238,
+        "9": 36,
+        "10": 84,
+        "11": 206,
+        "12": 16,
+        "13": 215,
+        "14": 214,
+        "15": 165,
+        "16": 12,
+        "17": 39,
+        "18": 11,
+        "19": 133,
+        "20": 253,
+        "21": 30,
+        "22": 52,
+        "23": 74,
+        "24": 74,
+        "25": 44,
+        "26": 0,
+        "27": 146,
+        "28": 56,
+        "29": 174,
+        "30": 37,
+        "31": 160
+      },
+      "token": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+      "transfers_hash": {
+        "0": 133,
+        "1": 122,
+        "2": 39,
+        "3": 27,
+        "4": 81,
+        "5": 246,
+        "6": 128,
+        "7": 251,
+        "8": 192,
+        "9": 131,
+        "10": 31,
+        "11": 1,
+        "12": 222,
+        "13": 231,
+        "14": 186,
+        "15": 196,
+        "16": 124,
+        "17": 110,
+        "18": 61,
+        "19": 137,
+        "20": 128,
+        "21": 80,
+        "22": 133,
+        "23": 17,
+        "24": 26,
+        "25": 52,
+        "26": 247,
+        "27": 206,
+        "28": 19,
+        "29": 86,
+        "30": 212,
+        "31": 150
+      }
+    },
+    "post_state": {
+      "urgent_remaining": "0",
+      "later_remaining": "200000000",
+      "urgent_due_unix": 1797638400,
+      "later_due_unix": 1802908800
+    }
+  },
+  "browser_receipt_verification": true,
+  "proof_bundle": {
+    "file": "evidence/testnet/due-invoice-import-2026-12-20T08-12-54-774Z.json",
+    "batch_id": "5bc826adb77895e458683cc11b8c1861eaf28ed86bac7db501187af831a24233",
+    "tx_hash": "5129d4442bfeef54dfa21a167564ff46c51bd5aad072a51ec3a0a0cdfa6ce7e8",
+    "snapshot_hash": "e0bd4c0c7995253eee2454ce10d7d6a50c270b85fd1e344a4a2c009238ae25a0",
+    "receipt_ledger": 6346227
+  },
+  "finished_at": "2026-12-20T08:20:01.693Z",
+  "video_resolution": "1920x1080",
+  "wallet_profile_isolation": {
+    "profiles": 2,
+    "distinct_public_accounts": true,
+    "extension_version": "5.54.0",
+    "extension_crx_sha256": "a35f8c7a908ad0d54ee2165b8a19a6682d167c5007f484ab6021dd3689300b33"
+  },
+  "release_identity": {
+    "git_sha": "9d7429c979143794a68c3a8179e08a2fedf47173",
+    "git_ref": "main",
+    "deployment": "frontend",
+    "verified_at": "2026-12-20T08:37:57Z",
+    "source": "GET https://clearing-web.vercel.app/release"
+  },
+  "wallet_signatures": {
+    "invoice_registration": {
+      "approved": 2,
+      "declined": 1
+    },
+    "settlement_authorizations": {
+      "approved": 2,
+      "declined": 1
+    },
+    "additional_testnet_funding_and_policy_signatures": "completed through the genuine extension"
+  },
+  "video_evidence": {
+    "status": "incomplete",
+    "details": "continuous 1080p recordings were captured; creditor recording is complete, debtor recording ended before settlement. No complete two-profile video is claimed."
+  }
+}

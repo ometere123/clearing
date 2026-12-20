@@ -14,18 +14,20 @@
     "build:solver": "bash scripts/build-solver-wasm.sh",
     "test": "pnpm -r --if-present test",
     "typecheck": "pnpm -r --if-present typecheck",
-    "lint": "pnpm -r --if-present lint"
+    "lint": "biome lint apps packages scripts",
+    "worker:health:summary": "node scripts/summarize-worker-health.mjs"
   },
   "devDependencies": {
     "@apidevtools/swagger-parser": "^13.1.0",
+    "@biomejs/biome": "2.6.11",
+    "@clearing-stellar/baselines": "workspace:*",
+    "@clearing-stellar/schema": "workspace:*",
+    "@clearing-stellar/verifier": "workspace:*",
+    "@clearing/fixtures": "workspace:*",
     "@types/node": "^22.0.0",
     "tsup": "^9.0.0",
     "tsx": "^4.23.16",
     "typescript": "^5.9.0",
-    "vitest": "^3.2.0",
-    "@clearing/fixtures": "workspace:*",
-    "@clearing-stellar/baselines": "workspace:*",
-    "@clearing-stellar/verifier": "workspace:*",
-    "@clearing-stellar/schema": "workspace:*"
+    "vitest": "^3.2.0"
   }
 }

@@ -20,7 +20,6 @@ const serveUrl = await bundle({ entryPoint: join(here, "src", "index.ts"), publi
 const comp = (id) => selectComposition({ serveUrl, id, browserExecutable, chromiumOptions });
 
 // Captions: parse the cue arrays out of timeline.ts (the same source the video burns in).
-const tl = readFileSync(join(here, "src", "lib", "timeline.ts"), "utf8");
 const cuts = JSON.parse(readFileSync(join(here, "src", "lib", "cuts.json"), "utf8")); const cues = (name) => (name === "LANDSCAPE_CUES" ? cuts.landscape.cues : cuts.vertical.cues);
 const ts = (s) => { const ms = Math.round(s * 1000); const h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, sec = Math.floor(ms / 1000) % 60; return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")},${String(ms % 1000).padStart(3, "0")}`; };
 const srt = (list) => list.map((c, i) => `${i + 1}\n${ts(c.start)} --> ${ts(c.end)}\n${c.text}\n`).join("\n");

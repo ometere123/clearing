@@ -70,7 +70,7 @@ export function parseObligationCsv(text: string): { rows: CsvObligation[]; error
     const weightS = head.includes("weight") ? col(r, "weight") : "1", partialS = head.includes("partial") ? col(r, "partial").toLowerCase() : "true";
     const dueS = head.includes("due") ? col(r, "due") : "";
     if (!ref) return void errors.push({ line: ln, message: "ref required" });
-    if (/[\u0000-\u001f\u007f]/.test(ref)) return void errors.push({ line: ln, message: "ref cannot contain control characters" });
+    if (/\p{Cc}/u.test(ref)) return void errors.push({ line: ln, message: "ref cannot contain control characters" });
     if (seen.has(`${creditor}|${ref}`)) return void errors.push({ line: ln, message: `duplicate ref ${ref} for creditor` });
     if (!/^G[A-Z2-7]{55}$/.test(debtor) || !/^G[A-Z2-7]{55}$/.test(creditor)) return void errors.push({ line: ln, message: "debtor/creditor must be Stellar G… addresses" });
     if (debtor === creditor) return void errors.push({ line: ln, message: "debtor and creditor are the same" });

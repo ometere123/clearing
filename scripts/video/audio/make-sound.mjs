@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const ev = JSON.parse(readFileSync(join(here, "..", "src", "lib", "sound.json"), "utf8"));
 const SR = 48000;
-let seed = 7; const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff) * 2 - 1;
+let seed = 7; const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return (seed / 0x7fffffff) * 2 - 1; };
 function render({ ticks, swells, chimes, duration }) {
   const n = Math.round(duration * SR); const L = new Float32Array(n), R = new Float32Array(n);
   const add = (i, l, r) => { if (i >= 0 && i < n) { L[i] += l; R[i] += r; } };

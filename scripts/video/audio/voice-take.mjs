@@ -15,7 +15,7 @@ const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${VOICE}/with
 if (!r.ok) { console.error("FAILED", r.status, (await r.text()).slice(0, 300)); process.exit(1); }
 const j = await r.json();
 mkdirSync(dirname(mp3), { recursive: true }); writeFileSync(mp3, Buffer.from(j.audio_base64, "base64"));
-const a = j.alignment, ch = a.characters, st = a.character_start_times_seconds, en = a.character_end_times_seconds;
+const a = j.alignment, st = a.character_start_times_seconds, en = a.character_end_times_seconds;
 // sentences: split the spoken text at ". " / ": " is NOT a split; only sentence-ending periods followed by a space or the end
 const sentences = []; let i = 0;
 while (i < spoken.length) {

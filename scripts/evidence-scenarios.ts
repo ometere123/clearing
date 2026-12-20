@@ -22,7 +22,12 @@ async function scenario(id: string, title: string, expected: string, fn: (r: { t
   const rec: Rec = { id, title, expected, observed: "", pass: false, txs: [] };
   console.log(`\n▶ ${id} ${title}`);
   try {
-    const r = await fn({ tx: (label, hash, ledger) => rec.txs.push({ label, hash, ledger }), res: (x) => (rec.resources = x), extra: (k, v) => ((rec.extra ??= {})[k] = v), contract: (c) => (rec.contract = c) });
+    const r = await fn({
+      tx: (label, hash, ledger) => rec.txs.push({ label, hash, ledger }),
+      res: (x) => { rec.resources = x; },
+      extra: (k, v) => { rec.extra ??= {}; rec.extra[k] = v; },
+      contract: (c) => { rec.contract = c; },
+    });
     rec.observed = r.observed; rec.pass = r.pass;
   } catch (e: any) { rec.observed = "SCRIPT ERROR: " + String(e?.message ?? e).slice(0, 400); if (process.env.TRACE) console.log(e?.stack); rec.pass = false; }
   console.log(`${rec.pass ? "✓" : "✗"} ${rec.observed}`); out.push(rec);

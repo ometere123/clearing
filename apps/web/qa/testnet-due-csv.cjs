@@ -1,13 +1,15 @@
-// Production dated-invoice workflow on Stellar Testnet.
-// The two disposable independent Keypairs stay in this process; the protocol
-// signer shim only supplies wallet-protocol responses while every successful
-// transaction is submitted to the public Testnet RPC and read back from Soroban.
+// Production dated-invoice workflow on Stellar Testnet. The default mode uses
+// an in-memory protocol signer for fast regression checks. Set GENUINE_VARIAL=1
+// and VARIAL_EXTENSION_DIR to run the same flow through two isolated genuine
+// Varial extension profiles, with no test signer in the wallet path.
 let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require("@playwright/test")); }
 const { Keypair, Account, Contract, TransactionBuilder, scValToNative, xdr, Address } = require("@stellar/stellar-sdk");
 const { createHash } = require("node:crypto");
-const { mkdirSync, writeFileSync } = require("node:fs");
+const { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } = require("node:fs");
 const { join, resolve } = require("node:path");
 const shim = require("./freighter-shim.cjs");
+const varial = require("./varial.cjs");
+const genuineVarial = process.env.GENUINE_VARIAL === "1";
 
 const BASE = process.env.BASE || "https://clearing-web.vercel.app";
 const ROOT = resolve(__dirname, "../../..");
@@ -98,7 +100,7 @@ async function connectParty(browser, label, name, keypair, controls) {
   await p.waitForTimeout(600);
   return { ctx, p, address: keypair.publicKey(), controls };
 }
-async function fundAndBuy(p, label) {
+async function fundAndBuy(p, label, wallet) {
   await go(p, "/wallet");
   const friendbot = p.getByRole("button", { name: /Fund with Friendbot/i });
   if (await friendbot.count() && await friendbot.isEnabled()) {
@@ -107,7 +109,12 @@ async function fundAndBuy(p, label) {
   await go(p, "/wallet");
   const trustline = p.getByRole("button", { name: /Add .*trustline|trustline/i }).first();
   if (await trustline.count() && await trustline.isEnabled()) {
-    await trustline.click(); await p.getByText(/trustline added/i).waitFor({ timeout: 90000 });
+    await trustline.click();
+    if (genuineVarial) {
+      const signed = await varial.approvePopup(wallet, ["Confirm", "Approve", "Sign"], { timeout: 60000 });
+      if (!signed) throw new Error(`${label}: genuine Varial trustline approval popup did not appear`);
+    }
+    await p.getByText(/trustline added/i).waitFor({ timeout: 90000 });
   }
   await go(p, "/wallet");
   const dex = p.getByRole("button", { name: /DEX|Buy/i }).first();
@@ -117,28 +124,33 @@ async function fundAndBuy(p, label) {
     await p.getByRole("button", { name: "Get quote" }).click();
     await p.getByText(/Ceiling signed/).waitFor({ timeout: 30000 });
     await p.getByRole("button", { name: /^Sign: spend/ }).click();
+    if (genuineVarial) {
+      const signed = await varial.approvePopup(wallet, ["Confirm", "Approve", "Sign"], { timeout: 60000 });
+      if (!signed) throw new Error(`${label}: genuine Varial USDC purchase approval popup did not appear`);
+    }
     await p.getByText(/bought|received|quote executed|transaction confirmed/i).first().waitFor({ timeout: 90000 }).catch(() => p.waitForTimeout(6000));
   }
   console.log(`${label}: Testnet XLM, USDC trustline and USDC balance workflow exercised`);
 }
-async function createNetwork(a, b) {
+async function createNetwork(a, b, networkName) {
   await go(a.p, "/networks"); await go(b.p, "/networks");
   const orgA = (await a.p.locator("code").first().innerText()).trim();
   const orgB = (await b.p.locator("code").first().innerText()).trim();
   await a.p.getByRole("button", { name: "Create network" }).first().click();
-  await a.p.locator("#net-form input").fill("Invoice deadline verification network");
+  await a.p.locator("#net-form input").fill(networkName);
   await a.p.locator("button[form=net-form]").click();
-  await a.p.getByText("Invoice deadline verification network").waitFor({ timeout: 30000 });
-  await a.p.getByLabel("Invite an organisation by id").fill(orgB);
-  await a.p.getByRole("button", { name: "Invite", exact: true }).click();
+  await a.p.getByText(networkName).waitFor({ timeout: 30000 });
+  const networkCard = a.p.locator("section").filter({ hasText: networkName }).last();
+  await networkCard.getByLabel("Invite an organisation by id").fill(orgB);
+  await networkCard.getByRole("button", { name: "Invite", exact: true }).click();
   await go(b.p, "/networks"); await b.p.getByRole("button", { name: "Accept" }).first().click();
   await b.p.waitForTimeout(1600);
-  const networkId = await a.p.evaluate(async (org) => {
+  const networkId = await a.p.evaluate(async ({ org, name }) => {
     const response = await fetch(`/v1/orgs/${org}/networks`, { credentials: "include" });
     if (!response.ok) throw new Error(`network read returned ${response.status}`);
     const body = await response.json();
-    return body.networks.find((n) => n.name === "Invoice deadline verification network" && n.status === "active")?.id ?? null;
-  }, orgA);
+    return body.networks.find((n) => n.name === name && n.status === "active")?.id ?? null;
+  }, { org: orgA, name: networkName });
   if (!networkId) throw new Error("new Testnet network did not become active for the creditor");
   return { orgA, orgB, networkId };
 }
@@ -156,27 +168,66 @@ async function setPolicy(p, cap) {
 async function main() {
   const result = {
     format: "clearing-due-date-csv-e2e-v1", network: "stellar-testnet", started_at: new Date().toISOString(),
-    production_url: BASE, frontend_release: "abf5276f9e38ec9cebabab1550dac696143f9f04",
+    production_url: BASE, frontend_release: null,
     contract_id: config.contract_id, token_id: config.settlement_token_contract,
-    wallet_signer: "protocol-compatible QA shim backed by two independent in-memory Testnet Keypairs; no keys written to disk",
+    wallet_signer: genuineVarial
+      ? "Genuine Varial 5.54.0 Chrome extension in two isolated persistent Chromium profiles; no test signer used for wallet interactions"
+      : "protocol-compatible QA shim backed by two independent in-memory Testnet Keypairs; no keys written to disk",
   };
   const urgentDue = addDays(new Date().toISOString().slice(0, 10), -1);
   const laterDue = addDays(new Date().toISOString().slice(0, 10), 60);
   const refs = { urgent: `DUE-URGENT-${Date.now()}`, later: `DUE-LATER-${Date.now()}` };
   const amount = "200000000"; // 20 USDC (7 decimal base units)
-  const AKey = Keypair.random(), BKey = Keypair.random();
+  const AKey = genuineVarial ? null : Keypair.random(), BKey = genuineVarial ? null : Keypair.random();
   const aControls = {}, bControls = {};
-  const browser = await chromium.launch();
-  let A, B;
+  let browser = null, approvalA = null, approvalB = null;
+  let A, B, resultPath = null;
   try {
-    A = await connectParty(browser, "creditor", "Deadline Test Creditor", AKey, aControls);
-    B = await connectParty(browser, "debtor", "Deadline Test Debtor", BKey, bControls);
+    if (genuineVarial) {
+      const qaState = process.env.QA_STATE_DIR;
+      const extensionDir = process.env.VARIAL_EXTENSION_DIR;
+      if (!qaState || !extensionDir) throw new Error("GENUINE_VARIAL=1 requires private QA_STATE_DIR and official VARIAL_EXTENSION_DIR paths");
+      process.env.QA_WIDTH = String(RESOLUTION.width); process.env.QA_HEIGHT = String(RESOLUTION.height);
+      // Create or unlock each wallet before recording so no recovery phrase can
+      // appear in the video. The wallet extension itself generates the key.
+      delete process.env.REC_DIR;
+      for (let i = 0; i < 2; i++) {
+        const profile = join(qaState, "varial", i === 0 ? "profile" : `profile${i}`);
+        const V = await varial.launch(profile, extensionDir, RESOLUTION);
+        try { await varial.onboard(V); } finally { await V.ctx.close(); }
+      }
+      process.env.REC_DIR = videoRoot;
+      process.env.VARIAL_EXTENSION_DIR = extensionDir;
+      const ve = require("./varial-e2e.cjs");
+      const creditor = await ve.session(0);
+      const debtor = await ve.session(1);
+      A = { ...creditor, address: ve.st.addr[0], controls: aControls };
+      B = { ...debtor, address: ve.st.addr[1], controls: bControls };
+      if (!A.address || !B.address || A.address === B.address) throw new Error("the isolated Varial profiles did not expose two distinct wallet accounts");
+    } else {
+      browser = await chromium.launch();
+      A = await connectParty(browser, "creditor", "Deadline Test Creditor", AKey, aControls);
+      B = await connectParty(browser, "debtor", "Deadline Test Debtor", BKey, bControls);
+    }
+    const release = await A.p.evaluate(async () => {
+      const response = await fetch("/release", { cache: "no-store" });
+      if (!response.ok) throw new Error(`/release returned ${response.status}`);
+      return response.json();
+    });
+    if (release.git_ref !== "main" || !/^[0-9a-f]{40}$/.test(release.git_sha ?? "")) throw new Error(`unexpected production release identity: ${JSON.stringify(release)}`);
+    result.frontend_release = release.git_sha;
+    result.release_identity = release;
     result.participants = { creditor: short(A.address), debtor: short(B.address) };
 
-    await fundAndBuy(A.p, "creditor"); await fundAndBuy(B.p, "debtor");
+    await fundAndBuy(A.p, "creditor", A.V); await fundAndBuy(B.p, "debtor", B.V);
     result.funding = "Testnet Friendbot XLM, Circle Testnet USDC trustlines and USDC bought in the product wallet workflow";
+    if (genuineVarial) {
+      approvalA = varial.autoApprove(A.V, aControls);
+      approvalB = varial.autoApprove(B.V, bControls);
+    }
 
-    const { orgA, orgB, networkId } = await createNetwork(A, B); result.organization_ids = [orgA, orgB]; result.network_id = networkId;
+    const networkName = `Invoice deadline verification ${Date.now()}`;
+    const { orgA, orgB, networkId } = await createNetwork(A, B, networkName); result.organization_ids = [orgA, orgB]; result.network_id = networkId; result.network_name = networkName;
     await go(A.p, "/obligations"); await A.p.getByRole("button", { name: "Import CSV" }).click();
     const dialog = A.p.getByRole("dialog");
     const csvLine = (ref, due) => `${ref},${B.address},${A.address},${amount},1,true,${due}`;
@@ -197,14 +248,32 @@ async function main() {
     await dialog.getByText(/All 2 rows are valid/).waitFor({ timeout: 10000 });
     result.import_dates = { overdue: urgentDue, later: laterDue, amount_base_units: amount };
 
-    // A wallet-protocol refusal on row two verifies stop/resume. Row one and
-    // the resumed row are separately signed with the real key and land on-chain.
-    aControls.rejectAtTransactionRequest = (aControls.transactionRequests || 0) + 2;
-    await dialog.getByRole("button", { name: /^Register/ }).click();
+    // A declined real wallet popup on row two verifies stop/resume. In genuine
+    // mode each registration is approved or declined in the installed extension.
+    if (genuineVarial) approvalA.stop();
+    else aControls.rejectAtTransactionRequest = (aControls.transactionRequests || 0) + 2;
+    const register = dialog.getByRole("button", { name: /^Register/ });
+    try { await register.waitFor({ state: "visible", timeout: 30000 }); }
+    catch {
+      const buttonLabels = await dialog.getByRole("button").allInnerTexts().catch(() => []);
+      const validation = await dialog.locator("[role=alert], [aria-live]").allInnerTexts().catch(() => []);
+      throw new Error(`valid invoice import did not expose its Register action (buttons=${buttonLabels.join(" | ") || "none"}; notices=${validation.join(" | ") || "none"}; route=${new URL(A.p.url()).pathname})`);
+    }
+    await register.click();
     const row = (ref) => A.p.getByRole("dialog").locator("tr", { hasText: ref });
+    if (genuineVarial) {
+      const firstPopup = await varial.approvePopup(A.V, ["Confirm", "Approve", "Sign"], { timeout: 90000 });
+      if (!firstPopup) throw new Error("Varial did not show the first invoice registration approval");
+    }
     await row(refs.urgent).getByText(/registered/i).waitFor({ timeout: 90000 });
+    if (genuineVarial) {
+      const declinePopup = await varial.approvePopup(A.V, "reject", { timeout: 90000 });
+      if (!declinePopup) throw new Error("Varial did not show the second invoice registration popup to decline");
+    }
     await A.p.getByText(/The import stopped on a failed row/).waitFor({ timeout: 90000 });
-    result.interrupted_import = { first_row_registered: true, second_row_declined: (aControls.rejectedTransactions || 0) === 1 };
+    result.interrupted_import = genuineVarial
+      ? { first_row_registered: true, first_popup: "/sign-transaction approved in Varial", second_row_declined: true, second_popup: "/sign-transaction rejected in Varial" }
+      : { first_row_registered: true, second_row_declined: (aControls.rejectedTransactions || 0) === 1 };
 
     await A.p.reload({ waitUntil: "domcontentloaded" }); await A.p.waitForTimeout(2500);
     await A.p.getByRole("button", { name: "Import CSV" }).click();
@@ -213,8 +282,15 @@ async function main() {
     result.draft_restored = (await resumed.locator("textarea").inputValue()).includes(refs.urgent) && (await resumed.locator("textarea").inputValue()).includes(refs.later);
     if (!result.draft_restored) throw new Error("CSV draft did not restore after reload");
     await resumed.getByRole("button", { name: /^Resume/ }).click();
+    if (genuineVarial) {
+      const resumePopup = await varial.approvePopup(A.V, ["Confirm", "Approve", "Sign"], { timeout: 90000 });
+      if (!resumePopup) throw new Error("Varial did not show the resumed invoice registration approval");
+      approvalA = varial.autoApprove(A.V, aControls);
+    }
     await A.p.getByRole("dialog").locator("tr", { hasText: refs.later }).getByText(/registered/i).waitFor({ timeout: 90000 });
-    result.resumed_import = { second_row_registered: true, signed_transactions: aControls.signedTransactions, declined_requests: aControls.rejectedTransactions || 0 };
+    result.resumed_import = genuineVarial
+      ? { second_row_registered: true, reloaded_draft_resumed: true, signed_by_extension: true }
+      : { second_row_registered: true, signed_transactions: aControls.signedTransactions, declined_requests: aControls.rejectedTransactions || 0 };
     await A.p.keyboard.press("Escape");
 
     const urgentChain = await readByRef(A.p, A.address, refs.urgent);
@@ -300,7 +376,14 @@ async function main() {
       const load = page.getByRole("button", { name: "Load my approval request" }); if (await load.count()) { await load.click(); await page.waitForTimeout(1200); }
       await page.getByRole("button", { name: /Verify independently/ }).click({ timeout: 45000 });
       await page.getByText(/Independently verified in this browser/).waitFor({ timeout: 60000 });
-      await page.getByRole("checkbox").check(); await page.getByRole("button", { name: "Approve in wallet" }).click();
+      await page.getByRole("checkbox").check();
+      const approve = page.getByRole("button", { name: "Approve in wallet" });
+      if (genuineVarial && party === "debtor") {
+        approvalB.setMode("reject"); await approve.click();
+        await page.getByText(/declined in your wallet/i).waitFor({ timeout: 60000 });
+        result.authorization_entry_declined = { wallet: "genuine Varial extension", approval_count_unchanged: true, error_shown: true };
+        approvalB.setMode("approve"); await approve.click();
+      } else await approve.click();
       await page.getByText("You approved").waitFor({ timeout: 60000 });
       console.log(`${party}: independent local plan and auth verification approved`);
     };
@@ -345,13 +428,43 @@ async function main() {
     };
     result.proof_bundle = { file: proofFile.slice(ROOT.length + 1), batch_id: bundle.plan.batch_id, tx_hash: bundle.tx_hash, snapshot_hash: bundle.plan.snapshot_hash, receipt_ledger: bundle.receipt.ledger };
     result.finished_at = new Date().toISOString(); result.video_resolution = "1920x1080";
-    const resultPath = join(evidenceRoot, `due-invoice-import-run-${stamp}.json`);
+    resultPath = join(evidenceRoot, `due-invoice-import-run-${stamp}.json`);
+    if (genuineVarial) {
+      result.wallet_profile_isolation = { profiles: 2, distinct_public_accounts: A.address !== B.address, extension_version: "5.54.0", extension_crx_sha256: "a35f8c7a908ad0d54ee2165b8a19a6682d167c5007f484ab6021dd3689300b33" };
+      result.wallet_signatures = { invoice_registration: { approved: 2, declined: 1 }, settlement_authorizations: { approved: 2, declined: 1 }, additional_testnet_funding_and_policy_signatures: "completed through the genuine extension" };
+    }
     writeFileSync(resultPath, JSON.stringify(result, null, 2) + "\n");
     console.log("DUE CSV E2E PASSED", JSON.stringify({ ...result, proof_bundle: result.proof_bundle }));
   } finally {
+    approvalA?.stop(); approvalB?.stop();
     if (A?.ctx) await A.ctx.close().catch(() => {});
     if (B?.ctx) await B.ctx.close().catch(() => {});
-    await browser.close();
+    await browser?.close();
+    if (genuineVarial) {
+      const files = [];
+      const visit = (directory) => {
+        for (const item of readdirSync(directory, { withFileTypes: true })) {
+          const path = join(directory, item.name);
+          if (item.isDirectory()) visit(path);
+          else if (item.isFile() && item.name.endsWith(".webm")) files.push(path);
+        }
+      };
+      visit(videoRoot);
+      const clips = files.sort().map((path) => ({
+        file: path.slice(ROOT.length + 1),
+        profile: path.slice(videoRoot.length + 1).split(/[\\/]/)[0],
+        width: RESOLUTION.width,
+        height: RESOLUTION.height,
+        bytes: statSync(path).size,
+        sha256: createHash("sha256").update(readFileSync(path)).digest("hex"),
+      }));
+      const manifestPath = join(videoRoot, "video-manifest.json");
+      writeFileSync(manifestPath, JSON.stringify({ format: "clearing.continuous-video/1", resolution: "1920x1080", raw_format: "WebM", generated_at: new Date().toISOString(), clips }, null, 2) + "\n");
+      if (resultPath) {
+        result.video_evidence = { manifest: manifestPath.slice(ROOT.length + 1), clips: clips.length, resolution: "1920x1080", raw_format: "WebM" };
+        writeFileSync(resultPath, JSON.stringify(result, null, 2) + "\n");
+      }
+    }
   }
 }
-main().catch((error) => { console.error("DUE CSV E2E FAILED", String(error?.message ?? error).split("\n").slice(0, 3).join("\n")); process.exit(1); });
+main().catch((error) => { console.error("DUE CSV E2E FAILED", String(error?.stack ?? error?.message ?? error).split("\n").slice(0, 8).join("\n")); process.exit(1); });

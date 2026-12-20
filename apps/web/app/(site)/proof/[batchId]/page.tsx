@@ -84,4 +84,3 @@ export default function Proof({ params }: { params: Promise<{ batchId: string }>
     </div>
   );
 }
-const Code = ({ children }: { children: React.ReactNode }) => <code>{children}</code>;

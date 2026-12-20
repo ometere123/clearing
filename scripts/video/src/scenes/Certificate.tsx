@@ -1,6 +1,6 @@
 import React from "react";
 import { useVideoConfig, interpolate } from "remotion";
-import { C, F, S } from "../lib/theme";
+import { C, F } from "../lib/theme";
 import { FLAGSHIP } from "../lib/data";
 import { Figure, Note, ramp, useF } from "../lib/ui";
 

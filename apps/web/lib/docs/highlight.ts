@@ -16,7 +16,9 @@ export function highlight(code: string, langIn: string): string {
   const cm = lang === "python" || lang === "bash" ? "#.*" : lang === "json" ? "(?!)" : "\\/\\/.*|\\/\\*[\\s\\S]*?\\*\\/";
   const re = new RegExp(`(${cm})|("(?:\\\\.|[^"\\\\])*"|'(?:\\\\.|[^'\\\\])*'|\`(?:\\\\.|[^\`\\\\])*\`)|(\\b\\d[\\d_.]*n?\\b)|([A-Za-z_][\\w]*)`, "g");
   let out = "", last = 0, m: RegExpExecArray | null;
-  while ((m = re.exec(code))) {
+  while (true) {
+    m = re.exec(code);
+    if (!m) break;
     out += esc(code.slice(last, m.index)); last = m.index + m[0].length;
     const t = m[0];
     if (m[1]) out += `<span class="tk-c">${esc(t)}</span>`;

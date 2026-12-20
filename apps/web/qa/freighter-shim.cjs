@@ -1,6 +1,6 @@
 // Freighter-PROTOCOL test signer (NOT the real Freighter extension). Speaks the window.postMessage protocol
 // @stellar/freighter-api uses, signing with a disposable Testnet Keypair held in Node (never in the page).
-const { Keypair, Transaction, hash, xdr } = require("@stellar/stellar-sdk");
+const { Transaction, hash } = require("@stellar/stellar-sdk");
 const PASS = "Test SDF Network ; September 2015";
 async function install(page, kp, controls = {}) {
   const pub = kp.publicKey();

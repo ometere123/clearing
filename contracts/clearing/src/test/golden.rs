@@ -140,3 +140,52 @@ fn reserve_restoration_allows_below_reserve_receiver() {
     assert_eq!((ctx.bal(&a), ctx.bal(&b)), (5, 15));
     assert_eq!(ctx.client.get_obligation(&e).remaining, 5);
 }
+
+#[test]
+fn persistent_obligation_policy_and_receipt_survive_ttl_restoration() {
+    // Soroban SDK 30's test host models archived persistent entries being
+    // restored when a transaction footprint accesses them. This is a contract
+    // regression, not a public-network archival/restoration demonstration.
+    let ctx = setup(8, 8);
+    let (a, b, c, [e1, e2, e3]) = cycle(&ctx, 20, 10);
+    let built = build_plan(&ctx, &[&a, &b, &c], &[&e1, &e2, &e3], 1_100);
+    settle_with_auths(&ctx, &built, &[]).expect("initial atomic settlement");
+
+    let before = (
+        ctx.client.get_obligation(&e1),
+        ctx.client.get_obligation(&e2),
+        ctx.client.get_obligation(&e3),
+        ctx.client.get_policy(&a),
+        ctx.client.get_receipt(&built.plan.batch_id),
+    );
+    let now = ctx.env.ledger().sequence();
+    ctx.env.ledger().set_sequence_number(now + 1_100_000);
+
+    // Reads force instance and persistent entries through the test host's
+    // restore path. A settled obligation must remain settled and its receipt
+    // and participant policy must retain their exact values.
+    let after = (
+        ctx.client.get_obligation(&e1),
+        ctx.client.get_obligation(&e2),
+        ctx.client.get_obligation(&e3),
+        ctx.client.get_policy(&a),
+        ctx.client.get_receipt(&built.plan.batch_id),
+    );
+    assert_eq!(after.0, before.0);
+    assert_eq!(after.1, before.1);
+    assert_eq!(after.2, before.2);
+    assert_eq!(after.3, before.3);
+    assert_eq!(after.4, before.4);
+    assert_eq!(
+        (after.0.remaining, after.1.remaining, after.2.remaining),
+        (20, 10, 0)
+    );
+    assert_eq!(after.2.state, State::Settled);
+    assert_eq!((after.4.gross_discharge, after.4.cash_moved), (210, 20));
+    assert_eq!(
+        ctx.client
+            .mock_all_auths()
+            .keep_alive(&SVec::from_array(&ctx.env, [e1, e2, e3])),
+        3
+    );
+}

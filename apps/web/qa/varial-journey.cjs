@@ -1,17 +1,14 @@
 // Hosted business journey driven through the GENUINE Varial (formerly Freighter) extension: three profiles, three disposable Testnet accounts.
-let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require("@playwright/test")); }
-const { Keypair } = require("@stellar/stellar-sdk"); const fs = require("fs");
+const fs = require("fs");
 const base = process.env.BASE || "https://clearing-web.vercel.app";
 const shots = process.env.SHOTS || "qa/journey"; const W = Number(process.env.W || 1280);
 const ve = require("./varial-e2e.cjs"); const vl = require("./varial.cjs"); const keys = ve.st.addr.map((a) => ({ publicKey: () => a })); const counters = {};
-const names = ["Northwind Logistics Ltd", "Harbor Freight Co", "Summit Supply Inc"];
 const START = Number(process.env.START || 1); const log = []; const L = (s) => { console.log(s); log.push(s); };
 (async () => {
   const P = []; globalThis.__P = P; const VS = [];
   for (let i = 0; i < 3; i++) { const { V, p } = await ve.session(i); vl.autoApprove(V, counters); p.on("pageerror", (e) => L(`pageerror[${i}] ${e.message}`)); P.push(p); VS.push(V); }
   const go = async (p, path) => { await p.goto(base + "/app" + path, { waitUntil: "domcontentloaded" }); await p.waitForTimeout(2500); };
   const shot = (p, n) => p.screenshot({ path: `${shots}-${n}-${W}.png` });
-  const toast = async (p) => { await p.waitForTimeout(1500); };
   // 1 onboarding
   if (START <= 1) await shot(P[0], "01-overview");
   // 2 network

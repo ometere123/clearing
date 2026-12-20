@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-20T07:05Z",
+  "updated_utc": "2026-12-20T11:11Z",
   "scope": "Stellar Testnet only. Not audited. Not production-ready for real funds.",
   "legend": [
     "implemented",
@@ -90,13 +90,18 @@
       ],
       "source_commit": "ccc3be1e19b78f5aab3ae295b01be36ab93fa206"
     },
-    "registry_checks": "clean install of all seven: npm audit signatures verified 16 attestations; optimizer WASM 43971620…9630; historical bundles (clrusd, usdc, hosted flagship, external-acceptance copy) EXECUTION_VERIFIED online with the published CLI",
+    "registry_checks": "clean install of all seven: npm audit signatures verified 16 attestations; optimizer WASM 43971620\u20269630; historical bundles (clrusd, usdc, hosted flagship, external-acceptance copy) EXECUTION_VERIFIED online with the published CLI",
     "local_scheduled_worker_followup": {
-      "api_tests": "110/110 passed",
-      "api_typecheck": "passed",
-      "docs_check": "passed",
-      "wrangler_dry_run": "passed; 3.43 MB module / 599 KB gzip",
-      "git_diff_check": "passed at commit time"
+      "typescript_workspace_tests": "292/292 passed",
+      "api_tests_after_worker_phase_logging": "111/111 passed",
+      "workspace_typecheck": "passed",
+      "docs_check": "passed: 40 articles, 60 API endpoints, 60 OpenAPI operations, 28 contract functions, 7 CLI commands",
+      "biome_lint": "passed",
+      "cargo_fmt": "passed",
+      "wrangler_dry_run": "passed: 3,488.33 KiB module / 600.29 KiB gzip",
+      "rust_contract_suite": "not completed locally: filesystem exhausted during compile; GitHub Actions verification pending",
+      "worker_deployment": "not deployed: no local Wrangler credential or safe authenticated bundle upload configured",
+      "worker_release_unchanged": "c67151f3941940e51676202a8035cb3adf356618"
     },
     "frontend_release_2026_12_20": {
       "evidence": "evidence/deployments/2026-12-20-production-branch-check.json",
@@ -133,10 +138,12 @@
       "interpretation": "small burst only; not a capacity or sustained-load claim"
     },
     "worker_24h_monitor": {
-      "state": "in_progress",
-      "started_at_utc": "2026-12-20T04:15:36.067Z",
+      "state": "in_progress; 117 samples at 2026-12-20T10:38Z",
+      "started_at_utc": "2026-12-20T08:41:51.366Z",
       "interval_seconds": 60,
-      "output": "evidence/operations/worker-health-2026-12-20T04-15-36-066Z.jsonl",
+      "intended_end_at_utc": "2026-12-21T08:41:51.366Z",
+      "output": "evidence/operations/worker-health-2026-12-20T08-41-51.366Z.jsonl",
+      "latest_sample": "2026-12-20T10:37:51.395Z; HTTP 200, RPC healthy, no gap, 11-ledger lag",
       "pending_projection_count": "not exposed by public health endpoint; sampled separately from D1"
     },
     "fresh_invoice_projection_reconciliation": {
@@ -179,11 +186,53 @@
       "production_alias": "clearing-web.vercel.app",
       "release_sha_matched": true,
       "manual_promotion": false
+    },
+    "worker_scheduled_latest_followup": {
+      "evidence": "evidence/operations/worker-scheduled-followup-2026-12-20T10-30-11-00Z.json",
+      "window_utc": "2026-12-20T10:30:00Z/2026-12-20T11:00:00Z",
+      "primary": {
+        "records": 30,
+        "success": 30,
+        "exceeded_resources": 0,
+        "cpu_ms": {
+          "median": 75.6065,
+          "p95": 228.199,
+          "p99": 326.673,
+          "max": 326.673
+        }
+      },
+      "sandbox": {
+        "records": 30,
+        "success": 30,
+        "exceeded_resources": 0,
+        "cpu_ms": {
+          "median": 36.4185,
+          "p95": 109.701,
+          "p99": 154.431,
+          "max": 154.431
+        }
+      },
+      "health_utc": "2026-12-20T11:09:01.423Z",
+      "indexer_lag_ledgers": 0,
+      "indexer_gap_detected": false,
+      "d1_pending_projection_primary_sandbox": [
+        0,
+        0
+      ],
+      "d1_unresolved_attempts_primary_sandbox": [
+        0,
+        0
+      ],
+      "d1_ready_proposals_primary_sandbox": [
+        0,
+        0
+      ],
+      "historical_discrepancy": "one retained OBLIGATION_DIVERGED row; current D1 projection matches direct Soroban read"
     }
   },
   "testnet_evidence": {
-    "hosted_flagship_usdc_test_signer": "evidence/testnet/hosted-flagship-usdc.json (tx 77cccf8d…3b13)",
-    "genuine_varial_flagship": "evidence/testnet/varial-extension-e2e.json (tx bab30992…7ce5, ledger 6249781)",
+    "hosted_flagship_usdc_test_signer": "evidence/testnet/hosted-flagship-usdc.json (tx 77cccf8d\u20263b13)",
+    "genuine_varial_flagship": "evidence/testnet/varial-extension-e2e.json (tx bab30992\u20267ce5, ledger 6249781)",
     "proof_bundles": [
       "evidence/testnet/bundle-flagship-usdc.json",
       "evidence/testnet/bundle-flagship-clrusd.json",
@@ -208,7 +257,7 @@
     "dist_tag": "testnet=0.1.0-testnet.1; latest still points at 0.1.0-testnet.0 (npm set it on the first publish; moving it needs an owner dist-tag command)",
     "wasm_sha256": "439716207d7a4cf6f217c8d540137e8515ffde30d4c8ed9f6982d45de2739630",
     "runtimes": "Node 20/22/24 x ubuntu-24.04/windows-2022, 6/6 success (runtimes run 49415813069)",
-    "previous_version": "0.1.0-testnet.0 (no provenance; WASM 6bdc4bc6…84b6)"
+    "previous_version": "0.1.0-testnet.0 (no provenance; WASM 6bdc4bc6\u202684b6)"
   },
   "wallets": {
     "supported": [
@@ -222,7 +271,7 @@
   },
   "beta": {
     "participants_invited": 0,
-    "technical_readiness": "ready (production acceptance passed)",
+    "technical_readiness": "Testnet workflow evidence exists; unresolved scheduled Worker resource failures, incomplete capacity validation, and unverified TTL restoration remain",
     "note": "onboarding package docs/beta/ONBOARDING_PACKAGE.md; no external feedback exists"
   },
   "submission": {
@@ -235,7 +284,7 @@
     "owner authorization to submit to DoraHacks (not submitted)",
     "owner: revoke the temporary Cloudflare token and both npm tokens, remove the obsolete NPM_TOKEN secret; optionally move the npm latest tag to 0.1.0-testnet.1",
     "contract storage restoration (I27) not demonstrated; see docs/SECURITY_MATRIX_STATUS.md partial rows I27, I50, I52",
-    "24-hour one-minute Worker health monitor still in progress; prior generic resource failures unexplained and no sustainable capacity claim"
+    "24-hour Worker health monitor is still incomplete (117 samples at 10:38 UTC); the earlier 04:15 run stopped after 130 samples. A later 10:00-10:30 UTC Cloudflare query had 5 exceededResources results among 28 primary scheduled records; cause and failed phase remain unknown."
   ],
   "source": {
     "release_commit": "c67151f3941940e51676202a8035cb3adf356618",
@@ -253,7 +302,17 @@
     "production_dated_invoice_bundle": "evidence/testnet/due-invoice-import-2026-12-20T04-37-40-622Z.json",
     "production_dated_invoice_video": "evidence/video/2026-12-20/due-csv-2026-12-20T04-37-40-622Z/",
     "automatic_production_deployment": "verified from main after owner corrected branch tracking; no manual Preview promotion",
-    "previous_marker_qualified_main_preview_build": "Historical: 2e5611a / dpl_2y2bMYXF7SiVCYFFXBqkEdhojJff READY on branch alias before correction; superseded by automatic Production deployment 9d7429c."
+    "previous_marker_qualified_main_preview_build": "Historical: 2e5611a / dpl_2y2bMYXF7SiVCYFFXBqkEdhojJff READY on branch alias before correction; superseded by automatic Production deployment 9d7429c.",
+    "genuine_wallet_dated_invoice": {
+      "tx": "33aa79e15f58e8c37ca99408e526c8c4035c689da8befdb7060aaa396c2a43fa",
+      "ledger": 6347044,
+      "batch": "9bebc54e7febad9c0e2846db3f53fca1123df5123060ca4fb818bed258ca54be",
+      "record": "evidence/testnet/due-invoice-import-run-2026-12-20T09-21-54-941Z.json",
+      "bundle": "evidence/testnet/due-invoice-import-2026-12-20T09-21-54-941Z.json",
+      "cli_verification": "EXECUTION_VERIFIED (14 mathematical checks, 24 on-chain checks)",
+      "frontend_sha_at_workflow_time": "9d7429c979143794a68c3a8179e08a2fedf47173",
+      "video": "creditor 1920x1080 WebM valid, 373.84 seconds; debtor 1920x1080 WebM valid, 291.36 seconds; full decode passed"
+    }
   },
   "worker_runtime_observation": {
     "evidence": "evidence/operations/worker-runtime-postdeploy-2026-12-20.json",
@@ -311,6 +370,40 @@
       false,
       false
     ],
-    "conclusion": "All 36 returned scheduled records succeeded. Small post-deployment sample; historical 16/2284 generic resource-exceeded baseline remains unresolved as a reliability conclusion."
+    "conclusion": "Historical early sample only: all 36 returned scheduled records succeeded. Later 10:00-10:30 UTC evidence contains 5 resource-exceeded results among 28 primary records; see latest_short_sample.",
+    "latest_short_sample": {
+      "evidence": "evidence/operations/worker-scheduled-window-2026-12-20T10-00-10-30Z.json",
+      "query_window_utc": "2026-12-20T10:00:00Z/2026-12-20T10:30:00Z",
+      "primary_records": 28,
+      "primary_success": 23,
+      "primary_exceeded_resources": 5,
+      "sandbox_records": 24,
+      "sandbox_success": 24,
+      "sandbox_exceeded_resources": 0,
+      "failure_phase_or_resource": "unknown; generic Cloudflare status and no retained phase logs",
+      "followup_d1": "evidence/operations/d1-primary-state-2026-12-20T10-30-37.222Z.json"
+    }
+  },
+  "worker_health_observation": {
+    "first_attempt": {
+      "started_utc": "2026-12-20T04:15:36Z",
+      "last_sample_utc": "2026-12-20T06:23:38Z",
+      "samples": 130,
+      "completion_record": false
+    },
+    "current": {
+      "started_utc": "2026-12-20T08:41:51Z",
+      "target_duration_hours": 24,
+      "interval_seconds": 60,
+      "monitor_pid": 109267,
+      "last_sample_utc": "2026-12-20T11:10:51.418Z",
+      "last_sample_status": "HTTP 200; RPC healthy; no gap; 11-ledger lag; 531 ms response",
+      "intended_end_utc": "2026-12-21T08:41:51.366Z",
+      "completion_pending": true,
+      "evidence": "evidence/operations/worker-health-2026-12-20T08-41-51.366Z.jsonl",
+      "monitor_script": "scripts/worker-health-monitor.mjs",
+      "limitation": "public health omits pending projection depth and scheduled CPU; Cloudflare analytics/D1 observations are separate",
+      "samples_observed_at_2026-12-20T11:11Z": 150
+    }
   }
 }

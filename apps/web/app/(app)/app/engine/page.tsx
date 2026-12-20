@@ -3,12 +3,12 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
 import { useSession } from "@/components/Session";
-import { Amount, DataTable, Empty, Notice, PageHeader, Panel, Pill, Stat, useAsset, type Col } from "@/components/app/ui";
+import { Amount, DataTable, Empty, Notice, PageHeader, Panel, Stat, type Col } from "@/components/app/ui";
 import { shortAddr, shortHash } from "@/lib/format";
 
 /** Engine: choose scope and obligations → the API builds a snapshot from LIVE chain state, solves it, and the independent checker verifies it. Nothing is signed here. */
 export default function Engine() {
-  const s = useSession(); const org = s.activeOrg!; const router = useRouter(); const { code } = useAsset(); const me = s.address!;
+  const s = useSession(); const org = s.activeOrg!; const router = useRouter(); const me = s.address!;
   const [nets, setNets] = useState<any[]>([]); const [scope, setScope] = useState("mine"); const [rows, setRows] = useState<any[] | null>(null);
   const [sel, setSel] = useState<Set<string>>(new Set()); const [busy, setBusy] = useState(false); const [err, setErr] = useState<string | null>(null); const [excluded, setExcluded] = useState<any[] | null>(null);
   useEffect(() => { api("GET", `/v1/orgs/${org.id}/networks`).then((r) => setNets(r.networks.filter((n: any) => n.status === "active")), () => {}); }, [org.id]);

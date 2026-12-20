@@ -1,5 +1,5 @@
 // Downloads the production flagship proof bundle through the GENUINE Varial session of organisation 0 and runs the in-browser verification.
-const ve = require("./varial-e2e.cjs"); const fs = require("fs");
+const ve = require("./varial-e2e.cjs");
 const url = process.env.SETTLE_URL; const out = process.env.OUT || "../../evidence/testnet/prod-final-flagship-bundle.json";
 (async () => {
   const { V, p } = await ve.session(0);

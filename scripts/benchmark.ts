@@ -1,12 +1,12 @@
 // Reproducible benchmark: Clearing's exact optimizer vs fair baselines on identical, seeded, SYNTHETIC networks.
 // Every baseline is held to the same hard constraints (spend cap, reserve, receipt floor, indivisibility) by the independent checker.
 // Output is raw data + a summary generated from it; nothing is hand-edited. Run: pnpm exec tsx scripts/benchmark.ts
-import { spawnSync, execSync } from "node:child_process";
+import { execSync, spawnSync } from "node:child_process";
 import { writeFileSync, mkdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { Rng, SAMPLE_NETWORK } from "@clearing/fixtures";
 import { runBaselines, exactComparatorSnapshots, evaluateDischarge, type ExactName } from "@clearing-stellar/baselines";
-import { verifyResult, parseSnapshot } from "@clearing-stellar/verifier";
+import { verifyResult } from "@clearing-stellar/verifier";
 import type { Snapshot } from "@clearing-stellar/schema";
 
 const ROOT = new URL("../", import.meta.url).pathname;
@@ -68,7 +68,6 @@ for (const n of SIZES) for (const profile of PROFILES) for (let k = 0; k < SEEDS
 }
 
 // Summary
-const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 const median = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)]! : 0; };
 const p95 = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.min(s.length - 1, Math.floor(s.length * 0.95))]! : 0; };
 const statusCounts: Record<string, number> = {};
