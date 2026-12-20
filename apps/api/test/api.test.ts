@@ -69,7 +69,7 @@ async function toReady(s: Awaited<ReturnType<typeof scenario>>) {
 
 beforeEach(async () => {
   chain = new FakeChain(); setChainOverride(chain);
-  for (const t of ["approvals", "execution_attempts", "proposals", "snapshots", "obligation_meta", "idempotency_keys", "audit_log", "proposal_shares", "network_orgs", "networks", "invitations", "members", "orgs", "sessions", "challenges", "chain_receipts", "chain_obligations", "chain_events", "indexer_cursor", "reconcile_discrepancies", "job_leases", "rate_limits", "relayer_state", "pending_projection"]) await E.DB.prepare(`DELETE FROM ${t}`).run();
+  for (const t of ["approvals", "execution_attempts", "proposals", "snapshots", "obligation_meta", "idempotency_keys", "audit_log", "proposal_shares", "network_orgs", "networks", "invitations", "members", "orgs", "sessions", "challenges", "chain_receipts", "chain_obligations", "chain_events", "indexer_cursor", "reconcile_discrepancies", "job_leases", "rate_limits", "relayer_state", "pending_projection", "scheduler_cursors"]) await E.DB.prepare(`DELETE FROM ${t}`).run();
 });
 
 describe("wallet session", () => {
@@ -538,7 +538,8 @@ describe("indexer across a quiet period longer than the RPC scan window", () => 
     chain.scanWindow = 1000;                                            // the RPC scans 1000 ledgers per call
     chain.ledger = last.ledger + 3500;                                  // a long quiet period, then a new event
     chain.events.push({ ...last, id: "late-event-1", ledger: chain.ledger - 10, topic: "registered", payload: { id: "ab".repeat(32), amount: "1" } } as any);
-    const r = await indexOnce(E, chain, E.CLEARING_CONTRACT_ID, 30000);
+    await indexOnce(E, chain, E.CLEARING_CONTRACT_ID, 30000); // bounded scanning persists its cursor after two empty RPC windows
+    const r = await indexOnce(E, chain, E.CLEARING_CONTRACT_ID, 30001);
     expect(r.events).toBe(1);
     expect((await E.DB.prepare("SELECT COUNT(*) c FROM chain_events").first()).c).toBe(before + 1);
     chain.scanWindow = null;

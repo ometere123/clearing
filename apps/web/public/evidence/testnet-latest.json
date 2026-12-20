@@ -1,8 +1,10 @@
 {
   "network": "testnet",
   "passphrase": "Test SDF Network ; September 2015",
-  "captured_at": "2026-12-16T23:10:35.355Z",
-  "source_file": "evidence/testnet/flagship-usdc-receipt.json",
+  "captured_at": "2026-12-15",
+  "source_file": "evidence/testnet/prod-final-flagship-bundle.json",
+  "authorization_evidence_file": "evidence/testnet/prod-final-acceptance.json",
+  "proof_bundle_url": "https://raw.githubusercontent.com/ometere123/clearing/main/evidence/testnet/prod-final-flagship-bundle.json",
   "contract_id": "CBYTDWS4P7RJR73UTXCF23FZ5HESZIQ7HG655Z3RWJZ2ODQABTQGBTSW",
   "settlement_token_contract": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
   "settlement_asset_note": "Circle-issued Testnet USDC: a test asset with no monetary value.",
@@ -10,18 +12,19 @@
   "wasm_sha256": "1f2f963a3c34e402f5472d51ee837e75dae0762d7a7ae2289c7f5f7d08c6569b",
   "deploy_tx": "7c88c9f6739eb1a9625e8bcab0fe02ac229168d75f9d75f7f26e4708f5771395",
   "deploy_ledger": 6246858,
-  "batch_id": "aeccd6d99410f1dc9a11168dac45fcf8ad92187b3d8f6cba842e1450e8add033",
-  "settle_tx": "bab30992ae4af68edec3a3af05cd08f0f5c1b7b843911e365dbd5576259a7ce5",
-  "settle_ledger": 6249781,
+  "batch_id": "82279f8e334e788da8d920d3b738aba4475915898b632fa4020b07295bed5182",
+  "settle_tx": "4c6113a7c337370a59e0c4fd586cafdaaf9eaca05a857110b16909a49b719abb",
+  "settle_ledger": 6261378,
   "chain_status": "SUCCESS",
   "gross_discharge_base_units": "2100000000",
   "cash_moved_base_units": "200000000",
   "decimals": 7,
-  "snapshot_hash": "ef7e0df382647ae6401b20b04eb513f04b0d8857054c6c4d69e9e8aaba350a83",
-  "certificate_hash": "28cc669f1d0b66773b9f887a8f74838a9982494fcc26a8eb470f6109e38e118c",
+  "snapshot_hash": "e3503a9b11e6b20444a8dbea971ee43675dfc6d634795b1e446de9f9b989eeab",
+  "certificate_hash": "be3b32a4b2135a8e7e0126986b5df7c18ce1c2c48a4da0d0a2d65007f195903a",
+  "signer_count": 3,
   "parties": [
-    "GBIEKELX4IRFBJJ3WQZCCV465AQY3TOXIFQGBWHXXH2ZRJBQW53IWTBI",
-    "GDDSMAIDKWTOAW6JVINC3QRJ7G3J6APGZWF3YTAMCODHWCOQGQWMFZBV",
-    "GDB5ICHCEGBJKE7H5HVNO2UP4QUYZGKTKK7GPAQLGPPIRFHHIXLHGMTW"
+    "GBLHF5KTYGDDSNQY46NZVCBO3VBGTBR75UWKZKOSPVZDFFJPHJTOMVSC",
+    "GD2VIUCS3LD7D7U4ARROPCR6T4GV3CJITNHZPGJK6RX7U7HAYO75LJT3",
+    "GABU4WVFZ2F577NH5MXZUCXNOH4XYB2GOU6KAGJ644OD5WUCDT3HG4UW"
   ]
 }

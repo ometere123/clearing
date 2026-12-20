@@ -17,9 +17,15 @@ This file is the single source for submission text. **Nothing has been submitted
 | Developer portal | https://clearing-web.vercel.app/developers |
 | Demo video | https://youtu.be/KAaVsUeYW-Y ; file `docs/submission/media/clearing-demo.mp4` (1:34, with voice-over); vertical cut `clearing-demo-vertical.mp4` (0:54); captions `clearing-demo.srt`; thumbnail `thumbnail.png`; script `VO_SCRIPT.md` |
 | Contract | Clearing `CBYTDWS4P7RJR73UTXCF23FZ5HESZIQ7HG655Z3RWJZ2ODQABTQGBTSW`; Circle Testnet USDC SAC `CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA` |
-| Flagship transaction | `bab30992ae4af68edec3a3af05cd08f0f5c1b7b843911e365dbd5576259a7ce5` (ledger 6249781) |
+| Flagship transaction | `4c6113a7c337370a59e0c4fd586cafdaaf9eaca05a857110b16909a49b719abb` (ledger 6261378; complete bundle independently verified online) |
 | Packages | `@clearing-stellar/{schema,verifier,optimizer,soroban,sdk,cli,baselines}@0.1.0-testnet.1` (npm, with provenance) |
 | Honest limits | Testnet only; not audited; one wallet (Varial); no customers, interviews or external beta results; benchmarks are synthetic |
+
+## Current judge demonstration
+
+The current source adds optional UTC due-date import to the existing CSV workflow: it validates the complete file before prompting, previews each creditor-owned row, preserves deadlines on chain for the existing `deadline-v1` objective, and resumes without registering a completed reference again. Debtors still accept each proposed invoice, and every step requires the appropriate wallet action. It is not a live accounting integration. A [Vercel review preview](https://clearing-6zbow2kck-delealufejoel-4184s-projects.vercel.app/app/obligations) was built from commit `55af2873e2be989932370f6cf16aec72fb754af1`; its browser acceptance covers quoted references, a valid UTC leap-day, and rejection of an impossible date using synthetic data and mocked API responses. No wallet authorization was submitted. The production frontend remains on the prior release; do not describe due-date import as available on the production app until the feature is promoted and rechecked.
+
+Fresh public `/demo`, certificate-verifier, receipt and Testnet-explorer recordings are indexed in `evidence/video/2026-12-19/`. The earlier production transactions shown there are historical and independently checked by Horizon. A separate 2026-12-19 integration run used throwaway Testnet accounts, a disposable contract and a test asset; its successful settlement is independently confirmed at ledger 6339009 and recorded in `evidence/testnet/integration-1797718704433.json`. It is integration evidence, not customer use or the hosted USDC flagship. No transaction was submitted while recording video.
 
 ## The problem
 Businesses owe each other across webs of invoices, but each can only spend a limited amount of cash. Paying invoice by invoice ties up liquidity that circular and chained debts would cancel. Plain netting assumes everyone accepts full netting and ignores individual spend caps, protected reserves and receipt floors; when a limit binds, the plan either fails or overrides the limit.
@@ -31,8 +37,7 @@ Clearing implements an established method, multilateral set-off solved as an exa
 
 ## Verified flagship
 A owes B 100, B owes C 80, C owes A 60 (240 in total). A will spend at most 20; B and C each insist on receiving at least 10. Plain netting would clear everything only if A paid 40. Result: **210 discharged, 20 cash moved, 30 stays open**; balance deltas A −20, B +10, C +10.
-- Circle-issued Testnet USDC, three wallets through the genuine Varial extension on the hosted app: settlement tx `bab30992ae4af68edec3a3af05cd08f0f5c1b7b843911e365dbd5576259a7ce5`, ledger 6249781, batch `aeccd6d99410f1dc9a11168dac45fcf8ad92187b3d8f6cba842e1450e8add033` (`evidence/testnet/varial-extension-e2e.json`, `evidence/testnet/flagship-usdc-receipt.json`).
-- The same outcome on the final production release: tx `4c6113a7c337370a59e0c4fd586cafdaaf9eaca05a857110b16909a49b719abb` (proof bundle `evidence/testnet/prod-final-flagship-bundle.json`, `EXECUTION_VERIFIED` by the published CLI) and a screen-recorded rerun, tx `d534b2c65098eded07a93912d437e4b4720777d405c4f263c5526b0a00bd8309`.
+- Circle-issued Testnet USDC, three genuine wallet approvals through the Varial extension: settlement tx `4c6113a7c337370a59e0c4fd586cafdaaf9eaca05a857110b16909a49b719abb`, ledger 6261378, batch `82279f8e334e788da8d920d3b738aba4475915898b632fa4020b07295bed5182`. The exact batch is captured in `evidence/testnet/prod-final-flagship-bundle.json`; `evidence/testnet/prod-final-acceptance.json` records the three wallet approvals. The CLI reports `EXECUTION_VERIFIED` when run with `--online`.
 - Refusal and recovery: an expired plan was refused with `PLAN_EXPIRED` (HTTP 410); its replacement settled in tx `392654b7b71c83db383811e76f8eddd62747fb73782f87fc1751a959972433ff` (`evidence/testnet/prod-final-edge-cases.json`).
 
 ## Independent authorization
@@ -72,7 +77,7 @@ Claim by claim, with how to check each: `docs/EVIDENCE_INDEX.md`. Release state 
 ## Reproducibility
 ```
 git clone https://github.com/ometere123/clearing && cd clearing && pnpm install && pnpm demo
-cargo test --workspace --profile ci && pnpm -r test && pnpm docs:check
+cargo test --workspace --profile ci && pnpm typecheck && pnpm test && pnpm docs:check
 npx @clearing-stellar/cli@0.1.0-testnet.1 verify-bundle evidence/testnet/prod-final-flagship-bundle.json --online
 bash scripts/build-solver-wasm.sh        # rebuilt WASM must equal 43971620…9630
 pnpm --dir scripts/video render          # rebuilds the demo video

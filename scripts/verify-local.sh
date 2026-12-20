@@ -10,6 +10,10 @@ SHA=$(git rev-parse HEAD); DIRTY=$(git status --porcelain | wc -l)
 OUT=evidence/local-verification; mkdir -p "$OUT"
 REC=$(mktemp); : > "$REC"
 FAIL=0
+docker_cmd() {
+  env -u DOCKER_HOST -u DOCKER_CONTEXT -u DOCKER_TLS -u DOCKER_TLS_VERIFY -u DOCKER_CERT_PATH \
+    docker --host=unix:///run/codex-docker/docker.sock "$@"
+}
 step() { # name, command...
   local name=$1; shift
   local t0=$SECONDS; echo "== $name"
@@ -18,6 +22,7 @@ step() { # name, command...
 }
 step workflow-lint python3 -c "import yaml,glob;[yaml.safe_load(open(f)) for f in glob.glob('.github/workflows/*.yml')]"
 step no-legacy-db scripts/check-no-legacy-db.sh
+step flagship-evidence-consistency node scripts/verify-flagship-evidence.mjs
 step rust-fmt cargo fmt --all -- --check
 step rust-clippy cargo clippy --workspace --all-targets --release --locked -- -D warnings
 step rust-test cargo test --workspace --profile ci --locked
@@ -28,8 +33,8 @@ step solver-wasm bash scripts/build-solver-wasm.sh
 # so local runs never alter tracked release files; the reproducibility gate is the release workflow's.
 LOCALHASH=$(sha256sum "$W" | cut -d' ' -f1)
 echo "wasm committed=$COMMITTED local=$LOCALHASH"
-step ts-typecheck pnpm -r --if-present typecheck
-step ts-test pnpm -r --if-present test
+step ts-typecheck pnpm typecheck
+step ts-test pnpm test
 step docs-check pnpm docs:check
 step benchmark-smoke bash -c 'pnpm exec tsx scripts/benchmark.ts > /dev/null'
 if [ "$MODE" = full ]; then
@@ -42,7 +47,7 @@ if [ "$MODE" = full ]; then
   step playground-mutation node apps/web/qa/playground-mutation.cjs
   kill $WEBPID 2>/dev/null
   step contract-build stellar contract build --package clearing
-  if docker info >/dev/null 2>&1; then step localnet-integration pnpm exec tsx scripts/integration.ts
+  if docker_cmd info >/dev/null 2>&1; then step localnet-integration scripts/run-localnet-integration.sh
   else echo "== localnet-integration SKIPPED (no Docker here; the CI localnet job runs it)"; printf '%s\t%s\t%s\t%s\n' "localnet-integration-SKIPPED-no-docker" "-" "0" "0" >> "$REC"; fi
   PK=$(mktemp -d); for n in schema verifier optimizer stellar sdk cli baselines; do (cd packages/$n && pnpm pack --pack-destination "$PK" >/dev/null 2>&1); done
   step archive-validation node scripts/validate-archives.mjs "$PK"

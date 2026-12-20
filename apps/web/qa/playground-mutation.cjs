@@ -2,11 +2,12 @@
 // (authenticated session, CSRF token, delayed and failing responses). It is not live Testnet; the live-network playground call
 // is covered by docs-ui.cjs and the hosted acceptance run.
 let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require("@playwright/test")); }
+const { launchBrowser } = require("./browser.cjs");
 const base = process.env.BASE || "http://localhost:3100";
 const fail = []; const ok = (c, m) => { console.log(c ? "ok  " : "FAIL", m); if (!c) fail.push(m); };
 const ADDR = "GBIEKELX4IRFBJJ3WQZCCV465AQY3TOXIFQGBWHXXH2ZRJBQW53IWTBI";
 (async () => {
-  const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } }); const p = await ctx.newPage();
+  const b = await launchBrowser(chromium); const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } }); const p = await ctx.newPage();
   await p.addInitScript(() => sessionStorage.setItem("clearing_csrf", "tok123"));
   const calls = []; let mode = "ok", delay = 0;
   await p.route("**/v1/**", async (route) => {

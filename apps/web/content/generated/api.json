@@ -164,7 +164,7 @@
         {
           "name": "recorded_discrepancies",
           "type": "integer|null",
-          "description": "Open reconciliation discrepancies.",
+          "description": "Count of retained reconciliation divergence records; records are historical and this count does not mean they remain unresolved.",
           "optional": false
         },
         {

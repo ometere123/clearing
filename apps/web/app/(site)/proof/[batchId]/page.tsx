@@ -3,7 +3,7 @@ import { use, useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { EXPLORER, fmtAmount, shortHash } from "@/lib/format";
 
-interface Ev { network: string; captured_at: string; contract_id: string; settlement_token_contract: string; settlement_asset_note: string; wasm_sha256: string; batch_id: string; settle_tx: string; settle_ledger: number; gross_discharge_base_units: string; cash_moved_base_units: string; decimals: number; snapshot_hash: string; certificate_hash: string; parties: string[]; source_file: string; deploy_tx: string; asset_label?: string }
+interface Ev { network: string; captured_at: string; contract_id: string; settlement_token_contract: string; settlement_asset_note: string; wasm_sha256: string; batch_id: string; settle_tx: string; settle_ledger: number; gross_discharge_base_units: string; cash_moved_base_units: string; decimals: number; snapshot_hash: string; certificate_hash: string; parties: string[]; source_file: string; authorization_evidence_file: string; proof_bundle_url: string; signer_count: number; deploy_tx: string; asset_label?: string }
 
 export default function Proof({ params }: { params: Promise<{ batchId: string }> }) {
   const { batchId } = use(params);
@@ -58,7 +58,8 @@ export default function Proof({ params }: { params: Promise<{ batchId: string }>
             <dt>Contract WASM SHA-256</dt><dd className="mono">{ev.wasm_sha256}</dd>
             <dt>Snapshot hash</dt><dd className="mono">{ev.snapshot_hash}</dd>
             <dt>Certificate hash</dt><dd className="mono">{ev.certificate_hash}</dd>
-            <dt>Signers</dt><dd className="mono">{ev.parties.join(", ")}</dd></dl></div>
+            <dt>Participant approvals</dt><dd>{ev.signer_count} genuine wallet authorizations</dd>
+            <dt>Participants</dt><dd className="mono">{ev.parties.join(", ")}</dd></dl></div>
           <div className="card"><h2 className="h3">Check it yourself</h2>
             <div className="row" style={{ margin: "12px 0" }}><button className="btn btn-primary" disabled={chk.state === "busy"} onClick={() => void recheck(ev.settle_tx)}>{chk.state === "busy" ? "Asking the network…" : "Re-check on the public Testnet RPC"}</button>{chk.text && <span className={`chip ${chk.state === "done" ? "ok" : "err"}`}>{chk.text}</span>}</div>
             <p className="label">Or from a terminal, with no trust in this website. Horizon keeps the full history:</p>
@@ -66,9 +67,10 @@ export default function Proof({ params }: { params: Promise<{ batchId: string }>
             <p className="label" style={{ margin: "10px 0 6px" }}>Or open it on <a href={`${EXPLORER}/tx/${ev.settle_tx}`}>Stellar Expert</a>.</p>
             <p className="label" style={{ margin: "10px 0 6px" }}>Soroban RPC keeps about a week of transaction history; use Horizon or Stellar Expert for older transactions. While it still holds the transaction:</p>
             <pre tabIndex={0} className="code">{`curl -s https://soroban-testnet.stellar.org -H 'content-type: application/json' \\\n  -d '{"jsonrpc":"2.0","id":1,"method":"getTransaction","params":{"hash":"${ev.settle_tx}"}}'`}</pre>
-            <div className="banner warn" role="note" style={{ margin: "14px 0 8px" }}><b>The certificate example below is a different settled batch.</b> This page shows batch {shortHash(ev.batch_id)} (tx {shortHash(ev.settle_tx)}). No proof bundle file was saved for it, so the example uses the same flagship scenario (240 owed, 210 discharged, 20 cash, 30 open) from another settlement on the same contract: tx 4c6113a7…719abb, ledger 6261378. Checking that certificate does not verify this batch; the transaction checks above do.</div>
-            <p className="label" style={{ margin: "10px 0 6px" }}>Re-verify the optimality certificate offline with the snapshot and result from <a href="https://github.com/ometere123/clearing/blob/main/evidence/testnet/prod-final-flagship-bundle.json">the proof bundle of that settlement (4c6113a7…719abb)</a>:</p>
-            <pre tabIndex={0} className="code">{`jq .snapshot prod-final-flagship-bundle.json > snapshot.json\njq .result prod-final-flagship-bundle.json > result.json\nnpx @clearing-stellar/cli@0.1.0-testnet.1 verify-certificate snapshot.json result.json`}</pre>
+            <div className="banner ok" role="note" style={{ margin: "14px 0 8px" }}><b>One batch, one evidence bundle.</b> The snapshot, optimization certificate, participant approvals, settlement receipt and transaction XDRs below all identify batch {shortHash(ev.batch_id)} and transaction {shortHash(ev.settle_tx)}.</div>
+            <p className="label" style={{ margin: "10px 0 6px" }}>Download the <a href={ev.proof_bundle_url}>complete machine-readable proof bundle</a> and <a href="https://raw.githubusercontent.com/ometere123/clearing/main/evidence/testnet/prod-final-acceptance.json">wallet authorization record</a>. Verify the math, then ask a public Testnet RPC to verify this exact transaction, receipt, contract and event data:</p>
+            <pre tabIndex={0} className="code">{`curl -fsSL ${ev.proof_bundle_url} -o clearing-proof.json\nnpx @clearing-stellar/cli@0.1.0-testnet.1 verify-bundle clearing-proof.json --online`}</pre>
+            <p className="label" style={{ margin: "10px 0 6px" }}>The online command checks the evidence against public Testnet data; the offline certificate verifier checks the optimization independently without relying on the Clearing API.</p>
           </div>
         </div>
       )}

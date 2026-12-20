@@ -36,7 +36,7 @@ Contract tests = `contracts/clearing/src/test/*.rs` (30 tests, run with the Soro
 | I30 | Covered | token conservation asserted in `golden_cycle_with_receipt_floors_settles_exactly` and the I26/I30 block of `adversarial.rs`; per-party net worth in localnet integration post-state check |
 | I31 | Covered | `i31_concurrent_proposals_one_wins` |
 | I32 | Covered (API) | "execute is idempotent and single-flight", "unreachable network after write-ahead leaves SUBMISSION_UNKNOWN, resolved by hash" |
-| I33 | Covered (Testnet scope) | indexer idempotency and gap flagging; `hardening.test.ts`: events delivered newest-first and replayed again converge on on-chain state and never lower a version; an interrupted projection (queued) is finished before new events are read. |
+| I33 | Covered (Testnet scope) | indexer idempotency and gap flagging; `hardening.test.ts`: events delivered newest-first and replayed again converge on on-chain state and never lower a version; bounded event pages resume from the durable cursor; queued projections survive interruption and drain 10 at a time; reconciliation round-robins past a missing on-chain row. |
 | I34 | Covered | forged on-chain evidence → proposal `UNKNOWN` (API test); `bundle-adversarial.test.ts` alters every receipt field (batch, snapshot, certificate, transfers, gross, cash, ledger), every evidence field (hash, status, result/envelope XDR, ledger) and every plan field: each is `UNVERIFIED`. |
 | I35 | Covered | `packages/verifier` mutation tests on flows, potentials, claimed totals, objective constants, snapshot hash, branch structure |
 | I36 | Covered | verifier infeasibility-witness tests; solver returns `INFEASIBLE` with witness, `FEASIBLE_ONLY`/`UNKNOWN` instead of a fake optimum; no auto-relaxation |
@@ -52,12 +52,12 @@ Contract tests = `contracts/clearing/src/test/*.rs` (30 tests, run with the Soro
 | I46 | Covered | D1 and API idempotency-protocol tests |
 | I47 | Covered | "raw SQL cannot set CONFIRMED without evidence", "confirmProposal refuses without a matching chain receipt", forged-evidence API test |
 | I48 | Covered | duplicates, gap flag, RPC-down health in API tests; cursor paging, checkpoint resume and retention-window refusal verified against **real Testnet events** (`evidence/testnet/event-cursor-check.json`, `scripts/verify-event-cursor.ts`) |
-| I49 | Covered | `hardening.test.ts`: of 12 simultaneous claimants exactly one runs (max concurrency 1); an expired lease is taken over and a live one is not; the lease is released when work throws. |
+| I49 | Covered | `hardening.test.ts`: of 12 simultaneous claimants exactly one runs (max concurrency 1); an expired lease is taken over and a live one is not; the lease is released when work throws. Production indexing/resolution now has a 120-second D1 lease and bounded input; reconcile has a separate 180-second lease. |
 | I50 | Partial | 20 parallel executes → one submission (fake chain); write-ahead attempt record plus hash reconciliation recovers a transaction that landed while the Worker/Durable Object was interrupted (API tests `resolveInFlight`, adoption of externally submitted settlements). Actual Durable Object eviction is not simulated: the Workers test runtime cannot force it. |
 | I51 | Covered | `apps/api/test/api.test.ts` wipes every chain projection table and cursor and rebuilds obligations, policies and receipts from the event log plus chain reads (fake chain); the real-chain indexer was exercised by the Testnet API E2E |
 | I52 | Assessed, intentionally not implemented | Registration is one wallet-signed transaction per obligation, so the supported bulk path is the CSV import with sequential signing, resumable after an interruption (genuine-extension test, no duplicates). Supported operating bound: tens of rows per import; a transaction-batching registration entrypoint would need a contract change and is out of scope for the deployed contracts. |
 
 ## Aggregate counts (from the latest local run; see CI for the authoritative run on the final commit)
-Run `pnpm -r test` and `cargo test --workspace --profile ci`. Current numbers are recorded in `STATUS.json`.
+Run `pnpm typecheck`, `pnpm test`, and `cargo test --workspace --profile ci`. Current numbers are recorded in `STATUS.json`.
 
 **Trusted contract identity (added after audit 4):** `confirmExecutionOnline` takes trust anchors (default `KNOWN_DEPLOYMENTS`); an unknown (contract, token) pair, a missing or different declared code hash, or a deployed code hash different from the anchor's cannot reach `EXECUTION_VERIFIED`. Tested in `packages/stellar/test/bundle.test.ts` (unit, local and CI).

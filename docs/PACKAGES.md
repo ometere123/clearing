@@ -16,7 +16,7 @@
 | `@clearing-stellar/verifier` | Independent certificate/feasibility verifier. Must be installable **without** the solver, so a verifier shares no code with the optimizer | yes | yes |
 | `@clearing-stellar/optimizer` | Rust optimizer as WASM (~450 KB) with a typed loader; heavy binary kept out of the verifier | main entry yes (pass bytes); `/node` entry Node only | yes |
 | `@clearing-stellar/soroban` | Plan building, authorization preimages/checks, proof bundle v2 verification; pulls `@stellar/stellar-sdk` | untested | yes |
-| `@clearing-stellar/sdk` | Convenience facade: API client, local solver, verifier, CSV import | Node (uses `fs` for `loadSolver(path)`) | yes |
+| `@clearing-stellar/sdk` | Convenience facade: API client, local solver, verifier, strict invoice CSV parser (quoted fields and UTC due dates) | Node (uses `fs` for `loadSolver(path)`) | yes |
 | `@clearing-stellar/cli` | `clearing` binary (ESM) | no | ESM only |
 
 Seven packages are published. `@clearing-stellar/baselines` (exact comparators and baseline strategies) is publishable because it depends only on `schema` and `verifier`; the benchmark *scripts* and datasets stay in the repository. The native Rust optimizer is distributed as source (`cargo build -p clearing-optimizer`, a Cargo crate name that must never carry the npm scope) and as the WASM binary inside `@clearing-stellar/optimizer`.
@@ -27,7 +27,9 @@ Versioning: `0.1.0-testnet.N`, dist-tag `testnet` (never `latest`). Every packag
 
 ## What was verified before publication (tarball rehearsal)
 
-`pnpm pack` produces each tarball (`workspace:*` is rewritten to the exact prerelease version). A scratch project outside the repository installed the tarballs (npm `overrides` mapping each `@clearing/*` dependency to its tarball, since the registry has none of them) and ran `external-acceptance/acceptance.mjs`: solve, certificate verification, tamper rejection, Frontier, receipt and transaction reads from the live API, and `clearing verify-bundle --online` returning `EXECUTION_VERIFIED`. See `docs/EXTERNAL_ACCEPTANCE.md` for the transcript and what it does not prove.
+The original tarball rehearsal installed the archives into a scratch project (npm `overrides` resolve each `@clearing/*` dependency to its tarball, since the registry has none of them) and ran the live `external-acceptance/acceptance.mjs` flow. It checked solve, certificate verification, tamper rejection, Frontier, receipt and transaction reads from the public API, and `clearing verify-bundle --online` returning `EXECUTION_VERIFIED`. See `docs/EXTERNAL_ACCEPTANCE.md` for the transcript and limits.
+
+The release gate now runs `external-acceptance/package-smoke.mjs` offline after installing the archives. It checks the bundled solver, independent certificate verifier, tamper rejection, CLI demo and offline proof-bundle verification. The separate `external-acceptance/acceptance.mjs` exercises deployed APIs and Testnet RPC and must be run with external connectivity; a live-service outage does not invalidate the package-only smoke result.
 
 ## Release automation
 

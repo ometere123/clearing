@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # CI guard: the only database is Cloudflare D1. Fail if Supabase / PostgreSQL dependencies or clients creep back into code or config.
-# Documentation and PROVENANCE may mention the removed stack by name; code, manifests, lockfiles and env files may not.
+# Documentation and the historical originality/timeline disclosure may mention the removed stack by name; code, manifests, lockfiles and env files may not.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 pat='supabase|@supabase|postgres(ql)?|pg-pool|node-postgres|DATABASE_URL|drizzle-orm/(pg|postgres)|prisma'

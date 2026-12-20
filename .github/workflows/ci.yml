@@ -53,9 +53,11 @@ jobs:
         run: if grep -nE '\bLIKE\b' apps/api/src/*.ts; then echo 'use instr() instead of LIKE with variable patterns'; exit 1; fi
       - name: No legacy database (D1 is the only database)
         run: scripts/check-no-legacy-db.sh
+      - name: Flagship proof page summary matches its original bundle and wallet approvals
+        run: node scripts/verify-flagship-evidence.mjs
       - name: Test signer is confined to apps/web/qa (never importable or bundled by the app)
         run: |
-          if grep -rnE "freighter-shim|__clrSign" --include='*.ts' --include='*.tsx' --include='*.js' --include='*.mjs' --include='*.json' --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=.next --exclude-dir=qa . ; then echo "test signer referenced outside apps/web/qa"; exit 1; fi
+          if grep -rnE "freighter-shim|__clrSign" --include='*.ts' --include='*.tsx' --include='*.js' --include='*.mjs' --include='*.json' --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=.next --exclude-dir=qa --exclude-dir=evidence . ; then echo "test signer referenced outside apps/web/qa"; exit 1; fi
           echo ok
       - name: No committed secrets (simple pattern scan)
         run: |

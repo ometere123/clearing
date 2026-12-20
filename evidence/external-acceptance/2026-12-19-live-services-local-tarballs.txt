@@ -1,0 +1,29 @@
+Run date: 2026-12-19
+Package source: locally packed repository tarballs installed in /tmp/smoke-iuXwAD, not the npm registry
+Network: environment HTTPS proxy enabled for Node fetch (NODE_USE_ENV_PROXY=1)
+Operation: read-only public API and Testnet RPC calls; no transaction submitted
+
+
+[1] load snapshot
+
+[2] run the optimizer (bundled WASM)
+  ok   status=OPTIMAL discharged=2100000000 cash=200000000 (7-decimal units: 210 / 20)
+
+[3] independently verify the certificate
+  ok   certificate verifies
+  ok   tampered result is rejected
+
+[4] alternative constraints: Clearing Frontier on the flagship snapshot
+  ok   POST /v1/frontier -> 200 (party GAHA6OIP…)
+
+[5] read an existing Testnet settlement receipt (first batch_settled event of the configured contract)
+  ok   found a batch_settled event
+  ok   GET /v1/receipts/fb6783ea98b9…
+
+[6] inspect the transaction evidence
+  ok   GET /v1/transactions/88c78f972c1a…
+
+[7] CLI: verify the flagship proof bundle (its own evidence deployment) against Stellar Testnet RPC
+  ok   EXECUTION_VERIFIED
+
+ALL CHECKS PASSED

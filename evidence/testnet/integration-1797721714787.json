@@ -1,0 +1,79 @@
+{
+  "network": "testnet",
+  "passphrase": "Test SDF Network ; September 2015",
+  "started": "2026-12-19T23:06:16.946Z",
+  "steps": [
+    {
+      "name": "funded accounts",
+      "accounts": 5
+    },
+    {
+      "name": "trustlines + 20 CLRUSD each (illustrative test asset, issued by a throwaway key)"
+    },
+    {
+      "name": "SAC deployed",
+      "token": "CC2OAJXHP4QX55W54IKM74GNRCDVMSMO6O6XPAFDEHVWKSI5TVK2HFDP"
+    },
+    {
+      "name": "Clearing contract deployed",
+      "contract": "CDMJ3TZWVZOBR3QIHYETQ5JSI7U4OA3GFVBDHNS6J7B6PVRKV4U5FMI6",
+      "wasmSha256": "1f2f963a3c34e402f5472d51ee837e75dae0762d7a7ae2289c7f5f7d08c6569b",
+      "txHash": "fedf8b724dc3f486a8bf00a1bddfbfed86ff31d8a6e3007933b535882d0fe8e0",
+      "ledger": 6339598,
+      "localWasmSha256": "1f2f963a3c34e402f5472d51ee837e75dae0762d7a7ae2289c7f5f7d08c6569b"
+    },
+    {
+      "name": "4 obligations registered by creditors and accepted by debtors",
+      "ids": [
+        "cdc6b41883f8e8ab91c78f915c283716a9eedaeb277110203584197a05b87562",
+        "370b98703b7a01d7a588c23e49e72c8fdb8eec70606742900737333f9f6555ae",
+        "f90ad8c547622593c3a96430f8dc7fc303b56ee84aeedff8f3679a729b535a73",
+        "163d7413782aef5169cf2eaa7d4b974661beb283e4effe780a0d74892e70f5ce"
+      ]
+    },
+    {
+      "name": "UTC invoice deadline persists through registration and acceptance",
+      "date": "2028-02-29",
+      "unix_seconds": 1835395200
+    },
+    {
+      "name": "policies set by each owner (max_debit 500, reserve 0)"
+    },
+    {
+      "name": "solved (Rust) and independently verified (TypeScript)",
+      "status": "OPTIMAL",
+      "D": "3100000000",
+      "W": "3100000000",
+      "cash_moved": "100000000",
+      "certificate_hash": "0690cd22339a5213a68ae1e09d84e0e2d455f434a4f7cc6199f474aec599dbc3",
+      "snapshot_hash": "a207f6d2337ae6a7ba8fb773288bfef14120bd3b1e84924c3aacc4a5526c63df"
+    },
+    {
+      "name": "settlement simulation rejects a plan missing one participant authorization",
+      "rejected": true
+    },
+    {
+      "name": "settle() confirmed on-chain",
+      "txHash": "823482221bce41db609ba44f46343a3b770fbbedb007f845ad1c83adab402236",
+      "ledger": 6339611,
+      "batch_id": "e8c30c2d7d5879bc9bf9bce044f0d65838ab7378ca67c1ac89d2e6089c2b5633",
+      "gross_discharge": "3100000000",
+      "cash_moved": "100000000",
+      "signers": 3,
+      "flow": "prepare-auth/verify/build/submit",
+      "writeAheadHashMatched": true
+    },
+    {
+      "name": "post-state matches plan exactly (receipt, balances, remaining amounts read from chain)"
+    },
+    {
+      "name": "replay of the same plan rejected",
+      "rejected": true
+    }
+  ],
+  "finished": "2026-12-19T23:08:34.786Z",
+  "contract": "CDMJ3TZWVZOBR3QIHYETQ5JSI7U4OA3GFVBDHNS6J7B6PVRKV4U5FMI6",
+  "token": "CC2OAJXHP4QX55W54IKM74GNRCDVMSMO6O6XPAFDEHVWKSI5TVK2HFDP",
+  "batchId": "e8c30c2d7d5879bc9bf9bce044f0d65838ab7378ca67c1ac89d2e6089c2b5633",
+  "txHash": "823482221bce41db609ba44f46343a3b770fbbedb007f845ad1c83adab402236"
+}

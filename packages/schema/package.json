@@ -15,8 +15,7 @@
   },
   "devDependencies": {
     "typescript": "^5.9.0",
-    "vitest": "^3.2.0",
-    "@clearing/fixtures": "workspace:*"
+    "vitest": "^3.2.0"
   },
   "description": "Canonical snapshot, result and certificate types with exact-integer money parsing and commitment hashing for Clearing (Stellar Testnet research release).",
   "license": "MIT",
