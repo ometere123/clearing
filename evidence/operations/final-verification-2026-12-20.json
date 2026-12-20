@@ -1,5 +1,5 @@
 {
-  "observed_at_utc": "2026-12-20T05:24:26Z",
+  "observed_at_utc": "2026-12-20T05:28:38Z",
   "verified_source_commit": "9ceeda36dc03b7bad002db35e1e1935810b86722",
   "main_matched_verified_source_at_observation": true,
   "subsequent_main_changes": "Documentation and evidence only; no runtime source changed after the verified source commit.",
@@ -64,7 +64,18 @@
     "status": "in_progress",
     "started_at_utc": "2026-12-20T04:15:36Z",
     "required_duration_hours": 24,
-    "latest_sample_at_utc": "2026-12-20T05:22:38Z",
+    "sample_count": 74,
+    "failed_samples": 0,
+    "health_endpoint_latency_ms": {
+      "p50": 592.5,
+      "max": 927
+    },
+    "observed_indexer_lag_ledgers": {
+      "min": 7,
+      "max": 44,
+      "latest": 8
+    },
+    "latest_sample_at_utc": "2026-12-20T05:28:38Z",
     "latest_sample": {
       "http_status": 200,
       "status": "ok",
@@ -72,6 +83,7 @@
       "indexer_lag_ledgers": 8,
       "indexer_gap_detected": false
     },
+    "pending_projection": "Not exposed by the public health endpoint; the latest direct D1 queue snapshot remains the separate 04:28:52 observation showing zero.",
     "historical_resource_exceeded": "16 of 2284 scheduled invocations remain unexplained; the short observation window does not establish that the issue is eliminated."
   },
   "vercel_production": {
