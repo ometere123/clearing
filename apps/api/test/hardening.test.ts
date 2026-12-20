@@ -77,12 +77,16 @@ describe("I49: concurrent lease acquisition", () => {
 
 describe("scheduled worker dispatch", () => {
   const at = (iso: string) => new Date(iso);
-  it("keeps one-minute indexing separate from ten-minute reconciliation and hourly housekeeping", () => {
+  it("keeps indexing and pending resolution each minute while deferring heavier work", () => {
     expect(scheduledJobs("* * * * *", at("2026-12-19T12:01:00Z"))).toEqual({ indexer: true, reconcile: false, housekeeping: false });
+    expect(scheduledJobs("* * * * *", at("2026-12-19T12:10:00Z"))).toEqual({ indexer: true, reconcile: true, housekeeping: false });
+    expect(scheduledJobs("* * * * *", at("2026-12-19T12:17:00Z"))).toEqual({ indexer: true, reconcile: false, housekeeping: true });
+  });
+  it("also supports dedicated reconciliation and housekeeping expressions", () => {
     expect(scheduledJobs("*/10 * * * *", at("2026-12-19T12:10:00Z"))).toEqual({ indexer: false, reconcile: true, housekeeping: false });
     expect(scheduledJobs("17 * * * *", at("2026-12-19T12:17:00Z"))).toEqual({ indexer: false, reconcile: false, housekeeping: true });
   });
-  it("dispatches the isolated five-minute sandbox trigger and ignores unknown expressions", () => {
+  it("supports the former five-minute schedule and ignores unknown expressions", () => {
     expect(scheduledJobs("*/5 * * * *", at("2026-12-19T12:05:00Z"))).toEqual({ indexer: true, reconcile: false, housekeeping: false });
     expect(scheduledJobs("*/5 * * * *", at("2026-12-19T12:10:00Z"))).toEqual({ indexer: true, reconcile: true, housekeeping: false });
     expect(scheduledJobs("*/5 * * * *", at("2026-12-19T13:00:00Z"))).toEqual({ indexer: true, reconcile: true, housekeeping: true });

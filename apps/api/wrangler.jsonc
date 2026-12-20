@@ -31,11 +31,7 @@
     }
   ],
   "triggers": {
-    "crons": [
-      "* * * * *",
-      "*/10 * * * *",
-      "17 * * * *"
-    ]
+    "crons": ["* * * * *"]
   },
   "vars": {
     "STELLAR_NETWORK": "testnet",
@@ -90,7 +86,7 @@
         "ASSET_CLASS": "sandbox"
       },
       "triggers": {
-        "crons": ["*/5 * * * *"]
+        "crons": ["* * * * *"]
       }
     }
   }

@@ -8,14 +8,15 @@ const app = createApp();
 
 export type ScheduledJobs = { indexer: boolean; reconcile: boolean; housekeeping: boolean };
 
-/** Dispatch only the job assigned to each configured trigger. The five-minute schedule is
- * retained for the isolated sandbox; production uses separate one-minute, ten-minute and
- * hourly triggers so the heavier audit never shares an invocation with indexing. */
+/** Cloudflare account cron slots are shared account-wide. Keep Clearing on one-minute
+ * triggers and dispatch its bounded work by scheduled UTC minute: light indexing and
+ * resolution every minute, reconciliation every ten minutes, housekeeping at :17. The
+ * explicit dedicated-cron cases remain supported if a future account has spare slots. */
 export function scheduledJobs(cron: string, now: Date): ScheduledJobs {
   const minute = now.getUTCMinutes();
   switch (cron) {
     case "* * * * *":
-      return { indexer: true, reconcile: false, housekeeping: false };
+      return { indexer: true, reconcile: minute % 10 === 0, housekeeping: minute === 17 };
     case "*/5 * * * *":
       return { indexer: true, reconcile: minute % 10 === 0, housekeeping: minute === 0 };
     case "*/10 * * * *":
@@ -35,13 +36,13 @@ const HOUSEKEEPING_LEASE_SECONDS = 300;
 
 export default {
   fetch: app.fetch,
-  /** Each cron is a separately bounded job. Leases keep overlapping invocations from
-   * racing; the D1 event cursor, projection queue and resolver cursors make retries resumable. */
+  /** Every run is bounded and lease-protected. The scheduled timestamp, not actual wake-up
+   * time, selects cadence; D1 cursors and queues make interrupted work resumable. */
   async scheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext) {
     const now = Math.floor(Date.now() / 1000);
     const chain = getChain(env);
     const contract = env.CLEARING_CONTRACT_ID;
-    const jobs = scheduledJobs(controller.cron, new Date(now * 1000));
+    const jobs = scheduledJobs(controller.cron, new Date(controller.scheduledTime));
     const job = async () => {
       if (jobs.indexer && contract) {
         await withLease(env, "indexer", INDEX_LEASE_SECONDS, now, async () => {
