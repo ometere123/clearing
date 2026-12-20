@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-20T14:53Z",
+  "updated_utc": "2026-12-20T15:04Z",
   "scope": "Stellar Testnet only. Not audited. Not production-ready for real funds.",
   "legend": [
     "implemented",
@@ -413,6 +413,14 @@
         }
       },
       "interpretation": "Short bounded later success window; it does not resolve the earlier 13:42 analytics absence, historical resource failures or sustainable-capacity question."
+    },
+    "production_smoke_after_docs_0b6ba3f": {
+      "evidence": "evidence/deployments/2026-12-20-production-smoke-after-docs-0b6ba3f.json",
+      "main_head": "0b6ba3f0629da34894df1701a8be6e56ce55c30e",
+      "runtime_source": "2c1202f381ab196742b9817a4e1bc5842666e686",
+      "deployment_id": "dpl_58FThKesYFSaNAVpViY9htsbCkNQ",
+      "state": "READY Production, branch main; docs-only main commit did not change runtime source",
+      "live_smoke": "/release, hosted /v1/health and direct Worker /v1/health all returned HTTP 200; Testnet RPC healthy, zero-ledger lag, no index gap"
     }
   },
   "testnet_evidence": {

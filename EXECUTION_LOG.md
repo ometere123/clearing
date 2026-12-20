@@ -1,5 +1,10 @@
 # Execution log
 
+## 2026-12-20 15:04 UTC — post-documentation Production smoke
+
+- Pushed documentation/evidence commit `0b6ba3f0629da34894df1701a8be6e56ce55c30e` to `main`; no runtime source changed. GitHub commit workflow lookup returned no runs at this check, so no CI result is claimed for this docs-only commit. The runtime source `2c1202f` already has exact-commit 7/7 CI success (run `50634023786`).
+- Vercel deployment read confirmed `dpl_58FThKesYFSaNAVpViY9htsbCkNQ` remains READY Production, branch `main`, alias `clearing-web.vercel.app`, source SHA `2c1202f381ab196742b9817a4e1bc5842666e686`. `/release`, the hosted `/v1/health`, and the direct Worker `/v1/health` each returned HTTP 200. Both health responses reported Testnet RPC healthy, latest/indexed ledger 6,351,076, zero-ledger lag and no index gap. No deployment was manually promoted or initiated. Evidence: `evidence/deployments/2026-12-20-production-smoke-after-docs-0b6ba3f.json`.
+
 ## 2026-12-20 14:53 UTC — refreshed token probe and scheduled follow-up
 
 - Verified the owner's refreshed `CLOUDFLARE_TOKEN` by mapping it in-process to Wrangler's expected `CLOUDFLARE_API_TOKEN`. Using Wrangler 4.173.1, a temporary unserved Worker with no routes, bindings, secrets, triggers or traffic targets uploaded and deleted successfully. A 14:54 read-only Workers Scripts inventory confirmed the disposable probe was absent and both Clearing Workers remained present. No secret write was attempted. Evidence: `evidence/operations/cloudflare-write-permission-probe-2026-12-20T14-39Z.json`.
