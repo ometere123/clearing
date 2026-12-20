@@ -27,5 +27,11 @@
     "sandbox": "clearing-api-sandbox remains version 76bca938-b287-4b02-97aa-28172f636611"
   },
   "secret_write_test": "not performed; no secret change was needed",
-  "conclusion": "The updated token can upload and delete Worker scripts in the intended account (Workers Scripts Write capability verified). No Clearing Worker, binding, secret, route, trigger, database, or contract was changed."
+  "conclusion": "The updated token can upload and delete Worker scripts in the intended account (Workers Scripts Write capability verified). No Clearing Worker, binding, secret, route, trigger, database, or contract was changed.",
+  "post_delete_inventory_check": {
+    "verified_at_utc": "2026-12-20T14:54Z",
+    "source": "Cloudflare account Workers Scripts read-only inventory",
+    "probe_worker_present": false,
+    "clearing_workers_present": true
+  }
 }

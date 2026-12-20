@@ -1,0 +1,78 @@
+{
+  "format": "clearing-worker-scheduled-followup/1",
+  "source": "Cloudflare Analytics GraphQL workersInvocationsScheduled; Wrangler remote D1 SELECT; public /v1/health",
+  "observed_at_utc": "2026-12-20T14:45Z",
+  "worker_source_sha": "2509c4a7f5ebca9c4d458c3dc080fd8fd8fd9a6c",
+  "window": {
+    "from": "2026-12-20T12:56:00Z",
+    "through_latest_returned_cron_minute": "2026-12-20T14:34:00Z",
+    "expected_completed_minute_slots": 99,
+    "query_end_requested": "2026-12-20T14:35:00Z"
+  },
+  "primary": {
+    "script": "clearing-api",
+    "records": 98,
+    "unique_minute_slots": 98,
+    "recorded_statuses": {"success": 98},
+    "resource_exceeded": 0,
+    "missing_analytics_minute": "2026-12-20T13:42Z",
+    "cpu_ms_nearest_rank": {
+      "min": 19.252,
+      "median": 60.067,
+      "p95": 171.68,
+      "p99": 236.464,
+      "max": 236.464
+    }
+  },
+  "sandbox": {
+    "script": "clearing-api-sandbox",
+    "records": 99,
+    "unique_minute_slots": 99,
+    "recorded_statuses": {"success": 99},
+    "resource_exceeded": 0,
+    "missing_analytics_minutes": [],
+    "cpu_ms_nearest_rank": {
+      "min": 18.569,
+      "median": 44.982,
+      "p95": 119.43,
+      "p99": 181.952,
+      "max": 181.952
+    }
+  },
+  "d1_read_only_state": {
+    "primary": {
+      "database": "clearing-usdc",
+      "scheduler_cursor_name": "obligation_reconcile:CBYTDWS4P7RJR73UTXCF23FZ5HESZIQ7HG655Z3RWJZ2ODQABTQGBTSW",
+      "scheduler_cursor_hash": "25a3b6f860c481631b42912961addfdfba1e953cac64b95b4ff36feecbd1df24",
+      "cursor_updated_at_utc": "2026-12-20T14:40:57Z",
+      "pending_projection": 0,
+      "unresolved_attempts": 0,
+      "ready_proposals": 0
+    },
+    "sandbox": {
+      "database": "clearing",
+      "scheduler_cursor_name": "obligation_reconcile:CAVLOS45PYAXMLD4ACFPEQEF47QL5XL3E5BO2JVZZGLUXSMH4SKMGMMA",
+      "scheduler_cursor_hash": "dfe7a7f5d3530aebce8e95cadc9a7efcb7b1d537cf7775e8ddc07caacea2decc",
+      "cursor_updated_at_utc": "2026-12-20T14:40:33Z",
+      "pending_projection": 0,
+      "unresolved_attempts": 0,
+      "ready_proposals": 0
+    }
+  },
+  "public_health": {
+    "observed_at_utc": "2026-12-20T14:45Z",
+    "status": "ok",
+    "network": "testnet",
+    "rpc_ok": true,
+    "latest_ledger": 6350853,
+    "indexer_ledger": 6350848,
+    "indexer_lag_ledgers": 5,
+    "index_gap": false
+  },
+  "interpretation": [
+    "No returned scheduled analytics row in this window has an exceededResources status.",
+    "The primary dataset lacks a record for the 13:42 minute while the sandbox has one. This may be a skipped invocation or an analytics omission; the available query does not distinguish those cases.",
+    "Both reconciliation cursors advanced after that minute and both D1 queues were empty at the read. This is a point-in-time recovery/state check, not proof that every scheduled minute ran or that sustained reliability is established.",
+    "Cloudflare phase logs were not queried for this extended window; no root cause is inferred."
+  ]
+}

@@ -1,5 +1,12 @@
 # Execution log
 
+## 2026-12-20 14:53 UTC — refreshed token probe and scheduled follow-up
+
+- Verified the owner's refreshed `CLOUDFLARE_TOKEN` by mapping it in-process to Wrangler's expected `CLOUDFLARE_API_TOKEN`. Using Wrangler 4.173.1, a temporary unserved Worker with no routes, bindings, secrets, triggers or traffic targets uploaded and deleted successfully. A 14:54 read-only Workers Scripts inventory confirmed the disposable probe was absent and both Clearing Workers remained present. No secret write was attempted. Evidence: `evidence/operations/cloudflare-write-permission-probe-2026-12-20T14-39Z.json`.
+- Queried Cloudflare scheduled analytics for 14:35–14:49 UTC. Primary and sandbox each returned 15/15 expected minute records, all `success` with zero `exceededResources`. CPU min/median/p95/max was 27.782/61.509/179.687/179.687 ms (primary) and 32.097/72.929/184.356/184.356 ms (sandbox). This is a short clean window; it does not settle the earlier missing primary 13:42 analytics minute or historical resource failures. Evidence: `evidence/operations/worker-scheduled-followup-2026-12-20T14-35-14-50Z.json`.
+- The independently running health monitor (PID 109267) remains active. Its 14:53:24 UTC snapshot has 372/1,440 samples through 14:52:51, zero failed health checks, zero index gaps and zero sampling gaps; latency p50/p95/p99/max 586/704/815/1001 ms and index lag 11/11/47/83 ledgers. The latest sample was HTTP 200, RPC healthy, no index gap and 10-ledger lag. The summarizer correctly returned exit 2 because the 24-hour observation is incomplete; no completion claim is made. Snapshot SHA-256 and follow-up procedure are in the evidence index and `docs/PERFORMANCE.md`.
+- Prior read-only D1 checks at 14:40 showed advanced reconciliation cursors and zero pending projections, unresolved attempts or READY proposals; public health at 14:45 showed five-ledger lag/no gap. These point-in-time checks do not prove every scheduled slot ran. Existing historical `exceededResources` root cause remains unknown.
+
 ## 2026-12-20 14:20 UTC — exact release, publication, and token follow-up
 
 - Confirmed the exact main commit `2c1202f381ab196742b9817a4e1bc5842666e686` passed GitHub Actions run `50634023786` (7/7 jobs), release dry-run `50634996084`, and npm OIDC publication run `50635346344`. The corrected package directory map passed archive validation and clean-install smoke; the previous path mismatch run `50633035411` published nothing.
