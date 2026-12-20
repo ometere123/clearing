@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-20T15:04Z",
+  "updated_utc": "2026-12-20T15:15Z",
   "scope": "Stellar Testnet only. Not audited. Not production-ready for real funds.",
   "legend": [
     "implemented",
@@ -169,17 +169,17 @@
       "interpretation": "small burst only; not a capacity or sustained-load claim"
     },
     "worker_24h_monitor": {
-      "state": "in_progress; 372 samples in snapshot as of 2026-12-20T14:53:24Z",
+      "state": "in_progress; 394 samples in snapshot as of 2026-12-20T15:15:47Z",
       "started_at_utc": "2026-12-20T08:41:51.366Z",
       "interval_seconds": 60,
       "intended_end_at_utc": "2026-12-21T08:41:51.366Z",
       "output": "evidence/operations/worker-health-2026-12-20T08-41-51.366Z.jsonl",
-      "latest_sample": "2026-12-20T14:52:51.386Z; HTTP 200, status ok, RPC healthy, no index gap, 10-ledger lag, 390 ms",
-      "summary": "0 failed samples, 0 index-gap samples, 0 sampling gaps; latency p50/p95/p99/max 586/704/815/1001 ms; lag p50/p95/p99/max 11/11/47/83 ledgers",
+      "latest_sample": "2026-12-20T15:14:51.404Z; HTTP 200, status ok, RPC healthy, no index gap, 11-ledger lag, 566 ms",
+      "summary": "0 failed samples, 0 index-gap samples, 0 sampling gaps; latency p50/p95/p99/max 586/706/815/1001 ms; lag p50/p95/p99/max 11/11/47/83 ledgers",
       "pending_projection_count": "not exposed by public health endpoint; sampled separately from D1",
-      "completion": "pending; PID 109267 active at 2026-12-20T14:53Z; environment teardown may interrupt it",
-      "snapshot": "evidence/operations/worker-health-snapshot-2026-12-20T14-53-24Z.jsonl",
-      "snapshot_sha256": "e0264f208dd582c7ac5c7c31615014b3360437ad61d14c727555533cd155d78f"
+      "completion": "pending; PID 109267 active at 2026-12-20T15:15Z; environment teardown may interrupt it",
+      "snapshot": "evidence/operations/worker-health-snapshot-2026-12-20T15-15-47Z.jsonl",
+      "snapshot_sha256": "0892210aeac9df4fdcf9f22579241ba4a30300ba4fc7a8894684cce2e6d86df2"
     },
     "fresh_invoice_projection_reconciliation": {
       "evidence": "evidence/operations/production-invoice-d1-reconciliation-2026-12-20.json",
@@ -412,7 +412,7 @@
           "max": 184.356
         }
       },
-      "interpretation": "The prior 13:42 primary cron is confirmed successful by adaptive analytics; this later 15-minute window remains too short to establish sustained capacity."
+      "interpretation": "The prior 13:42 primary cron was confirmed successful by adaptive analytics; the later 14:35\u201315:09 bounded windows remain too short to establish sustained capacity."
     },
     "production_smoke_after_docs_0b6ba3f": {
       "evidence": "evidence/deployments/2026-12-20-production-smoke-after-docs-0b6ba3f.json",
@@ -430,6 +430,62 @@
       "post_ingestion_adaptive_check_utc": "2026-12-20T15:10Z",
       "primary_13_42_cron": "success at 2026-12-20T13:42:57Z; Worker version 305d331c; zero errors; 72.871 ms CPU; 1 request; 3 subrequests",
       "interpretation": "Adaptive analytics confirms the cron executed successfully; the absent scheduled-dataset row was an analytics-dataset omission. Historical exceededResources outcomes remain unexplained."
+    },
+    "worker_scheduled_followup_2026_12_20_14_50_15_10": {
+      "evidence": "evidence/operations/worker-scheduled-followup-2026-12-20T14-50-15-10Z.json",
+      "window_utc": "2026-12-20T14:50:00Z/2026-12-20T15:09:59Z",
+      "primary": {
+        "records": 20,
+        "success": 20,
+        "exceeded_resources": 0,
+        "cpu_ms": {
+          "min": 32.898,
+          "median": 64.06,
+          "p95": 182.989,
+          "p99": 186.342,
+          "max": 186.342
+        }
+      },
+      "sandbox": {
+        "records": 20,
+        "success": 20,
+        "exceeded_resources": 0,
+        "cpu_ms": {
+          "min": 25.855,
+          "median": 51.707,
+          "p95": 118.354,
+          "p99": 156.406,
+          "max": 156.406
+        }
+      },
+      "d1_15_14": {
+        "pending_projection": [
+          0,
+          0
+        ],
+        "unresolved_attempts": [
+          0,
+          0
+        ],
+        "ready_proposals": [
+          0,
+          0
+        ],
+        "projected_obligations": [
+          51,
+          4
+        ],
+        "rows_written": [
+          0,
+          0
+        ]
+      },
+      "health_15_15": {
+        "hosted_lag_ledgers": 0,
+        "direct_worker_lag_ledgers": 1,
+        "index_gap": false,
+        "testnet_rpc_ok": true
+      }
     }
   },
   "testnet_evidence": {
@@ -493,7 +549,7 @@
   "open": [
     "No external beta, customer interviews, adoption or revenue evidence; customer participation remains deferred.",
     "No Full Orbit or SCF submission was made; owner authorization remains required.",
-    "The 24-hour public health observation is in progress from 2026-12-20T08:41:51.366Z; 372 samples through 14:52:51 UTC by the 14:53:24 snapshot, with zero health failures, index gaps, and sampling gaps. Analyze only after the intended end with matched per-version analytics and read-only D1 snapshots.",
+    "The 24-hour public health observation is in progress from 2026-12-20T08:41:51.366Z; 394 samples through 15:14:51 UTC by the 15:15:47 snapshot, with zero health failures, index gaps, and sampling gaps. Analyze only after the intended end with matched per-version analytics and read-only D1 snapshots.",
     "The 16 historical and 5 recent generic Worker exceededResources outcomes remain unexplained because they predate phase logs. The new production/sandbox observability is live; short post-deployment success does not establish a fix.",
     "Public Testnet archive/restore after actual TTL expiry is unverified. Soroban host TTL restoration regression passed CI; public entries retained approximately 54 days at the last report.",
     "A provider-controlled real deployed Durable Object eviction cannot be forced deterministically; local interruption, idempotency, lease, write-ahead, and on-chain reconciliation tests pass.",
@@ -615,8 +671,8 @@
       "target_duration_hours": 24,
       "interval_seconds": 60,
       "monitor_pid": 109267,
-      "last_sample_utc": "2026-12-20T14:52:51.386Z",
-      "last_sample_status": "HTTP 200; RPC healthy; no gap; 10-ledger lag; 390 ms response",
+      "last_sample_utc": "2026-12-20T15:14:51.404Z",
+      "last_sample_status": "HTTP 200; RPC healthy; no gap; 11-ledger lag; 566 ms response",
       "intended_end_utc": "2026-12-21T08:41:51.366Z",
       "completion_pending": true,
       "evidence": "evidence/operations/worker-health-2026-12-20T08-41-51.366Z.jsonl",
@@ -739,6 +795,27 @@
         },
         "snapshot": "evidence/operations/worker-health-snapshot-2026-12-20T14-53-24Z.jsonl",
         "snapshot_sha256": "e0264f208dd582c7ac5c7c31615014b3360437ad61d14c727555533cd155d78f"
+      },
+      "samples_observed_at_2026-12-20T15_15Z": 394,
+      "summary_at_2026-12-20T15_15Z": {
+        "complete": false,
+        "failed_health_samples": 0,
+        "index_gap_samples": 0,
+        "sampling_gaps": 0,
+        "latency_ms": {
+          "p50": 586,
+          "p95": 706,
+          "p99": 815,
+          "max": 1001
+        },
+        "indexer_lag_ledgers": {
+          "p50": 11,
+          "p95": 11,
+          "p99": 47,
+          "max": 83
+        },
+        "snapshot": "evidence/operations/worker-health-snapshot-2026-12-20T15-15-47Z.jsonl",
+        "snapshot_sha256": "0892210aeac9df4fdcf9f22579241ba4a30300ba4fc7a8894684cce2e6d86df2"
       }
     }
   }

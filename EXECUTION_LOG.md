@@ -1,5 +1,11 @@
 # Execution log
 
+## 2026-12-20 15:15 UTC — scheduled throughput and read-only state check
+
+- Cloudflare scheduled analytics for 14:50–15:09 returned 20/20 success records for primary and sandbox, with zero resource-exceeded and no missing minute slots. Primary CPU min/median/p95/p99/max 32.898/64.060/182.989/186.342/186.342 ms; sandbox 25.855/51.707/118.354/156.406/156.406 ms.
+- Read-only remote D1 at 15:14 found primary/sandbox pending projections 0/0, unresolved attempts 0/0, READY proposals 0/0, projected obligations 51/4, and no index gap. Both queries reported zero rows written and `changed_db=false`. Hosted and direct Worker health at 15:15 returned HTTP 200, Testnet RPC healthy, no index gap and 0/1-ledger lag (samples 1.2 seconds apart). Full rows/values: `evidence/operations/worker-scheduled-followup-2026-12-20T14-50-15-10Z.json`.
+- The separate one-minute monitor remains active (PID 109267). Snapshot at 15:15:47 has 394/1,440 samples through 15:14:51 with zero failed samples, index gaps or sampling gaps. The snapshot summarizer exited 2 as designed because the 24-hour observation is incomplete. Snapshot SHA and follow-up procedure are indexed; no completion claim is made.
+
 ## 2026-12-20 15:10 UTC — resolved scheduled analytics discrepancy
 
 - Re-queried `workersInvocationsScheduled` at 15:08 UTC for 12:56–14:34. The primary dataset still returned 98 records and omitted 13:42; sandbox returned all 99. Queried `workersInvocationsAdaptive` for 13:41–13:43 at 15:10 and found primary cron `2026-12-20T13:42:57Z`, version `305d331c-4bea-4360-8c55-cf7843139b92`, status success, zero errors, 72,871 µs CPU, one request and three subrequests. Sandbox also recorded 13:42:33Z success. This resolves the earlier ambiguity: the primary invocation ran; its row was absent only from the scheduled analytics dataset.
