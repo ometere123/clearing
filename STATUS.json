@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-20T05:10Z",
+  "updated_utc": "2026-12-20T05:24Z",
   "scope": "Stellar Testnet only. Not audited. Not production-ready for real funds.",
   "legend": [
     "implemented",
@@ -14,6 +14,7 @@
   "repository": {
     "visibility": "public",
     "default_branch": "main",
+    "verified_head": "9ceeda36dc03b7bad002db35e1e1935810b86722",
     "only_branch": true,
     "license": "MIT"
   },
