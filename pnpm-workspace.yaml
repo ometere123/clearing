@@ -4,3 +4,5 @@ packages:
 allowBuilds:
   esbuild: true
   workerd: true
+overrides:
+  semver: 7.8.6

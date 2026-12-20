@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-20T11:11Z",
+  "updated_utc": "2026-12-20T13:19Z",
   "scope": "Stellar Testnet only. Not audited. Not production-ready for real funds.",
   "legend": [
     "implemented",
@@ -14,7 +14,7 @@
   "repository": {
     "visibility": "public",
     "default_branch": "main",
-    "last_runtime_verified_commit": "9ceeda36dc03b7bad002db35e1e1935810b86722",
+    "last_runtime_verified_commit": "2509c4a7f5ebca9c4d458c3dc080fd8fd8fd9a6c",
     "only_branch": true,
     "license": "MIT"
   },
@@ -22,32 +22,52 @@
   "deployed": {
     "worker_primary": {
       "url": "https://clearing-api.delealufejoel.workers.dev",
-      "git_sha": "c67151f3941940e51676202a8035cb3adf356618",
-      "version_id": "6e02d3e8-8b29-4301-a707-a402e418f4a0",
+      "git_sha": "2509c4a7f5ebca9c4d458c3dc080fd8fd8fd9a6c",
+      "version_id": "305d331c-4bea-4360-8c55-cf7843139b92",
+      "deployment_id": "1fef8098-cd0f-4038-a6c8-195288b6c64a",
       "solver_wasm_sha256": "439716207d7a4cf6f217c8d540137e8515ffde30d4c8ed9f6982d45de2739630",
-      "deployment_id": "2e868470-03e1-4f92-9799-3485dd740983",
-      "cron": "* * * * *; measured minute runs and reconciliation at :00/:10",
+      "cron": "* * * * *; one-minute indexing/resolution, reconciliation on UTC minutes divisible by 10, expiry housekeeping at minute 17",
+      "phase_observability": "deployed and verified; safe logs enabled, invocation logs and Logpush disabled",
       "last_migration": "0009_scheduled_work_bounds.sql",
-      "verified_utc": "2026-12-20T01:27:12Z",
-      "indexer_lag_ledgers": 3,
-      "indexer_gap_detected": false
+      "verified_utc": "2026-12-20T12:34:36Z",
+      "indexer_lag_ledgers": 7,
+      "indexer_gap_detected": false,
+      "d1_queues": {
+        "pending_projection": 0,
+        "unresolved_attempts": 0,
+        "ready_proposals": 0,
+        "projected_obligations": 51
+      }
     },
     "worker_sandbox": {
       "url": "https://clearing-api-sandbox.delealufejoel.workers.dev",
-      "git_sha": "c67151f3941940e51676202a8035cb3adf356618",
-      "version_id": "305c1719-b0f2-4c9d-a782-86094686fbd1",
-      "deployment_id": "02195dc1-2441-42b9-88fd-9d22fe93fe84",
-      "cron": "* * * * *; first post-propagation run 01:00:33Z; minute cadence confirmed",
+      "git_sha": "2509c4a7f5ebca9c4d458c3dc080fd8fd8fd9a6c",
+      "version_id": "76bca938-b287-4b02-97aa-28172f636611",
+      "deployment_id": "6083f9eb-7558-4814-83de-e57312caf6f6",
+      "cron": "* * * * *; one-minute indexing/resolution, reconciliation on UTC minutes divisible by 10, expiry housekeeping at minute 17",
+      "phase_observability": "deployed and one scheduled phase cycle verified",
+      "secret_binding_names": [
+        "AUTH_ENC_KEY",
+        "RELAYER_SECRET"
+      ],
+      "secret_values_recorded": false,
       "last_migration": "0009_scheduled_work_bounds.sql",
-      "verified_utc": "2026-12-20T01:27:13Z",
-      "indexer_lag_ledgers": 8,
-      "indexer_gap_detected": false
+      "verified_utc": "2026-12-20T12:34:34Z",
+      "indexer_lag_ledgers": 12,
+      "indexer_gap_detected": false,
+      "d1_queues": {
+        "pending_projection": 0,
+        "unresolved_attempts": 0,
+        "ready_proposals": 0,
+        "projected_obligations": 4
+      },
+      "deployment_evidence": "evidence/deployments/2026-12-20-worker-observability-deployment.json"
     },
     "frontend": {
       "url": "https://clearing-web.vercel.app",
-      "git_sha": "9d7429c979143794a68c3a8179e08a2fedf47173",
-      "deployment": "dpl_DeRKJsPfNqjPvqMYM46cbzbHMhKt",
-      "note": "Qualifying Git push to main automatically produced target:production deployment; production alias and /release exact SHA verified at 2026-12-20T07:05:46Z.",
+      "git_sha": "2509c4a7f5ebca9c4d458c3dc080fd8fd8fd9a6c",
+      "deployment": "dpl_H3Re4NMVMisM34ys3XjQeat1yK7L",
+      "note": "Qualifying [deploy] commit from main automatically built READY as Production; current /release matches the exact SHA, and nine route/API smoke checks returned 200. No Preview promotion.",
       "automatic_production_branch": {
         "configured_value": "main",
         "verified": true,
@@ -58,8 +78,8 @@
   },
   "verification": {
     "github_actions_ci": {
-      "run": "https://github.com/ometere123/clearing/actions/runs/50560564189",
-      "commit": "c67151f3941940e51676202a8035cb3adf356618",
+      "run": "https://github.com/ometere123/clearing/actions/runs/50621451713",
+      "commit": "2509c4a7f5ebca9c4d458c3dc080fd8fd8fd9a6c",
       "jobs": [
         "actionlint",
         "rust",
@@ -69,7 +89,7 @@
         "browser",
         "localnet"
       ],
-      "result": "success"
+      "result": "success; 7/7 on exact runtime and frontend SHA"
     },
     "github_actions_runtimes": {
       "run": "https://github.com/ometere123/clearing/actions/runs/49415813069",
@@ -90,7 +110,7 @@
       ],
       "source_commit": "ccc3be1e19b78f5aab3ae295b01be36ab93fa206"
     },
-    "registry_checks": "clean install of all seven: npm audit signatures verified 16 attestations; optimizer WASM 43971620\u20269630; historical bundles (clrusd, usdc, hosted flagship, external-acceptance copy) EXECUTION_VERIFIED online with the published CLI",
+    "registry_checks": "clean install of all seven: npm audit signatures verified 16 attestations; optimizer WASM 43971620…9630; historical bundles (clrusd, usdc, hosted flagship, external-acceptance copy) EXECUTION_VERIFIED online with the published CLI",
     "local_scheduled_worker_followup": {
       "typescript_workspace_tests": "292/292 passed",
       "api_tests_after_worker_phase_logging": "111/111 passed",
@@ -99,16 +119,30 @@
       "biome_lint": "passed",
       "cargo_fmt": "passed",
       "wrangler_dry_run": "passed: 3,488.33 KiB module / 600.29 KiB gzip",
-      "rust_contract_suite": "not completed locally: filesystem exhausted during compile; GitHub Actions verification pending",
-      "worker_deployment": "not deployed: no local Wrangler credential or safe authenticated bundle upload configured",
-      "worker_release_unchanged": "c67151f3941940e51676202a8035cb3adf356618"
+      "rust_contract_suite": "GitHub Actions run 50618299545 passed rust and contract jobs; TTL host restoration regression passed",
+      "worker_deployment": "deployed through supported Cloudflare API/version workflow; primary and sandbox phase logs verified",
+      "worker_release_unchanged": "c67151f3941940e51676202a8035cb3adf356618",
+      "worker_release": "2509c4a7f5ebca9c4d458c3dc080fd8fd8fd9a6c",
+      "primary_version": "305d331c-4bea-4360-8c55-cf7843139b92",
+      "sandbox_version": "76bca938-b287-4b02-97aa-28172f636611"
     },
     "frontend_release_2026_12_20": {
-      "evidence": "evidence/deployments/2026-12-20-production-branch-check.json",
-      "deployment_id": "dpl_DeRKJsPfNqjPvqMYM46cbzbHMhKt",
-      "commit": "9d7429c979143794a68c3a8179e08a2fedf47173",
+      "evidence": "evidence/deployments/2026-12-20-production-verification-2509c4a.json",
+      "deployment_id": "dpl_H3Re4NMVMisM34ys3XjQeat1yK7L",
+      "commit": "2509c4a7f5ebca9c4d458c3dc080fd8fd8fd9a6c",
       "target": "production",
-      "status": "READY; Vercel automatically assigned clearing-web.vercel.app; /release returned exact main SHA; production routes and Testnet API health/config returned 200"
+      "status": "READY; automatic main deployment; /release exact SHA; nine live route/API smoke checks HTTP 200",
+      "github_actions_ci_run": "50621451713",
+      "github_actions_ci_status": "success: 7/7 jobs on exact deployed SHA",
+      "accessibility": {
+        "result": "axe WCAG A/AA: 0 violations",
+        "pages": 17,
+        "viewports_px": [
+          390,
+          1280
+        ],
+        "scope": "Latest public-site axe run predates this Worker/docs-only checkpoint; exact source commit CI browser/accessibility job passed."
+      }
     },
     "production_dated_invoice_e2e": {
       "run_record": "evidence/testnet/due-invoice-import-run-2026-12-20T04-37-40-622Z.json",
@@ -138,13 +172,15 @@
       "interpretation": "small burst only; not a capacity or sustained-load claim"
     },
     "worker_24h_monitor": {
-      "state": "in_progress; 117 samples at 2026-12-20T10:38Z",
+      "state": "in_progress; 278 samples as of 2026-12-20T13:18:51.416Z",
       "started_at_utc": "2026-12-20T08:41:51.366Z",
       "interval_seconds": 60,
       "intended_end_at_utc": "2026-12-21T08:41:51.366Z",
       "output": "evidence/operations/worker-health-2026-12-20T08-41-51.366Z.jsonl",
-      "latest_sample": "2026-12-20T10:37:51.395Z; HTTP 200, RPC healthy, no gap, 11-ledger lag",
-      "pending_projection_count": "not exposed by public health endpoint; sampled separately from D1"
+      "latest_sample": "2026-12-20T13:18:51.416Z; HTTP 200, RPC healthy, no gap, 11-ledger lag, 673 ms",
+      "summary": "0 failed samples, 0 index-gap samples, 0 sampling gaps; latency p50/p95/p99/max 586/702/815/1001 ms; lag p50/p95/p99/max 11/11/59/83 ledgers",
+      "pending_projection_count": "not exposed by public health endpoint; sampled separately from D1",
+      "completion": "pending; monitor remains a separate OS process and environment teardown can interrupt it"
     },
     "fresh_invoice_projection_reconciliation": {
       "evidence": "evidence/operations/production-invoice-d1-reconciliation-2026-12-20.json",
@@ -153,10 +189,10 @@
       "database_is_authoritative": false
     },
     "production_dated_invoice_video": {
-      "manifest": "evidence/video/2026-12-20/due-csv-2026-12-20T04-37-40-622Z/video-manifest.json",
-      "sha256sums": "evidence/video/2026-12-20/due-csv-2026-12-20T04-37-40-622Z/SHA256SUMS",
+      "manifest": "evidence/video/2026-12-20/due-csv-2026-12-20T09-21-54-941Z/video-manifest.json",
+      "sha256sums": "evidence/video/2026-12-20/due-csv-2026-12-20T09-21-54-941Z/SHA256SUMS",
       "continuous": true,
-      "review_copies": "two H.264 1920x1080 MP4s; original WebM recordings preserved"
+      "review_copies": "two 1920x1080 VP8 WebM recordings, 373.84 and 291.36 seconds; full decode passed; originals listed in manifest"
     },
     "production_dated_invoice_cli_report": "evidence/testnet/due-invoice-import-cli-verification-2026-12-20T04-58Z.json",
     "vercel_main_webhook_probe": {
@@ -228,11 +264,104 @@
         0
       ],
       "historical_discrepancy": "one retained OBLIGATION_DIVERGED row; current D1 projection matches direct Soroban read"
+    },
+    "worker_scheduled_followup_2026_12_20_11_00_11_20": {
+      "evidence": "evidence/operations/worker-scheduled-followup-2026-12-20T11-00-11-20Z.json",
+      "window_utc": "2026-12-20T11:00:00Z/2026-12-20T11:20:00Z",
+      "primary": {
+        "records": 20,
+        "success": 20,
+        "exceeded_resources": 0,
+        "cpu_ms": {
+          "median": 61.999,
+          "p95": 182.539,
+          "p99": 193.631,
+          "max": 193.631
+        }
+      },
+      "sandbox": {
+        "records": 20,
+        "success": 20,
+        "exceeded_resources": 0,
+        "cpu_ms": {
+          "median": 28.392,
+          "p95": 85.063,
+          "p99": 102.058,
+          "max": 102.058
+        }
+      },
+      "health_utc": "2026-12-20T11:25:35.539Z",
+      "indexer_lag_ledgers": 7,
+      "indexer_gap_detected": false,
+      "primary_d1": [
+        0,
+        0,
+        0,
+        51,
+        6348448,
+        0
+      ],
+      "d1_columns": [
+        "pending_projection",
+        "unresolved_attempts",
+        "ready_proposals",
+        "projected_obligations",
+        "last_indexed_ledger",
+        "indexer_gap"
+      ],
+      "interpretation": "20-minute clean interval after the previous 30-minute interval; earlier five resource-exceeded outcomes remain unexplained"
+    },
+    "full_ci_36752d6": {
+      "run": "https://github.com/ometere123/clearing/actions/runs/50618299545",
+      "run_id": 50618299545,
+      "commit": "36752d64e80de8ac5611840067616e3fbd39bc30",
+      "result": "success",
+      "jobs": {
+        "actionlint": "success",
+        "guards": "success",
+        "ts": "success",
+        "rust": "success",
+        "contract": "success",
+        "browser": "success",
+        "localnet": "success"
+      },
+      "completed_at_utc": "2026-12-20T11:27:20Z",
+      "scope": "Rust optimizer/differential/contract tests, TTL host regression, Biome, TypeScript, API/SDK/CLI, browser accessibility/layout/docs/playground and Stellar Quickstart localnet integration"
+    },
+    "worker_phase_observability_2026_12_20": {
+      "deployment_evidence": "evidence/deployments/2026-12-20-worker-observability-deployment.json",
+      "phase_evidence": "evidence/operations/worker-phase-observation-2026-12-20T12-12-12-57Z.json",
+      "primary_phase_window": "44 complete minute cycles/284 events, 4 reconciliations and 1 housekeeping; all finishes successful",
+      "primary_analytics": "44/44 success, 0 errors, 216 subrequests; CPU min/median/p95/p99/max 22.766/52.528/153.768/250.089/250.089 ms",
+      "sandbox": "23 complete minute cycles/146 events, 2 reconciliations, all finishes successful; analytics 22/22 success, 0 errors; CPU min/median/p95/p99/max 20.433/35.380/103.499/142.134/142.134 ms",
+      "historical_resource_exceeded": "16/2,284 on Dec 19 and 5 on Dec 20 10:00-10:30 remain unresolved; generic errors predate phase telemetry"
+    },
+    "npm_release_candidate": {
+      "published_versions": "all seven packages currently have 0.1.0-testnet.1 on testnet tag; latest remains 0.1.0-testnet.0",
+      "candidate_versions": {
+        "@clearing-stellar/sdk": "0.1.0-testnet.2",
+        "@clearing-stellar/cli": "0.1.0-testnet.2"
+      },
+      "publication": "not yet run; local archive validation and clean-install smoke passed; exact-commit CI, OIDC release workflow and public registry receipt verification remain",
+      "workflow": "release.yml; npm Trusted Publishing/OIDC only",
+      "local_preflight": "evidence/releases/2026-12-20-npm-preflight.json",
+      "dependency_audit": "pnpm audit --prod clean; semver 7.8.6 only"
+    },
+    "worker_health_observation": {
+      "evidence": "evidence/operations/worker-health-monitor-supervision-2026-12-20.json",
+      "start_utc": "2026-12-20T08:41:51.366Z",
+      "intended_end_utc": "2026-12-21T08:41:51.366Z",
+      "samples_at_2026-12-20T12:56:51Z": 256,
+      "complete": false,
+      "health_failures": 0,
+      "index_gaps": 0,
+      "sampling_gaps": 0,
+      "samples_at_2026_12_20T13_18_51Z": 278
     }
   },
   "testnet_evidence": {
-    "hosted_flagship_usdc_test_signer": "evidence/testnet/hosted-flagship-usdc.json (tx 77cccf8d\u20263b13)",
-    "genuine_varial_flagship": "evidence/testnet/varial-extension-e2e.json (tx bab30992\u20267ce5, ledger 6249781)",
+    "hosted_flagship_usdc_test_signer": "evidence/testnet/hosted-flagship-usdc.json (tx 77cccf8d…3b13)",
+    "genuine_varial_flagship": "evidence/testnet/varial-extension-e2e.json (tx bab30992…7ce5, ledger 6249781)",
     "proof_bundles": [
       "evidence/testnet/bundle-flagship-usdc.json",
       "evidence/testnet/bundle-flagship-clrusd.json",
@@ -257,7 +386,13 @@
     "dist_tag": "testnet=0.1.0-testnet.1; latest still points at 0.1.0-testnet.0 (npm set it on the first publish; moving it needs an owner dist-tag command)",
     "wasm_sha256": "439716207d7a4cf6f217c8d540137e8515ffde30d4c8ed9f6982d45de2739630",
     "runtimes": "Node 20/22/24 x ubuntu-24.04/windows-2022, 6/6 success (runtimes run 49415813069)",
-    "previous_version": "0.1.0-testnet.0 (no provenance; WASM 6bdc4bc6\u202684b6)"
+    "previous_version": "0.1.0-testnet.0 (no provenance; WASM 6bdc4bc6…84b6)",
+    "candidate_versions": {
+      "@clearing-stellar/sdk": "0.1.0-testnet.2",
+      "@clearing-stellar/cli": "0.1.0-testnet.2"
+    },
+    "local_preflight": "Seven candidate archives validated; clean npm installation and package smoke passed; no .2 versions published",
+    "dependency_audit": "pnpm audit --prod: no known vulnerabilities; workspace semver override 7.8.6"
   },
   "wallets": {
     "supported": [
@@ -280,19 +415,22 @@
     "package": "docs/submission/SUBMISSION_PACKAGE.md"
   },
   "open": [
-    "3-10 external beta participants (arranged by the owner; no feedback exists yet)",
-    "owner authorization to submit to DoraHacks (not submitted)",
-    "owner: revoke the temporary Cloudflare token and both npm tokens, remove the obsolete NPM_TOKEN secret; optionally move the npm latest tag to 0.1.0-testnet.1",
-    "contract storage restoration (I27) not demonstrated; see docs/SECURITY_MATRIX_STATUS.md partial rows I27, I50, I52",
-    "24-hour Worker health monitor is still incomplete (117 samples at 10:38 UTC); the earlier 04:15 run stopped after 130 samples. A later 10:00-10:30 UTC Cloudflare query had 5 exceededResources results among 28 primary scheduled records; cause and failed phase remain unknown."
+    "No external beta, customer interviews, adoption or revenue evidence; customer participation remains deferred.",
+    "No Full Orbit or SCF submission was made; owner authorization remains required.",
+    "The 24-hour public health observation is in progress from 2026-12-20T08:41:51.366Z; 278 samples by 13:18:51 UTC, with zero health failures, index gaps, and sampling gaps. Analyze only after the intended end with matched per-version analytics and read-only D1 snapshots.",
+    "The 16 historical and 5 recent generic Worker exceededResources outcomes remain unexplained because they predate phase logs. The new production/sandbox observability is live; short post-deployment success does not establish a fix.",
+    "Public Testnet archive/restore after actual TTL expiry is unverified. Soroban host TTL restoration regression passed CI; public entries retained approximately 54 days at the last report.",
+    "A provider-controlled real deployed Durable Object eviction cannot be forced deterministically; local interruption, idempotency, lease, write-ahead, and on-chain reconciliation tests pass.",
+    "Sustained authenticated production write/settlement capacity is not established. Live solver burst tests are read-only; shared production D1/Testnet has not received high-volume writes.",
+    "npm SDK/CLI 0.1.0-testnet.2 candidate passed local archive and clean-install smoke checks; exact-commit CI, Trusted Publishing workflow and actual registry-artifact receipt verification remain."
   ],
   "source": {
-    "release_commit": "c67151f3941940e51676202a8035cb3adf356618",
-    "note": "Worker source release remains c67151f3941940e51676202a8035cb3adf356618. Frontend production build is 9d7429c979143794a68c3a8179e08a2fedf47173; runtime source is unchanged from the earlier frontend release, while the qualifying docs/evidence commit verified automatic main-to-production deployment."
+    "release_commit": "2509c4a7f5ebca9c4d458c3dc080fd8fd8fd9a6c",
+    "note": "Primary and sandbox Worker source plus current Vercel Production frontend correspond to this commit. The next documentation/release-gate commit is pending."
   },
   "final_release": {
-    "frontend": "9d7429c979143794a68c3a8179e08a2fedf47173 / dpl_DeRKJsPfNqjPvqMYM46cbzbHMhKt; automatic target:production; production /release verified",
-    "workers": "c67151f3941940e51676202a8035cb3adf356618; primary 6e02d3e8-8b29-4301-a707-a402e418f4a0; sandbox 305c1719-b0f2-4c9d-a782-86094686fbd1",
+    "frontend": "2509c4a7f5ebca9c4d458c3dc080fd8fd8fd9a6c / dpl_H3Re4NMVMisM34ys3XjQeat1yK7L; automatic target:production; alias and /release verified",
+    "workers": "2509c4a7f5ebca9c4d458c3dc080fd8fd8fd9a6c; primary 305d331c-4bea-4360-8c55-cf7843139b92 deployment 1fef8098-cd0f-4038-a6c8-195288b6c64a; sandbox 76bca938-b287-4b02-97aa-28172f636611 deployment 6083f9eb-7558-4814-83de-e57312caf6f6",
     "flagship_settlement_tx": "4c6113a7c337370a59e0c4fd586cafdaaf9eaca05a857110b16909a49b719abb",
     "recorded_rerun_settlement_tx": "d534b2c65098eded07a93912d437e4b4720777d405c4f263c5526b0a00bd8309",
     "replacement_settlement_tx": "392654b7b71c83db383811e76f8eddd62747fb73782f87fc1751a959972433ff",
@@ -301,7 +439,7 @@
     "production_dated_invoice_settlement_tx": "980fb78ba333106e15342f0aa4822f0e981bcb65f9687b6abc4f780780cb1bca",
     "production_dated_invoice_bundle": "evidence/testnet/due-invoice-import-2026-12-20T04-37-40-622Z.json",
     "production_dated_invoice_video": "evidence/video/2026-12-20/due-csv-2026-12-20T04-37-40-622Z/",
-    "automatic_production_deployment": "verified from main after owner corrected branch tracking; no manual Preview promotion",
+    "automatic_production_deployment": "verified from qualifying main commit 2509c4a; Vercel READY Production; /release exact SHA; no manual Preview promotion",
     "previous_marker_qualified_main_preview_build": "Historical: 2e5611a / dpl_2y2bMYXF7SiVCYFFXBqkEdhojJff READY on branch alias before correction; superseded by automatic Production deployment 9d7429c.",
     "genuine_wallet_dated_invoice": {
       "tx": "33aa79e15f58e8c37ca99408e526c8c4035c689da8befdb7060aaa396c2a43fa",
@@ -312,7 +450,9 @@
       "cli_verification": "EXECUTION_VERIFIED (14 mathematical checks, 24 on-chain checks)",
       "frontend_sha_at_workflow_time": "9d7429c979143794a68c3a8179e08a2fedf47173",
       "video": "creditor 1920x1080 WebM valid, 373.84 seconds; debtor 1920x1080 WebM valid, 291.36 seconds; full decode passed"
-    }
+    },
+    "worker_observability": "deployed to production and sandbox; phase logs and API/D1 state verified; historical exceededResources root cause remains unknown",
+    "sandbox_secret_binding_recovery": "both binding names restored and verified; values not read or committed; see evidence/deployments/2026-12-20-worker-observability-deployment.json"
   },
   "worker_runtime_observation": {
     "evidence": "evidence/operations/worker-runtime-postdeploy-2026-12-20.json",
@@ -396,14 +536,89 @@
       "target_duration_hours": 24,
       "interval_seconds": 60,
       "monitor_pid": 109267,
-      "last_sample_utc": "2026-12-20T11:10:51.418Z",
-      "last_sample_status": "HTTP 200; RPC healthy; no gap; 11-ledger lag; 531 ms response",
+      "last_sample_utc": "2026-12-20T13:18:51.416Z",
+      "last_sample_status": "HTTP 200; RPC healthy; no gap; 11-ledger lag; 673 ms response",
       "intended_end_utc": "2026-12-21T08:41:51.366Z",
       "completion_pending": true,
       "evidence": "evidence/operations/worker-health-2026-12-20T08-41-51.366Z.jsonl",
       "monitor_script": "scripts/worker-health-monitor.mjs",
       "limitation": "public health omits pending projection depth and scheduled CPU; Cloudflare analytics/D1 observations are separate",
-      "samples_observed_at_2026-12-20T11:11Z": 150
+      "samples_observed_at_2026-12-20T11:29Z": 168,
+      "summary_at_2026-12-20T11:29Z": {
+        "complete": false,
+        "failed_health_samples": 0,
+        "index_gap_samples": 0,
+        "sampling_gaps": 0,
+        "latency_ms": {
+          "p50": 568,
+          "p95": 685,
+          "p99": 815,
+          "max": 1001
+        },
+        "indexer_lag_ledgers": {
+          "p50": 11,
+          "p95": 35,
+          "p99": 71,
+          "max": 83
+        }
+      },
+      "samples_observed_at_2026-12-20T12:30Z": 230,
+      "summary_at_2026-12-20T12:30Z": {
+        "complete": false,
+        "failed_health_samples": 0,
+        "index_gap_samples": 0,
+        "sampling_gaps": 0,
+        "latency_ms": {
+          "p50": 581,
+          "p95": 702,
+          "p99": 815,
+          "max": 1001
+        },
+        "indexer_lag_ledgers": {
+          "p50": 11,
+          "p95": 23,
+          "p99": 59,
+          "max": 83
+        }
+      },
+      "samples_observed_at_2026-12-20T12:56Z": 256,
+      "summary_at_2026-12-20T12:56Z": {
+        "complete": false,
+        "failed_health_samples": 0,
+        "index_gap_samples": 0,
+        "sampling_gaps": 0,
+        "latency_ms": {
+          "p50": 584,
+          "p95": 702,
+          "p99": 815,
+          "max": 1001
+        },
+        "indexer_lag_ledgers": {
+          "p50": 11,
+          "p95": 13,
+          "p99": 59,
+          "max": 83
+        }
+      },
+      "samples_observed_at_2026_12_20T13_19Z": 278,
+      "summary_at_2026_12_20T13_19Z": {
+        "complete": false,
+        "failed_health_samples": 0,
+        "index_gap_samples": 0,
+        "sampling_gaps": 0,
+        "latency_ms": {
+          "p50": 586,
+          "p95": 702,
+          "p99": 815,
+          "max": 1001
+        },
+        "indexer_lag_ledgers": {
+          "p50": 11,
+          "p95": 11,
+          "p99": 59,
+          "max": 83
+        }
+      }
     }
   }
 }
