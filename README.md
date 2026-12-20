@@ -31,7 +31,7 @@ Uses only the live site and public Stellar Testnet. No wallet needed.
 2. **Tamper with a certificate.** Open https://clearing-web.vercel.app/lab → *Certificate checker* → *Load a sample* → *Verify certificate* (verified). Press *Tamper with the result (+1 discharged)* → *Verify certificate*: the independent checker shows **rejected**.
 3. **Verify one complete settlement.** Open https://clearing-web.vercel.app/proof/latest to see the flagship Testnet settlement. Its published snapshot, optimality certificate, three genuine wallet approvals, receipt, and transaction evidence all identify the same batch. Re-check the transaction on the public Testnet RPC from that page, or verify the complete bundle independently from the repository:
    ```bash
-   npx @clearing-stellar/cli@0.1.0-testnet.1 verify-bundle evidence/testnet/prod-final-flagship-bundle.json --online
+   npx @clearing-stellar/cli@0.1.0-testnet.2 verify-bundle evidence/testnet/prod-final-flagship-bundle.json --online
    ```
 4. **A refusal and its recovery.** A plan whose authorization window had passed was refused by the production API with `PLAN_EXPIRED` (HTTP 410), recorded in [`evidence/testnet/prod-final-edge-cases.json`](evidence/testnet/prod-final-edge-cases.json). A replacement plan was then built, approved by all three parties and settled in transaction `392654b7b71c83db383811e76f8eddd62747fb73782f87fc1751a959972433ff` (https://stellar.expert/explorer/testnet/tx/392654b7b71c83db383811e76f8eddd62747fb73782f87fc1751a959972433ff).
 
@@ -54,7 +54,7 @@ cargo test --workspace --profile ci && pnpm typecheck && pnpm test && pnpm docs:
 bash scripts/build-solver-wasm.sh                  # rebuilds the WASM; must match packages/optimizer/clearing_optimizer.wasm.sha256
 ```
 
-API with a local D1 database: `cd apps/api && npx wrangler d1 migrations apply DB --local && npx wrangler dev --test-scheduled`. Verify a proof bundle with the published CLI: `npx @clearing-stellar/cli@0.1.0-testnet.1 verify-bundle evidence/testnet/prod-final-flagship-bundle.json --online`.
+API with a local D1 database: `cd apps/api && npx wrangler d1 migrations apply DB --local && npx wrangler dev --test-scheduled`. Verify a proof bundle with the published CLI: `npx @clearing-stellar/cli@0.1.0-testnet.2 verify-bundle evidence/testnet/prod-final-flagship-bundle.json --online`.
 
 ## What is not done
 

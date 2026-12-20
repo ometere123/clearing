@@ -82,7 +82,7 @@ Claim by claim, with how to check each: `docs/EVIDENCE_INDEX.md`. Release state 
 ```
 git clone https://github.com/ometere123/clearing && cd clearing && pnpm install && pnpm demo
 cargo test --workspace --profile ci && pnpm typecheck && pnpm test && pnpm docs:check
-npx @clearing-stellar/cli@0.1.0-testnet.1 verify-bundle evidence/testnet/prod-final-flagship-bundle.json --online
+npx @clearing-stellar/cli@0.1.0-testnet.2 verify-bundle evidence/testnet/prod-final-flagship-bundle.json --online
 bash scripts/build-solver-wasm.sh        # rebuilt WASM must equal 43971620…9630
 pnpm --dir scripts/video render          # rebuilds the demo video
 ```

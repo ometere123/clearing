@@ -33,22 +33,22 @@
     "api_origin": "CLEARING_API_ORIGIN = https://clearing-api.delealufejoel.workers.dev (production + preview)",
     "production_domain": "https://clearing-web.vercel.app",
     "production_deployment": {
-      "id": "dpl_H3Z4nixt8RUD3AAni12nqK29SnjL",
-      "git_sha": "e588ef320eef805284e69f6de584dd5cd224e71f",
+      "id": "dpl_58FThKesYFSaNAVpViY9htsbCkNQ",
+      "git_sha": "2c1202f381ab196742b9817a4e1bc5842666e686",
       "state": "READY",
       "aliases": [
         "clearing-web.vercel.app",
         "clearing-web-delealufejoel-4184s-projects.vercel.app",
         "clearing-web-git-main-delealufejoel-4184s-projects.vercel.app"
       ],
-      "commit": "e588ef320eef805284e69f6de584dd5cd224e71f",
+      "commit": "2c1202f381ab196742b9817a4e1bc5842666e686",
       "target": "production",
       "source": "git",
       "manual_promotion": false
     },
-    "verified": "2026-12-20 13:37 UTC: qualifying main commit e588ef3 automatically deployed READY as Production; /release returned the exact SHA and nine live page/API routes returned HTTP 200. No Preview promotion.",
-    "deployed_commit": "e588ef320eef805284e69f6de584dd5cd224e71f",
-    "note": "Automatic Production from main verified on e588ef3. Frontend source is e588ef3; the unchanged Testnet Worker source is 2509c4a. Deployment and compatibility evidence: evidence/deployments/2026-12-20-production-verification-e588ef3.json.",
+    "verified": "2026-12-20 13:59 UTC: qualifying main commit 2c1202f automatically deployed READY as Production; /release returned the exact SHA and nine live page/API routes returned HTTP 200. No Preview promotion.",
+    "deployed_commit": "2c1202f381ab196742b9817a4e1bc5842666e686",
+    "note": "Automatic Production from main verified on 2c1202f. Frontend source is 2c1202f; unchanged Testnet Worker source is 2509c4a. Evidence: evidence/deployments/2026-12-20-production-verification-2c1202f.json.",
     "previous_marker_qualified_preview_build": {
       "id": "dpl_2y2bMYXF7SiVCYFFXBqkEdhojJff",
       "git_sha": "2e5611acc95b4fbb5ebd5223096d52600704a287",
@@ -94,10 +94,10 @@
     "phase_observability": "enabled; verified one scheduled invocation"
   },
   "final_release": {
-    "source_commit": "frontend e588ef3; primary and sandbox Worker source 2509c4a (Worker code unchanged in e588ef3)",
-    "ci_green_code_revision": "e588ef3 (run 50632111127; success 7/7)",
+    "source_commit": "frontend 2c1202f; primary and sandbox Worker source 2509c4a (Worker code unchanged in 2c1202f)",
+    "ci_green_code_revision": "2c1202f (run 50634023786; success 7/7)",
     "authorized": "2026-12-15 by the owner",
-    "frontend_deploy_commit": "e588ef320eef805284e69f6de584dd5cd224e71f; Vercel deployment dpl_H3Z4nixt8RUD3AAni12nqK29SnjL; automatic Production; nine route/API checks returned 200",
+    "frontend_deploy_commit": "2c1202f381ab196742b9817a4e1bc5842666e686; Vercel deployment dpl_58FThKesYFSaNAVpViY9htsbCkNQ; automatic Production; nine route/API checks returned 200",
     "worker_revision": "2509c4a7f5ebca9c4d458c3dc080fd8fd8fd9a6c",
     "worker_versions": {
       "primary": "305d331c-4bea-4360-8c55-cf7843139b92",
@@ -112,8 +112,8 @@
       "sandbox": "6083f9eb-7558-4814-83de-e57312caf6f6"
     },
     "worker_runtime_evidence": "evidence/operations/worker-runtime-postdeploy-2026-12-20.json",
-    "post_release_note": "Frontend e588ef3 is the automatic Vercel Production deployment. Both Workers remain on Testnet source 2509c4a; phase logging is live. Historical resource-exceeded root cause remains unknown.",
-    "ci_run": "50618299545; success 7/7 on 36752d64e80de8ac5611840067616e3fbd39bc30"
+    "post_release_note": "Frontend 2c1202f is the automatic Vercel Production deployment. Both Workers remain on Testnet source 2509c4a; phase logging is live. Historical resource-exceeded root cause remains unknown. SDK/CLI .2 packages are published and registry-verified.",
+    "ci_run": "50634023786; success 7/7 on 2c1202f381ab196742b9817a4e1bc5842666e686"
   },
   "historical_frontend_check_2026_12_19": {
     "source": "evidence/deployments/2026-12-19-frontend-release-check.json",
@@ -156,8 +156,8 @@
   "current_frontend_check_2026_12_20": {
     "source": "git",
     "production_domain": "https://clearing-web.vercel.app",
-    "production_release_sha": "e588ef320eef805284e69f6de584dd5cd224e71f",
-    "production_alias_deployment": "dpl_H3Z4nixt8RUD3AAni12nqK29SnjL",
+    "production_release_sha": "2c1202f381ab196742b9817a4e1bc5842666e686",
+    "production_alias_deployment": "dpl_58FThKesYFSaNAVpViY9htsbCkNQ",
     "deployment_target": "production",
     "route_statuses": {
       "/": 200,
@@ -171,12 +171,12 @@
       "/v1/health": 200
     },
     "github_actions_ci": {
-      "run_id": 50632111127,
+      "run_id": 50634023786,
       "result": "success",
       "jobs": 7,
-      "commit": "e588ef320eef805284e69f6de584dd5cd224e71f"
+      "commit": "2c1202f381ab196742b9817a4e1bc5842666e686"
     },
     "manual_promotion": false,
-    "evidence": "evidence/deployments/2026-12-20-production-verification-e588ef3.json"
+    "evidence": "evidence/deployments/2026-12-20-production-verification-2c1202f.json"
   }
 }
