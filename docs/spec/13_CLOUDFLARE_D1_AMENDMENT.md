@@ -15,7 +15,7 @@ Version 1.1 | Authored 13 Dec 2026 (planning, pre-window) | Supersedes every con
 | Authority for money | Soroban | unchanged: **Soroban is the sole authority** |
 
 ### Honest platform note
-Cloudflare requires new Durable Object classes to be SQLite-backed (`new_sqlite_classes`). That storage is used only as private coordination scratch (a lock and the in-flight tx hash, mirrored write-ahead into D1). It is not an application database, holds no business state, and is lost-safe: if wiped, D1 + chain reconcile everything. This is disclosed in the README; it is not a second system of record.
+`ProposalCoordinator` is SQLite-backed Durable Object coordination scratch (a lock and in-flight tx hash, mirrored write-ahead into D1). The namespace is not an application database, holds no authoritative business state, and is lost-safe: D1 and chain reconciliation recover state. Its lifecycle is declared with Wrangler's `exports` map. This is disclosed in the README; it is not a second system of record.
 
 ## 2. Chain-authority invariant (replaces "DB is coordination only")
 
@@ -34,7 +34,7 @@ apps/api/            Hono Worker: routes, auth, scheduled() indexer/reconciler, 
 packages/db/         migrations/*.sql, typed repositories, tenant-scoped accessors, schema checksum
 (no supabase/, no DATABASE_URL, no pg, no Prisma/Drizzle-PG)
 ```
-`wrangler.jsonc` declares: `d1_databases` (binding `DB`), `r2_buckets` (binding `DOCS`, only if documents feature ships), `durable_objects` + `migrations` with `new_sqlite_classes`, `triggers.crons`, `compatibility_flags: ["nodejs_compat"]`, vars (public only). Secrets via `wrangler secret put`. Exact `wrangler`, `hono`, `@cloudflare/vitest-pool-workers` versions are chosen at G0 against then-current releases and pinned in an ADR.
+`wrangler.jsonc` declares: `d1_databases` (binding `DB`), `r2_buckets` (binding `DOCS`, only if documents feature ships), the `durable_objects` binding and an `exports` entry declaring the existing SQLite-backed `ProposalCoordinator`, `triggers.crons`, `compatibility_flags: ["nodejs_compat"]`, and public vars. Secrets use Worker secret bindings and their values are never committed. Exact `wrangler`, `hono`, and `@cloudflare/vitest-pool-workers` versions are pinned in the lockfile and ADRs.
 
 ## 4. D1 engineering rules
 

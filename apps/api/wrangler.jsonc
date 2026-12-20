@@ -31,14 +31,12 @@
       }
     ]
   },
-  "migrations": [
-    {
-      "tag": "v1",
-      "new_sqlite_classes": [
-        "ProposalCoordinator"
-      ]
+  "exports": {
+    "ProposalCoordinator": {
+      "type": "durable-object",
+      "storage": "sqlite"
     }
-  ],
+  },
   "triggers": {
     "crons": ["* * * * *"]
   },
@@ -74,14 +72,12 @@
           }
         ]
       },
-      "migrations": [
-        {
-          "tag": "v1",
-          "new_sqlite_classes": [
-            "ProposalCoordinator"
-          ]
+      "exports": {
+        "ProposalCoordinator": {
+          "type": "durable-object",
+          "storage": "sqlite"
         }
-      ],
+      },
       "observability": {
         "enabled": true,
         "logs": {
