@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-20T01:14Z",
+  "updated_utc": "2026-12-20T01:27Z",
   "scope": "Stellar Testnet only. Not audited. Not production-ready for real funds.",
   "legend": [
     "implemented",
@@ -14,12 +14,8 @@
   "repository": {
     "visibility": "public",
     "default_branch": "main",
-    "only_branch": false,
-    "license": "MIT",
-    "branches": {
-      "main": "c67151f3941940e51676202a8035cb3adf356618",
-      "work": "89cc1eddf327293e616419d076fec95b003cfe05 (ancestor; local cleanup pending after final verification)"
-    }
+    "only_branch": true,
+    "license": "MIT"
   },
   "primary_asset": "Circle Testnet USDC (CLRUSD is a separate sandbox)",
   "deployed": {
@@ -31,8 +27,8 @@
       "deployment_id": "2e868470-03e1-4f92-9799-3485dd740983",
       "cron": "* * * * *; measured minute runs and reconciliation at :00/:10",
       "last_migration": "0009_scheduled_work_bounds.sql",
-      "verified_utc": "2026-12-20T01:12:52Z",
-      "indexer_lag_ledgers": 11,
+      "verified_utc": "2026-12-20T01:27:12Z",
+      "indexer_lag_ledgers": 3,
       "indexer_gap_detected": false
     },
     "worker_sandbox": {
@@ -42,15 +38,15 @@
       "deployment_id": "02195dc1-2441-42b9-88fd-9d22fe93fe84",
       "cron": "* * * * *; first post-propagation run 01:00:33Z; minute cadence confirmed",
       "last_migration": "0009_scheduled_work_bounds.sql",
-      "verified_utc": "2026-12-20T01:12:53Z",
-      "indexer_lag_ledgers": 4,
+      "verified_utc": "2026-12-20T01:27:13Z",
+      "indexer_lag_ledgers": 8,
       "indexer_gap_detected": false
     },
     "frontend": {
       "url": "https://clearing-web.vercel.app",
-      "git_sha": "8ff1677d646ed8ea9c50d972dad96e762082a228",
-      "deployment": "dpl_EcZ61jkNCNqKLii7vbAdNJ4KxieX",
-      "note": "Production /release is still on this older commit; final [deploy] build and verification pending."
+      "git_sha": "abf5276f9e38ec9cebabab1550dac696143f9f04",
+      "deployment": "dpl_4afnXcucTzNuCzSJgxRu6JuNtnEm",
+      "note": "Production alias clearing-web.vercel.app reports this main commit at /release; verified 2026-12-20."
     }
   },
   "verification": {
@@ -94,6 +90,12 @@
       "docs_check": "passed",
       "wrangler_dry_run": "passed; 3.43 MB module / 599 KB gzip",
       "git_diff_check": "passed at commit time"
+    },
+    "frontend_release_2026_12_20": {
+      "evidence": "evidence/deployments/2026-12-20-final-release-check.json",
+      "deployment_id": "dpl_4afnXcucTzNuCzSJgxRu6JuNtnEm",
+      "commit": "abf5276f9e38ec9cebabab1550dac696143f9f04",
+      "status": "READY; production alias and /release verified; home/demo/lab/proof/developer routes returned 200"
     }
   },
   "testnet_evidence": {
@@ -144,12 +146,12 @@
     "contract storage restoration (I27) not demonstrated; see docs/SECURITY_MATRIX_STATUS.md partial rows I27, I50, I52"
   ],
   "source": {
-    "release_commit": "ccc3be1e19b78f5aab3ae295b01be36ab93fa206",
-    "note": "later commits change records/workflow defaults only"
+    "release_commit": "c67151f3941940e51676202a8035cb3adf356618",
+    "note": "Worker source release. Frontend release is abf5276f9e38ec9cebabab1550dac696143f9f04. Final post-deployment records after abf are documentation/evidence only and do not change app or contract source."
   },
   "final_release": {
-    "frontend": "pending final deployment; currently 8ff1677 / dpl_EcZ61jkNCNqKLii7vbAdNJ4KxieX",
-    "workers": "c67151f; primary 6e02d3e8-8b29-4301-a707-a402e418f4a0; sandbox 305c1719-b0f2-4c9d-a782-86094686fbd1",
+    "frontend": "abf5276f9e38ec9cebabab1550dac696143f9f04 / dpl_4afnXcucTzNuCzSJgxRu6JuNtnEm; production /release verified",
+    "workers": "c67151f3941940e51676202a8035cb3adf356618; primary 6e02d3e8-8b29-4301-a707-a402e418f4a0; sandbox 305c1719-b0f2-4c9d-a782-86094686fbd1",
     "flagship_settlement_tx": "4c6113a7c337370a59e0c4fd586cafdaaf9eaca05a857110b16909a49b719abb",
     "recorded_rerun_settlement_tx": "d534b2c65098eded07a93912d437e4b4720777d405c4f263c5526b0a00bd8309",
     "replacement_settlement_tx": "392654b7b71c83db383811e76f8eddd62747fb73782f87fc1751a959972433ff",

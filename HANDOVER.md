@@ -1,16 +1,16 @@
 # Handover
 
-Updated 2026-12-20 after post-deployment Worker observation.
+Updated 2026-12-20 after Worker measurement and production frontend verification.
 
 ## Authoritative repository and release state
 
-- Repository: `/workspace/clearing`; `main` is authoritative at `c67151f3941940e51676202a8035cb3adf356618`. `work` is an ancestor of `main`; its local ref is queued for cleanup after final evidence and deployment checks. No unique commit is outstanding on it.
+- Repository: `/workspace/clearing`; `main` is authoritative; the Worker source release is `c67151f3941940e51676202a8035cb3adf356618`, and the frontend is built from `abf5276f9e38ec9cebabab1550dac696143f9f04`. Both local and remote `work` refs were deleted after confirming its only commit was an ancestor of `main`. The final record update is documentation/evidence only. Production frontend `/release` reports the Vercel build commit; it will not equal a later docs-only HEAD.
 - GitHub Actions CI run `50560564189` is green on `c67151f`; all seven jobs passed, including browser accessibility and Stellar Quickstart localnet integration.
 - D1 migration `0009_scheduled_work_bounds.sql` is applied to both `clearing-usdc` and `clearing` sandbox databases. Five scheduler indexes and the durable `scheduler_cursors` table are present.
 - Primary Worker `clearing-api`: version `6e02d3e8-8b29-4301-a707-a402e418f4a0`, deployment `2e868470-03e1-4f92-9799-3485dd740983`, release SHA `c67151f…`, cron `* * * * *`.
 - Sandbox Worker `clearing-api-sandbox`: version `305c1719-b0f2-4c9d-a782-86094686fbd1`, deployment `02195dc1-2441-42b9-88fd-9d22fe93fe84`, release SHA `c67151f…`, schedule changed to `* * * * *` at 00:50:25 UTC. Cloudflare analytics shows the first new-cron run at 01:00:33 UTC; minute cadence continued through 01:11:33 UTC.
 - Existing secret bindings `AUTH_ENC_KEY` and `RELAYER_SECRET` were inherited by name during Worker version upload. Secret values were neither read nor changed.
-- The public frontend still reports commit `8ff1677d646ed8ea9c50d972dad96e762082a228` at `/release`. The merged app changes are not yet on the production alias. After Worker verification, make one final `[deploy]` commit and verify the Vercel alias; `apps/web/vercel.json` intentionally skips commits without `[deploy]`.
+- The public frontend production alias now reports `abf5276f9e38ec9cebabab1550dac696143f9f04` at `/release`, deployment `dpl_4afnXcucTzNuCzSJgxRu6JuNtnEm`. The app source is from this release commit; the subsequent record commit changes documentation only. The evidence file lists route and backend checks. Vercel may still have `work` set as its production branch; configure it to `main` before depending on automatic production deploys.
 - No Full Orbit or SCF submission has been made. The official deadline date is December 29, 2026; the exact cutoff time remains unverified. Do not submit on the owner's behalf.
 
 ## Scheduled Worker design and evidence
@@ -25,10 +25,9 @@ Updated 2026-12-20 after post-deployment Worker observation.
 
 ## Next actions
 
-1. Run `pnpm docs:check`, validate the JSON evidence/status files and inspect the final diff.
-2. Make one final `[deploy]` commit from `main` so the existing Vercel release convention builds the updated product; verify the production `/release` SHA and API health/config.
-3. Confirm `main` contains all work, that `work` has no unique commits, then delete the redundant local and any remote `work` ref if one exists.
-4. Keep the small sample and historical generic resource-error baseline visible; collect longer telemetry under realistic load before asserting reliability improvement.
+1. Keep the historical generic resource-error baseline and small post-deployment sample visible; continue longer telemetry under realistic load before asserting reliability improvement.
+2. Set the Vercel production branch to `main` in project settings before relying on automatic production promotions; the current release was manually aliased after a successful Git build.
+3. External audit, sustained-load operations, customer participation and legal/accounting review remain separate future requirements.
 
 ## Guardrails and unresolved external work
 

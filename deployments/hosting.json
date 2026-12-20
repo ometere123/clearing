@@ -31,17 +31,17 @@
     "api_origin": "CLEARING_API_ORIGIN = https://clearing-api.delealufejoel.workers.dev (production + preview)",
     "production_domain": "https://clearing-web.vercel.app",
     "production_deployment": {
-      "id": "dpl_EcZ61jkNCNqKLii7vbAdNJ4KxieX",
-      "git_sha": "8ff1677d646ed8ea9c50d972dad96e762082a228",
+      "id": "dpl_4afnXcucTzNuCzSJgxRu6JuNtnEm",
+      "git_sha": "abf5276f9e38ec9cebabab1550dac696143f9f04",
       "state": "READY",
       "aliases": [
         "clearing-web.vercel.app"
       ],
-      "commit": "8ff1677d646ed8ea9c50d972dad96e762082a228"
+      "commit": "abf5276f9e38ec9cebabab1550dac696143f9f04"
     },
-    "verified": "GET /release currently returns git_sha 8ff1677d646ed8ea9c50d972dad96e762082a228; final release deployment is pending.",
-    "deployed_commit": "8ff1677d646ed8ea9c50d972dad96e762082a228",
-    "note": "The final [deploy] commit will trigger one production build per apps/web/vercel.json; no final build has run yet."
+    "verified": "2026-12-20 01:23\u201301:27 UTC: production alias clearing-web.vercel.app /release returns abf5276f9e38ec9cebabab1550dac696143f9f04; home, demo, lab, proof/latest and developers return HTTP 200.",
+    "deployed_commit": "abf5276f9e38ec9cebabab1550dac696143f9f04",
+    "note": "Production alias is verified on READY Git build abf5276f9e38ec9cebabab1550dac696143f9f04. The project may still have its production-branch setting on the deleted work branch; this deployment was built from main and the alias assigned explicitly. Future releases should set the Vercel production branch to main through project settings."
   },
   "cloudflare_worker_sandbox": {
     "name": "clearing-api-sandbox",
@@ -59,10 +59,10 @@
     "verified": "2026-12-20 01:12:53 UTC: /v1/health and /v1/config report Testnet, release c67151f, migration 0009; lag 4 ledgers and no gap."
   },
   "final_release": {
-    "source_commit": "main c67151f3941940e51676202a8035cb3adf356618; documentation/evidence release commit pending",
+    "source_commit": "Worker code c67151f3941940e51676202a8035cb3adf356618; frontend build abf5276f9e38ec9cebabab1550dac696143f9f04",
     "ci_green_code_revision": "c67151f (run 50560564189)",
     "authorized": "2026-12-15 by the owner",
-    "frontend_deploy_commit": "pending final [deploy] commit; current alias still serves 8ff1677d646ed8ea9c50d972dad96e762082a228",
+    "frontend_deploy_commit": "abf5276f9e38ec9cebabab1550dac696143f9f04; Vercel deployment dpl_4afnXcucTzNuCzSJgxRu6JuNtnEm; production /release verified",
     "worker_revision": "c67151f3941940e51676202a8035cb3adf356618",
     "worker_versions": {
       "primary": "6e02d3e8-8b29-4301-a707-a402e418f4a0",
@@ -76,7 +76,8 @@
       "primary": "2e868470-03e1-4f92-9799-3485dd740983",
       "sandbox": "02195dc1-2441-42b9-88fd-9d22fe93fe84"
     },
-    "worker_runtime_evidence": "evidence/operations/worker-runtime-postdeploy-2026-12-20.json"
+    "worker_runtime_evidence": "evidence/operations/worker-runtime-postdeploy-2026-12-20.json",
+    "post_release_note": "This final tracking commit changes documentation/evidence only after the frontend build at abf5276 and Worker build at c67151f; no app or contract source changed."
   },
   "current_frontend_check_2026_12_19": {
     "source": "evidence/deployments/2026-12-19-frontend-release-check.json",
@@ -92,9 +93,9 @@
     "source": "evidence/operations/worker-runtime-postdeploy-2026-12-20.json",
     "primary_release_sha": "c67151f3941940e51676202a8035cb3adf356618",
     "sandbox_release_sha": "c67151f3941940e51676202a8035cb3adf356618",
-    "verified_utc": "2026-12-20T01:12:53Z",
-    "primary_lag_ledgers": 11,
-    "sandbox_lag_ledgers": 4,
+    "verified_utc": "2026-12-20T01:27:13Z",
+    "primary_lag_ledgers": 3,
+    "sandbox_lag_ledgers": 8,
     "indexer_gaps": false,
     "cron_transition": "sandbox one-minute cron observed continuously from 01:00:33Z; two old */5 records during propagation",
     "analytics_records": 36,
@@ -111,6 +112,20 @@
     "reconciliation_cursor_utc": {
       "primary": "2026-12-20T01:10:57Z",
       "sandbox": "2026-12-20T01:10:33Z"
+    }
+  },
+  "current_frontend_check_2026_12_20": {
+    "source": "evidence/deployments/2026-12-20-final-release-check.json",
+    "production_domain": "https://clearing-web.vercel.app",
+    "production_release_sha": "abf5276f9e38ec9cebabab1550dac696143f9f04",
+    "production_alias_deployment": "dpl_4afnXcucTzNuCzSJgxRu6JuNtnEm",
+    "route_statuses": {
+      "/release": 200,
+      "/": 200,
+      "/demo": 200,
+      "/lab": 200,
+      "/proof/latest": 200,
+      "/developers": 200
     }
   }
 }
