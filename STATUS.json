@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-20T05:02Z",
+  "updated_utc": "2026-12-20T05:08Z",
   "scope": "Stellar Testnet only. Not audited. Not production-ready for real funds.",
   "legend": [
     "implemented",
@@ -144,7 +144,14 @@
       "continuous": true,
       "review_copies": "two H.264 1920x1080 MP4s; original WebM recordings preserved"
     },
-    "production_dated_invoice_cli_report": "evidence/testnet/due-invoice-import-cli-verification-2026-12-20T04-58Z.json"
+    "production_dated_invoice_cli_report": "evidence/testnet/due-invoice-import-cli-verification-2026-12-20T04-58Z.json",
+    "vercel_main_webhook_probe": {
+      "commit": "a78049f468ec3755f337742e84442b9ac9cbf65f",
+      "deployment_id": "dpl_BQUNoFqbvrZ85wFUpsoMksremzUd",
+      "branch": "main",
+      "result": "Ignored Build Step returned 0 because commit message omitted [deploy]; Vercel canceled before build and target remained null",
+      "production_branch_setting": "unknown"
+    }
   },
   "testnet_evidence": {
     "hosted_flagship_usdc_test_signer": "evidence/testnet/hosted-flagship-usdc.json (tx 77cccf8d…3b13)",
