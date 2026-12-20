@@ -1,6 +1,6 @@
 # Handover
 
-Updated 2026-12-20 13:31 UTC. This continues the release work from the deployed Worker observability checkpoint and records the owner's refreshed Cloudflare token validation, current local release gates, and the incomplete health observation.
+Updated 2026-12-20 13:50 UTC. This continues the release work from the deployed Worker observability checkpoint and records the owner's refreshed Cloudflare token validation, the automatic Production deployment, a release-workflow defect caught before publication, and the incomplete health observation.
 
 ## Authoritative release state
 
@@ -10,6 +10,7 @@ Updated 2026-12-20 13:31 UTC. This continues the release work from the deployed 
 - Sandbox Worker `clearing-api-sandbox`: version `76bca938-b287-4b02-97aa-28172f636611`, deployment `6083f9eb-7558-4814-83de-e57312caf6f6`, 100% traffic, Testnet CLRUSD sandbox. The `* * * * *` trigger is unchanged. `AUTH_ENC_KEY` and `RELAYER_SECRET` binding names are present; their values are not in evidence.
 - Both live Worker health endpoints report `ok`, Testnet RPC healthy, no index gap, and release SHA `2509c4a7f5ebca9c4d458c3dc080fd8fd8fd9a6c`. Read-only D1 at 12:35 UTC found zero pending projections, unresolved attempts, or READY proposals in each database; primary has 51 projected obligations and sandbox 4.
 - GitHub Actions run `50621451713` completed successfully with 7/7 jobs on the exact runtime SHA. It includes TypeScript/API/SDK/CLI tests, Biome lint, Rust optimizer/differential/contract tests, Soroban host TTL regression, browser accessibility/layout/docs/playground tests, and Stellar Quickstart localnet integration.
+- GitHub Actions run `50632111127` passed all 7 jobs on `e588ef320eef805284e69f6de584dd5cd224e71f`. Vercel automatically deployed that pushed `main` commit as Production deployment `dpl_H3Z4nixt8RUD3AAni12nqK29SnjL`; `/release` returned the exact SHA and all nine production routes/API checks returned HTTP 200. The frontend is on `e588ef3`; the unchanged Worker remains source `2509c4a` and reports healthy Testnet configuration.
 - The updated `CLOUDFLARE_TOKEN` authenticates through Wrangler to the intended Clearing account. The sandbox Worker secret inventory lists `AUTH_ENC_KEY` and `RELAYER_SECRET`; secret values were not read, echoed, or changed in this validation. The restored sandbox deployment remains version 76 at 100%.
 - A second read-only check after the owner's token update successfully listed sandbox deployment history and secret names. No remote mutation was made, so the latest token's script/secret write permission is not independently re-probed; evidence: `evidence/operations/cloudflare-auth-check-2026-12-20T13-30Z.json`.
 - A production dependency audit found Varial's semver 7.8.4 pin below the patched 7.8.6 release. `pnpm-workspace.yaml` now overrides semver to 7.8.6 and the lockfile is regenerated. `pnpm audit --prod` is clean; `pnpm why semver -r` confirms only 7.8.6 is installed.
@@ -39,6 +40,7 @@ Updated 2026-12-20 13:31 UTC. This continues the release work from the deployed 
 - Release automation was updated to validate heterogeneous package versions and smoke-install the seven actual tarballs. It remains Trusted Publishing/OIDC only. Nothing has been published as `.2` yet.
 - Local preflight is recorded in `evidence/releases/2026-12-20-npm-preflight.json`: candidate archive hashes, clean-install smoke, WASM digest, and the fact that the local `NPM_TOKEN` was not used. The workflow still must run on the exact pushed commit, then actual published artifacts need online Testnet receipt verification.
 - Run the release workflow only after pushing these changes and confirming all seven CI jobs are green on the exact main commit. The workflow itself rebuilds and checks WASM, typechecks/tests/docs, validates tarballs for exports/declarations/bin/license/secrets/workspace specifiers, installs candidate archives in a clean project, then publishes only versions missing from npm. After publication, install the actual registry artifacts in another clean directory and run the CLI online verifier against a genuine public Testnet settlement bundle. Add package-specific tags only after registry checks succeed.
+- First dry-run `50633035411` on `e588ef3` stopped before packing at a metadata-path mismatch (`soroban` registry package versus `stellar` repository directory); it published nothing. The workflow now uses an explicit directory/name mapping. Local archive validation and clean install passed after that fix; its required GitHub CI and dry-run checks are pending the next commit.
 
 ## Remaining external or time-dependent work
 

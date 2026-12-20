@@ -1,10 +1,15 @@
 # Execution log
 
-## 2026-12-20 13:31 UTC — refreshed Cloudflare token and release workflow correction
+## 2026-12-20 13:31 UTC — refreshed Cloudflare token and release workflow check
 
 - Rechecked the owner's refreshed `CLOUDFLARE_TOKEN` with Wrangler 4.173.1. Authentication to the intended account, sandbox deployment-history read, and secret-name inventory read succeeded. `AUTH_ENC_KEY` and `RELAYER_SECRET` are present; no secret values were read and no remote resource was changed. The token's current write permission was not probed because no Worker deployment or secret mutation was needed; see `evidence/operations/cloudflare-auth-check-2026-12-20T13-30Z.json`.
-- Final review found the npm workflow's version-metadata list said `stellar`, while its pack loop and repository package directory use `soroban`. Corrected the gate before committing so the exact release workflow can validate all seven real package directories.
-- `pnpm docs:check`, `pnpm audit --prod`, and staged-diff whitespace checks passed immediately before this correction. The correction is limited to the workflow package-directory list and will be checked again before commit.
+- `pnpm docs:check`, `pnpm audit --prod`, workspace lint/typecheck/tests, YAML structure and credential-pattern checks passed. The release workflow change was not yet run on GitHub at this checkpoint.
+
+## 2026-12-20 13:50 UTC — release dry run caught package path/name mismatch
+
+- GitHub CI run `50632111127` passed 7/7 on `e588ef320eef805284e69f6de584dd5cd224e71f`, including browser and local Stellar Quickstart integration. Vercel automatically served that commit as Production; the nine page/API smoke routes returned 200 and `/release` matched the exact SHA.
+- Release workflow dry run `50633035411` passed its exact-SHA CI gate and tests/audit, then stopped at package metadata validation because `@clearing-stellar/soroban` lives under `packages/stellar`. Nothing was published. The first attempted correction treated the npm name as the source directory and repeated the failure.
+- Reworked the workflow validation as an explicit directory-to-package-name mapping and kept the pack path `stellar`; no package code or version changed. The corrected exact gate was validated locally: seven archives passed `validate-archives.mjs`; a clean install added 49 packages and passed bundled solver, independent verifier, tamper rejection, CLI demo and offline proof-bundle smoke. CI and the release workflow must rerun on the next pushed commit before publication.
 
 ## 2026-12-20 10:38 UTC — scheduled Worker exception sample and monitor continuation
 

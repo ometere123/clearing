@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-20T13:19Z",
+  "updated_utc": "2026-12-20T13:50Z",
   "scope": "Stellar Testnet only. Not audited. Not production-ready for real funds.",
   "legend": [
     "implemented",
@@ -110,7 +110,7 @@
       ],
       "source_commit": "ccc3be1e19b78f5aab3ae295b01be36ab93fa206"
     },
-    "registry_checks": "clean install of all seven: npm audit signatures verified 16 attestations; optimizer WASM 43971620…9630; historical bundles (clrusd, usdc, hosted flagship, external-acceptance copy) EXECUTION_VERIFIED online with the published CLI",
+    "registry_checks": "clean install of all seven: npm audit signatures verified 16 attestations; optimizer WASM 43971620\u20269630; historical bundles (clrusd, usdc, hosted flagship, external-acceptance copy) EXECUTION_VERIFIED online with the published CLI",
     "local_scheduled_worker_followup": {
       "typescript_workspace_tests": "292/292 passed",
       "api_tests_after_worker_phase_logging": "111/111 passed",
@@ -360,8 +360,8 @@
     }
   },
   "testnet_evidence": {
-    "hosted_flagship_usdc_test_signer": "evidence/testnet/hosted-flagship-usdc.json (tx 77cccf8d…3b13)",
-    "genuine_varial_flagship": "evidence/testnet/varial-extension-e2e.json (tx bab30992…7ce5, ledger 6249781)",
+    "hosted_flagship_usdc_test_signer": "evidence/testnet/hosted-flagship-usdc.json (tx 77cccf8d\u20263b13)",
+    "genuine_varial_flagship": "evidence/testnet/varial-extension-e2e.json (tx bab30992\u20267ce5, ledger 6249781)",
     "proof_bundles": [
       "evidence/testnet/bundle-flagship-usdc.json",
       "evidence/testnet/bundle-flagship-clrusd.json",
@@ -386,7 +386,7 @@
     "dist_tag": "testnet=0.1.0-testnet.1; latest still points at 0.1.0-testnet.0 (npm set it on the first publish; moving it needs an owner dist-tag command)",
     "wasm_sha256": "439716207d7a4cf6f217c8d540137e8515ffde30d4c8ed9f6982d45de2739630",
     "runtimes": "Node 20/22/24 x ubuntu-24.04/windows-2022, 6/6 success (runtimes run 49415813069)",
-    "previous_version": "0.1.0-testnet.0 (no provenance; WASM 6bdc4bc6…84b6)",
+    "previous_version": "0.1.0-testnet.0 (no provenance; WASM 6bdc4bc6\u202684b6)",
     "candidate_versions": {
       "@clearing-stellar/sdk": "0.1.0-testnet.2",
       "@clearing-stellar/cli": "0.1.0-testnet.2"
@@ -422,14 +422,14 @@
     "Public Testnet archive/restore after actual TTL expiry is unverified. Soroban host TTL restoration regression passed CI; public entries retained approximately 54 days at the last report.",
     "A provider-controlled real deployed Durable Object eviction cannot be forced deterministically; local interruption, idempotency, lease, write-ahead, and on-chain reconciliation tests pass.",
     "Sustained authenticated production write/settlement capacity is not established. Live solver burst tests are read-only; shared production D1/Testnet has not received high-volume writes.",
-    "npm SDK/CLI 0.1.0-testnet.2 candidate passed local archive and clean-install smoke checks; exact-commit CI, Trusted Publishing workflow and actual registry-artifact receipt verification remain."
+    "The first exact-release dry run 50633035411 found a package directory/name mismatch before any publish; the explicit mapping is corrected and needs a new exact-commit CI + dry run."
   ],
   "source": {
     "release_commit": "2509c4a7f5ebca9c4d458c3dc080fd8fd8fd9a6c",
-    "note": "Primary and sandbox Worker source plus current Vercel Production frontend correspond to this commit. The next documentation/release-gate commit is pending."
+    "note": "Primary and sandbox Worker source remain 2509c4a7f5ebca9c4d458c3dc080fd8fd8fd9a6c. Vercel Production frontend auto-deployed main commit e588ef320eef805284e69f6de584dd5cd224e71f and /release matches it; package release-workflow correction is pending exact-commit CI."
   },
   "final_release": {
-    "frontend": "2509c4a7f5ebca9c4d458c3dc080fd8fd8fd9a6c / dpl_H3Re4NMVMisM34ys3XjQeat1yK7L; automatic target:production; alias and /release verified",
+    "frontend": "e588ef320eef805284e69f6de584dd5cd224e71f / dpl_H3Z4nixt8RUD3AAni12nqK29SnjL; automatic target:production; alias and /release verified",
     "workers": "2509c4a7f5ebca9c4d458c3dc080fd8fd8fd9a6c; primary 305d331c-4bea-4360-8c55-cf7843139b92 deployment 1fef8098-cd0f-4038-a6c8-195288b6c64a; sandbox 76bca938-b287-4b02-97aa-28172f636611 deployment 6083f9eb-7558-4814-83de-e57312caf6f6",
     "flagship_settlement_tx": "4c6113a7c337370a59e0c4fd586cafdaaf9eaca05a857110b16909a49b719abb",
     "recorded_rerun_settlement_tx": "d534b2c65098eded07a93912d437e4b4720777d405c4f263c5526b0a00bd8309",
@@ -439,7 +439,7 @@
     "production_dated_invoice_settlement_tx": "980fb78ba333106e15342f0aa4822f0e981bcb65f9687b6abc4f780780cb1bca",
     "production_dated_invoice_bundle": "evidence/testnet/due-invoice-import-2026-12-20T04-37-40-622Z.json",
     "production_dated_invoice_video": "evidence/video/2026-12-20/due-csv-2026-12-20T04-37-40-622Z/",
-    "automatic_production_deployment": "verified from qualifying main commit 2509c4a; Vercel READY Production; /release exact SHA; no manual Preview promotion",
+    "automatic_production_deployment": "verified from qualifying main commit e588ef3; Vercel READY Production; /release exact SHA; no manual Preview promotion",
     "previous_marker_qualified_main_preview_build": "Historical: 2e5611a / dpl_2y2bMYXF7SiVCYFFXBqkEdhojJff READY on branch alias before correction; superseded by automatic Production deployment 9d7429c.",
     "genuine_wallet_dated_invoice": {
       "tx": "33aa79e15f58e8c37ca99408e526c8c4035c689da8befdb7060aaa396c2a43fa",

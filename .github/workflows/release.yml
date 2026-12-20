@@ -67,14 +67,24 @@ jobs:
         run: |
           node --input-type=module - <<'NODE'
           import { readFileSync } from 'node:fs';
-          const names = ['schema','verifier','optimizer','soroban','sdk','cli','baselines'];
+          const packages = [
+            ['schema', '@clearing-stellar/schema'],
+            ['verifier', '@clearing-stellar/verifier'],
+            ['optimizer', '@clearing-stellar/optimizer'],
+            ['stellar', '@clearing-stellar/soroban'],
+            ['sdk', '@clearing-stellar/sdk'],
+            ['cli', '@clearing-stellar/cli'],
+            ['baselines', '@clearing-stellar/baselines'],
+          ];
           const seen = new Set();
-          for (const name of names) {
-            const p = JSON.parse(readFileSync(`packages/${name}/package.json`, 'utf8'));
-            if (p.private || !/^0\.1\.0-testnet\.\d+$/.test(p.version)) throw new Error(`invalid public release metadata for ${name}`);
+          for (const [directory, expectedName] of packages) {
+            const p = JSON.parse(readFileSync(`packages/${directory}/package.json`, 'utf8'));
+            if (p.private || p.name !== expectedName || !/^0\.1\.0-testnet\.\d+$/.test(p.version)) {
+              throw new Error(`invalid public release metadata for packages/${directory} (expected ${expectedName})`);
+            }
             if (seen.has(p.name)) throw new Error(`duplicate public package ${p.name}`);
             seen.add(p.name);
-            console.log(`${p.name}@${p.version}`);
+            console.log(`${directory}: ${p.name}@${p.version}`);
           }
           NODE
       - name: Pack every public package
