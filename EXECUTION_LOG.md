@@ -17,6 +17,12 @@
 - PID 109267 remained active. Its 14:29:51 UTC sample had HTTP 200, RPC healthy, 11-ledger lag and no gap. A detached evidence snapshot contains 350 samples, zero failed/index-gap samples and zero sampling gaps; the summarizer correctly returned incomplete (exit 2) because 1,440 samples/24 hours are not yet complete. Snapshot SHA-256: `90b5dd187922658bb37d815f375c4b4aa0cf32b5ddd49fc9a21d4ece159b20df`.
 - `pnpm docs:check` passed (40 articles, 60 API endpoints, 60 OpenAPI operations, 28 contract functions, 7 CLI commands); `pnpm lint` passed 324 files; `git diff --check` and JSON parsing passed. These were documentation/evidence changes; exact-source CI already covered code at `2c1202f`.
 
+## 2026-12-20 14:39 UTC — Cloudflare Worker script permission probe
+
+- The current `CLOUDFLARE_TOKEN`, mapped only in-process to Wrangler's `CLOUDFLARE_API_TOKEN`, uploaded a one-response temporary Worker (`f7c9c0c2-40db-40e8-bd44-cc0fac32c2b1`) and deleted it successfully. Its Wrangler config had `workers_dev: false`, no routes, bindings, secrets or cron triggers; Wrangler reported “No targets deployed.” This verifies Worker script upload/delete access without a serving route or production change.
+- Read-only deployment history afterward confirmed `clearing-api` still at `305d331c-4bea-4360-8c55-cf7843139b92` and `clearing-api-sandbox` still at `76bca938-b287-4b02-97aa-28172f636611`. The temporary local files were removed. Secret write itself was not exercised because no secret change was required.
+- Machine-readable record: `evidence/operations/cloudflare-write-permission-probe-2026-12-20T14-39Z.json`.
+
 ## 2026-12-20 13:31 UTC — refreshed Cloudflare token and release workflow check
 
 - Rechecked the owner's refreshed `CLOUDFLARE_TOKEN` with Wrangler 4.173.1. Authentication to the intended account, sandbox deployment-history read, and secret-name inventory read succeeded. `AUTH_ENC_KEY` and `RELAYER_SECRET` are present; no secret values were read and no remote resource was changed. The token's current write permission was not probed because no Worker deployment or secret mutation was needed; see `evidence/operations/cloudflare-auth-check-2026-12-20T13-30Z.json`.

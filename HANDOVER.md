@@ -1,6 +1,6 @@
 # Handover
 
-Updated 2026-12-20 14:30 UTC. This records the successful exact-commit release gates, the automatic Production deployment, SDK/CLI publication and independent registry verification, and the still-incomplete Worker health observation.
+Updated 2026-12-20 14:39 UTC. This records the successful exact-commit release gates, the automatic Production deployment, SDK/CLI publication and independent registry verification, the verified Cloudflare script-write capability, and the still-incomplete Worker health observation.
 
 ## Authoritative release state
 
@@ -12,7 +12,7 @@ Updated 2026-12-20 14:30 UTC. This records the successful exact-commit release g
 - GitHub Actions run `50621451713` completed successfully with 7/7 jobs on the exact runtime SHA. It includes TypeScript/API/SDK/CLI tests, Biome lint, Rust optimizer/differential/contract tests, Soroban host TTL regression, browser accessibility/layout/docs/playground tests, and Stellar Quickstart localnet integration.
 - GitHub Actions run `50634023786` passed all 7 jobs on current commit `2c1202f381ab196742b9817a4e1bc5842666e686`. The separate release dry run `50634996084` and OIDC publication run `50635346344` passed. Vercel automatically deployed the same source as Production. The unchanged Worker remains source `2509c4a` and reports healthy Testnet configuration.
 - The updated `CLOUDFLARE_TOKEN` authenticates through Wrangler to the intended Clearing account. The sandbox Worker secret inventory lists `AUTH_ENC_KEY` and `RELAYER_SECRET`; secret values were not read, echoed, or changed in this validation. The restored sandbox deployment remains version 76 at 100%.
-- At 14:20 UTC, Wrangler 4.173.1 authenticated with the current `CLOUDFLARE_TOKEN` mapped in-process to `CLOUDFLARE_API_TOKEN`; `whoami`, sandbox deployment history, and the secret-name inventory all succeeded for the intended account. `AUTH_ENC_KEY` and `RELAYER_SECRET` are present. Values were not read. The token's write scope was not tested: Wrangler documents `secret put`/`delete` as deployments, and no Worker or secret mutation was needed. This is an authentication/read check, not evidence that a changed write permission took effect. No production change was made.
+- At 14:20 UTC, Wrangler authenticated with the current `CLOUDFLARE_TOKEN` mapped in-process to `CLOUDFLARE_API_TOKEN`; account identity, sandbox deployment history and secret-name inventory reads succeeded. At 14:39 UTC, a temporary Worker with no routes, bindings, triggers or secrets was uploaded, produced no traffic targets, and deleted successfully. This verifies Worker script upload/delete access. The two Clearing Workers remained at versions 305d331c and 76bca938; no secret values or application resources were changed. Evidence: `evidence/operations/cloudflare-auth-check-2026-12-20T14-20Z.json` and `evidence/operations/cloudflare-write-permission-probe-2026-12-20T14-39Z.json`.
 - A production dependency audit found Varial's semver 7.8.4 pin below the patched 7.8.6 release. `pnpm-workspace.yaml` now overrides semver to 7.8.6 and the lockfile is regenerated. `pnpm audit --prod` is clean; `pnpm why semver -r` confirms only 7.8.6 is installed.
 - Post-fix local release checks passed: Biome lint (324 files), workspace typecheck, TypeScript tests (292/292), `docs:check`, the Next.js production build (79 static pages), seven package archive checks, and a clean npm install/package smoke test. Exact-commit CI and the release workflow subsequently passed on `2c1202f`.
 
@@ -43,7 +43,7 @@ Updated 2026-12-20 14:30 UTC. This records the successful exact-commit release g
 ## Remaining external or time-dependent work
 
 - Complete the running 24-hour observation; do not claim it complete until its summarizer exits 0 with no sampling gaps.
-- The current Cloudflare token authenticates and has read access to the intended account, sandbox deployment history, and secret-name inventory. Its current Worker script/secret write permission was not probed because secret writes are deployments and no mutation was needed; if a future Worker change requires it, first inspect its permission in the Cloudflare dashboard or use an explicitly scoped, reviewed sandbox deployment.
+- The current Cloudflare token authenticates, can read the intended account and sandbox inventory, and its Worker script upload/delete capability was verified with a temporary unserved Worker. Secret write itself was not tested; no secret change is currently required. Before a future secret update, use an explicitly scoped, reviewed sandbox procedure and recheck bindings afterward.
 - The historical Worker resource-limit cause cannot be recovered from pre-observability invocations; future telemetry may catch recurrence but cannot reconstruct past phases.
 - Public-network Soroban archive/restore and provider-controlled Durable Object eviction remain unverified; host/runtime tests cover the available deterministic paths.
 - Customer interviews, external adoption, independent professional audit, legal/accounting review, and hackathon submission require external participation or owner action.

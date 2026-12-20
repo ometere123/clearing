@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-20T14:30Z",
+  "updated_utc": "2026-12-20T14:39Z",
   "scope": "Stellar Testnet only. Not audited. Not production-ready for real funds.",
   "legend": [
     "implemented",
@@ -368,6 +368,17 @@
         "npm/sdk/0.1.0-testnet.2",
         "npm/cli/0.1.0-testnet.2"
       ]
+    },
+    "cloudflare_token_write_probe_2026_12_20T14_39Z": {
+      "result": "Worker script upload and delete passed using a disposable Worker with no routes, bindings, secrets or triggers; no traffic targets",
+      "probe_version": "f7c9c0c2-40db-40e8-bd44-cc0fac32c2b1",
+      "cleanup": "Wrangler delete succeeded; local files removed",
+      "clearing_worker_versions_unchanged": {
+        "primary": "305d331c-4bea-4360-8c55-cf7843139b92",
+        "sandbox": "76bca938-b287-4b02-97aa-28172f636611"
+      },
+      "secret_write": "not tested; no change required",
+      "evidence": "evidence/operations/cloudflare-write-permission-probe-2026-12-20T14-39Z.json"
     }
   },
   "testnet_evidence": {
@@ -468,7 +479,8 @@
     "sandbox_secret_binding_recovery": "both binding names restored and verified; values not read or committed; see evidence/deployments/2026-12-20-worker-observability-deployment.json",
     "ci_run": "50634023786; success 7/7 on 2c1202f381ab196742b9817a4e1bc5842666e686",
     "npm_release": "SDK/CLI 0.1.0-testnet.2 published with OIDC provenance from exact commit; five unchanged .1 packages skipped; clean registry install and two online Testnet proof checks passed; evidence/releases/2026-12-20-npm-publication.json",
-    "npm_git_tags": "Annotated npm/sdk/0.1.0-testnet.2 and npm/cli/0.1.0-testnet.2, both peeled to exact source commit 2c1202f381ab196742b9817a4e1bc5842666e686"
+    "npm_git_tags": "Annotated npm/sdk/0.1.0-testnet.2 and npm/cli/0.1.0-testnet.2, both peeled to exact source commit 2c1202f381ab196742b9817a4e1bc5842666e686",
+    "cloudflare_script_write": "Current CLOUDFLARE_TOKEN passed an upload/delete probe on an unserved temporary Worker; both Clearing Worker versions remained unchanged. Secret write not tested."
   },
   "worker_runtime_observation": {
     "evidence": "evidence/operations/worker-runtime-postdeploy-2026-12-20.json",
