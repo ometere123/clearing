@@ -14,8 +14,8 @@
     "clearing-web-delealufejoel-4184s-projects.vercel.app",
     "clearing-web-git-main-delealufejoel-4184s-projects.vercel.app"
   ],
-  "verified_production_release": "abf5276f9e38ec9cebabab1550dac696143f9f04",
-  "finding": "Most recent Git-linked deployment is CANCELED with target null. Vercel project details/tool do not expose the productionBranch setting; the available project update API schema also has no productionBranch field. Automatic production-from-main behavior therefore remains unverified and requires changing/verifying Settings → Git → Production Branch in Vercel.",
+  "production_release_before_owner_correction": "abf5276f9e38ec9cebabab1550dac696143f9f04",
+  "finding": "At 05:10 UTC, the latest Git-linked deployment was canceled without a target and automatic main-to-production behavior was unverified. The owner later corrected branch tracking and the qualifying commit verification below supersedes this earlier finding.",
   "desktop_attempt": {
     "observed_at_utc": "2026-12-20T04:54Z",
     "tool_result": "The shared desktop runtime failed before opening a browser: \"the gaas-browser node_repl sandbox cannot be disabled.\"",
@@ -66,5 +66,58 @@
     "requested_value": "main",
     "result": "rejected before API call by connector schema: additional property not allowed"
   },
-  "next_action": "Owner reports Production Branch tracking was corrected to main at 2026-12-20T07:02:41Z. Push a new main commit with [deploy] and verify Vercel automatically targets production, assigns clearing-web.vercel.app and serves the commit SHA at /release. Do not manually promote the old Preview deployment."
+  "owner_reported_branch_change_at_utc": "2026-12-20T07:02:41Z",
+  "automatic_production_verification": {
+    "observed_at_utc": "2026-12-20T07:05:46Z",
+    "commit": "9d7429c979143794a68c3a8179e08a2fedf47173",
+    "commit_message": "docs: verify automatic production deployment [deploy]",
+    "branch": "main",
+    "source": "git",
+    "deployment_id": "dpl_DeRKJsPfNqjPvqMYM46cbzbHMhKt",
+    "created_at_utc": "2026-12-20T07:03:56.691Z",
+    "ready_at_utc": "2026-12-20T07:04:48.774Z",
+    "state": "READY",
+    "target": "production",
+    "aliases": [
+      "clearing-web.vercel.app",
+      "clearing-web-delealufejoel-4184s-projects.vercel.app",
+      "clearing-web-git-main-delealufejoel-4184s-projects.vercel.app"
+    ],
+    "alias_error": null,
+    "manual_promotion": false,
+    "release_response": {
+      "url": "https://clearing-web.vercel.app/release",
+      "http_status": 200,
+      "git_ref": "main",
+      "git_sha": "9d7429c979143794a68c3a8179e08a2fedf47173"
+    },
+    "production_route_smoke": {
+      "/": 200,
+      "/demo": 200,
+      "/lab": 200,
+      "/proof/latest": 200,
+      "/developers": 200,
+      "/v1/health": 200,
+      "/v1/config": 200
+    },
+    "health_compatibility": {
+      "status": "ok",
+      "network": "testnet",
+      "worker_release": "c67151f3941940e51676202a8035cb3adf356618",
+      "last_migration": "0009_scheduled_work_bounds.sql",
+      "rpc_ok": true,
+      "indexer_lag_ledgers": 5,
+      "indexer_gap_detected": false
+    },
+    "config_compatibility": {
+      "status": "ok",
+      "network": "testnet",
+      "contract_id": "CBYTDWS4P7RJR73UTXCF23FZ5HESZIQ7HG655Z3RWJZ2ODQABTQGBTSW",
+      "settlement_token_id": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+      "worker_release": "c67151f3941940e51676202a8035cb3adf356618",
+      "solver_wasm_sha256": "439716207d7a4cf6f217c8d540137e8515ffde30d4c8ed9f6982d45de2739630"
+    },
+    "assessment": "A qualifying Git push to main automatically produced a READY Production deployment; Vercel assigned the production domain and /release served the exact source commit. This verifies automatic production deployment without manually promoting a Preview."
+  },
+  "next_action": "Automatic production deployment from main is verified. Keep Production Branch tracking on main and retain the build and smoke evidence above."
 }

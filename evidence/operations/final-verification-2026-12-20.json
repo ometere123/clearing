@@ -1,5 +1,6 @@
 {
   "observed_at_utc": "2026-12-20T05:28:38Z",
+  "superseded_vercel_state_by": "evidence/deployments/2026-12-20-production-branch-check.json (automatic Production deployment verified at 07:05:46Z)",
   "verified_source_commit": "9ceeda36dc03b7bad002db35e1e1935810b86722",
   "main_matched_verified_source_at_observation": true,
   "subsequent_main_changes": "Documentation and evidence only; no runtime source changed after the verified source commit.",

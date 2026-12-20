@@ -26,23 +26,28 @@
     "project": "clearing-web",
     "project_id": "prj_L8d3Zd0mTIRQOnnY6AMpwsOYdsFb",
     "root_directory": "apps/web",
-    "git": "connected to ometere123/clearing; latest verified production build used a main commit sha, while the Vercel Production Branch setting remains unverified",
+    "git": "connected to ometere123/clearing; Production Branch tracking to main was behaviorally verified by a qualifying Git push that automatically created a Production deployment",
     "protection": "Vercel Authentication disabled for this project only (authorised); unauthenticated requests return 200",
     "api_origin": "CLEARING_API_ORIGIN = https://clearing-api.delealufejoel.workers.dev (production + preview)",
     "production_domain": "https://clearing-web.vercel.app",
     "production_deployment": {
-      "id": "dpl_4afnXcucTzNuCzSJgxRu6JuNtnEm",
-      "git_sha": "abf5276f9e38ec9cebabab1550dac696143f9f04",
+      "id": "dpl_DeRKJsPfNqjPvqMYM46cbzbHMhKt",
+      "git_sha": "9d7429c979143794a68c3a8179e08a2fedf47173",
       "state": "READY",
       "aliases": [
-        "clearing-web.vercel.app"
+        "clearing-web.vercel.app",
+        "clearing-web-delealufejoel-4184s-projects.vercel.app",
+        "clearing-web-git-main-delealufejoel-4184s-projects.vercel.app"
       ],
-      "commit": "abf5276f9e38ec9cebabab1550dac696143f9f04"
+      "commit": "9d7429c979143794a68c3a8179e08a2fedf47173",
+      "target": "production",
+      "source": "git",
+      "manual_promotion": false
     },
-    "verified": "2026-12-20 01:23–01:27 UTC: production alias clearing-web.vercel.app /release returns abf5276f9e38ec9cebabab1550dac696143f9f04; home, demo, lab, proof/latest and developers return HTTP 200.",
-    "deployed_commit": "abf5276f9e38ec9cebabab1550dac696143f9f04",
-    "note": "At 07:02 UTC on 2026-12-20 the owner reported correcting Production Branch tracking to main. The production alias remains on READY build abf5276f9e38ec9cebabab1550dac696143f9f04 pending an automatic-deployment check from a new qualifying [deploy] main commit. No Preview will be manually promoted.",
-    "latest_marker_qualified_main_build": {
+    "verified": "2026-12-20 07:05:46 UTC: qualifying main commit 9d7429c was automatically built READY with target production; Vercel assigned clearing-web.vercel.app and /release returned its exact SHA. /, /demo, /lab, /proof/latest, /developers, /v1/health and /v1/config returned HTTP 200.",
+    "deployed_commit": "9d7429c979143794a68c3a8179e08a2fedf47173",
+    "note": "Automatic Production deployment from main is verified after the owner corrected branch tracking. No Preview deployment was manually promoted. Detailed build, alias, route and backend compatibility evidence is in evidence/deployments/2026-12-20-production-branch-check.json.",
+    "previous_marker_qualified_preview_build": {
       "id": "dpl_2y2bMYXF7SiVCYFFXBqkEdhojJff",
       "git_sha": "2e5611acc95b4fbb5ebd5223096d52600704a287",
       "state": "READY",
@@ -54,12 +59,15 @@
       "production_alias_advanced": false
     },
     "automatic_production_branch": {
-      "configured_value": "unknown",
-      "verified": false,
-      "production_alias_still_on": "abf5276f9e38ec9cebabab1550dac696143f9f04",
-      "owner_reported_value": "main",
+      "configured_value": "main",
+      "verified": true,
       "owner_reported_at_utc": "2026-12-20T07:02:41Z",
-      "verification": "pending qualifying [deploy] commit; require Vercel target production, production-domain alias assignment, and /release SHA match"
+      "behavioral_verification_commit": "9d7429c979143794a68c3a8179e08a2fedf47173",
+      "deployment_target": "production",
+      "production_alias_assigned": true,
+      "release_sha_matched": true,
+      "manual_promotion": false,
+      "evidence": "evidence/deployments/2026-12-20-production-branch-check.json"
     }
   },
   "cloudflare_worker_sandbox": {
@@ -78,10 +86,10 @@
     "verified": "2026-12-20 01:12:53 UTC: /v1/health and /v1/config report Testnet, release c67151f, migration 0009; lag 4 ledgers and no gap."
   },
   "final_release": {
-    "source_commit": "Worker code c67151f3941940e51676202a8035cb3adf356618; frontend build abf5276f9e38ec9cebabab1550dac696143f9f04",
+    "source_commit": "Worker code c67151f3941940e51676202a8035cb3adf356618; frontend build 9d7429c979143794a68c3a8179e08a2fedf47173",
     "ci_green_code_revision": "c67151f (run 50560564189)",
     "authorized": "2026-12-15 by the owner",
-    "frontend_deploy_commit": "abf5276f9e38ec9cebabab1550dac696143f9f04; Vercel deployment dpl_4afnXcucTzNuCzSJgxRu6JuNtnEm; production /release verified",
+    "frontend_deploy_commit": "9d7429c979143794a68c3a8179e08a2fedf47173; Vercel deployment dpl_DeRKJsPfNqjPvqMYM46cbzbHMhKt; automatically targeted production and production /release verified",
     "worker_revision": "c67151f3941940e51676202a8035cb3adf356618",
     "worker_versions": {
       "primary": "6e02d3e8-8b29-4301-a707-a402e418f4a0",
@@ -96,7 +104,7 @@
       "sandbox": "02195dc1-2441-42b9-88fd-9d22fe93fe84"
     },
     "worker_runtime_evidence": "evidence/operations/worker-runtime-postdeploy-2026-12-20.json",
-    "post_release_note": "This final tracking commit changes documentation/evidence only after the frontend build at abf5276 and Worker build at c67151f; no app or contract source changed."
+    "post_release_note": "The frontend production build at 9d7429c and Worker build at c67151f are verified. The qualifying frontend commit changes documentation/evidence only; no app or contract source changed."
   },
   "historical_frontend_check_2026_12_19": {
     "source": "evidence/deployments/2026-12-19-frontend-release-check.json",
@@ -134,17 +142,19 @@
     }
   },
   "current_frontend_check_2026_12_20": {
-    "source": "evidence/deployments/2026-12-20-final-release-check.json",
+    "source": "evidence/deployments/2026-12-20-production-branch-check.json",
     "production_domain": "https://clearing-web.vercel.app",
-    "production_release_sha": "abf5276f9e38ec9cebabab1550dac696143f9f04",
-    "production_alias_deployment": "dpl_4afnXcucTzNuCzSJgxRu6JuNtnEm",
+    "production_release_sha": "9d7429c979143794a68c3a8179e08a2fedf47173",
+    "production_alias_deployment": "dpl_DeRKJsPfNqjPvqMYM46cbzbHMhKt",
     "route_statuses": {
       "/release": 200,
       "/": 200,
       "/demo": 200,
       "/lab": 200,
       "/proof/latest": 200,
-      "/developers": 200
+      "/developers": 200,
+      "/v1/health": 200,
+      "/v1/config": 200
     }
   }
 }

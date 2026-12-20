@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-20T05:28Z",
+  "updated_utc": "2026-12-20T07:05Z",
   "scope": "Stellar Testnet only. Not audited. Not production-ready for real funds.",
   "legend": [
     "implemented",
@@ -45,10 +45,15 @@
     },
     "frontend": {
       "url": "https://clearing-web.vercel.app",
-      "git_sha": "abf5276f9e38ec9cebabab1550dac696143f9f04",
-      "deployment": "dpl_4afnXcucTzNuCzSJgxRu6JuNtnEm",
-      "note": "Production alias clearing-web.vercel.app reports this main commit at /release; verified 2026-12-20.",
-      "automatic_production_branch": "unverified: marker-qualified main build READY only on branch alias; production alias remains abf5276"
+      "git_sha": "9d7429c979143794a68c3a8179e08a2fedf47173",
+      "deployment": "dpl_DeRKJsPfNqjPvqMYM46cbzbHMhKt",
+      "note": "Qualifying Git push to main automatically produced target:production deployment; production alias and /release exact SHA verified at 2026-12-20T07:05:46Z.",
+      "automatic_production_branch": {
+        "configured_value": "main",
+        "verified": true,
+        "deployment_target": "production",
+        "manual_promotion": false
+      }
     }
   },
   "verification": {
@@ -94,10 +99,11 @@
       "git_diff_check": "passed at commit time"
     },
     "frontend_release_2026_12_20": {
-      "evidence": "evidence/deployments/2026-12-20-final-release-check.json",
-      "deployment_id": "dpl_4afnXcucTzNuCzSJgxRu6JuNtnEm",
-      "commit": "abf5276f9e38ec9cebabab1550dac696143f9f04",
-      "status": "READY; production alias and /release verified; home/demo/lab/proof/developer routes returned 200"
+      "evidence": "evidence/deployments/2026-12-20-production-branch-check.json",
+      "deployment_id": "dpl_DeRKJsPfNqjPvqMYM46cbzbHMhKt",
+      "commit": "9d7429c979143794a68c3a8179e08a2fedf47173",
+      "target": "production",
+      "status": "READY; Vercel automatically assigned clearing-web.vercel.app; /release returned exact main SHA; production routes and Testnet API health/config returned 200"
     },
     "production_dated_invoice_e2e": {
       "run_record": "evidence/testnet/due-invoice-import-run-2026-12-20T04-37-40-622Z.json",
@@ -151,9 +157,9 @@
       "deployment_id": "dpl_BQUNoFqbvrZ85wFUpsoMksremzUd",
       "branch": "main",
       "result": "Ignored Build Step returned 0 because commit message omitted [deploy]; Vercel canceled before build and target remained null",
-      "production_branch_setting": "unknown"
+      "production_branch_setting": "The skipped non-qualifying commit did not establish the branch; automatic Production deployment was later verified with 9d7429c."
     },
-    "vercel_marker_qualified_main_build": {
+    "vercel_previous_marker_qualified_main_preview_build": {
       "evidence": "evidence/deployments/2026-12-20-production-branch-check.json",
       "commit": "2e5611acc95b4fbb5ebd5223096d52600704a287",
       "deployment_id": "dpl_2y2bMYXF7SiVCYFFXBqkEdhojJff",
@@ -161,7 +167,18 @@
       "branch_alias": "clearing-web-git-main-delealufejoel-4184s-projects.vercel.app",
       "target": null,
       "production_alias_commit": "abf5276f9e38ec9cebabab1550dac696143f9f04",
-      "branch_setting": "unknown; API rejects field and desktop failed before browser startup"
+      "branch_setting": "Unknown at this historical observation; subsequent qualifying main commit 9d7429c verified automatic target:production deployment."
+    },
+    "vercel_automatic_production_deployment": {
+      "branch": "main",
+      "commit": "9d7429c979143794a68c3a8179e08a2fedf47173",
+      "commit_message": "docs: verify automatic production deployment [deploy]",
+      "deployment_id": "dpl_DeRKJsPfNqjPvqMYM46cbzbHMhKt",
+      "target": "production",
+      "state": "READY",
+      "production_alias": "clearing-web.vercel.app",
+      "release_sha_matched": true,
+      "manual_promotion": false
     }
   },
   "testnet_evidence": {
@@ -218,15 +235,14 @@
     "owner authorization to submit to DoraHacks (not submitted)",
     "owner: revoke the temporary Cloudflare token and both npm tokens, remove the obsolete NPM_TOKEN secret; optionally move the npm latest tag to 0.1.0-testnet.1",
     "contract storage restoration (I27) not demonstrated; see docs/SECURITY_MATRIX_STATUS.md partial rows I27, I50, I52",
-    "24-hour one-minute Worker health monitor still in progress; prior generic resource failures unexplained and no sustainable capacity claim",
-    "Vercel Production Branch setting is unknown; verify main and test an automatic production deployment"
+    "24-hour one-minute Worker health monitor still in progress; prior generic resource failures unexplained and no sustainable capacity claim"
   ],
   "source": {
     "release_commit": "c67151f3941940e51676202a8035cb3adf356618",
-    "note": "Worker source release. Frontend release is abf5276f9e38ec9cebabab1550dac696143f9f04. Final post-deployment records after abf are documentation/evidence only and do not change app or contract source."
+    "note": "Worker source release remains c67151f3941940e51676202a8035cb3adf356618. Frontend production build is 9d7429c979143794a68c3a8179e08a2fedf47173; runtime source is unchanged from the earlier frontend release, while the qualifying docs/evidence commit verified automatic main-to-production deployment."
   },
   "final_release": {
-    "frontend": "abf5276f9e38ec9cebabab1550dac696143f9f04 / dpl_4afnXcucTzNuCzSJgxRu6JuNtnEm; production /release verified",
+    "frontend": "9d7429c979143794a68c3a8179e08a2fedf47173 / dpl_DeRKJsPfNqjPvqMYM46cbzbHMhKt; automatic target:production; production /release verified",
     "workers": "c67151f3941940e51676202a8035cb3adf356618; primary 6e02d3e8-8b29-4301-a707-a402e418f4a0; sandbox 305c1719-b0f2-4c9d-a782-86094686fbd1",
     "flagship_settlement_tx": "4c6113a7c337370a59e0c4fd586cafdaaf9eaca05a857110b16909a49b719abb",
     "recorded_rerun_settlement_tx": "d534b2c65098eded07a93912d437e4b4720777d405c4f263c5526b0a00bd8309",
@@ -236,7 +252,8 @@
     "production_dated_invoice_settlement_tx": "980fb78ba333106e15342f0aa4822f0e981bcb65f9687b6abc4f780780cb1bca",
     "production_dated_invoice_bundle": "evidence/testnet/due-invoice-import-2026-12-20T04-37-40-622Z.json",
     "production_dated_invoice_video": "evidence/video/2026-12-20/due-csv-2026-12-20T04-37-40-622Z/",
-    "latest_marker_qualified_main_build": "2e5611acc95b4fbb5ebd5223096d52600704a287 / dpl_2y2bMYXF7SiVCYFFXBqkEdhojJff READY on branch alias; production alias remains abf5276"
+    "automatic_production_deployment": "verified from main after owner corrected branch tracking; no manual Preview promotion",
+    "previous_marker_qualified_main_preview_build": "Historical: 2e5611a / dpl_2y2bMYXF7SiVCYFFXBqkEdhojJff READY on branch alias before correction; superseded by automatic Production deployment 9d7429c."
   },
   "worker_runtime_observation": {
     "evidence": "evidence/operations/worker-runtime-postdeploy-2026-12-20.json",

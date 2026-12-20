@@ -4,14 +4,14 @@ Updated 2026-12-20 after local suite verification and production frontend verifi
 
 ## Authoritative repository and release state
 
-- Repository: `/workspace/clearing`; `main` is authoritative; the Worker source release is `c67151f3941940e51676202a8035cb3adf356618`, and the frontend is built from `abf5276f9e38ec9cebabab1550dac696143f9f04`. Both local and remote `work` refs were deleted after confirming its only commit was an ancestor of `main`. The final record update is documentation/evidence only. Production frontend `/release` reports the Vercel build commit; it will not equal a later docs-only HEAD.
+- Repository: `/workspace/clearing`; `main` is authoritative; the Worker source release is `c67151f3941940e51676202a8035cb3adf356618`, and Vercel automatically built main commit `9d7429c979143794a68c3a8179e08a2fedf47173` as a Production deployment. Both local and remote `work` refs were deleted after confirming its only commit was an ancestor of `main`. Later commits are documentation/evidence only. Production `/release` reports the Vercel build commit.
 - The locally verified runtime source commit is `9ceeda36dc03b7bad002db35e1e1935810b86722`; subsequent `main` commits record evidence and documentation only. Final local verification passed: pnpm suite 291/291, Rust/contract suite 44/44, typecheck, docs and formatting checks. GitHub Actions run `50583884106` passed all seven jobs on code-bearing commit `a78049f`, including browser and Stellar Quickstart localnet. Full record: `evidence/operations/final-verification-2026-12-20.json`.
 - GitHub Actions CI run `50560564189` is green on `c67151f`; all seven jobs passed, including browser accessibility and Stellar Quickstart localnet integration.
 - D1 migration `0009_scheduled_work_bounds.sql` is applied to both `clearing-usdc` and `clearing` sandbox databases. Five scheduler indexes and the durable `scheduler_cursors` table are present.
 - Primary Worker `clearing-api`: version `6e02d3e8-8b29-4301-a707-a402e418f4a0`, deployment `2e868470-03e1-4f92-9799-3485dd740983`, release SHA `c67151f…`, cron `* * * * *`.
 - Sandbox Worker `clearing-api-sandbox`: version `305c1719-b0f2-4c9d-a782-86094686fbd1`, deployment `02195dc1-2441-42b9-88fd-9d22fe93fe84`, release SHA `c67151f…`, schedule changed to `* * * * *` at 00:50:25 UTC. Cloudflare analytics shows the first new-cron run at 01:00:33 UTC; minute cadence continued through 01:11:33 UTC.
 - Existing secret bindings `AUTH_ENC_KEY` and `RELAYER_SECRET` were inherited by name during Worker version upload. Secret values were neither read nor changed.
-- The public frontend production alias still reports `abf5276f9e38ec9cebabab1550dac696143f9f04` at `/release`, deployment `dpl_4afnXcucTzNuCzSJgxRu6JuNtnEm`. Vercel built marker-qualified main commit `2e5611a` READY (`dpl_2y2bMYXF7SiVCYFFXBqkEdhojJff`) and its branch alias reports that SHA, but it did not receive the production alias. The production-branch setting remains unknown: the Vercel connector rejects `productionBranch`, and the desktop failed before opening Chrome. Owner action: set/verify Settings → Git → Production Branch = `main`, then push a qualifying commit and check the production `/release`. Full record: `evidence/deployments/2026-12-20-production-branch-check.json`.
+- Automatic Vercel production deployment is verified. After the owner corrected branch tracking, qualifying commit `9d7429c` on `main` built READY with `target: production`; Vercel assigned `clearing-web.vercel.app` without manual promotion. `/release` returned the exact SHA and route/API smoke checks passed. Full evidence: `evidence/deployments/2026-12-20-production-branch-check.json`.
 - No Full Orbit or SCF submission has been made. The official deadline date is December 29, 2026; the exact cutoff time remains unverified. Do not submit on the owner's behalf.
 
 ## Scheduled Worker design and evidence
@@ -29,7 +29,7 @@ Updated 2026-12-20 after local suite verification and production frontend verifi
 ## Next actions
 
 1. Let the one-minute health sampler reach 24 hours, then re-query Worker analytics and D1 queue/cursor state. Record the data and caveats without interpreting an analytics-lag gap as a missed trigger.
-2. Set and verify Vercel Settings → Git → Production Branch = `main` in project settings, then push a qualifying commit and verify the production domain advances. The current setting is unknown and the marker-qualified build currently has only its branch alias.
+2. Keep Vercel Production Branch tracking on `main`; automatic Production deployment and alias assignment were verified with qualifying commit `9d7429c`.
 3. External audit, sustained-load operations, customer participation and legal/accounting review remain separate future requirements.
 
 ## Guardrails and unresolved external work
