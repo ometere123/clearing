@@ -412,7 +412,7 @@
           "max": 184.356
         }
       },
-      "interpretation": "Short bounded later success window; it does not resolve the earlier 13:42 analytics absence, historical resource failures or sustainable-capacity question."
+      "interpretation": "The prior 13:42 primary cron is confirmed successful by adaptive analytics; this later 15-minute window remains too short to establish sustained capacity."
     },
     "production_smoke_after_docs_0b6ba3f": {
       "evidence": "evidence/deployments/2026-12-20-production-smoke-after-docs-0b6ba3f.json",
@@ -421,6 +421,15 @@
       "deployment_id": "dpl_58FThKesYFSaNAVpViY9htsbCkNQ",
       "state": "READY Production, branch main; docs-only main commit did not change runtime source",
       "live_smoke": "/release, hosted /v1/health and direct Worker /v1/health all returned HTTP 200; Testnet RPC healthy, zero-ledger lag, no index gap"
+    },
+    "worker_scheduled_followup_2026_12_20_12_56_14_34": {
+      "evidence": "evidence/operations/worker-scheduled-followup-2026-12-20T12-56-14-35Z.json",
+      "scheduled_dataset_window_utc": "2026-12-20T12:56:00Z/2026-12-20T14:34:59Z",
+      "primary_scheduled_rows": 98,
+      "primary_scheduled_dataset_omission": "2026-12-20T13:42Z",
+      "post_ingestion_adaptive_check_utc": "2026-12-20T15:10Z",
+      "primary_13_42_cron": "success at 2026-12-20T13:42:57Z; Worker version 305d331c; zero errors; 72.871 ms CPU; 1 request; 3 subrequests",
+      "interpretation": "Adaptive analytics confirms the cron executed successfully; the absent scheduled-dataset row was an analytics-dataset omission. Historical exceededResources outcomes remain unexplained."
     }
   },
   "testnet_evidence": {

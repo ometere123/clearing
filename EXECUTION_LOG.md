@@ -1,5 +1,10 @@
 # Execution log
 
+## 2026-12-20 15:10 UTC — resolved scheduled analytics discrepancy
+
+- Re-queried `workersInvocationsScheduled` at 15:08 UTC for 12:56–14:34. The primary dataset still returned 98 records and omitted 13:42; sandbox returned all 99. Queried `workersInvocationsAdaptive` for 13:41–13:43 at 15:10 and found primary cron `2026-12-20T13:42:57Z`, version `305d331c-4bea-4360-8c55-cf7843139b92`, status success, zero errors, 72,871 µs CPU, one request and three subrequests. Sandbox also recorded 13:42:33Z success. This resolves the earlier ambiguity: the primary invocation ran; its row was absent only from the scheduled analytics dataset.
+- Updated the raw follow-up record and current evidence/acceptance/limitations language. Historical `exceededResources` root cause remains unknown; this check does not establish sustained capacity. Evidence: `evidence/operations/worker-scheduled-followup-2026-12-20T12-56-14-35Z.json`.
+
 ## 2026-12-20 15:04 UTC — post-documentation Production smoke
 
 - Pushed documentation/evidence commit `0b6ba3f0629da34894df1701a8be6e56ce55c30e` to `main`; no runtime source changed. GitHub commit workflow lookup returned no runs at this check, so no CI result is claimed for this docs-only commit. The runtime source `2c1202f` already has exact-commit 7/7 CI success (run `50634023786`).
