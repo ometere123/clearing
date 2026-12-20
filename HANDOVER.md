@@ -1,28 +1,38 @@
 # Handover
 
-## Current state
+Updated 2026-12-20 after post-deployment Worker observation.
 
-- Workspace: /workspace/clearing, branch work. Preserve the complete Git history and all disclosures. The timeline/originality disclosure is docs/submission/ORIGINALITY_AND_TIMELINE.md.
-- Active target: Stellar Hacks: Full Orbit, not SCF. The official date is December 29, 2026; exact cutoff time remains unverified because the event page requires its live countdown and is behind a human-verification challenge. No submission has been made.
-- Recent code milestones: e446e19 adds strict CSV validation and preserves optional UTC due dates; f4bc397 makes browser/localnet/package verification environment-aware; 5778a27 sends the docs UI's live playground check through the deployed same-origin route; 1c38c25 records a verified disposable Testnet settlement and video; 55af287 triggers the Vercel preview. The last full local gate was run clean at 5778a27. Later changes are focused verification plumbing, documentation, evidence and browser acceptance.
-- Local release gate: 19/20 steps passed on 5778a27. The only failed step is Quickstart localnet: its rootless VFS image cannot unpack in the managed 7.9 GB overlay even after freeing 4.0 GB. Evidence: evidence/local-verification/5778a27f1eda-full.json and evidence/local-verification/localnet-quickstart-storage-2026-12-19.txt. No container was left behind. A full localnet rerun needs a larger disk or a runner with more storage.
-- Real Testnet integration: passed with throwaway accounts, a disposable Clearing contract and test CLRUSD asset. Missing participant authorization was rejected before submission, three participant entries signed, receipt/balances/remaining obligations matched chain state, and replay was rejected. Horizon independently confirms transaction cfa0758ebac1d7500e3fa9ef407a38462f867b1d6fcabbb6f8d1a8dc2ec618ea at ledger 6339009. Evidence: evidence/testnet/integration-1797718704433.json and evidence/testnet/integration-run-2026-12-19.log. The matching StellarExpert recording is evidence/video/2026-12-19/testnet-integration-settlement.mp4.
-- The API and deployed docs playground passed live read-only acceptance. The package archive smoke is now offline and passes independently of hosted service availability. Local standalone Next rewrites ignore the environment HTTPS proxy, so the browser check uses local pages for layout and the deployed site for the same-origin live API request.
-- The due-date CSV importer is in a READY Vercel preview at `https://clearing-6zbow2kck-delealufejoel-4184s-projects.vercel.app/app/obligations`, source commit `55af2873e2be989932370f6cf16aec72fb754af1`. Its browser acceptance in `apps/web/qa/preview-csv-due.cjs` uses mocked `/v1/*` responses and synthetic CSV; it proves UI validation only. No obligation was registered. The production alias remains at the previous release; the Testnet preview invoice import has not been executed.
-- Rust 1.97.0/Cargo and stellar-cli 30.0.1 are installed. Prepend /home/agent/.cargo/bin to PATH. The target/ci and target/release Cargo caches were cleaned to fit the attempted Quickstart pull; target/release/clearing-solve and target/wasm32v1-none/release/clearing.wasm were retained. A full Rust rerun will rebuild its caches.
+## Authoritative repository and release state
 
-## Start here
+- Repository: `/workspace/clearing`; `main` is authoritative at `c67151f3941940e51676202a8035cb3adf356618`. `work` is an ancestor of `main`; its local ref is queued for cleanup after final evidence and deployment checks. No unique commit is outstanding on it.
+- GitHub Actions CI run `50560564189` is green on `c67151f`; all seven jobs passed, including browser accessibility and Stellar Quickstart localnet integration.
+- D1 migration `0009_scheduled_work_bounds.sql` is applied to both `clearing-usdc` and `clearing` sandbox databases. Five scheduler indexes and the durable `scheduler_cursors` table are present.
+- Primary Worker `clearing-api`: version `6e02d3e8-8b29-4301-a707-a402e418f4a0`, deployment `2e868470-03e1-4f92-9799-3485dd740983`, release SHA `c67151f…`, cron `* * * * *`.
+- Sandbox Worker `clearing-api-sandbox`: version `305c1719-b0f2-4c9d-a782-86094686fbd1`, deployment `02195dc1-2441-42b9-88fd-9d22fe93fe84`, release SHA `c67151f…`, schedule changed to `* * * * *` at 00:50:25 UTC. Cloudflare analytics shows the first new-cron run at 01:00:33 UTC; minute cadence continued through 01:11:33 UTC.
+- Existing secret bindings `AUTH_ENC_KEY` and `RELAYER_SECRET` were inherited by name during Worker version upload. Secret values were neither read nor changed.
+- The public frontend still reports commit `8ff1677d646ed8ea9c50d972dad96e762082a228` at `/release`. The merged app changes are not yet on the production alias. After Worker verification, make one final `[deploy]` commit and verify the Vercel alias; `apps/web/vercel.json` intentionally skips commits without `[deploy]`.
+- No Full Orbit or SCF submission has been made. The official deadline date is December 29, 2026; the exact cutoff time remains unverified. Do not submit on the owner's behalf.
 
-1. Check git status and recent commits; read EXECUTION_LOG.md, docs/ACCEPTANCE_MATRIX.md, EVIDENCE_INDEX.md and KNOWN_LIMITATIONS.md.
-2. Check the live Full Orbit countdown, required fields and eligibility on the official page; do not bypass its verification challenge.
-3. Use the deployed preview and disposable Testnet accounts/contract to verify the importer-to-contract due timestamp path; the existing browser script covers only mocked UI acceptance. Recheck the full gate and production `/release`; promote only after end-to-end verification.
-4. For localnet, use scripts/run-localnet-integration.sh on a machine with enough storage, or run the CI localnet job after the current code is committed and accessible there. Do not change the recorded local gate failure to a pass.
-5. Review the existing narrated launch video plus the new testnet explorer recording. Prepare final demo and submission claims from verified evidence only.
-6. Owner reviews eligibility, final copy and countdown, then submits to DoraHacks if desired. Do not submit to DoraHacks or SCF on the owner's behalf.
+## Scheduled Worker design and evidence
 
-## Guardrails
+- The Cloudflare account currently has five occupied cron slots, matching the documented Workers Free limit. Keep one minute trigger per Clearing Worker; do not add cron triggers owned by unrelated projects.
+- Indexing and in-flight transaction resolution run every minute. Reconciliation runs at UTC minutes divisible by 10; housekeeping runs at minute 17. Dispatch uses `controller.scheduledTime`, not actual wake-up time.
+- Per invocation bounds: two pages × 50 events, 10 pending-projection rows per drain pass, five in-flight attempts, two READY proposals, and ten reconciliation obligations. D1 cursors/queues preserve progress. Indexing/resolution, reconciliation and housekeeping have separate leases (120, 180 and 300 seconds).
+- Local verification on this release: API tests 110/110, API typecheck, docs check and Wrangler dry run passed. Tests cover bounded/resumable indexing, projection draining, round-robin fairness, expired-lease takeover, exception release, concurrent lease exclusion and cron dispatch.
+- Full runtime data is preserved in `evidence/operations/worker-runtime-postdeploy-2026-12-20.json`. Cloudflare returned 36 scheduled records through 01:11:58 UTC, all successful, with zero resource-exceeded. Current-cron counts are 22 primary and 12 sandbox, plus two transitional old sandbox events. Primary CPU median/p95/max: 57.295/280.499/445.165 ms; sandbox current-cron median/p95/max: 53.9145/134.205/134.205 ms.
+- At 01:12:52 UTC health reported Testnet, release `c67151f`, migration 0009, no gap, and indexer lag 11 primary / 4 sandbox ledgers. Across post-transition samples, lag varied 1–11 primary and 2–12 sandbox ledgers. At the 01:11:48 UTC D1 snapshot, both databases had zero pending projections, unresolved attempts and READY proposals; projected obligations were 26/4. Reconciliation cursors advanced at :00/:10, most recently 01:10:57 UTC primary and 01:10:33 UTC sandbox. This is a small sample, not a sustained reliability guarantee.
+- Historical baseline: 16 generic `exceededResources` results among 2,284 primary Worker invocations on 2026-12-19. Cloudflare's status does not identify the failed runtime limit or code phase. Keep this baseline visible and collect multiple full ten-minute cycles before making a reliability claim.
 
-- Testnet only. No Mainnet funds, customer assets, agreements, outside outreach or submission without the appropriate owner authorization.
-- Keep timeline disclosures and Git commit timestamps accurate. Do not imply that all repository work began in the scored period.
-- Do not describe synthetic results as customer outcomes, Testnet transactions as production adoption, or automated security work as an independent audit.
-- Never place wallet seeds, credentials or private business data in evidence, logs, screenshots or recordings.
+## Next actions
+
+1. Run `pnpm docs:check`, validate the JSON evidence/status files and inspect the final diff.
+2. Make one final `[deploy]` commit from `main` so the existing Vercel release convention builds the updated product; verify the production `/release` SHA and API health/config.
+3. Confirm `main` contains all work, that `work` has no unique commits, then delete the redundant local and any remote `work` ref if one exists.
+4. Keep the small sample and historical generic resource-error baseline visible; collect longer telemetry under realistic load before asserting reliability improvement.
+
+## Guardrails and unresolved external work
+
+- Testnet only. No Mainnet funds, customer assets or external agreements. The live application currently has `demo_live=false`.
+- Preserve the Git history and `docs/submission/ORIGINALITY_AND_TIMELINE.md`; do not rewrite timestamps or imply all development began during the scored period.
+- Do not turn synthetic results, Testnet transactions or internal reviews into customer adoption, revenue or independent-audit claims.
+- Independent audit, customer interviews, legal/accounting review and exact Full Orbit cutoff remain external/pending requirements.

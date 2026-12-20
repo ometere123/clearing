@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-15T14:30Z",
+  "updated_utc": "2026-12-20T01:14Z",
   "scope": "Stellar Testnet only. Not audited. Not production-ready for real funds.",
   "legend": [
     "implemented",
@@ -14,33 +14,49 @@
   "repository": {
     "visibility": "public",
     "default_branch": "main",
-    "only_branch": true,
-    "license": "MIT"
+    "only_branch": false,
+    "license": "MIT",
+    "branches": {
+      "main": "c67151f3941940e51676202a8035cb3adf356618",
+      "work": "89cc1eddf327293e616419d076fec95b003cfe05 (ancestor; local cleanup pending after final verification)"
+    }
   },
   "primary_asset": "Circle Testnet USDC (CLRUSD is a separate sandbox)",
   "deployed": {
     "worker_primary": {
       "url": "https://clearing-api.delealufejoel.workers.dev",
-      "git_sha": "9bea07c451317c801f8736bd76baacafe22dcd4b",
-      "version_id": "238ee6e0-e92d-4b85-80bc-50981634f4de",
-      "solver_wasm_sha256": "439716207d7a4cf6f217c8d540137e8515ffde30d4c8ed9f6982d45de2739630"
+      "git_sha": "c67151f3941940e51676202a8035cb3adf356618",
+      "version_id": "6e02d3e8-8b29-4301-a707-a402e418f4a0",
+      "solver_wasm_sha256": "439716207d7a4cf6f217c8d540137e8515ffde30d4c8ed9f6982d45de2739630",
+      "deployment_id": "2e868470-03e1-4f92-9799-3485dd740983",
+      "cron": "* * * * *; measured minute runs and reconciliation at :00/:10",
+      "last_migration": "0009_scheduled_work_bounds.sql",
+      "verified_utc": "2026-12-20T01:12:52Z",
+      "indexer_lag_ledgers": 11,
+      "indexer_gap_detected": false
     },
     "worker_sandbox": {
       "url": "https://clearing-api-sandbox.delealufejoel.workers.dev",
-      "git_sha": "9bea07c451317c801f8736bd76baacafe22dcd4b",
-      "version_id": "d871ba93-567e-4d07-8480-861af70d4ebc"
+      "git_sha": "c67151f3941940e51676202a8035cb3adf356618",
+      "version_id": "305c1719-b0f2-4c9d-a782-86094686fbd1",
+      "deployment_id": "02195dc1-2441-42b9-88fd-9d22fe93fe84",
+      "cron": "* * * * *; first post-propagation run 01:00:33Z; minute cadence confirmed",
+      "last_migration": "0009_scheduled_work_bounds.sql",
+      "verified_utc": "2026-12-20T01:12:53Z",
+      "indexer_lag_ledgers": 4,
+      "indexer_gap_detected": false
     },
     "frontend": {
       "url": "https://clearing-web.vercel.app",
-      "git_sha": "888f589298f96b80d339243f3a9ca6ff2afdddc0",
-      "deployment": "dpl_Dcab124Scw6bimB7kjASfk5XF4WK",
-      "note": "GET /release returns the sha; one build, alias assigned once"
+      "git_sha": "8ff1677d646ed8ea9c50d972dad96e762082a228",
+      "deployment": "dpl_EcZ61jkNCNqKLii7vbAdNJ4KxieX",
+      "note": "Production /release is still on this older commit; final [deploy] build and verification pending."
     }
   },
   "verification": {
     "github_actions_ci": {
-      "run": "https://github.com/ometere123/clearing/actions/runs/49408102474",
-      "commit": "ccc3be1e19b78f5aab3ae295b01be36ab93fa206",
+      "run": "https://github.com/ometere123/clearing/actions/runs/50560564189",
+      "commit": "c67151f3941940e51676202a8035cb3adf356618",
       "jobs": [
         "actionlint",
         "rust",
@@ -50,8 +66,7 @@
         "browser",
         "localnet"
       ],
-      "result": "success",
-      "earlier": "run 49397277921 on d9cccda (code-identical release candidate)"
+      "result": "success"
     },
     "github_actions_runtimes": {
       "run": "https://github.com/ometere123/clearing/actions/runs/49415813069",
@@ -72,7 +87,14 @@
       ],
       "source_commit": "ccc3be1e19b78f5aab3ae295b01be36ab93fa206"
     },
-    "registry_checks": "clean install of all seven: npm audit signatures verified 16 attestations; optimizer WASM 43971620\u20269630; historical bundles (clrusd, usdc, hosted flagship, external-acceptance copy) EXECUTION_VERIFIED online with the published CLI"
+    "registry_checks": "clean install of all seven: npm audit signatures verified 16 attestations; optimizer WASM 43971620\u20269630; historical bundles (clrusd, usdc, hosted flagship, external-acceptance copy) EXECUTION_VERIFIED online with the published CLI",
+    "local_scheduled_worker_followup": {
+      "api_tests": "110/110 passed",
+      "api_typecheck": "passed",
+      "docs_check": "passed",
+      "wrangler_dry_run": "passed; 3.43 MB module / 599 KB gzip",
+      "git_diff_check": "passed at commit time"
+    }
   },
   "testnet_evidence": {
     "hosted_flagship_usdc_test_signer": "evidence/testnet/hosted-flagship-usdc.json (tx 77cccf8d\u20263b13)",
@@ -126,12 +148,70 @@
     "note": "later commits change records/workflow defaults only"
   },
   "final_release": {
-    "frontend": "888f589 / dpl_Dcab124Scw6bimB7kjASfk5XF4WK",
-    "workers": "9bea07c",
+    "frontend": "pending final deployment; currently 8ff1677 / dpl_EcZ61jkNCNqKLii7vbAdNJ4KxieX",
+    "workers": "c67151f; primary 6e02d3e8-8b29-4301-a707-a402e418f4a0; sandbox 305c1719-b0f2-4c9d-a782-86094686fbd1",
     "flagship_settlement_tx": "4c6113a7c337370a59e0c4fd586cafdaaf9eaca05a857110b16909a49b719abb",
     "recorded_rerun_settlement_tx": "d534b2c65098eded07a93912d437e4b4720777d405c4f263c5526b0a00bd8309",
     "replacement_settlement_tx": "392654b7b71c83db383811e76f8eddd62747fb73782f87fc1751a959972433ff",
     "production_acceptance": "passed: flagship, CSV recovery, declined signatures, PLAN_EXPIRED refusal of the expired proposal, replacement proposal settled, accessibility, keyboard; see docs/ACCEPTANCE_MATRIX.md",
     "media": "docs/submission/media/"
+  },
+  "worker_runtime_observation": {
+    "evidence": "evidence/operations/worker-runtime-postdeploy-2026-12-20.json",
+    "cloudflare_analytics_query_window_utc": "2026-12-20T00:50:00Z/2026-12-20T01:15:00Z",
+    "analytics_retrieved_at_utc": "2026-12-20T01:14:11.995Z",
+    "rows_returned": 36,
+    "current_cron_invocations": {
+      "primary": 22,
+      "sandbox": 12
+    },
+    "transitional_old_sandbox_cron_invocations": 2,
+    "status_counts": {
+      "success": 36
+    },
+    "resource_exceeded": 0,
+    "primary_cpu_ms": {
+      "min": 28.568,
+      "median": 57.295,
+      "p95_nearest_rank": 280.499,
+      "max": 445.165
+    },
+    "sandbox_current_cron_cpu_ms": {
+      "min": 22.76,
+      "median": 53.9145,
+      "p95_nearest_rank": 134.205,
+      "max": 134.205
+    },
+    "reconciliation_cursor_utc": {
+      "primary": "2026-12-20T01:10:57Z",
+      "sandbox": "2026-12-20T01:10:33Z"
+    },
+    "d1_snapshot_utc": "2026-12-20T01:11:48Z",
+    "pending_projection_primary_sandbox": [
+      0,
+      0
+    ],
+    "unresolved_attempts_primary_sandbox": [
+      0,
+      0
+    ],
+    "ready_proposals_primary_sandbox": [
+      0,
+      0
+    ],
+    "projected_obligations_primary_sandbox": [
+      26,
+      4
+    ],
+    "health_snapshot_utc": "2026-12-20T01:12:52Z",
+    "indexer_lag_primary_sandbox": [
+      11,
+      4
+    ],
+    "indexer_gap_detected_primary_sandbox": [
+      false,
+      false
+    ],
+    "conclusion": "All 36 returned scheduled records succeeded. Small post-deployment sample; historical 16/2284 generic resource-exceeded baseline remains unresolved as a reliability conclusion."
   }
 }

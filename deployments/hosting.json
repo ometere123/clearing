@@ -1,47 +1,47 @@
 {
-  "note": "Hosting state as of 2026-12-14. Testnet only. Primary asset: Circle Testnet USDC; CLRUSD kept as a labelled sandbox.",
+  "note": "Hosting state as of 2026-12-20. Testnet only. Primary asset: Circle Testnet USDC; CLRUSD kept as a labelled sandbox.",
   "cloudflare_d1": {
     "name": "clearing-usdc",
     "database_id": "22acb1a9-b65a-4b5d-a184-daede64f2db9",
-    "schema": "migrations 0001-0008 applied (0008 joint_actions, org_entities, network membership statuses)",
+    "schema": "migrations 0001-0009 applied, including bounded scheduled-work indexes and durable scheduler cursors",
     "sandbox_database": {
       "name": "clearing",
       "database_id": "650cc433-ba03-4e83-ab80-241e31edc7d6",
-      "note": "historical CLRUSD data preserved unchanged; migration 0008 applied; bound to the deployed clearing-api-sandbox Worker"
+      "note": "historical CLRUSD data preserved unchanged; migration 0009 applied; bound to clearing-api-sandbox"
     }
   },
   "cloudflare_worker": {
     "name": "clearing-api",
     "deployed": true,
     "url": "https://clearing-api.delealufejoel.workers.dev",
-    "version_id": "238ee6e0-e92d-4b85-80bc-50981634f4de",
+    "version_id": "6e02d3e8-8b29-4301-a707-a402e418f4a0",
     "bindings": "D1 clearing-usdc; Durable Object ProposalCoordinator; vars point at the Clearing USDC contract CBYTDWS4P7RJR73UTXCF23FZ5HESZIQ7HG655Z3RWJZ2ODQABTQGBTSW and the Circle USDC SAC CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA (deployments/testnet-usdc.json); APP_ORIGIN=https://clearing-web.vercel.app",
     "secrets": "AUTH_ENC_KEY and RELAYER_SECRET set as Worker secrets (values never recorded). RELAYER_SECRET is a throwaway Testnet key funded by Friendbot; public key GCM2KW5OVIGO3EUSE4BJP5P2HZRHCSTY7UWD556MYS4KCVJAVXFHPYOZ",
-    "cron": "one '* * * * *' trigger; indexer and pending resolver each minute, bounded reconciliation at UTC minutes divisible by 10, expiry housekeeping at minute 17. The account API inventory showed five triggers in use against the documented five-trigger Workers Free limit; all work uses controller.scheduledTime for cadence.",
-    "verified": "2026-12-14: /v1/config returns the USDC contract and settlement_asset {USDC, Circle issuer, circle-testnet-usdc}; /v1/health ok, last_migration 0008",
+    "cron": "One * * * * * trigger. Indexing and pending resolution each minute; bounded reconciliation at UTC minutes divisible by 10; expiry housekeeping at minute 17. Uses controller.scheduledTime. Account cron quota left no slot for separate triggers.",
+    "verified": "2026-12-20 01:12:52 UTC: /v1/health and /v1/config report Testnet, release c67151f, migration 0009; lag 11 ledgers and no gap. Analytics: 22 one-minute cron records, 0 resource-exceeded; max CPU 445.165 ms.",
     "deployed_with": "wrangler deploy using an account-scoped API token supplied by the owner (should be deleted after use)",
-    "deployed_from": "main at 9bea07c451317c801f8736bd76baacafe22dcd4b (wrangler deploy --var RELEASE_SHA --var SOLVER_WASM_SHA256)"
+    "deployed_from": "main at c67151f3941940e51676202a8035cb3adf356618; deployment 2e868470-03e1-4f92-9799-3485dd740983"
   },
   "vercel": {
     "project": "clearing-web",
     "project_id": "prj_L8d3Zd0mTIRQOnnY6AMpwsOYdsFb",
     "root_directory": "apps/web",
-    "git": "ometere123/clearing branch main (main is the default and only branch; deployments are created at an explicit commit sha)",
+    "git": "ometere123/clearing branch main; deployment created at an explicit commit sha",
     "protection": "Vercel Authentication disabled for this project only (authorised); unauthenticated requests return 200",
     "api_origin": "CLEARING_API_ORIGIN = https://clearing-api.delealufejoel.workers.dev (production + preview)",
     "production_domain": "https://clearing-web.vercel.app",
     "production_deployment": {
-      "id": "dpl_Dcab124Scw6bimB7kjASfk5XF4WK",
-      "git_sha": "888f589298f96b80d339243f3a9ca6ff2afdddc0",
+      "id": "dpl_EcZ61jkNCNqKLii7vbAdNJ4KxieX",
+      "git_sha": "8ff1677d646ed8ea9c50d972dad96e762082a228",
       "state": "READY",
       "aliases": [
         "clearing-web.vercel.app"
       ],
-      "commit": "888f589298f96b80d339243f3a9ca6ff2afdddc0"
+      "commit": "8ff1677d646ed8ea9c50d972dad96e762082a228"
     },
-    "verified": "GET https://clearing-web.vercel.app/release returns git_sha 888f589298f96b80d339243f3a9ca6ff2afdddc0; unauthenticated HTTP 200",
-    "deployed_commit": "888f589298f96b80d339243f3a9ca6ff2afdddc0",
-    "note": "Final frontend deployed 2026-12-15 with one build; builds require [deploy] in the commit message (apps/web/vercel.json), so documentation commits do not deploy."
+    "verified": "GET /release currently returns git_sha 8ff1677d646ed8ea9c50d972dad96e762082a228; final release deployment is pending.",
+    "deployed_commit": "8ff1677d646ed8ea9c50d972dad96e762082a228",
+    "note": "The final [deploy] commit will trigger one production build per apps/web/vercel.json; no final build has run yet."
   },
   "cloudflare_worker_sandbox": {
     "name": "clearing-api-sandbox",
@@ -52,25 +52,31 @@
     "sac": "CDKZBYEH5Z6MYPUEORZC6WQIPYODL5HPNQL2TVBMLL4EYKHZYWXGPRBN",
     "relayer_public_key": "GCTGFJPT433WMSEDUSINFXW74WJK44PGTTKHPPRYF4XFDXT5DFVD34UH",
     "relayer_note": "fresh disposable Testnet key funded by Friendbot; secret held only as a Worker secret and in a gitignored local file",
-    "cron": "* * * * *; indexing/resolution each minute, reconciliation every ten minutes, housekeeping at minute 17",
-    "deployed_from": "9bea07c451317c801f8736bd76baacafe22dcd4b (wrangler deploy --env sandbox)",
+    "cron": "One * * * * * trigger. Indexing/resolution each minute, reconciliation at UTC minutes divisible by 10, housekeeping at minute 17. First new-cron event observed 2026-12-20 01:00:33 UTC after the propagation window; 12 one-minute records through 01:11:33 all succeeded.",
+    "deployed_from": "main at c67151f3941940e51676202a8035cb3adf356618; deployment 02195dc1-2441-42b9-88fd-9d22fe93fe84",
     "isolation": "separate D1 database, separate relayer, separate contract; does not touch the USDC environment",
-    "version_id": "d871ba93-567e-4d07-8480-861af70d4ebc"
+    "version_id": "305c1719-b0f2-4c9d-a782-86094686fbd1",
+    "verified": "2026-12-20 01:12:53 UTC: /v1/health and /v1/config report Testnet, release c67151f, migration 0009; lag 4 ledgers and no gap."
   },
   "final_release": {
-    "source_commit": "see git log: the commit whose message contains [deploy]",
-    "ci_green_code_revision": "1e21150 (run 49416289437)",
+    "source_commit": "main c67151f3941940e51676202a8035cb3adf356618; documentation/evidence release commit pending",
+    "ci_green_code_revision": "c67151f (run 50560564189)",
     "authorized": "2026-12-15 by the owner",
-    "frontend_deploy_commit": "888f589 (message contains [deploy]); Vercel deployment dpl_Dcab124Scw6bimB7kjASfk5XF4WK, alias clearing-web.vercel.app assigned once, no second build",
-    "worker_revision": "9bea07c451317c801f8736bd76baacafe22dcd4b",
+    "frontend_deploy_commit": "pending final [deploy] commit; current alias still serves 8ff1677d646ed8ea9c50d972dad96e762082a228",
+    "worker_revision": "c67151f3941940e51676202a8035cb3adf356618",
     "worker_versions": {
-      "primary": "238ee6e0-e92d-4b85-80bc-50981634f4de",
-      "sandbox": "d871ba93-567e-4d07-8480-861af70d4ebc"
+      "primary": "6e02d3e8-8b29-4301-a707-a402e418f4a0",
+      "sandbox": "305c1719-b0f2-4c9d-a782-86094686fbd1"
     },
     "solver_wasm_sha256": "439716207d7a4cf6f217c8d540137e8515ffde30d4c8ed9f6982d45de2739630",
     "production_flagship_settlement_tx": "4c6113a7c337370a59e0c4fd586cafdaaf9eaca05a857110b16909a49b719abb",
     "defect_found_and_fixed": "indexer stalled after a quiet period longer than the RPC getEvents scan window; fixed in apps/api/src/reconcile.ts (follows the returned end-of-scan cursor), regression test added, Workers redeployed at 9bea07c",
-    "media": "docs/submission/media/"
+    "media": "docs/submission/media/",
+    "worker_deployments": {
+      "primary": "2e868470-03e1-4f92-9799-3485dd740983",
+      "sandbox": "02195dc1-2441-42b9-88fd-9d22fe93fe84"
+    },
+    "worker_runtime_evidence": "evidence/operations/worker-runtime-postdeploy-2026-12-20.json"
   },
   "current_frontend_check_2026_12_19": {
     "source": "evidence/deployments/2026-12-19-frontend-release-check.json",
@@ -81,5 +87,30 @@
     "preview_sha": "55af2873e2be989932370f6cf16aec72fb754af1",
     "preview_url": "https://clearing-6zbow2kck-delealufejoel-4184s-projects.vercel.app",
     "production_promoted": false
+  },
+  "current_backend_check_2026_12_20": {
+    "source": "evidence/operations/worker-runtime-postdeploy-2026-12-20.json",
+    "primary_release_sha": "c67151f3941940e51676202a8035cb3adf356618",
+    "sandbox_release_sha": "c67151f3941940e51676202a8035cb3adf356618",
+    "verified_utc": "2026-12-20T01:12:53Z",
+    "primary_lag_ledgers": 11,
+    "sandbox_lag_ledgers": 4,
+    "indexer_gaps": false,
+    "cron_transition": "sandbox one-minute cron observed continuously from 01:00:33Z; two old */5 records during propagation",
+    "analytics_records": 36,
+    "successful": 36,
+    "resource_exceeded": 0,
+    "d1_queues": {
+      "primary_pending_projection": 0,
+      "primary_unresolved_attempts": 0,
+      "primary_ready_proposals": 0,
+      "sandbox_pending_projection": 0,
+      "sandbox_unresolved_attempts": 0,
+      "sandbox_ready_proposals": 0
+    },
+    "reconciliation_cursor_utc": {
+      "primary": "2026-12-20T01:10:57Z",
+      "sandbox": "2026-12-20T01:10:33Z"
+    }
   }
 }

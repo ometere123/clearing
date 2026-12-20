@@ -34,4 +34,16 @@ reconciliation and hourly housekeeping were therefore not deployable. The dispat
 
 The page cap allows up to 100 new events per minute; excess backlog advances from the durable cursor over later runs. D1 indexes bound the scheduled queries for queued projections, pending attempts, ready proposals, settlement events and reconciliation rows. Leases last 120 seconds for indexing and 180 seconds for reconciliation; after a hard interruption, a lease expires and persisted cursors/queues resume the work. Local tests cover pagination, interruption/replay, queue limits, round-robin fairness, concurrent claims and dispatch. These are workload bounds, not a Cloudflare CPU guarantee. The ten-minute run still combines bounded reconciliation with indexing; live telemetry must confirm that this peak is safe.
 
-**Post-deployment measurement is required.** Record per-cron invocation counts, CPU-time quantiles, resource-exceeded outcomes, health/indexer lag, pending-projection count and unresolved attempts after deploying the change. The previous mixed `/v1/solve` p99 cannot substitute for this measurement.
+**Post-deployment measurement.** The first short sample is preserved at `evidence/operations/worker-runtime-after-start-2026-12-20.json`. The full Cloudflare GraphQL event rows and live health/D1 snapshots are in `evidence/operations/worker-runtime-postdeploy-2026-12-20.json`.
+
+The follow-up query covered 2026-12-20 00:50–01:15 UTC and returned 36 scheduled records through 01:11:58 UTC. The current `* * * * *` cron produced 22 primary and 12 sandbox events; the sandbox also had two `*/5 * * * *` events during trigger propagation. Every returned event succeeded; there were zero `exceededResources` outcomes in the 36 rows. CPU time (Cloudflare `cpuTimeUs`) was:
+
+| Worker and observed cron | Runs | CPU min / median / p95 / max |
+|---|---:|---:|
+| `clearing-api`, `* * * * *` | 22 | 28.568 / 57.295 / 280.499 / 445.165 ms |
+| `clearing-api-sandbox`, `* * * * *` | 12 | 22.760 / 53.915 / 134.205 / 134.205 ms |
+| `clearing-api-sandbox`, transitional `*/5 * * * *` | 2 | 58.831 / 101.272 / 143.713 / 143.713 ms |
+
+The p95 uses nearest-rank over the small sample. The primary peak was 445.165 ms at 01:10:57 UTC; it completed successfully. The sandbox switched from observed `*/5` events at 00:50:27 and 00:55:27 to one-minute events beginning 01:00:33. The API health snapshots showed no event gap; after transition, sampled lag varied from 1–11 ledgers (primary) and 2–12 (sandbox). At 01:12:52, lag was 11 and 4 ledgers respectively. The 01:11:48 D1 snapshot had 0 pending projections, 0 unresolved attempts and 0 READY proposals in both databases (26 and 4 projected obligations); reconciliation cursors had advanced at 01:10:57 and 01:10:33 UTC.
+
+The prior baseline remains 16 generic `exceededResources` results among 2,284 primary invocations on 2026-12-19 (0.70%). The current 36-row sample is too small to establish that the historical failure rate is eliminated. Cloudflare's generic error does not identify CPU versus another runtime limit, and this observation does not establish an account CPU budget or prove the cause of the earlier failures. The 445 ms peak merits continued monitoring under higher workload. Cloudflare documents that Cron Trigger changes can take up to 15 minutes to propagate: <https://developers.cloudflare.com/workers/configuration/cron-triggers/>.
