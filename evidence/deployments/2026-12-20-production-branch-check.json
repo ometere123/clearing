@@ -66,5 +66,5 @@
     "requested_value": "main",
     "result": "rejected before API call by connector schema: additional property not allowed"
   },
-  "next_action": "Owner must open Vercel Settings → Git → Production Branch and set/verify main. The shared desktop failed before opening Chrome, and the connected API surface cannot change this field. After the owner setting is confirmed, push a qualifying main commit and verify clearing-web.vercel.app/release."
+  "next_action": "Owner reports Production Branch tracking was corrected to main at 2026-12-20T07:02:41Z. Push a new main commit with [deploy] and verify Vercel automatically targets production, assigns clearing-web.vercel.app and serves the commit SHA at /release. Do not manually promote the old Preview deployment."
 }

@@ -19,6 +19,12 @@
 - GitHub Actions run `50583884106` passed all seven jobs (`guards`, `ts`, `contract`, `rust`, `actionlint`, `browser`, `localnet`) on `a78049f`. The two later commits contain only docs/evidence/hosting changes; no product runtime source changed.
 - Full machine-readable details and limits: `evidence/operations/final-verification-2026-12-20.json`. The 24-hour Worker run and Vercel automatic production promotion remain unresolved.
 
+## 2026-12-20 — Automatic Vercel production deployment retest
+
+- At 07:02 UTC the owner reported correcting Vercel's Production Branch tracking to `main`. Vercel's project API still omits that setting, so verify the correction through the next qualifying build rather than infer it from configuration.
+- Preparing a new `main` commit whose message includes `[deploy]`. Acceptance requires the Vercel Git deployment to have target `production`, assign `clearing-web.vercel.app`, and return that commit's SHA from `/release`. No Preview deployment will be manually promoted.
+- Once assigned, run production route, `/v1/health`, `/v1/config`, release-identity and proof-verification smoke checks. Record results in `evidence/deployments/2026-12-20-production-branch-check.json` and update acceptance/limitations.
+
 ## 2026-12-19–20 — Scheduled Worker resource investigation and bounded recovery
 
 - Queried Cloudflare Worker analytics rather than relying on `/health`. The primary Worker had 16 generic `exceededResources` outcomes among 2,284 invocations on 2026-12-19 (0.70%); every failure was a scheduled invocation from the combined `* * * * *` trigger. CPU samples ranged 50.0–216.7 ms, but Cloudflare's generic status and the absent Worker log configuration do not establish whether CPU, memory, startup or another runtime limit was exceeded. Failures occurred both on and off the old five-minute reconciliation minute.
