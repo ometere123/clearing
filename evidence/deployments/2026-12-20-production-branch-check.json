@@ -1,5 +1,5 @@
 {
-  "observed_at_utc": "2026-12-20T05:05:31.370Z",
+  "observed_at_utc": "2026-12-20T05:10:03.693Z",
   "project": "clearing-web",
   "production_domain": "https://clearing-web.vercel.app",
   "latest_deployment": {
@@ -30,5 +30,41 @@
     "branch_alias": "clearing-web-git-main-delealufejoel-4184s-projects.vercel.app",
     "build_log": "Vercel cloned main at a78049f, then its configured Ignored Build Step ran `if git log -1 --pretty=%B | grep -qF '[deploy]'; then exit 1; else exit 0; fi`; the commit lacked [deploy], so the build was intentionally skipped.",
     "interpretation": "This confirms Git dispatch for a main commit but is not a qualifying production build and does not identify the configured production branch."
-  }
+  },
+  "marker_qualified_main_build": {
+    "commit": "2e5611acc95b4fbb5ebd5223096d52600704a287",
+    "branch": "main",
+    "commit_message": "docs: verify production deployment from main [deploy]",
+    "deployment_id": "dpl_2y2bMYXF7SiVCYFFXBqkEdhojJff",
+    "state": "READY",
+    "target": null,
+    "aliases": [
+      "clearing-web-git-main-delealufejoel-4184s-projects.vercel.app"
+    ],
+    "build_log": "Ignored Build Step proceeded because the commit included [deploy]. Vercel ran pnpm install --frozen-lockfile and next build; build completed successfully.",
+    "branch_alias_release": {
+      "url": "https://clearing-web-git-main-delealufejoel-4184s-projects.vercel.app/release",
+      "git_sha": "2e5611acc95b4fbb5ebd5223096d52600704a287",
+      "git_ref": "main"
+    },
+    "production_alias_release": {
+      "url": "https://clearing-web.vercel.app/release",
+      "git_sha": "abf5276f9e38ec9cebabab1550dac696143f9f04",
+      "git_ref": "main"
+    },
+    "production_routes": {
+      "/": 200,
+      "/demo": 200,
+      "/lab": 200,
+      "/proof/latest": 200,
+      "/developers": 200
+    },
+    "assessment": "The qualifying main build is READY and its branch alias reports the exact source commit. It was not assigned the production alias, which still serves abf5276. This proves a Git build from main but does not prove the configured Production Branch value."
+  },
+  "production_branch_api_update_attempt": {
+    "field": "productionBranch",
+    "requested_value": "main",
+    "result": "rejected before API call by connector schema: additional property not allowed"
+  },
+  "next_action": "Owner must open Vercel Settings → Git → Production Branch and set/verify main. The shared desktop failed before opening Chrome, and the connected API surface cannot change this field. After the owner setting is confirmed, push a qualifying main commit and verify clearing-web.vercel.app/release."
 }

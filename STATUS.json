@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-20T05:08Z",
+  "updated_utc": "2026-12-20T05:10Z",
   "scope": "Stellar Testnet only. Not audited. Not production-ready for real funds.",
   "legend": [
     "implemented",
@@ -47,7 +47,7 @@
       "git_sha": "abf5276f9e38ec9cebabab1550dac696143f9f04",
       "deployment": "dpl_4afnXcucTzNuCzSJgxRu6JuNtnEm",
       "note": "Production alias clearing-web.vercel.app reports this main commit at /release; verified 2026-12-20.",
-      "automatic_production_branch": "unverified; latest Git-linked deployment canceled with null target; Vercel tool surface does not expose configured branch"
+      "automatic_production_branch": "unverified: marker-qualified main build READY only on branch alias; production alias remains abf5276"
     }
   },
   "verification": {
@@ -151,6 +151,16 @@
       "branch": "main",
       "result": "Ignored Build Step returned 0 because commit message omitted [deploy]; Vercel canceled before build and target remained null",
       "production_branch_setting": "unknown"
+    },
+    "vercel_marker_qualified_main_build": {
+      "evidence": "evidence/deployments/2026-12-20-production-branch-check.json",
+      "commit": "2e5611acc95b4fbb5ebd5223096d52600704a287",
+      "deployment_id": "dpl_2y2bMYXF7SiVCYFFXBqkEdhojJff",
+      "state": "READY",
+      "branch_alias": "clearing-web-git-main-delealufejoel-4184s-projects.vercel.app",
+      "target": null,
+      "production_alias_commit": "abf5276f9e38ec9cebabab1550dac696143f9f04",
+      "branch_setting": "unknown; API rejects field and desktop failed before browser startup"
     }
   },
   "testnet_evidence": {
@@ -224,7 +234,8 @@
     "media": "docs/submission/media/",
     "production_dated_invoice_settlement_tx": "980fb78ba333106e15342f0aa4822f0e981bcb65f9687b6abc4f780780cb1bca",
     "production_dated_invoice_bundle": "evidence/testnet/due-invoice-import-2026-12-20T04-37-40-622Z.json",
-    "production_dated_invoice_video": "evidence/video/2026-12-20/due-csv-2026-12-20T04-37-40-622Z/"
+    "production_dated_invoice_video": "evidence/video/2026-12-20/due-csv-2026-12-20T04-37-40-622Z/",
+    "latest_marker_qualified_main_build": "2e5611acc95b4fbb5ebd5223096d52600704a287 / dpl_2y2bMYXF7SiVCYFFXBqkEdhojJff READY on branch alias; production alias remains abf5276"
   },
   "worker_runtime_observation": {
     "evidence": "evidence/operations/worker-runtime-postdeploy-2026-12-20.json",

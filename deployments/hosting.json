@@ -39,9 +39,27 @@
       ],
       "commit": "abf5276f9e38ec9cebabab1550dac696143f9f04"
     },
-    "verified": "2026-12-20 01:23\u201301:27 UTC: production alias clearing-web.vercel.app /release returns abf5276f9e38ec9cebabab1550dac696143f9f04; home, demo, lab, proof/latest and developers return HTTP 200.",
+    "verified": "2026-12-20 01:23–01:27 UTC: production alias clearing-web.vercel.app /release returns abf5276f9e38ec9cebabab1550dac696143f9f04; home, demo, lab, proof/latest and developers return HTTP 200.",
     "deployed_commit": "abf5276f9e38ec9cebabab1550dac696143f9f04",
-    "note": "Production alias is verified on READY Git build abf5276f9e38ec9cebabab1550dac696143f9f04. Do not infer the Production Branch setting from this commit: the latest Git-linked deployment was CANCELED with target null, and the available project API surface did not expose the setting. The current value is unknown; verify Settings → Git → Production Branch = main and confirm a qualifying automatic production deployment."
+    "note": "Production alias remains on READY build abf5276f9e38ec9cebabab1550dac696143f9f04. Marker-qualified main commit 2e5611a built READY on its branch alias but did not receive the production domain. The Production Branch setting is unknown: the connector cannot read/change the field and Cloud desktop failed before opening the dashboard. Owner must verify Settings → Git → Production Branch = main, then confirm a qualifying main build receives clearing-web.vercel.app.",
+    "latest_marker_qualified_main_build": {
+      "id": "dpl_2y2bMYXF7SiVCYFFXBqkEdhojJff",
+      "git_sha": "2e5611acc95b4fbb5ebd5223096d52600704a287",
+      "state": "READY",
+      "target": null,
+      "aliases": [
+        "clearing-web-git-main-delealufejoel-4184s-projects.vercel.app"
+      ],
+      "branch_release_verified": true,
+      "production_alias_advanced": false
+    },
+    "automatic_production_branch": {
+      "configured_value": "unknown",
+      "verified": false,
+      "production_alias_still_on": "abf5276f9e38ec9cebabab1550dac696143f9f04",
+      "api_update": "productionBranch rejected by connector schema",
+      "dashboard_access": "shared desktop failed before browser startup"
+    }
   },
   "cloudflare_worker_sandbox": {
     "name": "clearing-api-sandbox",
