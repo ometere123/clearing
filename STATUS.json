@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-20T01:27Z",
+  "updated_utc": "2026-12-20T05:02Z",
   "scope": "Stellar Testnet only. Not audited. Not production-ready for real funds.",
   "legend": [
     "implemented",
@@ -46,7 +46,8 @@
       "url": "https://clearing-web.vercel.app",
       "git_sha": "abf5276f9e38ec9cebabab1550dac696143f9f04",
       "deployment": "dpl_4afnXcucTzNuCzSJgxRu6JuNtnEm",
-      "note": "Production alias clearing-web.vercel.app reports this main commit at /release; verified 2026-12-20."
+      "note": "Production alias clearing-web.vercel.app reports this main commit at /release; verified 2026-12-20.",
+      "automatic_production_branch": "unverified; latest Git-linked deployment canceled with null target; Vercel tool surface does not expose configured branch"
     }
   },
   "verification": {
@@ -83,7 +84,7 @@
       ],
       "source_commit": "ccc3be1e19b78f5aab3ae295b01be36ab93fa206"
     },
-    "registry_checks": "clean install of all seven: npm audit signatures verified 16 attestations; optimizer WASM 43971620\u20269630; historical bundles (clrusd, usdc, hosted flagship, external-acceptance copy) EXECUTION_VERIFIED online with the published CLI",
+    "registry_checks": "clean install of all seven: npm audit signatures verified 16 attestations; optimizer WASM 43971620…9630; historical bundles (clrusd, usdc, hosted flagship, external-acceptance copy) EXECUTION_VERIFIED online with the published CLI",
     "local_scheduled_worker_followup": {
       "api_tests": "110/110 passed",
       "api_typecheck": "passed",
@@ -96,16 +97,71 @@
       "deployment_id": "dpl_4afnXcucTzNuCzSJgxRu6JuNtnEm",
       "commit": "abf5276f9e38ec9cebabab1550dac696143f9f04",
       "status": "READY; production alias and /release verified; home/demo/lab/proof/developer routes returned 200"
-    }
+    },
+    "production_dated_invoice_e2e": {
+      "run_record": "evidence/testnet/due-invoice-import-run-2026-12-20T04-37-40-622Z.json",
+      "proof_bundle": "evidence/testnet/due-invoice-import-2026-12-20T04-37-40-622Z.json",
+      "transaction": "980fb78ba333106e15342f0aa4822f0e981bcb65f9687b6abc4f780780cb1bca",
+      "ledger": 6343595,
+      "batch_id": "87f6ca1a76e6ef280b16f3216614cdae6fc9bd64e62b99014f1a8150ecf5b775",
+      "snapshot_hash": "79cb75162b29d53e3106b933d28d9cc6960bf5ef3d8d258020ab88c3e27d880e",
+      "online_cli_result": "EXECUTION_VERIFIED (14 mathematical checks, 24 on-chain checks)",
+      "scope": "Testnet synthetic obligations; two independent in-memory Keypairs behind test-only wallet-protocol adapter; not installed wallet extension or customer use"
+    },
+    "public_api_probe": {
+      "evidence": "evidence/operations/public-api-load-2026-12-20T04-39-02-901Z.json",
+      "endpoint": "GET /v1/config only",
+      "requests": 60,
+      "successful": 60,
+      "concurrency": [
+        1,
+        5,
+        10
+      ],
+      "p95_latency_ms": [
+        309,
+        423,
+        363
+      ],
+      "interpretation": "small burst only; not a capacity or sustained-load claim"
+    },
+    "worker_24h_monitor": {
+      "state": "in_progress",
+      "started_at_utc": "2026-12-20T04:15:36.067Z",
+      "interval_seconds": 60,
+      "output": "evidence/operations/worker-health-2026-12-20T04-15-36-066Z.jsonl",
+      "pending_projection_count": "not exposed by public health endpoint; sampled separately from D1"
+    },
+    "fresh_invoice_projection_reconciliation": {
+      "evidence": "evidence/operations/production-invoice-d1-reconciliation-2026-12-20.json",
+      "observed_at_utc": "2026-12-20T04:49:44.473Z",
+      "result": "receipt and obligation projections match online-verified Testnet bundle; indexer cursor is past settlement ledger; no gap or queued projections",
+      "database_is_authoritative": false
+    },
+    "production_dated_invoice_video": {
+      "manifest": "evidence/video/2026-12-20/due-csv-2026-12-20T04-37-40-622Z/video-manifest.json",
+      "sha256sums": "evidence/video/2026-12-20/due-csv-2026-12-20T04-37-40-622Z/SHA256SUMS",
+      "continuous": true,
+      "review_copies": "two H.264 1920x1080 MP4s; original WebM recordings preserved"
+    },
+    "production_dated_invoice_cli_report": "evidence/testnet/due-invoice-import-cli-verification-2026-12-20T04-58Z.json"
   },
   "testnet_evidence": {
-    "hosted_flagship_usdc_test_signer": "evidence/testnet/hosted-flagship-usdc.json (tx 77cccf8d\u20263b13)",
-    "genuine_varial_flagship": "evidence/testnet/varial-extension-e2e.json (tx bab30992\u20267ce5, ledger 6249781)",
+    "hosted_flagship_usdc_test_signer": "evidence/testnet/hosted-flagship-usdc.json (tx 77cccf8d…3b13)",
+    "genuine_varial_flagship": "evidence/testnet/varial-extension-e2e.json (tx bab30992…7ce5, ledger 6249781)",
     "proof_bundles": [
       "evidence/testnet/bundle-flagship-usdc.json",
       "evidence/testnet/bundle-flagship-clrusd.json",
-      "evidence/testnet/hosted-flagship-proof-bundle.json"
-    ]
+      "evidence/testnet/hosted-flagship-proof-bundle.json",
+      "evidence/testnet/due-invoice-import-2026-12-20T04-37-40-622Z.json"
+    ],
+    "due_invoice_csv_production_run": {
+      "record": "evidence/testnet/due-invoice-import-run-2026-12-20T04-37-40-622Z.json",
+      "bundle": "evidence/testnet/due-invoice-import-2026-12-20T04-37-40-622Z.json",
+      "tx": "980fb78ba333106e15342f0aa4822f0e981bcb65f9687b6abc4f780780cb1bca",
+      "ledger": 6343595,
+      "verification": "EXECUTION_VERIFIED"
+    }
   },
   "packages": {
     "count": 7,
@@ -117,7 +173,7 @@
     "dist_tag": "testnet=0.1.0-testnet.1; latest still points at 0.1.0-testnet.0 (npm set it on the first publish; moving it needs an owner dist-tag command)",
     "wasm_sha256": "439716207d7a4cf6f217c8d540137e8515ffde30d4c8ed9f6982d45de2739630",
     "runtimes": "Node 20/22/24 x ubuntu-24.04/windows-2022, 6/6 success (runtimes run 49415813069)",
-    "previous_version": "0.1.0-testnet.0 (no provenance; WASM 6bdc4bc6\u202684b6)"
+    "previous_version": "0.1.0-testnet.0 (no provenance; WASM 6bdc4bc6…84b6)"
   },
   "wallets": {
     "supported": [
@@ -143,7 +199,9 @@
     "3-10 external beta participants (arranged by the owner; no feedback exists yet)",
     "owner authorization to submit to DoraHacks (not submitted)",
     "owner: revoke the temporary Cloudflare token and both npm tokens, remove the obsolete NPM_TOKEN secret; optionally move the npm latest tag to 0.1.0-testnet.1",
-    "contract storage restoration (I27) not demonstrated; see docs/SECURITY_MATRIX_STATUS.md partial rows I27, I50, I52"
+    "contract storage restoration (I27) not demonstrated; see docs/SECURITY_MATRIX_STATUS.md partial rows I27, I50, I52",
+    "24-hour one-minute Worker health monitor still in progress; prior generic resource failures unexplained and no sustainable capacity claim",
+    "Vercel Production Branch setting is unknown; verify main and test an automatic production deployment"
   ],
   "source": {
     "release_commit": "c67151f3941940e51676202a8035cb3adf356618",
@@ -156,7 +214,10 @@
     "recorded_rerun_settlement_tx": "d534b2c65098eded07a93912d437e4b4720777d405c4f263c5526b0a00bd8309",
     "replacement_settlement_tx": "392654b7b71c83db383811e76f8eddd62747fb73782f87fc1751a959972433ff",
     "production_acceptance": "passed: flagship, CSV recovery, declined signatures, PLAN_EXPIRED refusal of the expired proposal, replacement proposal settled, accessibility, keyboard; see docs/ACCEPTANCE_MATRIX.md",
-    "media": "docs/submission/media/"
+    "media": "docs/submission/media/",
+    "production_dated_invoice_settlement_tx": "980fb78ba333106e15342f0aa4822f0e981bcb65f9687b6abc4f780780cb1bca",
+    "production_dated_invoice_bundle": "evidence/testnet/due-invoice-import-2026-12-20T04-37-40-622Z.json",
+    "production_dated_invoice_video": "evidence/video/2026-12-20/due-csv-2026-12-20T04-37-40-622Z/"
   },
   "worker_runtime_observation": {
     "evidence": "evidence/operations/worker-runtime-postdeploy-2026-12-20.json",

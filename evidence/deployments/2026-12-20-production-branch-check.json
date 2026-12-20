@@ -1,0 +1,24 @@
+{
+  "observed_at_utc": "2026-12-20T04:29:27.667Z",
+  "project": "clearing-web",
+  "production_domain": "https://clearing-web.vercel.app",
+  "latest_deployment": {
+    "id": "dpl_692tBuCnQzqRdc5H87vZ9HqXAt2s",
+    "created_at": "2026-12-20T01:30:42.292Z",
+    "ready_state": "CANCELED",
+    "target": null,
+    "url": "clearing-1od1nqyal-delealufejoel-4184s-projects.vercel.app"
+  },
+  "available_domain_aliases": [
+    "clearing-web.vercel.app",
+    "clearing-web-delealufejoel-4184s-projects.vercel.app",
+    "clearing-web-git-main-delealufejoel-4184s-projects.vercel.app"
+  ],
+  "verified_production_release": "abf5276f9e38ec9cebabab1550dac696143f9f04",
+  "finding": "Most recent Git-linked deployment is CANCELED with target null. Vercel project details/tool do not expose the productionBranch setting; the available project update API schema also has no productionBranch field. Automatic production-from-main behavior therefore remains unverified and requires changing/verifying Settings → Git → Production Branch in Vercel.",
+  "desktop_attempt": {
+    "observed_at_utc": "2026-12-20T04:54Z",
+    "tool_result": "The shared desktop runtime failed before opening a browser: \"the gaas-browser node_repl sandbox cannot be disabled.\"",
+    "environment_status": "remote desktop enabled, state unknown; no Vercel settings page was opened or changed"
+  }
+}

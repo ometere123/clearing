@@ -26,7 +26,7 @@
     "project": "clearing-web",
     "project_id": "prj_L8d3Zd0mTIRQOnnY6AMpwsOYdsFb",
     "root_directory": "apps/web",
-    "git": "ometere123/clearing branch main; deployment created at an explicit commit sha",
+    "git": "connected to ometere123/clearing; latest verified production build used a main commit sha, while the Vercel Production Branch setting remains unverified",
     "protection": "Vercel Authentication disabled for this project only (authorised); unauthenticated requests return 200",
     "api_origin": "CLEARING_API_ORIGIN = https://clearing-api.delealufejoel.workers.dev (production + preview)",
     "production_domain": "https://clearing-web.vercel.app",
@@ -41,7 +41,7 @@
     },
     "verified": "2026-12-20 01:23\u201301:27 UTC: production alias clearing-web.vercel.app /release returns abf5276f9e38ec9cebabab1550dac696143f9f04; home, demo, lab, proof/latest and developers return HTTP 200.",
     "deployed_commit": "abf5276f9e38ec9cebabab1550dac696143f9f04",
-    "note": "Production alias is verified on READY Git build abf5276f9e38ec9cebabab1550dac696143f9f04. The project may still have its production-branch setting on the deleted work branch; this deployment was built from main and the alias assigned explicitly. Future releases should set the Vercel production branch to main through project settings."
+    "note": "Production alias is verified on READY Git build abf5276f9e38ec9cebabab1550dac696143f9f04. Do not infer the Production Branch setting from this commit: the latest Git-linked deployment was CANCELED with target null, and the available project API surface did not expose the setting. The current value is unknown; verify Settings → Git → Production Branch = main and confirm a qualifying automatic production deployment."
   },
   "cloudflare_worker_sandbox": {
     "name": "clearing-api-sandbox",
@@ -79,15 +79,15 @@
     "worker_runtime_evidence": "evidence/operations/worker-runtime-postdeploy-2026-12-20.json",
     "post_release_note": "This final tracking commit changes documentation/evidence only after the frontend build at abf5276 and Worker build at c67151f; no app or contract source changed."
   },
-  "current_frontend_check_2026_12_19": {
+  "historical_frontend_check_2026_12_19": {
     "source": "evidence/deployments/2026-12-19-frontend-release-check.json",
     "production_domain": "https://clearing-web.vercel.app",
     "production_release_sha": "8ff1677d646ed8ea9c50d972dad96e762082a228",
     "production_alias_deployment": "dpl_EcZ61jkNCNqKLii7vbAdNJ4KxieX",
     "preview_deployment": "dpl_2N4PxtwgQR34MMHX3xyPwPzZoQFc",
     "preview_sha": "55af2873e2be989932370f6cf16aec72fb754af1",
-    "preview_url": "https://clearing-6zbow2kck-delealufejoel-4184s-projects.vercel.app",
-    "production_promoted": false
+    "production_promoted": false,
+    "status_note": "Historical record only. This preview is not a current product route or judge link; current production release is recorded in current_frontend_check_2026_12_20."
   },
   "current_backend_check_2026_12_20": {
     "source": "evidence/operations/worker-runtime-postdeploy-2026-12-20.json",

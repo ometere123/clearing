@@ -1,0 +1,297 @@
+{
+  "format": "clearing-due-date-csv-e2e-v1",
+  "network": "stellar-testnet",
+  "started_at": "2026-12-20T04:37:40.625Z",
+  "production_url": "https://clearing-web.vercel.app",
+  "frontend_release": "abf5276f9e38ec9cebabab1550dac696143f9f04",
+  "contract_id": "CBYTDWS4P7RJR73UTXCF23FZ5HESZIQ7HG655Z3RWJZ2ODQABTQGBTSW",
+  "token_id": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+  "wallet_signer": "protocol-compatible QA shim backed by two independent in-memory Testnet Keypairs; no keys written to disk",
+  "participants": {
+    "creditor": "GBAJW…MDMPV",
+    "debtor": "GBFDZ…6V6DG"
+  },
+  "funding": "Testnet Friendbot XLM, Circle Testnet USDC trustlines and USDC bought in the product wallet workflow",
+  "organization_ids": [
+    "org_dba4d80f7f5b3e074fb606e9",
+    "org_ab4966b1f97fe18c8443ce1a"
+  ],
+  "network_id": "net_c6d804c53a7569d770c2ab3c",
+  "invalid_date_rejected": true,
+  "duplicate_obligation_rejected": true,
+  "import_dates": {
+    "overdue": "2026-12-19",
+    "later": "2027-02-18",
+    "amount_base_units": "200000000"
+  },
+  "interrupted_import": {
+    "first_row_registered": true,
+    "second_row_declined": true
+  },
+  "draft_restored": true,
+  "resumed_import": {
+    "second_row_registered": true,
+    "signed_transactions": 4,
+    "declined_requests": 1
+  },
+  "onchain_before_settlement": {
+    "urgent": {
+      "id": "380e2ded3b544a927d459b4d9342c5f45f103da479afe8bf4965b681d79a8c24",
+      "due_unix": 1797638400,
+      "state": "Proposed",
+      "original_amount": "200000000"
+    },
+    "later": {
+      "id": "1c00075751ceb18e183001e3ece2e3a55f02cec46940df7cca311de57b52a8bd",
+      "due_unix": 1802908800,
+      "state": "Proposed",
+      "original_amount": "200000000"
+    }
+  },
+  "debtor_acceptance": {
+    "both_accepted": true,
+    "due_dates_unchanged": true
+  },
+  "network_discovery": [
+    {
+      "id": "1c00075751ceb18e183001e3ece2e3a55f02cec46940df7cca311de57b52a8bd",
+      "state": "Accepted",
+      "remaining": "200000000"
+    },
+    {
+      "id": "380e2ded3b544a927d459b4d9342c5f45f103da479afe8bf4965b681d79a8c24",
+      "state": "Accepted",
+      "remaining": "200000000"
+    }
+  ],
+  "optimization": {
+    "snapshot_hash": "79cb75162b29d53e3106b933d28d9cc6960bf5ef3d8d258020ab88c3e27d880e",
+    "weights_by_reference": {
+      "DUE-URGENT-1797741460625": 4,
+      "DUE-LATER-1797741460625": 1
+    },
+    "clearings": [
+      {
+        "id": "380e2ded3b544a927d459b4d9342c5f45f103da479afe8bf4965b681d79a8c24",
+        "amount": "200000000"
+      }
+    ],
+    "result": {
+      "D": "200000000",
+      "W": "800000000",
+      "cash_moved": "200000000"
+    }
+  },
+  "settlement": {
+    "batch_id": "87f6ca1a76e6ef280b16f3216614cdae6fc9bd64e62b99014f1a8150ecf5b775",
+    "tx_hash": "980fb78ba333106e15342f0aa4822f0e981bcb65f9687b6abc4f780780cb1bca",
+    "proof_path": "/proof/87f6ca1a76e6ef280b16f3216614cdae6fc9bd64e62b99014f1a8150ecf5b775",
+    "receipt": {
+      "batch_id": {
+        "0": 135,
+        "1": 246,
+        "2": 202,
+        "3": 26,
+        "4": 118,
+        "5": 230,
+        "6": 239,
+        "7": 40,
+        "8": 11,
+        "9": 22,
+        "10": 243,
+        "11": 33,
+        "12": 102,
+        "13": 20,
+        "14": 205,
+        "15": 174,
+        "16": 111,
+        "17": 201,
+        "18": 189,
+        "19": 100,
+        "20": 230,
+        "21": 43,
+        "22": 153,
+        "23": 1,
+        "24": 79,
+        "25": 26,
+        "26": 129,
+        "27": 80,
+        "28": 236,
+        "29": 245,
+        "30": 183,
+        "31": 117
+      },
+      "cash_moved": "200000000",
+      "cert_hash": {
+        "0": 103,
+        "1": 110,
+        "2": 155,
+        "3": 126,
+        "4": 11,
+        "5": 206,
+        "6": 184,
+        "7": 45,
+        "8": 87,
+        "9": 198,
+        "10": 140,
+        "11": 231,
+        "12": 75,
+        "13": 93,
+        "14": 230,
+        "15": 197,
+        "16": 72,
+        "17": 197,
+        "18": 76,
+        "19": 97,
+        "20": 117,
+        "21": 253,
+        "22": 216,
+        "23": 57,
+        "24": 74,
+        "25": 61,
+        "26": 94,
+        "27": 233,
+        "28": 29,
+        "29": 59,
+        "30": 24,
+        "31": 84
+      },
+      "clearings": [
+        {
+          "amount": "200000000",
+          "id": {
+            "0": 56,
+            "1": 14,
+            "2": 45,
+            "3": 237,
+            "4": 59,
+            "5": 84,
+            "6": 74,
+            "7": 146,
+            "8": 125,
+            "9": 69,
+            "10": 155,
+            "11": 77,
+            "12": 147,
+            "13": 66,
+            "14": 197,
+            "15": 244,
+            "16": 95,
+            "17": 16,
+            "18": 61,
+            "19": 164,
+            "20": 121,
+            "21": 175,
+            "22": 232,
+            "23": 191,
+            "24": 73,
+            "25": 101,
+            "26": 182,
+            "27": 129,
+            "28": 215,
+            "29": 154,
+            "30": 140,
+            "31": 36
+          },
+          "remaining_after": "0",
+          "version_after": 3
+        }
+      ],
+      "gross_discharge": "200000000",
+      "ledger": 6343595,
+      "net": [
+        "-200000000",
+        "200000000"
+      ],
+      "participants": [
+        "GBAJWXBAKK3HWRJZAQH6IVSRTTTDHXQ6RKOUFKLENBRWP6XGHEMMDMPV",
+        "GBFDZWEVVZOXK5ODSWEJRZDQCF7WUCFZ7Z3SZQ5LSAUMOZ3S66S6V6DG"
+      ],
+      "snapshot_hash": {
+        "0": 121,
+        "1": 203,
+        "2": 117,
+        "3": 22,
+        "4": 43,
+        "5": 41,
+        "6": 213,
+        "7": 62,
+        "8": 49,
+        "9": 6,
+        "10": 185,
+        "11": 51,
+        "12": 210,
+        "13": 141,
+        "14": 156,
+        "15": 198,
+        "16": 150,
+        "17": 11,
+        "18": 245,
+        "19": 239,
+        "20": 61,
+        "21": 141,
+        "22": 37,
+        "23": 128,
+        "24": 32,
+        "25": 171,
+        "26": 136,
+        "27": 195,
+        "28": 226,
+        "29": 125,
+        "30": 136,
+        "31": 14
+      },
+      "token": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+      "transfers_hash": {
+        "0": 222,
+        "1": 255,
+        "2": 200,
+        "3": 93,
+        "4": 235,
+        "5": 113,
+        "6": 136,
+        "7": 139,
+        "8": 169,
+        "9": 254,
+        "10": 244,
+        "11": 5,
+        "12": 144,
+        "13": 94,
+        "14": 228,
+        "15": 106,
+        "16": 163,
+        "17": 0,
+        "18": 207,
+        "19": 206,
+        "20": 165,
+        "21": 182,
+        "22": 11,
+        "23": 40,
+        "24": 76,
+        "25": 204,
+        "26": 146,
+        "27": 105,
+        "28": 214,
+        "29": 155,
+        "30": 32,
+        "31": 69
+      }
+    },
+    "post_state": {
+      "urgent_remaining": "0",
+      "later_remaining": "200000000",
+      "urgent_due_unix": 1797638400,
+      "later_due_unix": 1802908800
+    }
+  },
+  "browser_receipt_verification": true,
+  "proof_bundle": {
+    "file": "evidence/testnet/due-invoice-import-2026-12-20T04-37-40-622Z.json",
+    "batch_id": "87f6ca1a76e6ef280b16f3216614cdae6fc9bd64e62b99014f1a8150ecf5b775",
+    "tx_hash": "980fb78ba333106e15342f0aa4822f0e981bcb65f9687b6abc4f780780cb1bca",
+    "snapshot_hash": "79cb75162b29d53e3106b933d28d9cc6960bf5ef3d8d258020ab88c3e27d880e",
+    "receipt_ledger": 6343595
+  },
+  "finished_at": "2026-12-20T04:40:37.081Z",
+  "video_resolution": "1920x1080"
+}
