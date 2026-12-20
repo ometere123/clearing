@@ -1,7 +1,8 @@
 {
   "observed_at_utc": "2026-12-20T05:24:26Z",
-  "verified_head": "9ceeda36dc03b7bad002db35e1e1935810b86722",
-  "remote_main_matches_head": true,
+  "verified_source_commit": "9ceeda36dc03b7bad002db35e1e1935810b86722",
+  "main_matched_verified_source_at_observation": true,
+  "subsequent_main_changes": "Documentation and evidence only; no runtime source changed after the verified source commit.",
   "local_checks": {
     "pnpm_test": {
       "status": "passed",

@@ -14,7 +14,7 @@
   "repository": {
     "visibility": "public",
     "default_branch": "main",
-    "verified_head": "9ceeda36dc03b7bad002db35e1e1935810b86722",
+    "last_runtime_verified_commit": "9ceeda36dc03b7bad002db35e1e1935810b86722",
     "only_branch": true,
     "license": "MIT"
   },
