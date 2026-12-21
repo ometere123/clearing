@@ -51,3 +51,22 @@ Updated 2026-12-20 15:15 UTC. This records the successful exact-commit release g
 - Public-network Soroban archive/restore and provider-controlled Durable Object eviction remain unverified; host/runtime tests cover the available deterministic paths.
 - Customer interviews, external adoption, independent professional audit, legal/accounting review, and hackathon submission require external participation or owner action.
 - No Full Orbit or SCF submission has been made. Preserve accurate repository history and chronology.
+
+
+## Worker 24-hour checkpoint — 2026-12-21 04:36 UTC
+
+The 24-hour health window (08:41:51.366 UTC Dec 20 to 08:41:51.366 UTC Dec 21) is still pending. The executor cannot access the selected environment even though its status surface reports running/connected. Do not mark this observation complete from current partial data. Previously visible process summary at about 18:18 UTC Dec 20 was 578 samples, one HTTP 503, zero reported sample/index gaps; the exact stream and process could not be reread in this follow-up. The committed JSONL prefix on main is only 157 lines through 11:17:51.374 UTC and has no monitor-end record.
+
+Fresh Cloudflare analytics cover 1,188 scheduled minute slots per Worker from 08:42 UTC Dec 20 through 04:29 UTC Dec 21. Primary: 1,183 successful, five resource-exceeded (all 10:05–10:21 UTC Dec 20), CPU min/p50/p95/p99/max 0.675/56.251/168.593/235.344/326.673 ms. Sandbox: all 1,188 successful, CPU 12.046/38.460/109.771/157.169/231.624 ms. Six omitted scheduled rows were independently confirmed successful by adaptive analytics. The primary failure cause is still unknown because these events predate phase-level logging.
+
+At 04:36 UTC, both D1 databases had zero pending projections, unresolved attempts and READY proposals. Primary and sandbox reconciliation populations were 51 and 4 obligation rows; these are not queue depths. The primary has one older OBLIGATION_DIVERGED record (2026-12-14 18:05:58 UTC), which needs disposition. Indexer gaps were false in observed cursors. Full counts/cursors and caveats are in [the evidence checkpoint](/evidence/operations/worker-24h-followup-2026-12-21T04-36Z.json).
+
+Vercel project-read does not expose productionBranch; direct setting verification is blocked by the connected API response shape. Main commit f2aa145d has a canceled production-target deployment due to the ignored build step; the last verified READY main production deployment is commit 2c1202f at clearing-web.vercel.app. No manual promotion was performed.
+
+### Follow-up after 08:41:51.366 UTC
+
+1. Restore access to the original monitor file or its persistent host; verify the process and full raw stream through the exact target.
+2. Run pnpm worker:health:summary evidence/operations/worker-health-2026-12-20T08-41-51.366Z.jsonl; code 0 and zero sample gaps are required to call it complete. Record code 2 or unavailable files as incomplete.
+3. Re-query scheduled analytics through the last target minute and keep worker-version boundaries explicit; query D1 read-only state and the one recorded discrepancy again.
+4. If the original stream remains unavailable, retain the partial status and open a new explicitly timed observation rather than reconstructing missing samples.
+5. Vercel branch setting requires an authorized control surface that returns the production branch; do not infer it from a successful main deployment or manually promote a Preview.

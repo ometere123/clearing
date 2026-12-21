@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-20T15:15Z",
+  "updated_utc": "2026-12-21 04:40:35 UTC",
   "scope": "Stellar Testnet only. Not audited. Not production-ready for real funds.",
   "legend": [
     "implemented",
@@ -412,7 +412,7 @@
           "max": 184.356
         }
       },
-      "interpretation": "The prior 13:42 primary cron was confirmed successful by adaptive analytics; the later 14:35\u201315:09 bounded windows remain too short to establish sustained capacity."
+      "interpretation": "The prior 13:42 primary cron was confirmed successful by adaptive analytics; the later 14:35–15:09 bounded windows remain too short to establish sustained capacity."
     },
     "production_smoke_after_docs_0b6ba3f": {
       "evidence": "evidence/deployments/2026-12-20-production-smoke-after-docs-0b6ba3f.json",
@@ -489,8 +489,8 @@
     }
   },
   "testnet_evidence": {
-    "hosted_flagship_usdc_test_signer": "evidence/testnet/hosted-flagship-usdc.json (tx 77cccf8d\u20263b13)",
-    "genuine_varial_flagship": "evidence/testnet/varial-extension-e2e.json (tx bab30992\u20267ce5, ledger 6249781)",
+    "hosted_flagship_usdc_test_signer": "evidence/testnet/hosted-flagship-usdc.json (tx 77cccf8d…3b13)",
+    "genuine_varial_flagship": "evidence/testnet/varial-extension-e2e.json (tx bab30992…7ce5, ledger 6249781)",
     "proof_bundles": [
       "evidence/testnet/bundle-flagship-usdc.json",
       "evidence/testnet/bundle-flagship-clrusd.json",
@@ -514,7 +514,7 @@
     "dist_tag": "testnet: SDK/CLI 0.1.0-testnet.2, other five 0.1.0-testnet.1; latest remains 0.1.0-testnet.0",
     "wasm_sha256": "439716207d7a4cf6f217c8d540137e8515ffde30d4c8ed9f6982d45de2739630",
     "runtimes": "Node 20/22/24 x ubuntu-24.04/windows-2022, 6/6 success (runtimes run 49415813069)",
-    "previous_version": "0.1.0-testnet.0 (no provenance; WASM 6bdc4bc6\u202684b6)",
+    "previous_version": "0.1.0-testnet.0 (no provenance; WASM 6bdc4bc6…84b6)",
     "local_preflight": "historical preflight evidence remains at evidence/releases/2026-12-20-npm-preflight.json; .2 packages have since been published and verified",
     "dependency_audit": "pnpm audit --prod: no known vulnerabilities; workspace semver override 7.8.6",
     "published_updates": {
@@ -657,6 +657,52 @@
       "sandbox_exceeded_resources": 0,
       "failure_phase_or_resource": "unknown; generic Cloudflare status and no retained phase logs",
       "followup_d1": "evidence/operations/d1-primary-state-2026-12-20T10-30-37.222Z.json"
+    },
+    "latest_partial_checkpoint": {
+      "evidence": "evidence/operations/worker-24h-followup-2026-12-21T04-36Z.json",
+      "collected_at_utc": "2026-12-21 04:40:35 UTC",
+      "analytics_window_utc": "2026-12-20T08:42:00Z/2026-12-21T04:30:00Z",
+      "expected_minute_slots_per_worker": 1188,
+      "primary": {
+        "success": 1183,
+        "exceeded_resources": 5,
+        "cpu_ms_p50": 56.251,
+        "cpu_ms_p95": 168.593,
+        "cpu_ms_p99": 235.344
+      },
+      "sandbox": {
+        "success": 1188,
+        "exceeded_resources": 0,
+        "cpu_ms_p50": 38.46,
+        "cpu_ms_p95": 109.771,
+        "cpu_ms_p99": 157.169
+      },
+      "d1_read_at_utc": "2026-12-21T04:36:20Z",
+      "d1_counts": {
+        "pending_projection": [
+          0,
+          0
+        ],
+        "unresolved_attempts": [
+          0,
+          0
+        ],
+        "ready_proposals": [
+          0,
+          0
+        ],
+        "projected_obligation_rows": [
+          51,
+          4
+        ],
+        "reconciliation_discrepancies": [
+          1,
+          0
+        ]
+      },
+      "monitor_complete": false,
+      "monitor_target_utc": "2026-12-21T08:41:51.366Z",
+      "caveat": "primary resource-exceeded cause unknown; one older primary reconciliation discrepancy remains"
     }
   },
   "worker_health_observation": {
@@ -816,6 +862,17 @@
         },
         "snapshot": "evidence/operations/worker-health-snapshot-2026-12-20T15-15-47Z.jsonl",
         "snapshot_sha256": "0892210aeac9df4fdcf9f22579241ba4a30300ba4fc7a8894684cce2e6d86df2"
+      },
+      "last_rechecked_utc": "2026-12-21 04:40:35 UTC",
+      "monitor_stream_accessible": false,
+      "monitor_status": "completion pending; current process and post-18:18 stream cannot be re-read from this execution environment",
+      "last_prior_live_summary": {
+        "observed_approximately_utc": "2026-12-20T18:18:00Z",
+        "samples": 578,
+        "failed_health_samples": 1,
+        "index_gap_samples": 0,
+        "sampling_gaps": 0,
+        "independently_reverified": false
       }
     }
   }
