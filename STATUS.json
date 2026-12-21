@@ -69,9 +69,14 @@
       "deployment": "dpl_58FThKesYFSaNAVpViY9htsbCkNQ",
       "note": "Qualifying [deploy] main commit 2c1202f auto-deployed READY as Production; /release matches the exact SHA and nine route/API smoke checks returned 200. No Preview promotion.",
       "automatic_production_branch": {
-        "configured_value": "main",
-        "verified": true,
-        "deployment_target": "production",
+        "configured_value": "not returned by the connected current project-read response; the owner previously corrected branch tracking to main",
+        "setting_directly_verified": false,
+        "observed_automatic_production_deployment_from_main": {
+          "commit": "2c1202f381ab196742b9817a4e1bc5842666e686",
+          "deployment": "dpl_58FThKesYFSaNAVpViY9htsbCkNQ",
+          "ready": true,
+          "alias": "clearing-web.vercel.app"
+        },
         "manual_promotion": false
       }
     }
@@ -179,7 +184,14 @@
       "pending_projection_count": "not exposed by public health endpoint; sampled separately from D1",
       "completion": "pending; PID 109267 active at 2026-12-20T15:15Z; environment teardown may interrupt it",
       "snapshot": "evidence/operations/worker-health-snapshot-2026-12-20T15-15-47Z.jsonl",
-      "snapshot_sha256": "0892210aeac9df4fdcf9f22579241ba4a30300ba4fc7a8894684cce2e6d86df2"
+      "snapshot_sha256": "0892210aeac9df4fdcf9f22579241ba4a30300ba4fc7a8894684cce2e6d86df2",
+      "latest_partial_followup": {
+        "evidence": "evidence/operations/worker-24h-followup-2026-12-21T04-40Z.json",
+        "checked_at_utc": "2026-12-21T04:40:35Z",
+        "completion_pending": true,
+        "target_utc": "2026-12-21T08:41:51.366Z",
+        "original_stream_accessible": false
+      }
     },
     "fresh_invoice_projection_reconciliation": {
       "evidence": "evidence/operations/production-invoice-d1-reconciliation-2026-12-20.json",
@@ -549,7 +561,7 @@
   "open": [
     "No external beta, customer interviews, adoption or revenue evidence; customer participation remains deferred.",
     "No Full Orbit or SCF submission was made; owner authorization remains required.",
-    "The 24-hour public health observation is in progress from 2026-12-20T08:41:51.366Z; 394 samples through 15:14:51 UTC by the 15:15:47 snapshot, with zero health failures, index gaps, and sampling gaps. Analyze only after the intended end with matched per-version analytics and read-only D1 snapshots.",
+    "The one-minute health observation began 2026-12-20T08:41:51.366Z and targets 2026-12-21T08:41:51.366Z. The 04:40 UTC follow-up records partial scheduled analytics and D1 state; the original live stream/process cannot currently be read through this execution environment, so completion is pending and must not be inferred.",
     "The 16 historical and 5 recent generic Worker exceededResources outcomes remain unexplained because they predate phase logs. The new production/sandbox observability is live; short post-deployment success does not establish a fix.",
     "Public Testnet archive/restore after actual TTL expiry is unverified. Soroban host TTL restoration regression passed CI; public entries retained approximately 54 days at the last report.",
     "A provider-controlled real deployed Durable Object eviction cannot be forced deterministically; local interruption, idempotency, lease, write-ahead, and on-chain reconciliation tests pass.",
@@ -659,7 +671,7 @@
       "followup_d1": "evidence/operations/d1-primary-state-2026-12-20T10-30-37.222Z.json"
     },
     "latest_partial_checkpoint": {
-      "evidence": "evidence/operations/worker-24h-followup-2026-12-21T04-36Z.json",
+      "evidence": "evidence/operations/worker-24h-followup-2026-12-21T04-40Z.json",
       "collected_at_utc": "2026-12-21T04:40:35Z",
       "analytics_window_utc": "2026-12-20T08:42:00Z/2026-12-21T04:30:00Z",
       "expected_minute_slots_per_worker": 1188,
