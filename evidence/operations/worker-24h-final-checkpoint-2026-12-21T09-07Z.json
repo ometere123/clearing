@@ -332,7 +332,7 @@
   "vercel_read_only": {
     "project": "clearing-web",
     "project_id": "prj_L8d3Zd0mTIRQOnnY6AMpwsOYdsFb",
-    "checked_at_utc": "2026-12-21T09:07:47Z",
+    "checked_at_utc": "2026-12-21T09:19:31Z",
     "production_branch_field": "omitted from connected authorized get_project response; configured value cannot be verified through this read surface",
     "latest_main_deployment_from_prior_read": {
       "commit": "4a35e827713293bdb39b4f7945a09b771d263497",
@@ -346,11 +346,24 @@
       "alias": "clearing-web.vercel.app",
       "state": "READY"
     },
-    "manual_preview_promotion": false
+    "manual_preview_promotion": false,
+    "latest_main_deployment": {
+      "commit": "6d9f8f2afe16c3ca77694e1759123c6f3775b918",
+      "deployment_id": "dpl_FtdKLgMWS9JiwPn76Bp9L34bzFSh",
+      "target": "production",
+      "state": "CANCELED",
+      "reason": "Vercel deployment record linked to the ignored-build-step documentation; deployment detail API returned errorLink https://vercel.com/docs/platform/projects#ignored-build-step"
+    },
+    "previous_main_deployment": {
+      "commit": "4a35e827713293bdb39b4f7945a09b771d263497",
+      "deployment_id": "dpl_9w2F1cPPcwmGf1FuVVrwCzhZoSKN",
+      "target": "production",
+      "state": "CANCELED"
+    }
   },
   "reproducible_commands": [
     "pnpm worker:health:summary evidence/operations/worker-health-2026-12-20T08-41-51.366Z.jsonl",
     "pnpm worker:health:summary evidence/operations/worker-health-2026-12-21T09-02Z.jsonl"
   ],
-  "updated_at_utc": "2026-12-21T09:17:14Z"
+  "updated_at_utc": "2026-12-21T09:19:31Z"
 }

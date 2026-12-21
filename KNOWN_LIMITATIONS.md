@@ -44,4 +44,4 @@ Cloudflare scheduled analytics now covers the complete 24-hour cron window (1,44
 
 The primary D1 database retains one `OBLIGATION_DIVERGED` record detected 2026-12-14 18:05:58 UTC. The latest point-in-time read had no pending projections, unresolved execution attempts or READY proposals; the discrepancy count remains one and is not represented as resolved.
 
-The original health monitor is incomplete, and a separate replacement run is in progress. The authorized Vercel project-read response omits `productionBranch`; automatic branch configuration cannot be confirmed from that surface. No deployment was promoted manually.
+The original health monitor is incomplete, and a separate replacement run is in progress. The authorized Vercel project-read response omits `productionBranch`; automatic branch configuration cannot be confirmed from that surface. Automatic Production-target deployment dpl_FtdKLgMWS9JiwPn76Bp9L34bzFSh for main evidence commit 6d9f8f2 was canceled with the ignored-build-step link. The last verified READY production remains 2c1202f, and no Preview was promoted manually.

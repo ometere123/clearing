@@ -567,7 +567,8 @@
     "Public Testnet archive/restore after actual TTL expiry is unverified. Soroban host TTL restoration regression passed CI; public entries retained approximately 54 days at the last report.",
     "A provider-controlled real deployed Durable Object eviction cannot be forced deterministically; local interruption, idempotency, lease, write-ahead, and on-chain reconciliation tests pass.",
     "Sustained authenticated production write/settlement capacity is not established. Live solver burst tests are read-only; shared production D1/Testnet has not received high-volume writes.",
-    "The Vercel get_project response omitted productionBranch; the production branch setting is not verifiable through the connected read surface. The latest known main deployment at 4a35e827 was CANCELED; the last verified READY Production deployment is 2c1202f381ab196742b9817a4e1bc5842666e686. No Preview was promoted manually."
+    "The Vercel get_project response omitted productionBranch; the configured production branch is not verifiable through the connected read surface. Automatic Production-target deployment dpl_FtdKLgMWS9JiwPn76Bp9L34bzFSh for documentation commit 6d9f8f2afe16c3ca77694e1759123c6f3775b918 was CANCELED with the ignored-build-step link. The last verified READY Production deployment is 2c1202f381ab196742b9817a4e1bc5842666e686. No Preview was promoted manually.",
+    "The Vercel project-read response omitted productionBranch. Automatic Production-target deployment dpl_FtdKLgMWS9JiwPn76Bp9L34bzFSh for main documentation commit 6d9f8f2 was CANCELED under the ignored-build-step rule; the last verified READY Production deployment remains 2c1202f. No Preview was promoted manually."
   ],
   "source": {
     "release_commit": "2509c4a7f5ebca9c4d458c3dc080fd8fd8fd9a6c",
