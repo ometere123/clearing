@@ -70,3 +70,14 @@ Vercel project-read does not expose productionBranch; direct setting verificatio
 3. Re-query scheduled analytics through the last target minute and keep worker-version boundaries explicit; query D1 read-only state and the one recorded discrepancy again.
 4. If the original stream remains unavailable, retain the partial status and open a new explicitly timed observation rather than reconstructing missing samples.
 5. Vercel branch setting requires an authorized control surface that returns the production branch; do not infer it from a successful main deployment or manually promote a Preview.
+
+
+## Worker 24-hour verification update — 2026-12-21 09:15 UTC
+
+The original health observation (`2026-12-20T08:41:51.366Z`) is conclusively incomplete in the recovered stream: summary exit 2, 779/1,440 samples, last sample `2026-12-20T21:39:51.396Z`, one HTTP 503, zero detected gaps among captured samples, no index-gap samples, and no `monitor_end`. The stop cause is unknown. Do not describe it as a completed 24-hour monitor. Its exact summary, checksum and failure are in `evidence/operations/worker-24h-final-checkpoint-2026-12-21T09-07Z.json`.
+
+A separate foreground monitor is running in the selected environment from `2026-12-21T09:02:19.601Z` until `2026-12-22T09:02:19.601Z`; at the 09:17:14 UTC recheck PID 1223 was alive with 15 healthy samples through `09:16:19.605Z`, 4-ledger lag and no index gap. The staged stream-prefix hash was `21a74c13e30f892e2b5309171a70a919c60c6c0d5708bbe87323c47acac81ee5`. Two earlier restart attempts are incomplete and separately retained. Do not merge the run windows. An automated check is scheduled for 2026-12-22 09:07 UTC. It must require the summarizer exit code 0, a duration-elapsed end record, at least 1,440 samples and zero gaps.
+
+The full Cloudflare scheduled analytics window (2026-12-20 08:42 through 2026-12-21 08:41:59 UTC) accounts for 1,440 slots per Worker after six adaptive analytics confirmations: primary 1,435 success and five `exceededResources`; sandbox 1,440 success and zero resource-exceeded. The five failures occurred before phase observability; cause remains unknown. Version splits and CPU distributions are recorded in the machine-readable evidence. D1 at 09:07 UTC had zero pending projections, unresolved attempts and READY proposals; 51/4 obligation rows; one retained primary discrepancy; active gap-free indexers at ledgers 6,364,072/6,364,067.
+
+The authorized Vercel project-read response still omits `productionBranch`, so the setting cannot be verified through the available read surface. Latest known main deployment `4a35e827` was CANCELED; the last verified READY production remains `2c1202f` on `clearing-web.vercel.app`. No manual promotion occurred. Follow-up evidence: `evidence/operations/worker-24h-final-checkpoint-2026-12-21T09-07Z.json`.

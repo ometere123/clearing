@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-21T04:40:35Z",
+  "updated_utc": "2026-12-21T09:17:14Z",
   "scope": "Stellar Testnet only. Not audited. Not production-ready for real funds.",
   "legend": [
     "implemented",
@@ -15,6 +15,7 @@
     "visibility": "public",
     "default_branch": "main",
     "last_runtime_verified_commit": "2c1202f381ab196742b9817a4e1bc5842666e686",
+    "latest_documentation_checkpoint_parent": "4a35e827713293bdb39b4f7945a09b771d263497",
     "only_branch": true,
     "license": "MIT"
   },
@@ -561,11 +562,12 @@
   "open": [
     "No external beta, customer interviews, adoption or revenue evidence; customer participation remains deferred.",
     "No Full Orbit or SCF submission was made; owner authorization remains required.",
-    "The one-minute health observation began 2026-12-20T08:41:51.366Z and targets 2026-12-21T08:41:51.366Z. The 04:40 UTC follow-up records partial scheduled analytics and D1 state; the original live stream/process cannot currently be read through this execution environment, so completion is pending and must not be inferred.",
+    "The original one-minute health observation was incomplete: its recovered stream ended at 779/1,440 samples on 2026-12-20T21:39:51.396Z; the summary exited 2, one sample returned HTTP 503, and no monitor_end exists. A separate monitor started 2026-12-21T09:02:19.601Z, targets 2026-12-22T09:02:19.601Z and remains in progress; see the final checkpoint evidence. Do not combine the runs.",
     "The 16 historical and 5 recent generic Worker exceededResources outcomes remain unexplained because they predate phase logs. The new production/sandbox observability is live; short post-deployment success does not establish a fix.",
     "Public Testnet archive/restore after actual TTL expiry is unverified. Soroban host TTL restoration regression passed CI; public entries retained approximately 54 days at the last report.",
     "A provider-controlled real deployed Durable Object eviction cannot be forced deterministically; local interruption, idempotency, lease, write-ahead, and on-chain reconciliation tests pass.",
-    "Sustained authenticated production write/settlement capacity is not established. Live solver burst tests are read-only; shared production D1/Testnet has not received high-volume writes."
+    "Sustained authenticated production write/settlement capacity is not established. Live solver burst tests are read-only; shared production D1/Testnet has not received high-volume writes.",
+    "The Vercel get_project response omitted productionBranch; the production branch setting is not verifiable through the connected read surface. The latest known main deployment at 4a35e827 was CANCELED; the last verified READY Production deployment is 2c1202f381ab196742b9817a4e1bc5842666e686. No Preview was promoted manually."
   ],
   "source": {
     "release_commit": "2509c4a7f5ebca9c4d458c3dc080fd8fd8fd9a6c",
@@ -715,6 +717,71 @@
       "monitor_complete": false,
       "monitor_target_utc": "2026-12-21T08:41:51.366Z",
       "caveat": "primary resource-exceeded cause unknown; one older primary reconciliation discrepancy remains"
+    },
+    "latest_full_window": {
+      "evidence": "evidence/operations/worker-24h-final-checkpoint-2026-12-21T09-07Z.json",
+      "window_utc": "2026-12-20T08:42:00Z/2026-12-21T08:41:59Z",
+      "expected_slots_per_worker": 1440,
+      "slots_accounted_after_adaptive_confirmation": {
+        "primary": 1440,
+        "sandbox": 1440
+      },
+      "primary": {
+        "success": 1435,
+        "exceeded_resources": 5,
+        "cpu_ms_p50": 55.679,
+        "cpu_ms_p95": 163.119,
+        "cpu_ms_p99": 229.181,
+        "cpu_ms_max": 326.673,
+        "cpu_total_seconds": 97.08622
+      },
+      "sandbox": {
+        "success": 1440,
+        "exceeded_resources": 0,
+        "cpu_ms_p50": 40.093,
+        "cpu_ms_p95": 113.323,
+        "cpu_ms_p99": 161.993,
+        "cpu_ms_max": 280.989,
+        "cpu_total_seconds": 70.971988
+      },
+      "five_primary_failure_cause": "unknown; all predate phase observability",
+      "adaptive_confirmed_analytics_omissions": 6,
+      "this_is_not_health_monitor_completion": true
+    },
+    "latest_d1_snapshot": {
+      "read_times_utc": {
+        "primary": "2026-12-21T09:07:24.112Z",
+        "sandbox": "2026-12-21T09:07:22.217Z"
+      },
+      "pending_projection": [
+        0,
+        0
+      ],
+      "unresolved_attempts": [
+        0,
+        0
+      ],
+      "ready_proposals": [
+        0,
+        0
+      ],
+      "obligation_population": [
+        51,
+        4
+      ],
+      "recorded_reconciliation_discrepancies": [
+        1,
+        0
+      ],
+      "indexer_cursor_ledgers": {
+        "primary": 6364072,
+        "sandbox_active": 6364067
+      },
+      "indexer_gap_detected": [
+        false,
+        false
+      ],
+      "d1_rows_written": 0
     }
   },
   "worker_health_observation": {
@@ -725,14 +792,14 @@
       "completion_record": false
     },
     "current": {
-      "started_utc": "2026-12-20T08:41:51Z",
+      "started_utc": "2026-12-20T08:41:51.366Z",
       "target_duration_hours": 24,
       "interval_seconds": 60,
-      "monitor_pid": 109267,
-      "last_sample_utc": "2026-12-20T15:14:51.404Z",
+      "monitor_pid": null,
+      "last_sample_utc": "2026-12-20T21:39:51.396Z",
       "last_sample_status": "HTTP 200; RPC healthy; no gap; 11-ledger lag; 566 ms response",
       "intended_end_utc": "2026-12-21T08:41:51.366Z",
-      "completion_pending": true,
+      "completion_pending": false,
       "evidence": "evidence/operations/worker-health-2026-12-20T08-41-51.366Z.jsonl",
       "monitor_script": "scripts/worker-health-monitor.mjs",
       "limitation": "public health omits pending projection depth and scheduled CPU; Cloudflare analytics/D1 observations are separate",
@@ -875,9 +942,9 @@
         "snapshot": "evidence/operations/worker-health-snapshot-2026-12-20T15-15-47Z.jsonl",
         "snapshot_sha256": "0892210aeac9df4fdcf9f22579241ba4a30300ba4fc7a8894684cce2e6d86df2"
       },
-      "last_rechecked_utc": "2026-12-21T04:40:35Z",
+      "last_rechecked_utc": "2026-12-21T09:05:17Z",
       "monitor_stream_accessible": false,
-      "monitor_status": "completion pending; current process and post-18:18 stream cannot be re-read from this execution environment",
+      "monitor_status": "incomplete; exact stream ended at 779 samples before the target; cessation cause unknown",
       "last_prior_live_summary": {
         "observed_approximately_utc": "2026-12-20T18:18:00Z",
         "samples": 578,
@@ -885,7 +952,30 @@
         "index_gap_samples": 0,
         "sampling_gaps": 0,
         "independently_reverified": false
-      }
+      },
+      "complete": false,
+      "samples": 779,
+      "expected_samples": 1440,
+      "summary_exit_code": 2,
+      "failed_health_samples": 1,
+      "index_gap_samples": 0,
+      "sampling_gaps_among_captured_samples": 0,
+      "monitor_end_record_present": false,
+      "file_sha256": "992ddf66d9c3baa1a674043344edd645fa14a4957874092fe34b888bb41dc006"
+    },
+    "replacement_run": {
+      "evidence": "evidence/operations/worker-health-2026-12-21T09-02Z.jsonl",
+      "started_utc": "2026-12-21T09:02:19.601Z",
+      "intended_end_utc": "2026-12-22T09:02:19.601Z",
+      "interval_seconds": 60,
+      "observed_at_utc": "2026-12-21T09:17:14Z",
+      "samples": 15,
+      "last_sample_utc": "2026-12-21T09:16:19.605Z",
+      "process_pid": 1223,
+      "process_observed_running": true,
+      "last_sample": "HTTP 200/status ok, RPC healthy, 4-ledger lag, no index gap, 689 ms",
+      "status": "in_progress; separate observation window",
+      "stream_snapshot_sha256": "21a74c13e30f892e2b5309171a70a919c60c6c0d5708bbe87323c47acac81ee5"
     }
   }
 }
