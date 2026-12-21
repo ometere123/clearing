@@ -327,7 +327,7 @@
       "reconciliation_scheduler_cursor_updated_at_utc": "2026-12-21T08:59:33Z",
       "rows_written": 0
     },
-    "interpretation": "D1 state is point-in-time. Obligation counts are reconciliation populations, not queue depth. The primary discrepancy count is retained history; the known row is OBLIGATION_DIVERGED detected 2026-12-14T18:05:58Z and remains unresolved for reporting purposes."
+    "interpretation": "D1 state is point-in-time. Obligation counts are reconciliation populations, not queue depth. The primary discrepancy count is retained history; a prior direct Soroban read found the associated D1 obligation projection matched chain state. This checkpoint refreshed the count only, so the count alone does not establish an active divergence."
   },
   "vercel_read_only": {
     "project": "clearing-web",
