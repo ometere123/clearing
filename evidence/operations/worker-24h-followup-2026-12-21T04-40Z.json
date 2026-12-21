@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "title": "Partial Worker 24-hour observation follow-up",
-  "collected_at_utc": "2026-12-21 04:40:35 UTC",
+  "collected_at_utc": "2026-12-21T04:40:35Z",
   "status": "partial; 24-hour target not reached at collection time",
   "source_commit": "f2aa145d5cda605e6c78726c38156ca16940d820",
   "cloudflare_scheduled_analytics": {
@@ -151,7 +151,7 @@
     }
   },
   "vercel_read_only": {
-    "checked_at_utc": "2026-12-21 04:40:35 UTC",
+    "checked_at_utc": "2026-12-21T04:40:35Z",
     "project": "clearing-web",
     "project_id": "prj_L8d3Zd0mTIRQOnnY6AMpwsOYdsFb",
     "production_branch_field": "not present in connected project-read response; configured value cannot be directly verified through this surface",

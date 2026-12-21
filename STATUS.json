@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-21 04:40:35 UTC",
+  "updated_utc": "2026-12-21T04:40:35Z",
   "scope": "Stellar Testnet only. Not audited. Not production-ready for real funds.",
   "legend": [
     "implemented",
@@ -660,7 +660,7 @@
     },
     "latest_partial_checkpoint": {
       "evidence": "evidence/operations/worker-24h-followup-2026-12-21T04-36Z.json",
-      "collected_at_utc": "2026-12-21 04:40:35 UTC",
+      "collected_at_utc": "2026-12-21T04:40:35Z",
       "analytics_window_utc": "2026-12-20T08:42:00Z/2026-12-21T04:30:00Z",
       "expected_minute_slots_per_worker": 1188,
       "primary": {
@@ -863,7 +863,7 @@
         "snapshot": "evidence/operations/worker-health-snapshot-2026-12-20T15-15-47Z.jsonl",
         "snapshot_sha256": "0892210aeac9df4fdcf9f22579241ba4a30300ba4fc7a8894684cce2e6d86df2"
       },
-      "last_rechecked_utc": "2026-12-21 04:40:35 UTC",
+      "last_rechecked_utc": "2026-12-21T04:40:35Z",
       "monitor_stream_accessible": false,
       "monitor_status": "completion pending; current process and post-18:18 stream cannot be re-read from this execution environment",
       "last_prior_live_summary": {
