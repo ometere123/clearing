@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-21T09:17:14Z",
+  "updated_utc": "2026-12-22T09:18:10Z",
   "scope": "Stellar Testnet only. Not audited. Not production-ready for real funds.",
   "legend": [
     "implemented",
@@ -720,6 +720,90 @@
       "caveat": "primary resource-exceeded cause unknown; one older primary reconciliation discrepancy remains"
     },
     "latest_full_window": {
+      "evidence": "evidence/operations/worker-24h-closeout-2026-12-22T09-18Z.json",
+      "window_utc": "2026-12-21T09:03:00Z/2026-12-22T09:02:59Z",
+      "expected_slots_per_worker": 1440,
+      "slots_accounted_after_adaptive_confirmation": {
+        "primary": 1440,
+        "sandbox": 1440
+      },
+      "scheduled_dataset_rows": {
+        "primary": 1438,
+        "sandbox": 1438
+      },
+      "primary": {
+        "success": 1439,
+        "exceeded_resources": 1,
+        "cpu_ms_p50": 68.202,
+        "cpu_ms_p95": 193.697,
+        "cpu_ms_p99": 273.422,
+        "cpu_ms_max": 529.442,
+        "cpu_quantiles_rows": 1438
+      },
+      "sandbox": {
+        "success": 1390,
+        "exceeded_resources": 50,
+        "cpu_ms_p50": 72.956,
+        "cpu_ms_p95": 167.432,
+        "cpu_ms_p99": 242.315,
+        "cpu_ms_max": 414.137,
+        "cpu_quantiles_rows": 1438
+      },
+      "adaptive_omissions_confirmed": {
+        "primary": 2,
+        "sandbox": 2
+      },
+      "versions": {
+        "primary": "305d331c-4bea-4360-8c55-cf7843139b92",
+        "sandbox": "76bca938-b287-4b02-97aa-28172f636611"
+      },
+      "cause": "unresolved; generic exceededResources statuses and unpaired phase records do not prove a runtime resource or phase"
+    },
+    "latest_d1_snapshot": {
+      "read_times_utc": {
+        "primary": "2026-12-22T09:16:04.221Z",
+        "sandbox": "2026-12-22T09:16:06.558Z"
+      },
+      "pending_projection": [
+        0,
+        0
+      ],
+      "unresolved_attempts": [
+        0,
+        0
+      ],
+      "ready_proposals": [
+        0,
+        0
+      ],
+      "obligation_population": [
+        51,
+        4
+      ],
+      "recorded_reconciliation_discrepancies": [
+        1,
+        0
+      ],
+      "indexer_cursor_ledgers": {
+        "primary": 6381460,
+        "sandbox_active": 6381455
+      },
+      "indexer_gap_detected": [
+        false,
+        false
+      ],
+      "reconciliation_scheduler_cursor_updated_at_utc": {
+        "primary": "2026-12-22T09:10:57Z",
+        "sandbox": "2026-12-22T09:10:33Z"
+      },
+      "sandbox_old_cursor": {
+        "contract_id": "CA3JVT7FDJ7ESA5RC7EXUZ3GRU2P4UDN65NC2PFPPLGOYWSJJOXJFMFD",
+        "last_ledger": 6242393,
+        "updated_at_utc": "2026-12-14T08:06:57Z"
+      },
+      "interpretation": "Point-in-time read only; obligation counts are not queue depth, retained primary discrepancy count does not establish current divergence, and this snapshot is not full chain reconciliation."
+    },
+    "previous_full_window_2026_12_20": {
       "evidence": "evidence/operations/worker-24h-final-checkpoint-2026-12-21T09-07Z.json",
       "window_utc": "2026-12-20T08:42:00Z/2026-12-21T08:41:59Z",
       "expected_slots_per_worker": 1440,
@@ -749,7 +833,7 @@
       "adaptive_confirmed_analytics_omissions": 6,
       "this_is_not_health_monitor_completion": true
     },
-    "latest_d1_snapshot": {
+    "previous_d1_snapshot_2026_12_21T09_07Z": {
       "read_times_utc": {
         "primary": "2026-12-21T09:07:24.112Z",
         "sandbox": "2026-12-21T09:07:22.217Z"
@@ -783,6 +867,12 @@
         false
       ],
       "d1_rows_written": 0
+    },
+    "latest_phase_telemetry": {
+      "evidence": "evidence/operations/worker-24h-closeout-2026-12-22T09-18Z.json",
+      "sandbox_unpaired_phase_start_invocations": 49,
+      "primary_unpaired_phase_start_invocations": 1,
+      "interpretation": "consistent with early termination but not joined one-to-one to analytics failures; no runtime-limit cause established"
     }
   },
   "worker_health_observation": {
@@ -969,14 +1059,21 @@
       "started_utc": "2026-12-21T09:02:19.601Z",
       "intended_end_utc": "2026-12-22T09:02:19.601Z",
       "interval_seconds": 60,
-      "observed_at_utc": "2026-12-21T09:17:14Z",
+      "target_elapsed": true,
+      "observed_at_utc": "2026-12-22T09:18:10Z",
+      "committed_stream_git_blob_sha": "a590c9af6fa9b7c2f9e02fe1945e3dd44244008e",
+      "committed_stream_lines_including_monitor_start": 16,
       "samples": 15,
+      "expected_samples": 1440,
       "last_sample_utc": "2026-12-21T09:16:19.605Z",
-      "process_pid": 1223,
-      "process_observed_running": true,
-      "last_sample": "HTTP 200/status ok, RPC healthy, 4-ledger lag, no index gap, 689 ms",
-      "status": "in_progress; separate observation window",
-      "stream_snapshot_sha256": "21a74c13e30f892e2b5309171a70a919c60c6c0d5708bbe87323c47acac81ee5"
+      "monitor_end_record_present_in_committed_prefix": false,
+      "previously_recorded_prefix_sha256": "21a74c13e30f892e2b5309171a70a919c60c6c0d5708bbe87323c47acac81ee5",
+      "summary_command": "pnpm worker:health:summary evidence/operations/worker-health-2026-12-21T09-02Z.jsonl",
+      "summary_command_status": "not run; selected executor unavailable; full stream could not be recovered",
+      "summary_exit_code": null,
+      "complete": false,
+      "process_state": "unavailable; last observed running at 2026-12-21T09:17:14Z only",
+      "completion_gate_passed": false
     }
   }
 }

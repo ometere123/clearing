@@ -45,3 +45,13 @@ Cloudflare scheduled analytics now covers the complete 24-hour cron window (1,44
 The primary D1 database retains one historical `OBLIGATION_DIVERGED` record detected 2026-12-14 18:05:58 UTC. An earlier direct Soroban read matched the associated D1 obligation state; the latest point-in-time query refreshed only the retained count. That count alone does not establish an active divergence or a new reconciliation.
 
 The original health monitor is incomplete, and a separate replacement run is in progress. The authorized Vercel project-read response omits `productionBranch`; automatic branch configuration cannot be confirmed from that surface. Automatic Production-target deployment dpl_FtdKLgMWS9JiwPn76Bp9L34bzFSh for main evidence commit 6d9f8f2 was canceled with the ignored-build-step link. The last verified READY production remains 2c1202f, and no Preview was promoted manually.
+
+
+## Worker closeout limitations — 2026-12-22
+
+- The replacement public health observation is not complete or verifiable. The target elapsed, but only a committed 15-sample prefix (through 2026-12-21 09:16:19.605 UTC) was recoverable. The selected executor was unavailable; the complete JSONL/process and summarizer result could not be checked. The original 779-sample run also remains incomplete.
+- A full 24-hour scheduled analytics window shows ongoing resource-exceeded outcomes: one primary and 50 sandbox. Phase logs include unpaired starts in failure clusters but do not identify the runtime limit or prove the exact failing phase. No remediation is claimed.
+- Vercel's authorized `get_project` response omits `productionBranch`; automatic branch tracking remains unverified through the available read surface. The latest main commit's deployment was canceled by the ignored-build-step rule; the last verified READY deployment remains `2c1202f`.
+- D1 counts are point-in-time. Both active cursors were gap-free and current at the read, but the query did not independently compare every projected obligation and receipt to Soroban. One historical primary discrepancy row remains recorded and is not treated as a current mismatch.
+
+Measured analytics, exact D1 cursors, the phase-query windows, deployment IDs and a reproducible closeout gate are in `evidence/operations/worker-24h-closeout-2026-12-22T09-18Z.json`.
